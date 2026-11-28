@@ -157,6 +157,7 @@ author = false
 goal = "Jo's feedback section 1: D and kappa_NE are not corrected for the 4.3 nm box. D against 1/L at three box sizes gives D at infinite size and, from the slope (xi kT / 6 pi eta), an estimate of eta that checks V-1. It also shows whether the collective kappa depends on box size."
 deliverable = "Study folder: 1 M M1 box, 20 C, NPT then NVT at the NPT volume, three sizes (about 1x, 2x, 4x the atoms), seeds per size from the measured noise (scan: 11 % per run in kappa_NE); README with question, protocol, analysis and criterion before the first run; analyze.py with tests."
 acceptance = "D_inf per species with error; eta from the slope with error, stated next to V-1; corrected kappa_NE and kappa/kappa_NE. The cost estimate in the README before submitting to the queue."
+waits_for = "queue: NPT 2x/8x (91ae, 1dc4, 4897, 2072), NVT 1x (8537, 1f33, f43b), packages (b43b, f26a); then the long NVT 2x/8x jobs (orchestrator schedules them around NaCl)"
 
 [[task]]
 id = "V-3"
@@ -174,7 +175,7 @@ acceptance = "Says which part of the T offset is the integrator and which, if an
 [[task]]
 id = "V-4"
 title = "Salt-free M1 solvent (EC:EMC 3:7) density at 20 C"
-state = "claimed"
+state = "done"
 claimed_by = "agent-finite-size"
 priority = 2
 needs = "gpu"
@@ -182,6 +183,8 @@ author = false
 goal = "Jo's feedback section 3a: the c = 0 intercept (+3.2 %) is extrapolated, and V_phi depends on it steeply (0.5 % in rho0 moves V_phi by 4.6 cm3/mol at 1 M). Ideal mixing of the pure-solvent errors predicts about +2.1 to +2.4 %."
 deliverable = "Study: M1 solvent without salt, NPT, 20 C, 0.5 fs, three seeds, SC-4's settling criterion; README with criterion first. Recompute V_phi at 0.1, 1, 2, 3 M with the measured rho0."
 acceptance = "rho0 with error from seeds against the Landesfeind fit at c = 0 and against ideal mixing; V_phi table updated; states which V_phi the zeta extrapolation uses (Jo section 5)."
+
+result = "studies/2026-11-28_solvent-density-M1 (README, Result): rho0 = 1.12168 +- 0.00025 g/cm3 (three packings), +2.86 % against the Landesfeind fit at c = 0; SC-4's extrapolated intercept consistent (-1.9 SE); ideal mixing predicted +2.22 %. V_phi with rho0: 56.9 +- 4.9, 68.0, 70.1, 71.6 cm3/mol at 0.1, 1, 2, 3 M (was 84.5, 70.6, 71.3, 72.3). zeta* at 1 M 0.92 with V_phi and rho0 both at 0.5 fs (the summary's 0.98 mixed 1 fs and 0.5 fs)."
 
 [[task]]
 id = "V-5"
