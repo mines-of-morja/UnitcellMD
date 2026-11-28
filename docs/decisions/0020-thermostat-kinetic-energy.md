@@ -1,0 +1,92 @@
+# 0020 — Temperature at 1 fs: what the thermostat holds decides the liquid's temperature (amends ADR 0017)
+
+- **Status:** decided 2026-11-28 by agent "consistency" under the author's delegation ("let agents make the
+  decision"); for the author's review. Amends ADR 0017, items 2–3.
+- **Evidence:** `studies/2026-11-28_v3-thermo-consistency` (task V-3; plan, predictions and analysis committed before
+  the runs: 9b22a5d, 4b9b108), with `prediction.json`, `result.json` and `sc3_check.json`.
+
+## Context
+
+- With flexible X–H bonds at 1 fs, the molecule centres (the slow degrees of freedom that carry density, D and η)
+  run warmer than the displayed temperature. SC-1 saw this as a configurational temperature, +3.7 ± 0.5 K.
+- **Mechanism.** Velocity Verlet samples its shadow Hamiltonian. Its on-step kinetic temperature is lower than
+  that of the slow modes, T*, by (2/3)·ΔT_half, where ΔT_half = Δt²⟨Σ F²/(4m)⟩/(N_dof k) is the half-step minus
+  on-step kinetic temperature (V-3 README, "Why"). The engine's and the bridge's Nosé–Hoover chain holds the
+  **on-step** kinetic energy at T₀. So the slow modes sit at T₀ + (2/3)·ΔT_half, which is +3.6 K in the 1 M box,
+  +4.0 K in EMC and +6.1 K in water at 1 fs.
+- **Measured (V-3, 1 M M1 box, molecule-centre kinetic temperature from stored velocities):**
+
+  | arm | T_com − T_on (K) | prediction (K) |
+  |---|---|---|
+  | NHC τ 0.025 / 0.1 / 1 ps, 1 fs | 3.00 ± 0.31 / 3.40 ± 0.24 / 3.75 ± 0.33 | 3.60 |
+  | NVE, 1 fs (no thermostat, no barostat) | 4.56 ± 0.32 | 3.57 |
+  | NHC τ 0.1 ps, 0.5 fs | 1.72 ± 0.29 | 0.88 |
+  | Langevin BAOAB γ 1 ps⁻¹, 1 fs | T_com − T₀ = +0.22 ± 0.32; T_on − (T₀ − ΔT_half) = +0.08 ± 0.10 | 0; 0 |
+
+  - **The coupling strength plays no part:** −0.23 ± 0.16 K over τ = 0.025–1 ps, the inverse-variance mean of the
+    residual against the prediction.
+  - **The offset needs no thermostat** (NVE).
+  - **What sets where the liquid sits is the definition of temperature the thermostat uses:** on-step kinetic energy
+    (Nosé–Hoover) or the mid-step O step (BAOAB).
+  - D per species (`ucmd-analyze diffusion`, 1 ns per arm) is the same for NHC at any τ and for NVE within about
+    8 %. Both BAOAB arms (γ 1 and 0.1 ps⁻¹) are 15–25 % lower than Nosé–Hoover with the slow modes at the same
+    temperature (shifted target). That is friction, and perhaps partly the noise of 1 ns runs at γ 0.1 ps⁻¹.
+- **The density follows without a free parameter:** ρ(0.5 fs) − ρ(1 fs) predicted +0.233 % (1 M) and +0.314 %
+  (EMC), against SC-1's measured +0.227 ± 0.039 % and +0.308 ± 0.030 %.
+- **Thermostat–barostat interplay (the author's question):**
+  - OpenMM's MonteCarloBarostat accepts moves with the target T₀ and does not scale velocities (checked in 8.6.1;
+    the GPU image runs 8.5, where SC-3's GPU result agrees with this, not checked directly). With the slow
+    modes at T*, it holds the true pressure at P₀ + ρ_mol k (T* − T₀): +3.8 bar in the 1 M box and +28 bar in water
+    at 1 fs.
+  - SC-3's water arms confirm it, predicted before the result was read: GPU − CPU-molecular +0.0013 predicted,
+    +0.0017 ± 0.0006 g/cm³ measured. CPU atomic − CPU molecular: +0.0057 predicted, +0.0052 measured.
+  - The CPU's molecular C-rescale uses the centre-of-mass kinetic energy, which is at T*, so it has no such term.
+- **Open, not resolved:** NVE at 1 fs and NHC at 0.5 fs exceed the prediction by about +1 K each (3σ by their block
+  errors). The six arms scatter 2.1× more than those errors allow (χ² 23 for 5 degrees of freedom). SC-1's density
+  shift fits the prediction (0.233 against 0.227 ± 0.039 %) better than it fits the measured 0.5 fs temperature
+  (0.15 %). The decisions below do not rest on the 0.5 fs value.
+
+## Decision
+
+1. **Statics** (density, ΔH_vap, structure, Γ), at 1 fs: **Langevin BAOAB, γ = 1 ps⁻¹, with the MonteCarloBarostat**
+   (CPU: C-rescale). Its slow modes sit at T₀, and the barostat's T₀ is then the right temperature.
+   - The displayed (on-step) temperature reads T₀ − ΔT_half, about 287.8 K for 293.15 K. That is expected, not an
+     error; studies say so and check T_com where it matters.
+   - The liquid and the gas phase of ΔH_vap use the same scheme. SC-7's gas phase is BAOAB already; its liquid was
+     1 fs Nosé–Hoover, so its 53.17 kJ/mol is about 1.4 kJ/mol low. Δt² from its own 0.5 fs value (54.21) gives
+     about 54.6.
+   - Density test (criterion C6): [pending job D].
+2. **Transport** (D, η, κ, t₊): NVT at the mean volume of a statics NPT run, **velocity Verlet with the global
+   Nosé–Hoover chain, τ = 0.1 ps as Lehnert, target T_set = T₀ − (2/3)·ΔT_half**.
+   - ΔT_half is measured on ≥ 20 frames with forces of the same system at the same step (1 M M1 box at 1 fs:
+     T_set = 289.554 K for 293.15 K).
+   - Every production run stores velocities (every 1 ps). T_com must be T₀ within 2 SE or 0.5 K; otherwise the run is
+     flagged.
+   - The analysis uses T₀ (`ucmd-analyze … --temperature-K 293.15`), never the thermostat target.
+   - No barostat with a shifted target: the MonteCarloBarostat would take T_set.
+   - Test (criterion C5, arm `nhc-shift`, 1 ns): the molecule centres at **293.65 ± 0.49 K** (pass), against 296.5 K
+     with the target at T₀.
+   - Langevin is not used for transport: friction lowers D (above).
+3. **ADR 0017's band shrinks.** For statics it is replaced by the BAOAB result, for transport by the target shift.
+   ADR 0017 item 4, the final model's 0.5 fs check, stays, as a check of these protocols.
+4. **Comparisons with Lehnert's model numbers** keep in mind that their protocol (velocity Verlet at 1 fs,
+   Nosé–Hoover on the on-step kinetic energy, flexible bonds) carries the same +3.4 K on the slow modes.
+5. **One bias row** for the summary (Jo, section 2) instead of two:
+   - "time step 1 fs with flexible X–H bonds and an on-step thermostat: slow modes +3.4 ± 0.2 K (1 M box; theory
+     +3.6 K; coupling part −0.2 ± 0.2 K)";
+   - that is density −0.31 %, D +6 to +9 % at Ea 16–25 kJ/mol, and η low accordingly;
+   - at 0.5 fs it is +1.7 ± 0.3 K (theory +0.9 K, open);
+   - it is removed by the protocols above.
+
+## Not decided here (author)
+
+- X–H constraints as a model variant (V-3 arm X, exploratory; E2.5 §6 Q2 keeps production flexible).
+- A thermostat that holds (2/3)·K_half + (1/3)·K_on, unbiased at O(Δt²), as an engine and bridge option. It is an
+  operator change (invariant 10 holds); it would replace the target shift.
+
+## What would change it
+
+- C6 fails (the BAOAB density is not the Δt → 0 density): statics at 0.5 fs with Nosé–Hoover, carrying its +0.9 to
+  +1.7 K.
+- C5 fails: transport at 0.5 fs with the stated band.
+- The 0.5 fs excess proves real: the shift is then calibrated on the measured T_com rather than on the formula.

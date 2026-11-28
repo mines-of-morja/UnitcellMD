@@ -125,3 +125,40 @@ is far from +0.57 %, the estimator argument of SC-3 is incomplete.
 With T* − T_on = (2/3)·ΔT_half (README "Why", to follow) and the model's own thermal expansion and compressibility,
 `predict.py` gives ρ(0.5 fs) − ρ(1 fs) = **+0.233 %** for the 1 M box (SC-1 measured +0.227 ± 0.039 %) and **+0.314 %** for
 pure EMC (measured +0.308 ± 0.030 %). Water needs SPC/Fw's thermal expansion, which no run of ours has measured.
+
+## Result (2026-11-28; `analyze.py` → `result.json`, `sc3_check.py` → `sc3_check.json`, D from `ucmd-analyze diffusion` → `result/diffusion_*.json`)
+
+**The offset is the integrator's. The thermostat's definition of temperature decides where the liquid sits; the coupling
+strength plays no part.** One bias row (ADR 0020).
+
+| arm | T_com − T_on (K) | (2/3)ΔT_half (K) | residual (K) | criterion |
+|---|---|---|---|---|
+| `nhc-tau0p025` | 3.00 ± 0.31 | 3.60 | −0.60 ± 0.31 | C2 pass |
+| `nhc-tau0p1` (production) | 3.40 ± 0.24 | 3.60 | −0.20 ± 0.24 | C2 pass |
+| `nhc-tau1` | 3.75 ± 0.33 | 3.60 | +0.15 ± 0.33 | C2 pass |
+| `nve-1fs` | 4.56 ± 0.32 | 3.57 | +0.98 ± 0.32 | **C1 fails** (offset resolved, 3σ above the formula) |
+| `nhc-tau0p1-0p5fs` | 1.72 ± 0.29 | 0.88 | +0.84 ± 0.29 | **C4 fails** (2.9σ) |
+| `nve-0p5fs` | 0.40 ± 0.77 | 0.89 | −0.49 ± 0.77 | C1 pass (not resolved) |
+
+- **Coupling part** (C2, three NHC strengths at 1 fs): **−0.23 ± 0.16 K**. τ 0.025 and 1 ps against 0.1 ps: −0.40 ± 0.39
+  and +0.35 ± 0.41 K. NVE has the offset without any thermostat.
+- **Shifted target** (C5, pass): `nhc-shift` (NHC τ 0.1 ps, target 289.554 K) puts the molecule centres at
+  **293.65 ± 0.49 K** against 293.15 K (displayed 289.50 K).
+- **BAOAB** (C3, both pass): γ 1 ps⁻¹ T_com − T₀ = **+0.22 ± 0.32 K**, T_on − (T₀ − ΔT_half) = +0.08 ± 0.10 K (displayed
+  288.05 K); γ 0.1 ps⁻¹ −0.51 ± 0.40 and +0.26 ± 0.30 K.
+- **Post hoc (not a criterion):** the six NHC/NVE residuals scatter more than their block errors allow (`result.json`,
+  "post hoc: residual scatter"); with the errors scaled by that factor every residual is within 2 SE, and the mean
+  residual is consistent with zero. The 0.5 fs excess is seen by two other estimators too: SC-1's configurational
+  temperature (+1.74 ± 0.88 K) and tconf.py on this arm (+2.04 ± 0.86 K). Not resolved; the decisions do not rest on it.
+- **Configurational cross-check** (tconf.py, 200 frames, `result/tconf/`): `nhc-tau0p1` +3.57 ± 1.45 K, `nve-1fs` +3.57 ±
+  1.95 K, `nhc-tau0p1-0p5fs` +2.04 ± 0.86 K above the displayed T; consistent with T_com in each arm.
+- **Pressure** (P): atomic − molecular, pooled over the unconstrained 1 fs arms, equals its prediction within 2 SE
+  (`result.json`); per arm the noise is 10–30 bar against the predicted −65 to −67 bar.
+- **D** (reported, not judged; 1 ns per arm, 10⁻¹¹ m²/s, EMC): NHC τ 0.025 / 0.1 / 1 ps 10.5 / 9.7 / 11.2, NVE 11.3
+  (± 0.6–0.8): the same. BAOAB γ 1 / 0.1 ps⁻¹: 8.6 / 9.0 ± 0.4, lower in every species by 15–25 % than the shifted NHC
+  arm (11.1 ± 0.6), whose slow modes are at the same temperature. At γ 0.1 ps⁻¹ that is more than friction should give, so
+  part of it may be the noise of 1 ns runs, which also do not resolve the expected 6–9 % between `nhc-tau0p1` and
+  `nhc-shift`. Either way Langevin is not used for transport.
+- **SC-3's water arms** against the prediction above: CPU atomic − molecular +0.0052 g/cm³ (predicted +0.0057, −0.9 SE);
+  GPU − CPU molecular +0.0017 (predicted +0.0013, +0.7 SE); GPU molecular pressure 36 ± 12 bar (predicted 29). SC-3's
+  "DIFFERENT" for CPU against GPU is the MonteCarloBarostat accepting with T₀ while the slow modes are at T₀ + 6 K.
