@@ -74,6 +74,10 @@ CPU cost: about 2.7 ns/day for 1536 atoms on 8 threads; runs wait until Psi4 (`t
 - **Changes** every flexible NPT run on the CPU (not bitwise comparable with older versions). It supersedes "atomic scaling"
   of E2.7 §2 and extends E2.5 §2 to molecules without constraints.
 - **Not shown:** any effect on the density. That is test 2, which has not run.
+- **Test 2 done (2026-11-28):** in water at 1 fs the molecular barostat lowers the CPU density by 0.51 % (0.00518 ± 0.00056 g/cm³;
+  predicted 0.0045–0.0078); the barostat holds ⟨P_mol⟩ = −7.9 ± 4.5 bar. CPU and GPU still differ by 0.17 %, which V-3 had predicted
+  (+0.13 %) from the MC barostat's use of the target temperature while the molecule centres run warm.
+  `studies/2026-11-25_water-npt-cpu-molecular/README.md`, Result.
 
 ## Question 3: the pressure column needs a spec decision → **3a** (author, 2026-11-25)
 

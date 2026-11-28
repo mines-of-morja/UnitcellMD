@@ -230,6 +230,13 @@ Last update: 2026-11-13.
 <!-- Newest first. One entry per task:
 YYYY-MM-DD — <task ID> — <what changed> — evidence: <tests / report> — next: <task ID> -->
 
+2026-11-28 — SC-3 test 2 done: the molecular barostat matters, and CPU and GPU differ as V-3 predicted (unitcellmd-60) — water
+at 1 fs, three seeds per arm: CPU atomic − CPU molecular +0.51 % (0.00518 ± 0.00056 g/cm³; predicted 0.0045–0.0078, "confirmed");
+the molecular barostat holds −7.9 ± 4.5 bar ("pass"); GPU − CPU molecular +0.17 % ("different", limit 0.13 %), within 0.7 SE of
+V-3's prediction made before the result (MC barostat accepts with T₀ while the molecule centres run 6 K warm; +28 bar in water,
+about +3.8 bar in the 1 M box). — evidence: `studies/2026-11-25_water-npt-cpu-molecular/README.md` (Result) — next: author: SC-3
+tests 1 and 3 still wanted?; V-3 continues.
+
 2026-11-28 — agents on Jo's feedback; tensor benchmark; PF₆⁻ size map read (unitcellmd-b4, formerly c8) — five agents:
 viscosity (V-1), finite-size (V-2, V-4), consistency (V-3, E2.5 §6, E2.7 §7), literature (V-5), decisions (the other open
 design questions); unitcellmd-40 prepared V-6 (`docs/research/summary_261126-corrections/`) and closed Lehnert's box volumes
