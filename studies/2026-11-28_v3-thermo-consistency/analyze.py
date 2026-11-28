@@ -278,6 +278,18 @@ def criteria(res: dict) -> dict:
             c[f"P {n}: atomic - molecular = predicted"] = {
                 "measured": r["dP_atomic_minus_molecular_bar"], "predicted": r["dP_predicted_bar"][0],
                 "pass": within(r["dP_minus_predicted_bar"])}  # fmt: skip
+    # added after the runs (not a criterion): do the Nose-Hoover and NVE residuals scatter as their block errors say?
+    names = ["nhc-tau0p025", "nhc-tau0p1", "nhc-tau1", "nhc-tau0p1-0p5fs", "nve-1fs", "nve-0p5fs"]
+    rs = [res[n]["T_com_minus_T_on_minus_two_thirds_dT_half"] for n in names if get(n, {}).get("frames")]
+    if len(rs) > 1:
+        w = np.array([1 / s**2 for _, s in rs])
+        x = np.array([v for v, _ in rs])
+        mean = float((w * x).sum() / w.sum())
+        chi2 = float((w * (x - mean) ** 2).sum())
+        scale = max(1.0, math.sqrt(chi2 / (len(rs) - 1)))
+        c["post hoc: residual scatter (NHC and NVE arms)"] = {
+            "weighted_mean_K": mean, "se_K": float(1 / math.sqrt(w.sum())), "chi2": chi2, "dof": len(rs) - 1,
+            "error_scale": scale, "se_scaled_K": scale / math.sqrt(w.sum())}  # fmt: skip
     # pooled over the unconstrained 1 fs arms (one frame's noise is about 900 bar)
     pool = [r["dP_minus_predicted_bar"] for r in res.values()
             if r.get("frames") and not r.get("constraints") and r["dt_fs"] == 1.0]  # fmt: skip
