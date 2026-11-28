@@ -79,3 +79,43 @@ salt-free M1 run exists.
         --runs m1_solvent_sN/T20C --priority 2 --as agent-finite-size      # one job per seed, N = 1, 2, 3
 
 Then, from the workspace root: `python3 studies/2026-11-28_solvent-density-M1/analyze.py docs/research/density-c-T/v4.json`.
+
+## Result (2026-11-28, all three runs done; `analyze.py`, output `docs/research/density-c-T/v4.json`)
+
+Jobs `j20261128-084512-25f4`, `…-51fd`, `j20261128-084513-c7f3`: 3 ns each, `ucmd` 2ea7e82, HIP mixed, 63–64 ns/day,
+no molecule labels corrected, no hang. Every seed settled (halves −0.036, +0.025, +0.001 %).
+
+| Quantity | Value |
+|---|---|
+| ρ0 (three packings, mean ± SE) | **1.12168 ± 0.00025 g/cm³** (seeds 1.12212, 1.12167, 1.12124) |
+| against the Landesfeind fit at c = 0 (1.09047) | **+2.86 %** |
+| SC-4's extrapolated intercept | 1.12486 ± 0.00170: ρ0 is 0.0032 lower, −1.9 combined SE: **consistent** (reading 3) |
+| ideal mixing of the pure-solvent errors (prediction) | +2.22 %; measured minus predicted **+0.64 %** |
+
+Apparent molar volume of LiPF₆ at 20 °C and 0.5 fs, with the measured ρ0 (reading 5):
+
+| c of the box (M) | V_φ with ρ0 (cm³/mol) | with the extrapolated intercept | Landesfeind (linear fit) |
+|---|---|---|---|
+| 0.102 | 56.9 ± 4.9 | 84.5 | 55.7 |
+| 0.996 | 68.0 ± 0.3 | 70.6 | 55.7 |
+| 2.011 | 70.1 ± 0.3 | 71.3 | 55.7 |
+| 2.999 | 71.6 ± 0.2 | 72.3 | 55.7 |
+
+**ζ at 1 M (reading 6):** ζ* = 0.92, with V_φ = 68.0 (0.5 fs, measured ρ0) and dV_φ/dζ = −73.8 cm³/mol from the 1 fs
+probes. The 26 November summary gave 0.98: it combined the 1 fs density of `base_s1` with the 0.5 fs intercept. Reported, not
+adopted.
+
+**Reading:**
+- The salt-free model solvent is 2.9 % too dense at 20 °C, about as much as pure LigParGen EMC (+2.8 % at 25 °C, SC-5).
+  The extrapolation of SC-4 was nearly right: ρ0 lies within 2 SE of the line's intercept (0.28 % below it).
+- **Ideal mixing under-predicts the offset by 0.64 %.** Within that one number sit the model's excess volume of mixing
+  minus the real one, the temperature dependence of the pure-solvent errors (EC at 39 °C, EMC at 25 °C, the mixture at
+  20 °C), the time step of the EC run (1 fs) and the reference's ±0.6 %. This study does not separate them.
+- **With the measured ρ0, V_φ rises with c**, from about 57 at 0.1 M (± 5, a single run) to 72 cm³/mol at 3 M. So the 22 %
+  slope deficit of SC-4 is no longer a constant excess volume. The salt's volume is right at high dilution and grows too
+  large with c (+12 at 1 M, +16 cm³/mol at 3 M against the linear fit's 55.7). Jo's own group's V_φ also rises (52, 54, 58
+  at 1, 2, 3 M; another solvent, feedback §6; not yet in the ledger). So the comparison at the ends needs the measured points
+  of Landesfeind's Fig. S1, not the straight line (feedback §3b).
+- The 0.1 M value is a single run with an assumed per-run SD. Its ±4.9 is mostly that SD, at 4.4 of the ±4.9.
+
+Command (workspace root): `python3 studies/2026-11-28_solvent-density-M1/analyze.py docs/research/density-c-T/v4.json`.
