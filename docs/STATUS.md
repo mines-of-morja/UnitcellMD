@@ -230,6 +230,36 @@ Last update: 2026-11-13.
 <!-- Newest first. One entry per task:
 YYYY-MM-DD — <task ID> — <what changed> — evidence: <tests / report> — next: <task ID> -->
 
+2026-11-28 — V-4 done, V-2 queued (agent-finite-size) — **V-4:** the salt-free M1 solvent (168 EC + 332 EMC, three packings,
+SC-4's 0.5 fs protocol) is 1.12168 ± 0.00025 g/cm³ at 20 °C, **+2.86 %** against the Landesfeind fit at c = 0 (SC-4's
+extrapolated intercept consistent, −1.9 SE; ideal mixing predicted +2.22 %). With the measured ρ0, V_φ is 56.9 ± 4.9, 68.0, 70.1,
+71.6 cm³/mol at 0.1, 1, 2, 3 M: it rises with c, near infinite dilution it matches experiment (55.7). ζ* at 1 M is 0.92 with both
+at 0.5 fs (the summary's 0.98 mixed time steps). **V-2:** box-size series 1×/2×/8× (L × 2), seeds 3/2/2, NPT 3 ns then NVT 10 ns
+at 1 fs (Nosé–Hoover), joint Yeh–Hummer fit, jackknife errors, about 47 GPU-h. D is fitted over 0.5–2.5 ns lags because Li⁺ and
+PF₆⁻ are sub-diffusive at the trials' lags (β 0.77–0.87); **the trials' block estimator reads D_Li 14–36 % high**, so every κ_NE
+quoted so far is likely high. — evidence: both study READMEs, `docs/research/density-c-T/v4.json`,
+`docs/research/finite-size/v2_planning_noise.json` — next: V-2 NPT and 1× NVT jobs (queued), then the 2×/8× NVT jobs.
+
+2026-11-28 — V-5 done: literature note on the 17 papers added 2026-11-27 (agent-literature) — measured η of 1 M LiPF₆ EC:EMC 3:7 at
+20 °C is 3.0–3.3 mPa s (Logan 3.05 cP, an agent's copy of the A21 tables, unchecked; Lehnert's Arrhenius fit of the same data
+3.30); Bergstrom's lab is 15–25 % higher, so the reference is good to about ±10 %. Gruber 2026 SI (EC:DMC:EMC + VC) is a band,
+3.16 mPa s. No pfg-NMR D for EC:EMC in ../Lit (Uchida 2021, EC:DMC, nearest). Only Borodin 2009 applies Yeh–Hummer with the
+model's η (+10–16 %); published box-size tests double the volume and cannot see the correction. Every non-polarizable OPLS variant
+read is too slow or too viscous. All 26 Nov §6 "not found" claims survive, two with qualifications; Doherty 2017 did not refit LJ
+after scaling. — evidence: `docs/research/literature-2026-11-28/` (README, viscosity-transport.md, derived.py), 15 ledger entries —
+next: author downloads Logan A21, Capiglia 1999, Yeh–Hummer 2004, Jamali 2018, Borodin–Smith 2006 (README §5).
+
+2026-11-28 — open design decisions taken under the author's delegation (agent decisions) — **A1.5** approved as built (PR #4).
+**Green–Kubo** Q1–Q4 recorded (A only, plateau window with no default, optional velocity field; decided by the author 2026-11-25),
+plus one short run of the 1 M box (NVT and NVE, 200 ps each, velocities every 5 fs) that is also **SC-2's** HIP label check.
+**E2.9 P8:** no CPU speed target. **E3.7 Q3:** spec 0.1.4 documents existing behaviour, after tagging `spec-v0.1.3` at 0e7befc
+(ADR 0018). **SC-7:** decided by the author the same day ("I take the recommendations"): target 40.5 ± 1.0 kJ/mol (sources
+unchecked), option A at 1 fs, the wider map, before the ion model; the DMC result (r = 0.97, shared) makes DMC the held-out
+test. **Queue:** §8 defaults confirmed; client security in order (token rotation, `bwrap` sandbox for soricel's key; ADR 0019);
+SLURM deferred. **B2c** step 4 deferred. **Housekeeping:** `gpu-cuda-mixed` admitted on soricel; `run.sh` realpath fix. —
+evidence: `docs/decisions/delegated-2026-11-28.md` (decision table, author's steps A–G, gate checklist), ADRs 0018, 0019 —
+next: author: steps A–G.
+
 2026-11-28 — SC-3 test 2 done: the molecular barostat matters, and CPU and GPU differ as V-3 predicted (unitcellmd-60) — water
 at 1 fs, three seeds per arm: CPU atomic − CPU molecular +0.51 % (0.00518 ± 0.00056 g/cm³; predicted 0.0045–0.0078, "confirmed");
 the molecular barostat holds −7.9 ± 4.5 bar ("pass"); GPU − CPU molecular +0.17 % ("different", limit 0.13 %), within 0.7 SE of
