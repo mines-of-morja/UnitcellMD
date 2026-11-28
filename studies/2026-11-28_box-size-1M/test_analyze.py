@@ -131,7 +131,10 @@ def test_barycentric_coms_from_a_small_h5md_file(tmp_path):
         fh["particles/all/position/value"] = x
         fh["particles/all/position/time"] = np.arange(frames) * 4.0
         fh["particles/all/position/step"] = np.arange(frames) * 4000
-        fh["particles/all/box/edges/value"] = np.repeat((np.eye(3) * 2.0)[None], frames, axis=0)
+        boxes = np.repeat((np.eye(3) * 2.0)[None], frames, axis=0)
+        boxes[0] = np.eye(3) * 3.0  # the packed start: skipped with its frame, not averaged into the volume
+        fh["particles/all/box/edges/value"] = boxes
+        fh["particles/all/box/edges/step"] = np.arange(frames) * 4000
     out = a.barycentric_coms(path, skip_ps=8.0, chunk=2)
     xd = x[2:].astype(np.float64)
     m = np.array([1.0, 3.0, 1.0, 3.0, 4.0])
