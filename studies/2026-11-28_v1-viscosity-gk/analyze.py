@@ -1,0 +1,226 @@
+"""V-1 analysis: Green–Kubo shear viscosity with the time-decomposition method, written before the runs.
+
+    ucmd-analysis/.venv/bin/python studies/2026-11-28_v1-viscosity-gk/analyze.py [--transport FILE] [--out FILE]
+
+For each system (EMC, M1) of README §3:
+
+1. Every run's thermo table (pressure tensor every 4 fs, spec 0.1.1) after the first SKIP_PS is cut into segments of
+   SEGMENT_PS. Per segment, the running Green–Kubo integral η_s(t) = V/(k_B T) ∫₀ᵗ ⟨P(0)P(t')⟩ dt' of the five
+   independent traceless components (xy, xz, yz, (xx−yy)/2, (yy−zz)/2), averaged over the components, up to
+   T_MAX_FRACTION of the segment (unbiased FFT estimator about the known zero mean, trapezoid).
+2. Time-decomposition method (Zhang, Otani, Maginn, J. Chem. Theory Comput. 11, 3537 (2015)): η̄(t) the mean over
+   segments, σ(t) their standard deviation; t_cut the first lag after T_MIN_PS where σ(t) > 0.4 η̄(t) (or the last
+   lag); σ(t) ≈ A t^b fitted on [T_MIN_PS, t_cut]; η̄(t) fitted on [T_MIN_PS, t_cut] with weights t^(−b) by
+   c₁(1 − e^(−t/τ₁)) + c₂(1 − e^(−t/τ₂)), c ≥ 0; η = c₁ + c₂.
+3. Error: bootstrap over segments (N_BOOT resamples, the same t_cut and b), standard deviation of η.
+4. Model-free check: η̄(t_cut/2) ± σ(t_cut/2)/√n.
+
+Then the T4 verdict (docs/research/trials/T4-slow-ions.md, 25 % margin) and, for M1, the Yeh–Hummer correction
+ΔD = ξ k_B T/(6π η L) with L = V^(1/3) of the NVT box, and with `--transport` (D of Li⁺ and PF₆⁻ and κ from a run
+at the same state point) the corrected D, κ_NE and κ/κ_NE. Units: mPa s, ps, nm, m²/s, S/m. Prints JSON.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "ucmd-analysis" / "src"))
+from ucmd_analysis import constants as c
+
+SYSTEMS = {  # README §3; reference values from docs/research/summary/literature.json (ids in README §5)
+    "emc": {"runs": ["emc_s1a", "emc_s2a", "emc_s3a", "emc_s1b"], "T_K": 298.15, "skip_ps": 50.0,
+            "segment_ps": 250.0, "eta_ref_mPa_s": 0.65, "ref": "logan2018a21_eta_ec_emc_3_7 (pure EMC, 25 C)"},
+    "m1": {"runs": ["m1_s1a", "m1_s2a", "m1_s3a", "m1_s1b", "m1_s2b", "m1_s3b"], "T_K": 293.15,
+           "skip_ps": 100.0, "segment_ps": 500.0, "eta_ref_mPa_s": 3.05,
+           "ref": "logan2018a21_eta_ec_emc_3_7 (1.0 mol/kg, 20 C)"},
+}  # fmt: skip
+T_MAX_FRACTION = 0.4
+T_MIN_PS = 0.5  # below it the running integral oscillates with the bond vibrations
+SIGMA_CUT = 0.4  # Zhang 2015
+N_BOOT = 300
+MARGIN = 0.25  # T4, approved 2026-11-27
+
+
+def read_tensor(path: Path) -> tuple[np.ndarray, np.ndarray, float]:
+    """(time_ps, shear (5, n) in bar, mean volume nm³) of a thermo table with the tensor columns."""
+    with path.open() as fh:
+        names = fh.readline().lstrip("# ").strip().split("\t")
+    cols = ["time_ps", "volume_nm3"] + [f"pressure_{k}_bar" for k in ("xx", "yy", "zz", "xy", "xz", "yz")]
+    rows = np.loadtxt(path, usecols=[names.index(k) for k in cols], ndmin=2)
+    t, v, xx, yy, zz, xy, xz, yz = rows.T
+    shear = np.stack([xy, xz, yz, 0.5 * (xx - yy), 0.5 * (yy - zz)])
+    return t, shear, float(v.mean())
+
+
+def running_eta(shear: np.ndarray, dt_ps: float, volume_nm3: float, temperature_K: float, n_lag: int) -> np.ndarray:
+    """η(t) in mPa s at lags 0..n_lag−1 (mean of the components' autocorrelations).
+
+    The components are not centred: their mean is zero by symmetry in an isotropic fluid at fixed volume, and
+    subtracting a segment's own mean lowers every lag of the estimate by about Var(mean) ≈ 2σ²τ/T_segment, which
+    integrated to t_cut is several per cent of η for the segments used here (test_analyze.py)."""
+    n = shear.shape[1]
+    f = np.fft.rfft(shear, n=2 * n, axis=1)
+    acf = np.fft.irfft(f * f.conj(), n=2 * n, axis=1)[:, :n_lag].real.mean(axis=0) / (n - np.arange(n_lag))
+    integral = np.concatenate([[0.0], np.cumsum(0.5 * (acf[1:] + acf[:-1]))]) * dt_ps * c.PS_IN_S * c.BAR_IN_PA**2
+    return volume_nm3 * c.NM_IN_M**3 / (c.BOLTZMANN_J_PER_K * temperature_K) * integral * 1e3
+
+
+def segments(t: np.ndarray, shear: np.ndarray, skip_ps: float, segment_ps: float):
+    """Consecutive segments of SEGMENT_PS after the skip (a shorter rest is dropped)."""
+    dt = float(np.median(np.diff(t)))
+    start = int(np.searchsorted(t, t[0] + skip_ps))
+    per = round(segment_ps / dt)
+    out = []
+    while start + per <= shear.shape[1]:
+        out.append(shear[:, start : start + per])
+        start += per
+    return dt, out
+
+
+def fit_power(t: np.ndarray, y: np.ndarray) -> tuple[float, float]:
+    """y ≈ A t^b by least squares in log-log; (A, b)."""
+    ok = (t > 0) & (y > 0)
+    b, log_a = np.polyfit(np.log(t[ok]), np.log(y[ok]), 1)
+    return float(np.exp(log_a)), float(b)
+
+
+def fit_double_exp(t: np.ndarray, y: np.ndarray, w: np.ndarray) -> dict:
+    """Weighted least squares of c1(1−e^(−t/τ1)) + c2(1−e^(−t/τ2)), c ≥ 0, τ1 ≤ τ2 ≤ t_cut on log grids (the model is
+    linear in c for fixed τ). Returns c1, c2, τ1, τ2 and η∞ = c1 + c2."""
+    taus = np.geomspace(max(t[0], 1e-3) / 3.0, t[-1], 70)  # a time beyond the window is not determined
+    sw = np.sqrt(w)
+    best = None
+    for i, t1 in enumerate(taus):
+        e1 = 1.0 - np.exp(-t / t1)
+        for t2 in taus[i:]:
+            e2 = 1.0 - np.exp(-t / t2)
+            a = np.stack([e1, e2], axis=1) * sw[:, None]
+            coef, *_ = np.linalg.lstsq(a, y * sw, rcond=None)
+            if (coef < 0).any():  # the best fit with one term then
+                cands = []
+                for e in (e1, e2):
+                    ci = max(0.0, float((e * sw) @ (y * sw) / ((e * sw) @ (e * sw))))
+                    cands.append((ci, e))
+                coef = np.array([cands[0][0], 0.0]) if (
+                    np.sum(w * (y - cands[0][0] * cands[0][1]) ** 2) <= np.sum(w * (y - cands[1][0] * cands[1][1]) ** 2)
+                ) else np.array([0.0, cands[1][0]])  # fmt: skip
+            r = float(np.sum(w * (y - coef[0] * e1 - coef[1] * e2) ** 2))
+            if best is None or r < best[0]:
+                best = (r, coef, t1, t2)
+    _, coef, t1, t2 = best
+    return {"c1": float(coef[0]), "c2": float(coef[1]), "tau1_ps": float(t1), "tau2_ps": float(t2),
+            "eta": float(coef[0] + coef[1])}  # fmt: skip
+
+
+def tdm(curves: np.ndarray, lags: np.ndarray, rng: np.random.Generator | None = None, n_boot: int = N_BOOT) -> dict:
+    """The time-decomposition method on running integrals `curves` (n_segments, n_lag)."""
+    n = curves.shape[0]
+    mean = curves.mean(axis=0)
+    sd = curves.std(axis=0, ddof=1)
+    after = np.nonzero((lags > 1.0) & (sd > SIGMA_CUT * np.abs(mean)))[0]
+    i_cut = int(after[0]) if after.size else len(lags) - 1
+    t_cut = float(lags[i_cut])
+    sel = (lags >= T_MIN_PS) & (lags <= t_cut)
+    # the fit on a log-spaced subset of lags (a few hundred points carry the shape)
+    idx = np.unique(np.geomspace(np.argmax(sel), i_cut, 300).astype(int))
+    t, _ = lags[idx], None
+    _, b = fit_power(t, sd[idx])
+    w = t ** (-b)
+    fit = fit_double_exp(t, mean[idx], w)
+    boot = []
+    rng = rng or np.random.default_rng(20261128)
+    for _ in range(n_boot):
+        pick = rng.integers(0, n, n)
+        boot.append(fit_double_exp(t, curves[pick][:, idx].mean(axis=0), w)["eta"])
+    half = int(np.searchsorted(lags, t_cut / 2))
+    return {"eta_mPa_s": fit["eta"], "eta_sd_mPa_s": float(np.std(boot, ddof=1)), "fit": fit, "t_cut_ps": t_cut,
+            "b": b, "segments": n, "plateau_check_mPa_s": float(mean[half]),
+            "plateau_check_sem_mPa_s": float(sd[half] / math.sqrt(n)), "plateau_check_lag_ps": float(lags[half])}  # fmt: skip
+
+
+def yeh_hummer_dd(eta_mPa_s: float, L_nm: float, T_K: float) -> float:
+    """ΔD = ξ k_B T / (6π η L) in m²/s (Yeh & Hummer 2004, cubic box)."""
+    return c.YEH_HUMMER_XI_CUBIC * c.BOLTZMANN_J_PER_K * T_K / (6 * math.pi * eta_mPa_s * 1e-3 * L_nm * c.NM_IN_M)
+
+
+def kappa_ne(pairs_per_m3: float, d_cat: float, d_an: float, T_K: float) -> float:
+    """S/m, formal charges ±1."""
+    return c.ELEMENTARY_CHARGE_C**2 * pairs_per_m3 * (d_cat + d_an) / (c.BOLTZMANN_J_PER_K * T_K)
+
+
+def verdict(eta_emc: float, eta_m1: float) -> str:
+    """T4 decision rule (trials/T4-slow-ions.md), with the reference values of SYSTEMS."""
+    hi_e = eta_emc > (1 + MARGIN) * SYSTEMS["emc"]["eta_ref_mPa_s"]
+    hi_m = eta_m1 > (1 + MARGIN) * SYSTEMS["m1"]["eta_ref_mPa_s"]
+    if hi_e and hi_m:
+        return "rule 1: both more than 25 % above experiment -> cause (a), solvent too viscous; next M2"
+    if not hi_e and not hi_m:
+        return "rule 2: both within 25 % -> cause (b), Li+ binding; next M3"
+    if not hi_e and hi_m:
+        return "rule 3: EMC right, 1 M too high -> the excess comes from the ions; cause (b), M3 first"
+    return "outside the rule: EMC too viscous but the 1 M box not (report to the author)"
+
+
+def analyse_system(name: str, runs_dir: Path) -> dict:
+    s = SYSTEMS[name]
+    curves, vols, analysed = [], [], 0.0
+    lags = None
+    for run in s["runs"]:
+        thermo = runs_dir / run / "out" / "thermo.tsv"
+        if not thermo.is_file():
+            continue
+        t, shear, vol = read_tensor(thermo)
+        dt, segs = segments(t, shear, s["skip_ps"], s["segment_ps"])
+        n_lag = int(T_MAX_FRACTION * s["segment_ps"] / dt) + 1
+        lags = np.arange(n_lag) * dt
+        for seg in segs:
+            curves.append(running_eta(seg, dt, vol, s["T_K"], n_lag))
+        vols.append(vol)
+        analysed += len(segs) * s["segment_ps"]
+    if len(curves) < 3:
+        return {"system": name, "missing": "fewer than three segments"}
+    out = tdm(np.array(curves), lags)
+    L = float(np.mean(vols)) ** (1 / 3)
+    out.update(system=name, T_K=s["T_K"], runs=len(vols), analysed_ps=analysed, L_nm=L,
+               eta_ref_mPa_s=s["eta_ref_mPa_s"], reference=s["ref"],
+               ratio_to_reference=out["eta_mPa_s"] / s["eta_ref_mPa_s"],
+               yeh_hummer_dD_m2_s=yeh_hummer_dd(out["eta_mPa_s"], L, s["T_K"]))  # fmt: skip
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--runs", type=Path, default=HERE / "runs")
+    ap.add_argument("--transport", type=Path, help="JSON: D_li_m2_s, D_pf6_m2_s, kappa_S_m, pairs_per_m3, source")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+    res = {name: analyse_system(name, a.runs) for name in SYSTEMS}
+    if all("eta_mPa_s" in res[k] for k in SYSTEMS):
+        res["t4_verdict"] = verdict(res["emc"]["eta_mPa_s"], res["m1"]["eta_mPa_s"])
+    if a.transport and "eta_mPa_s" in res["m1"]:
+        tr = json.loads(a.transport.read_text())
+        m1 = res["m1"]
+        dd = m1["yeh_hummer_dD_m2_s"]
+        k_ne = kappa_ne(tr["pairs_per_m3"], tr["D_li_m2_s"], tr["D_pf6_m2_s"], m1["T_K"])
+        k_ne_c = kappa_ne(tr["pairs_per_m3"], tr["D_li_m2_s"] + dd, tr["D_pf6_m2_s"] + dd, m1["T_K"])
+        res["corrected"] = {"source": tr.get("source", "?"), "D_li_m2_s": tr["D_li_m2_s"] + dd,
+                            "D_pf6_m2_s": tr["D_pf6_m2_s"] + dd, "kappa_NE_S_m": k_ne,
+                            "kappa_NE_corrected_S_m": k_ne_c,
+                            "kappa_over_kappa_NE": tr["kappa_S_m"] / k_ne if "kappa_S_m" in tr else None,
+                            "kappa_over_kappa_NE_corrected": tr["kappa_S_m"] / k_ne_c if "kappa_S_m" in tr else None}  # fmt: skip
+    text = json.dumps(res, indent=1)
+    if a.out:
+        a.out.write_text(text + "\n")
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
