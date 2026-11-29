@@ -1,0 +1,126 @@
+{
+ "rows": 201,
+ "columns": [
+  "step",
+  "time_ps",
+  "potential_kjmol",
+  "kinetic_kjmol",
+  "total_kjmol",
+  "conserved_energy_kjmol",
+  "temperature_K",
+  "volume_nm3"
+ ],
+ "cases": {
+  "m1_1M": {
+   "old": {
+    "complete": true,
+    "identical": true,
+    "first_difference": null,
+    "max_relative_difference": {
+     "step": 0.0,
+     "time_ps": 0.0,
+     "potential_kjmol": 0.0,
+     "kinetic_kjmol": 0.0,
+     "total_kjmol": 0.0,
+     "conserved_energy_kjmol": 0.0,
+     "temperature_K": 0.0,
+     "volume_nm3": 0.0
+    },
+    "potential_step0_relative": 0.0,
+    "pressure_bar_max_abs_difference": 1.0000007932831068e-08
+   },
+   "new": {
+    "complete": true,
+    "identical": true,
+    "first_difference": null,
+    "max_relative_difference": {
+     "step": 0.0,
+     "time_ps": 0.0,
+     "potential_kjmol": 0.0,
+     "kinetic_kjmol": 0.0,
+     "total_kjmol": 0.0,
+     "conserved_energy_kjmol": 0.0,
+     "temperature_K": 0.0,
+     "volume_nm3": 0.0
+    },
+    "potential_step0_relative": 0.0,
+    "pressure_bar_max_abs_difference": 1.0000007932831068e-08
+   }
+  },
+  "emc": {
+   "old": {
+    "complete": true,
+    "identical": true,
+    "first_difference": null,
+    "max_relative_difference": {
+     "step": 0.0,
+     "time_ps": 0.0,
+     "potential_kjmol": 0.0,
+     "kinetic_kjmol": 0.0,
+     "total_kjmol": 0.0,
+     "conserved_energy_kjmol": 0.0,
+     "temperature_K": 0.0,
+     "volume_nm3": 0.0
+    },
+    "potential_step0_relative": 0.0,
+    "pressure_bar_max_abs_difference": 1.0000007932831068e-08
+   },
+   "new": {
+    "complete": true,
+    "identical": true,
+    "first_difference": null,
+    "max_relative_difference": {
+     "step": 0.0,
+     "time_ps": 0.0,
+     "potential_kjmol": 0.0,
+     "kinetic_kjmol": 0.0,
+     "total_kjmol": 0.0,
+     "conserved_energy_kjmol": 0.0,
+     "temperature_K": 0.0,
+     "volume_nm3": 0.0
+    },
+    "potential_step0_relative": 0.0,
+    "pressure_bar_max_abs_difference": 1.0000007932831068e-08
+   }
+  },
+  "water": {
+   "old": {
+    "complete": true,
+    "identical": true,
+    "first_difference": null,
+    "max_relative_difference": {
+     "step": 0.0,
+     "time_ps": 0.0,
+     "potential_kjmol": 0.0,
+     "kinetic_kjmol": 0.0,
+     "total_kjmol": 0.0,
+     "conserved_energy_kjmol": 0.0,
+     "temperature_K": 0.0,
+     "volume_nm3": 0.0
+    },
+    "potential_step0_relative": 0.0,
+    "pressure_bar_max_abs_difference": 0.0
+   },
+   "new": {
+    "complete": true,
+    "identical": true,
+    "first_difference": null,
+    "max_relative_difference": {
+     "step": 0.0,
+     "time_ps": 0.0,
+     "potential_kjmol": 0.0,
+     "kinetic_kjmol": 0.0,
+     "total_kjmol": 0.0,
+     "conserved_energy_kjmol": 0.0,
+     "temperature_K": 0.0,
+     "volume_nm3": 0.0
+    },
+    "potential_step0_relative": 0.0,
+    "pressure_bar_max_abs_difference": 0.0
+   }
+  }
+ },
+ "criterion_1_deterministic": true,
+ "criterion_2_unchanged": true,
+ "reading": "dynamics unchanged: the c2cc427 results stand"
+}

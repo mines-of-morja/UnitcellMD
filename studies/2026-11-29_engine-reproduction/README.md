@@ -62,3 +62,24 @@ Two queue jobs (CLAUDE.md, "Compute jobs"), each about 10 minutes of GPU:
 
 `run.sh` skips finished runs, so it may be started again. Then
 `python3 studies/2026-11-29_engine-reproduction/compare.py` (standard library; writes `result.json`).
+
+## Result (2026-11-29, queue jobs j20261129-083507-ae7b and -9e2f, 09:10–09:15 UTC)
+
+**Both criteria hold for all three cases: the dynamics did not change.** `compare.py`, `result.json`.
+
+| Case | old arm against the original | new arm against the original |
+|---|---|---|
+| `m1_1M` (HIP mixed) | identical, 201 rows | identical, 201 rows |
+| `emc` (HIP mixed) | identical | identical |
+| `water` (HIP double) | identical | identical |
+
+- The GPU runs are deterministic, and engine `main` (dea7ebd) with its bridge reproduces the 20 ps of the
+  originals to the last printed digit, the pressure column included (largest difference 1e-8 bar, one rounding
+  step of the last digit).
+- So the rebuilt LJ force of the pair-override merge and the other bridge changes since c2cc427 do not change
+  these trajectories. The results made on bridge c2cc427 stand without a rerun: the scan, SC-1, SC-4, the
+  3 M map and the 1 fs water reference.
+- Each arm used the bridge it was meant to (wrapper paths and versions in `runs/*/*/run.log`).
+- Limit of the check: 20 ps of three systems without pair overrides or constraints. Packages that use those
+  features are not covered.
+- Step 2 (`studies/2026-11-29_engine-rerun`) is queued next, as planned.
