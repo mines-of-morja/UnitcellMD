@@ -95,7 +95,7 @@ rigid, 1089 for the scalar molecular pressure). Three effects add up:
      cancel.
    - On an equilibrated water frame: atomic trace/3 1419 bar, molecular 368 bar. The engine's molecular pressure there
      is 367.8 bar (REPORT §2).
-2. **On the CPU and Reference platforms, OpenMM's flexible-barostat diagonal is right** up to the cutoff jumps of its
+2. **In OpenMM 8.6.1 (CPU and Reference platforms) the flexible-barostat diagonal is right** up to the cutoff jumps of its
    truncated energy: within 14 bar of the engine's atomic diagonal on water and 2.2 bar on the 1 M box. Its rigid
    trace/3 is 361 bar on water, against the molecular 368.
 3. **OpenMM 8.5 gives the kinetic part alone, on every platform** (job `j20261128-195319-5487`, the same states; a
