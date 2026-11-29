@@ -142,18 +142,30 @@ strength plays no part.** One bias row (ADR 0020).
 
 - **Coupling part** (C2, three NHC strengths at 1 fs): **−0.23 ± 0.16 K**. τ 0.025 and 1 ps against 0.1 ps: −0.40 ± 0.39
   and +0.35 ± 0.41 K. NVE has the offset without any thermostat.
+- **Density** (C6, both parts pass): BAOAB γ 1 ps⁻¹ + MonteCarloBarostat at 1 fs, three starts, 2.5 ns each (first
+  0.5 ns skipped): **1.19822 ± 0.00036 g/cm³**, against SC-1's 1 fs Nosé–Hoover mean 1.19429 ± 0.00034 (+0.330 ± 0.042 %,
+  predicted +0.31 %), its 0.5 fs mean 1.19699 ± 0.00031, and the Δt → 0 extrapolation 1.19789 ± 0.00043
+  (**+0.027 ± 0.047 %**). BAOAB at 1 fs gives the Δt → 0 density. Its displayed temperature is 287.9–288.0 K, as
+  predicted.
+- **X–H constraints** (arm X, exploratory model change, reported only): T_com − T_on = **1.09 ± 0.34 K** at 1 fs and
+  **5.14 ± 0.57 K** at 2 fs, against (2/3)ΔT_half = 1.31 and 5.41 K (ΔT_half with the approximate constraint force).
+  Constraints cut the 1 fs offset to a third. At 2 fs with an on-step thermostat it is +5 K, worse than flexible bonds
+  at 1 fs, because the angles and the C=O stretch remain. The pressure difference of these arms (+1.1 kbar) is an
+  artefact: the approximate constraint force lacks the centripetal term, which dominates the constraint virial.
 - **Shifted target** (C5, pass): `nhc-shift` (NHC τ 0.1 ps, target 289.554 K) puts the molecule centres at
   **293.65 ± 0.49 K** against 293.15 K (displayed 289.50 K).
 - **BAOAB** (C3, both pass): γ 1 ps⁻¹ T_com − T₀ = **+0.22 ± 0.32 K**, T_on − (T₀ − ΔT_half) = +0.08 ± 0.10 K (displayed
   288.05 K); γ 0.1 ps⁻¹ −0.51 ± 0.40 and +0.26 ± 0.30 K.
-- **Post hoc (not a criterion):** the six NHC/NVE residuals scatter more than their block errors allow (`result.json`,
-  "post hoc: residual scatter"); with the errors scaled by that factor every residual is within 2 SE, and the mean
-  residual is consistent with zero. The 0.5 fs excess is seen by two other estimators too: SC-1's configurational
+- **Post hoc (not a criterion):** the six NHC/NVE residuals scatter more than their block errors allow: χ² = 21.4 for
+  5 degrees of freedom (`result.json`, "post hoc: residual scatter"). With the errors scaled by that factor (2.07),
+  every residual is within 2 SE, and the mean residual is +0.17 ± 0.27 K, consistent with zero. The 0.5 fs excess is seen by two other estimators too: SC-1's configurational
   temperature (+1.74 ± 0.88 K) and tconf.py on this arm (+2.04 ± 0.86 K). Not resolved; the decisions do not rest on it.
+- **Pressure, all arms:** pooled over the seven unconstrained 1 fs arms, atomic − molecular − predicted =
+  −5.6 ± 6.2 bar. The 0.5 fs NHC arm reads −53 ± 15 against −16 bar predicted, the only per-arm failure.
+- **Neglected in the prediction:** the molecule centres' own on-step bias, (2/3)·ΔT_half of the centre forces: 0.03 K
+  over all centres (Li⁺ alone 0.27 K), from `nhc-tau0p1`.
 - **Configurational cross-check** (tconf.py, 200 frames, `result/tconf/`): `nhc-tau0p1` +3.57 ± 1.45 K, `nve-1fs` +3.57 ±
   1.95 K, `nhc-tau0p1-0p5fs` +2.04 ± 0.86 K above the displayed T; consistent with T_com in each arm.
-- **Pressure** (P): atomic − molecular, pooled over the unconstrained 1 fs arms, equals its prediction within 2 SE
-  (`result.json`); per arm the noise is 10–30 bar against the predicted −65 to −67 bar.
 - **D** (reported, not judged; 1 ns per arm, 10⁻¹¹ m²/s, EMC): NHC τ 0.025 / 0.1 / 1 ps 10.5 / 9.7 / 11.2, NVE 11.3
   (± 0.6–0.8): the same. BAOAB γ 1 / 0.1 ps⁻¹: 8.6 / 9.0 ± 0.4, lower in every species by 15–25 % than the shifted NHC
   arm (11.1 ± 0.6), whose slow modes are at the same temperature. At γ 0.1 ps⁻¹ that is more than friction should give, so
@@ -162,3 +174,23 @@ strength plays no part.** One bias row (ADR 0020).
 - **SC-3's water arms** against the prediction above: CPU atomic − molecular +0.0052 g/cm³ (predicted +0.0057, −0.9 SE);
   GPU − CPU molecular +0.0017 (predicted +0.0013, +0.7 SE); GPU molecular pressure 36 ± 12 bar (predicted 29). SC-3's
   "DIFFERENT" for CPU against GPU is the MonteCarloBarostat accepting with T₀ while the slow modes are at T₀ + 6 K.
+
+### What it decides (ADR 0020, `docs/decisions/0020-thermostat-kinetic-energy.md`)
+
+- **Integrator or coupling?** The integrator. At 1 fs the offset is **+3.4 ± 0.2 K** (production NHC; +3.6 K from
+  the shadow Hamiltonian). The coupling-strength part is **−0.23 ± 0.16 K**, i.e. none. NVE has the offset without any
+  thermostat.
+- **Does the thermostat interfere?** Through its *definition* of temperature, not its strength:
+  - a thermostat on the on-step kinetic energy turns the integrator's bias into a real 3.4 K heating of the slow modes;
+  - BAOAB does not.
+- **Does the barostat interfere?** The MonteCarloBarostat accepts with T₀. Under on-step Nosé–Hoover it therefore holds
+  the true pressure ρ_mol k ΔT* above P₀: +3.8 bar in the 1 M box (+0.02 % in density), +28 bar in water, as SC-3's
+  water arms show.
+- **One bias row:** "1 fs, flexible X–H, on-step thermostat: slow modes +3.4 ± 0.2 K → density −0.33 %, D +6 to +9 %
+  (Ea 16–25 kJ/mol); at 0.5 fs +1.7 ± 0.3 K (theory +0.9 K, open)". Rows 1 and 2 of the 26 November table are this one
+  effect (Jo, section 2).
+- **Protocols:**
+  - statics: BAOAB γ 1 ps⁻¹ + MC barostat at 1 fs (C3, C6);
+  - transport: Nosé–Hoover with the target lowered by (2/3)·ΔT_half, NVT at the statics volume (C5).
+  - Langevin is not used for transport.
+

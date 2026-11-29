@@ -1,7 +1,9 @@
 # 0017 — 1 fs time step for the flexible OPLS-AA electrolyte, with a measured band
 
 - **Status:** accepted by the author on 2026-11-27 ("1 fs might be okay but only takes half the
-  steps"), after SC-1.
+  steps"), after SC-1. Items 2–3 amended by [ADR 0020](0020-thermostat-kinetic-energy.md) (2026-11-28,
+  agent under the author's delegation, for review): BAOAB for statics and a shifted Nosé–Hoover target for
+  transport remove the temperature part of the band.
 - **Context:** all bonds are flexible (the GPU backend has no constraints). SC-1
   (`studies/2026-11-25_timestep-1M-0p5fs`, `docs/research/timestep/sc1.json`) measured 0.5 fs
   against 1 fs with three seeds each:

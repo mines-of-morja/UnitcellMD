@@ -161,7 +161,7 @@ waits_for = "queue: NPT 2x/8x (91ae, 1dc4, 4897, 2072), NVT 1x (8537, 1f33, f43b
 [[task]]
 id = "V-3"
 title = "Thermodynamic consistency: integrator or thermostat/barostat coupling?"
-state = "claimed"
+state = "done"
 claimed_by = "agent-consistency"
 priority = 2
 needs = "gpu"
@@ -170,6 +170,8 @@ after = ["SC-1"]
 goal = "Configurational minus kinetic T is +3.7 K at 1 fs and +1.7 K at 0.5 fs (1 M box); pure dt^2 scaling predicts about +0.9 K at 0.5 fs. Jo (section 2): the time-step bias and the warm liquid are one effect. The author asks whether thermostat and barostat interfere."
 deliverable = "Short runs of the 1 M M1 box: (a) NVE from an equilibrated NPT state at 0.5 and 1 fs (no thermostat, no barostat), kinetic and configurational T and energy drift; (b) the same NVT with a weaker and a stronger thermostat coupling; (c) one exploratory run with X-H constraints (model change: label it, the author decides any use). Include SC-3's atomic-minus-molecular pressure."
 acceptance = "Says which part of the T offset is the integrator and which, if any, the coupling, with errors. Ends with one bias row for the summary instead of two. No tolerance loosened; no model change adopted without the author."
+
+result = "studies/2026-11-28_v3-thermo-consistency (README, Result); ADR 0020. Integrator: slow modes +3.4 +- 0.2 K at 1 fs with the on-step Nose-Hoover (theory +3.6), coupling part -0.23 +- 0.16 K over tau 0.025-1 ps, NVE +4.6 +- 0.3 K without any thermostat. BAOAB puts the slow modes at T0 (+0.2 +- 0.3 K) and gives the dt->0 density at 1 fs (1.19822 +- 0.00036, +0.33 % over 1 fs NHC); a Nose-Hoover target lowered by (2/3) dT_half does it for transport (293.65 +- 0.49 K). The MC barostat accepts with T0: +28 bar in water, explains SC-3 CPU vs GPU. One bias row: 1 fs on-step thermostat, slow modes +3.4 K, density -0.33 %, D +6-9 %. Open: 0.5 fs NHC +1.7 +- 0.3 K against 0.9 predicted."
 
 [[task]]
 id = "V-4"

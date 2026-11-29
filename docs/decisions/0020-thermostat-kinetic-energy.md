@@ -22,6 +22,8 @@
   | NVE, 1 fs (no thermostat, no barostat) | 4.56 ± 0.32 | 3.57 |
   | NHC τ 0.1 ps, 0.5 fs | 1.72 ± 0.29 | 0.88 |
   | Langevin BAOAB γ 1 ps⁻¹, 1 fs | T_com − T₀ = +0.22 ± 0.32; T_on − (T₀ − ΔT_half) = +0.08 ± 0.10 | 0; 0 |
+  | Langevin BAOAB γ 0.1 ps⁻¹, 1 fs | T_com − T₀ = −0.51 ± 0.40; T_on − (T₀ − ΔT_half) = +0.26 ± 0.30 | 0; 0 |
+  | NHC τ 0.1 ps, target T₀ − (2/3)ΔT_half, 1 fs | T_com − T₀ = +0.50 ± 0.49 | 0 |
 
   - **The coupling strength plays no part:** −0.23 ± 0.16 K over τ = 0.025–1 ps, the inverse-variance mean of the
     residual against the prediction.
@@ -42,9 +44,10 @@
     +0.0017 ± 0.0006 g/cm³ measured. CPU atomic − CPU molecular: +0.0057 predicted, +0.0052 measured.
   - The CPU's molecular C-rescale uses the centre-of-mass kinetic energy, which is at T*, so it has no such term.
 - **Open, not resolved:** NVE at 1 fs and NHC at 0.5 fs exceed the prediction by about +1 K each (3σ by their block
-  errors). The six arms scatter 2.1× more than those errors allow (χ² 23 for 5 degrees of freedom). SC-1's density
-  shift fits the prediction (0.233 against 0.227 ± 0.039 %) better than it fits the measured 0.5 fs temperature
-  (0.15 %). The decisions below do not rest on the 0.5 fs value.
+  errors). The six NHC and NVE arms scatter 2.07× more than those errors allow (χ² 21.4 for 5 degrees of freedom).
+  With the errors scaled, all six agree, and the mean residual is +0.17 ± 0.27 K. SC-1's density shift fits the
+  prediction (0.233 against 0.227 ± 0.039 %) better than it fits the measured 0.5 fs temperature (0.15 %). The
+  decisions below do not rest on the 0.5 fs value.
 
 ## Decision
 
@@ -53,9 +56,11 @@
    - The displayed (on-step) temperature reads T₀ − ΔT_half, about 287.8 K for 293.15 K. That is expected, not an
      error; studies say so and check T_com where it matters.
    - The liquid and the gas phase of ΔH_vap use the same scheme. SC-7's gas phase is BAOAB already; its liquid was
-     1 fs Nosé–Hoover, so its 53.17 kJ/mol is about 1.4 kJ/mol low. Δt² from its own 0.5 fs value (54.21) gives
-     about 54.6.
-   - Density test (criterion C6): [pending job D].
+     1 fs Nosé–Hoover. So its 53.17 kJ/mol is 1.39 kJ/mol low: Δt² from its own 0.5 fs value (54.21) gives
+     54.56 ± 0.05 kJ/mol (`dhvap_dt0.py`).
+   - Density test (criterion C6, three starts, 2.5 ns each): **1.19822 ± 0.00036 g/cm³**. That is +0.330 ± 0.042 %
+     above 1 fs Nosé–Hoover (predicted +0.31 %) and +0.027 ± 0.047 % from the Δt → 0 extrapolation of SC-1. Both
+     parts pass: BAOAB at 1 fs gives the Δt → 0 density at the cost of 1 fs.
 2. **Transport** (D, η, κ, t₊): NVT at the mean volume of a statics NPT run, **velocity Verlet with the global
    Nosé–Hoover chain, τ = 0.1 ps as Lehnert, target T_set = T₀ − (2/3)·ΔT_half**.
    - ΔT_half is measured on ≥ 20 frames with forces of the same system at the same step (1 M M1 box at 1 fs:
@@ -74,19 +79,34 @@
 5. **One bias row** for the summary (Jo, section 2) instead of two:
    - "time step 1 fs with flexible X–H bonds and an on-step thermostat: slow modes +3.4 ± 0.2 K (1 M box; theory
      +3.6 K; coupling part −0.2 ± 0.2 K)";
-   - that is density −0.31 %, D +6 to +9 % at Ea 16–25 kJ/mol, and η low accordingly;
+   - that is density −0.33 ± 0.04 % (measured against BAOAB), D +6 to +9 % at Ea 16–25 kJ/mol, and η low
+     accordingly;
    - at 0.5 fs it is +1.7 ± 0.3 K (theory +0.9 K, open);
    - it is removed by the protocols above.
 
 ## Not decided here (author)
 
-- X–H constraints as a model variant (V-3 arm X, exploratory; E2.5 §6 Q2 keeps production flexible).
+- X–H constraints as a model variant (E2.5 §6 Q2 keeps production flexible). V-3's exploratory arm X, Nosé–Hoover:
+  T_com − T_on = 1.09 ± 0.34 K at 1 fs and 5.14 ± 0.57 K at 2 fs (formula 1.31 and 5.41 K). At 2 fs constraints would
+  need BAOAB or a shift as well.
 - A thermostat that holds (2/3)·K_half + (1/3)·K_on, unbiased at O(Δt²), as an engine and bridge option. It is an
   operator change (invariant 10 holds); it would replace the target shift.
 
+## Consequences
+
+- **Cost:** none for statics. At the same step and the same output, BAOAB ran at 120–135 ns/day against 108–110 for
+  Nosé–Hoover on the GPU. Transport runs store velocities, about 85 MB per ns for the 1 M box.
+- **Numbers move:**
+  - The 1 M M1 density at 1 fs is 1.1982 g/cm³, not 1.1943 (+0.33 %).
+  - Earlier 1 fs Nosé–Hoover results (T2, the scan, the pilot) keep their labels and carry the +3.4 K band, as ADR
+    0017 says. SC-4's 0.5 fs points sit about +0.08 % below Δt → 0.
+  - The summary's successor (V-6) restates them against experiment.
+- **The SC-3 water "DIFFERENT"** (CPU against GPU) is this thermostat–barostat term, not a code difference.
+
 ## What would change it
 
-- C6 fails (the BAOAB density is not the Δt → 0 density): statics at 0.5 fs with Nosé–Hoover, carrying its +0.9 to
-  +1.7 K.
-- C5 fails: transport at 0.5 fs with the stated band.
-- The 0.5 fs excess proves real: the shift is then calibrated on the measured T_com rather than on the formula.
+- A later check finds BAOAB's density off the Δt → 0 value for another system (ADR 0017 item 4, the final model).
+  Then statics go to 0.5 fs with that system's band.
+- A production run fails the T_com check. Then the shift is calibrated on the measured T_com instead of the formula,
+  and so it is if the 0.5 fs excess (+0.8 ± 0.3 K over the formula) proves real.
+- The engine gains the (2/3)·K_half + (1/3)·K_on thermostat. It replaces the target shift.

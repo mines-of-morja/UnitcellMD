@@ -1,0 +1,948 @@
+{
+ "arms": {
+  "nhc-tau0p1": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "nose-hoover-chain",
+    "tau_ps": 0.1,
+    "chain_length": 3,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    293.1686616487351,
+    0.0305615967121226
+   ],
+   "frames": 1001,
+   "T_on": [
+    293.1001459656923,
+    0.05988952536367273
+   ],
+   "T_com": [
+    296.4994728112953,
+    0.260543199975886
+   ],
+   "dT_half": [
+    5.403507878511874,
+    0.005149010075319184
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -70.34171231371829,
+    28.650161638991086
+   ],
+   "dP_predicted_bar": [
+    -66.78128637918913,
+    0.0636575969373681
+   ],
+   "T_com_minus_T_on": [
+    3.399326845602961,
+    0.23996376271192382
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    -0.2030117400716211,
+    0.24152189688380066
+   ],
+   "T_com_minus_target": [
+    3.349472811295291,
+    0.2605431999758819
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    5.353653844204204,
+    0.058227680037449145
+   ],
+   "dP_minus_predicted_bar": [
+    -3.560425934529172,
+    28.642781046559076
+   ],
+   "T_com_halves": [
+    296.300420727236,
+    296.69812758580554
+   ]
+  },
+  "nhc-tau1": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "nose-hoover-chain",
+    "tau_ps": 1.0,
+    "chain_length": 3,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    293.1417558324167,
+    0.13251211829813372
+   ],
+   "frames": 1001,
+   "T_on": [
+    293.16655566585564,
+    0.18589951180065376
+   ],
+   "T_com": [
+    296.91651974636,
+    0.20588530528252982
+   ],
+   "dT_half": [
+    5.397624370603771,
+    0.004661473852820201
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -77.11510730659428,
+    12.123898779770837
+   ],
+   "dP_predicted_bar": [
+    -66.70817616308433,
+    0.05766436554953546
+   ],
+   "T_com_minus_T_on": [
+    3.7499640805043497,
+    0.32638060859302964
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    0.15154783343516912,
+    0.326972851484036
+   ],
+   "T_com_minus_target": [
+    3.766519746360022,
+    0.20588530528252705
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    5.4141800364594435,
+    0.18779417849564284
+   ],
+   "dP_minus_predicted_bar": [
+    -10.406931143509935,
+    12.098453833552455
+   ],
+   "T_com_halves": [
+    296.6592624276857,
+    297.17326357737227
+   ]
+  },
+  "nhc-tau0p025": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "nose-hoover-chain",
+    "tau_ps": 0.025,
+    "chain_length": 3,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    293.12831847335264,
+    0.020002976297649057
+   ],
+   "frames": 1001,
+   "T_on": [
+    293.10306408639167,
+    0.07257676010706073
+   ],
+   "T_com": [
+    296.1027702544212,
+    0.30710558423287454
+   ],
+   "dT_half": [
+    5.404565020286025,
+    0.00549867906023887
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -78.30548557230095,
+    10.462188258976704
+   ],
+   "dP_predicted_bar": [
+    -66.79388312153263,
+    0.06806336796146573
+   ],
+   "T_com_minus_T_on": [
+    2.9997061680295674,
+    0.30633552475275616
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    -0.6033371788277828,
+    0.305248621563977
+   ],
+   "T_com_minus_target": [
+    2.952770254421229,
+    0.3071055842328797
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    5.357629106677687,
+    0.07078777926496262
+   ],
+   "dP_minus_predicted_bar": [
+    -11.511602450768338,
+    10.460775203920333
+   ],
+   "T_com_halves": [
+    295.8985733073882,
+    296.3065596227176
+   ]
+  },
+  "nhc-tau0p1-0p5fs": {
+   "dt_fs": 0.5,
+   "thermostat": {
+    "kind": "nose-hoover-chain",
+    "tau_ps": 0.1,
+    "chain_length": 3,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    293.11076189681035,
+    0.04604018709354884
+   ],
+   "frames": 1001,
+   "T_on": [
+    293.20173977672835,
+    0.08886763230695562
+   ],
+   "T_com": [
+    294.91928629259905,
+    0.301860108642054
+   ],
+   "dT_half": [
+    1.3173062807298919,
+    0.0015714614098522462
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -53.204867626269,
+    15.054980097646094
+   ],
+   "dP_predicted_bar": [
+    -16.280161948912525,
+    0.019454497080180513
+   ],
+   "T_com_minus_T_on": [
+    1.7175465158707,
+    0.28726968804783654
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    0.8393423287174387,
+    0.2871789659893944
+   ],
+   "T_com_minus_target": [
+    1.7692862925991124,
+    0.30186010864204815
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    1.369046057458304,
+    0.08806015243241003
+   ],
+   "dP_minus_predicted_bar": [
+    -36.92470567735646,
+    15.051580375300125
+   ],
+   "T_com_halves": [
+    294.82237939150895,
+    295.015999766741
+   ]
+  },
+  "baoab-g1": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "langevin",
+    "friction_per_ps": 1.0,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    288.052589330067,
+    0.08229398301386717
+   ],
+   "frames": 1001,
+   "T_on": [
+    287.98164939787205,
+    0.1031320644680887
+   ],
+   "T_com": [
+    293.3745848627581,
+    0.3207665559829317
+   ],
+   "dT_half": [
+    5.251785591172754,
+    0.0027380809161827945
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -36.17311303518858,
+    28.096063372941092
+   ],
+   "dP_predicted_bar": [
+    -64.90492872139019,
+    0.03389608089214431
+   ],
+   "T_com_minus_T_on": [
+    5.392935464886096,
+    0.32226259450270556
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    1.8917450707709271,
+    0.3223310089461244
+   ],
+   "T_com_minus_target": [
+    0.22458486275816425,
+    0.3207665559829317
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    0.08343498904482201,
+    0.10318982711659559
+   ],
+   "dP_minus_predicted_bar": [
+    28.731815686201617,
+    28.100034842470613
+   ],
+   "T_com_halves": [
+    293.02567081026854,
+    293.7228024800132
+   ]
+  },
+  "baoab-g0p1": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "langevin",
+    "friction_per_ps": 0.1,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    288.1248270146985,
+    0.2670663331482385
+   ],
+   "frames": 1001,
+   "T_on": [
+    288.13347444728697,
+    0.30082171528057045
+   ],
+   "T_com": [
+    292.641906881412,
+    0.39889650189455744
+   ],
+   "dT_half": [
+    5.275245759537202,
+    0.005394635288235457
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -62.10505244868676,
+    21.26641803536598
+   ],
+   "dP_predicted_bar": [
+    -65.19540863276424,
+    0.06672167529596247
+   ],
+   "T_com_minus_T_on": [
+    4.508432434125061,
+    0.3901343066685134
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    0.9916019277669265,
+    0.389817777917648
+   ],
+   "T_com_minus_target": [
+    -0.5080931185879358,
+    0.3988965018945618
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    0.25872020682420555,
+    0.3036801812371718
+   ],
+   "dP_minus_predicted_bar": [
+    3.0903561840774705,
+    21.277595414777846
+   ],
+   "T_com_halves": [
+    292.4022830654617,
+    292.88105240631256
+   ]
+  },
+  "nhc-shift": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "nose-hoover-chain",
+    "tau_ps": 0.1,
+    "chain_length": 3,
+    "temperature_K": 289.554
+   },
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    289.50137194650534,
+    0.015122596051121569
+   ],
+   "frames": 1001,
+   "T_on": [
+    289.417554242076,
+    0.06563949324805826
+   ],
+   "T_com": [
+    293.64583568933426,
+    0.4856555180583426
+   ],
+   "dT_half": [
+    5.327073731665925,
+    0.006289443370451442
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -56.70799906431173,
+    20.225251436844594
+   ],
+   "dP_predicted_bar": [
+    -65.83638038554213,
+    0.07775053166285203
+   ],
+   "T_com_minus_T_on": [
+    4.228281447258319,
+    0.47248595078501476
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    0.6768989594810367,
+    0.47519918796740546
+   ],
+   "T_com_minus_target": [
+    4.091835689334306,
+    0.48565551805833673
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    5.190627973741911,
+    0.06832312183469537
+   ],
+   "dP_minus_predicted_bar": [
+    9.12838132123041,
+    20.22940068983283
+   ],
+   "T_com_halves": [
+    293.8407665776326,
+    293.4512938846453
+   ]
+  },
+  "nve-1fs": {
+   "dt_fs": 1.0,
+   "thermostat": null,
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    291.491369490151,
+    0.10689832931555426
+   ],
+   "frames": 1001,
+   "T_on": [
+    291.4625822213918,
+    0.10279059937074676
+   ],
+   "T_com": [
+    296.02066265956984,
+    0.300008559507584
+   ],
+   "dT_half": [
+    5.361775408170225,
+    0.004992643663751114
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -76.33955279553253,
+    17.588648282194434
+   ],
+   "dP_predicted_bar": [
+    -66.2650001992598,
+    0.061598840922749254
+   ],
+   "T_com_minus_T_on": [
+    4.55808043817815,
+    0.3214249076911321
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    0.9835634993980003,
+    0.3220101479360762
+   ],
+   "dP_minus_predicted_bar": [
+    -10.074552596272742,
+    17.570917694931495
+   ],
+   "T_com_halves": [
+    296.2941104149467,
+    295.74776070809605
+   ],
+   "drift_K_per_ns": 0.0006048452651881927
+  },
+  "nve-0p5fs": {
+   "dt_fs": 0.5,
+   "thermostat": null,
+   "barostat": false,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    295.75291275204955,
+    0.07079928001059037
+   ],
+   "frames": 501,
+   "T_on": [
+    295.81386678438145,
+    0.07754444297511699
+   ],
+   "T_com": [
+    296.2125205371308,
+    0.774100547713459
+   ],
+   "dT_half": [
+    1.333417769152368,
+    0.002614690961143913
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    -13.375856715661147,
+    22.86993760246728
+   ],
+   "dP_predicted_bar": [
+    -16.47922680107033,
+    0.03238444157743438
+   ],
+   "T_com_minus_T_on": [
+    0.3986537527492575,
+    0.7687929790641772
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    -0.49029142668565434,
+    0.7702042819921404
+   ],
+   "dP_minus_predicted_bar": [
+    3.1033700854091775,
+    22.87205828804581
+   ],
+   "T_com_halves": [
+    296.06074543311576,
+    296.3636909594564
+   ],
+   "drift_K_per_ns": 0.006032437072880498
+  },
+  "baoab-g1-npt-s1": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "langevin",
+    "friction_per_ps": 1.0,
+    "temperature_K": 293.15
+   },
+   "barostat": true,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    287.9517297012649,
+    0.06153198034686837
+   ],
+   "frames": 0,
+   "density_g_cm3": [
+    1.1981263918874767,
+    0.0006876752984873046
+   ],
+   "density_halves": [
+    1.1976915689591907,
+    1.1985611713378177
+   ]
+  },
+  "baoab-g1-npt-s2": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "langevin",
+    "friction_per_ps": 1.0,
+    "temperature_K": 293.15
+   },
+   "barostat": true,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    287.99132350317484,
+    0.08537732107116996
+   ],
+   "frames": 0,
+   "density_g_cm3": [
+    1.1976531343690342,
+    0.00043216177661057346
+   ],
+   "density_halves": [
+    1.1971729833543279,
+    1.1981332373734397
+   ]
+  },
+  "baoab-g1-npt-s3": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "langevin",
+    "friction_per_ps": 1.0,
+    "temperature_K": 293.15
+   },
+   "barostat": true,
+   "n_dof": 21105,
+   "constraints": 0,
+   "T_displayed_K": [
+    287.86222854492274,
+    0.10548249291591083
+   ],
+   "frames": 0,
+   "density_g_cm3": [
+    1.1988891823829098,
+    0.0006326471200644479
+   ],
+   "density_halves": [
+    1.1999394083034371,
+    1.1978390614744732
+   ]
+  },
+  "xh-nhc-1fs": {
+   "dt_fs": 1.0,
+   "thermostat": {
+    "kind": "nose-hoover-chain",
+    "tau_ps": 0.1,
+    "chain_length": 3,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 17777,
+   "constraints": 3328,
+   "T_displayed_K": [
+    293.1057697677232,
+    0.03672738632231758
+   ],
+   "frames": 1001,
+   "T_on": [
+    293.1054766698659,
+    0.08497865503814678
+   ],
+   "T_com": [
+    294.1971170163936,
+    0.3627972202849006
+   ],
+   "dT_half": [
+    1.9705097521345536,
+    0.0017313905250941235
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    1158.3858189399518,
+    15.216856522733805
+   ],
+   "dP_predicted_bar": [
+    -20.47845381053331,
+    0.01813837233034228
+   ],
+   "T_com_minus_T_on": [
+    1.0916403465277142,
+    0.33617011728990137
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    -0.2220328215619881,
+    0.33667734717931974
+   ],
+   "T_com_minus_target": [
+    1.0471170163936019,
+    0.3627972202849028
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    1.9259864220004412,
+    0.0846627849675223
+   ],
+   "dP_minus_predicted_bar": [
+    1178.8642727504853,
+    15.223272408288118
+   ],
+   "T_com_halves": [
+    293.92067644838465,
+    294.4730058068217
+   ]
+  },
+  "xh-nhc-2fs": {
+   "dt_fs": 2.0,
+   "thermostat": {
+    "kind": "nose-hoover-chain",
+    "tau_ps": 0.1,
+    "chain_length": 3,
+    "temperature_K": 293.15
+   },
+   "barostat": false,
+   "n_dof": 17777,
+   "constraints": 3328,
+   "T_displayed_K": [
+    293.06333941275875,
+    0.04165553729307789
+   ],
+   "frames": 1000,
+   "T_on": [
+    293.05629520602247,
+    0.10993366930020822
+   ],
+   "T_com": [
+    298.1944932778289,
+    0.5949680961091685
+   ],
+   "dT_half": [
+    8.11694224672957,
+    0.007336987765228591
+   ],
+   "dP_atomic_minus_molecular_bar": [
+    1132.3096630943628,
+    21.483085734607414
+   ],
+   "dP_predicted_bar": [
+    -84.35679560981865,
+    0.07712951381021263
+   ],
+   "T_com_minus_T_on": [
+    5.138198071806479,
+    0.5746046665549778
+   ],
+   "T_com_minus_T_on_minus_two_thirds_dT_half": [
+    -0.2730967593465675,
+    0.5777497300262687
+   ],
+   "T_com_minus_target": [
+    5.044493277828944,
+    0.5949680961091648
+   ],
+   "T_on_minus_target_plus_dT_half": [
+    8.023237452752035,
+    0.10901000521139241
+   ],
+   "dP_minus_predicted_bar": [
+    1216.6664587041812,
+    21.517146830224444
+   ],
+   "T_com_halves": [
+    298.58657876788425,
+    297.8024077877736
+   ]
+  }
+ },
+ "criteria": {
+  "C1 nve-1fs: T_com - T_on = (2/3) dT_half": {
+   "measured": [
+    4.55808043817815,
+    0.3214249076911321
+   ],
+   "predicted": 3.57451693878015,
+   "pass": false,
+   "offset_resolved": true
+  },
+  "C1 nve-0p5fs: T_com - T_on = (2/3) dT_half": {
+   "measured": [
+    0.3986537527492575,
+    0.7687929790641772
+   ],
+   "predicted": 0.888945179434912,
+   "pass": true,
+   "offset_resolved": false
+  },
+  "C2 nhc-tau0p025: T_com - T_on - (2/3) dT_half = 0": {
+   "measured": [
+    -0.6033371788277828,
+    0.305248621563977
+   ],
+   "pass": true
+  },
+  "C2 nhc-tau0p1: T_com - T_on - (2/3) dT_half = 0": {
+   "measured": [
+    -0.2030117400716211,
+    0.24152189688380066
+   ],
+   "pass": true
+  },
+  "C2 nhc-tau1: T_com - T_on - (2/3) dT_half = 0": {
+   "measured": [
+    0.15154783343516912,
+    0.326972851484036
+   ],
+   "pass": true
+  },
+  "C2 nhc-shift: T_com - T_on - (2/3) dT_half = 0": {
+   "measured": [
+    0.6768989594810367,
+    0.47519918796740546
+   ],
+   "pass": true
+  },
+  "C2 nhc-tau0p025 minus nhc-tau0p1 (T_com - T_on)": {
+   "measured": [
+    -0.3996206775733935,
+    0.38913244678439624
+   ],
+   "pass": true
+  },
+  "C2 nhc-tau1 minus nhc-tau0p1 (T_com - T_on)": {
+   "measured": [
+    0.3506372349013889,
+    0.4051011097003079
+   ],
+   "pass": true
+  },
+  "coupling part (Nose-Hoover arms, 1 fs), K": {
+   "measured": [
+    -0.22933591114850632,
+    0.16389291118629942
+   ]
+  },
+  "C3 baoab-g1: T_com = T0": {
+   "measured": [
+    0.22458486275816425,
+    0.3207665559829317
+   ],
+   "pass": true
+  },
+  "C3 baoab-g1: T_on = T0 - dT_half": {
+   "measured": [
+    0.08343498904482201,
+    0.10318982711659559
+   ],
+   "pass": true
+  },
+  "C3 baoab-g0p1: T_com = T0": {
+   "measured": [
+    -0.5080931185879358,
+    0.3988965018945618
+   ],
+   "pass": true
+  },
+  "C3 baoab-g0p1: T_on = T0 - dT_half": {
+   "measured": [
+    0.25872020682420555,
+    0.3036801812371718
+   ],
+   "pass": true
+  },
+  "C4 nhc 0.5 fs: T_com - T_on = (2/3) dT_half": {
+   "measured": [
+    1.7175465158707,
+    0.28726968804783654
+   ],
+   "predicted": 0.8782041871532612,
+   "pass": false
+  },
+  "C5 nhc-shift: T_com = 293.15 K": {
+   "measured": [
+    0.49583568933428523,
+    0.4856555180583426
+   ],
+   "pass": true
+  },
+  "C6 BAOAB NPT density": {
+   "baoab": [
+    1.1982229028798068,
+    0.0003600645552683776
+   ],
+   "nhc_1fs": [
+    1.1942860326725497,
+    0.0003435410133813052
+   ],
+   "nhc_0p5fs": [
+    1.1969918376200974,
+    0.00030897041666432386
+   ],
+   "extrapolated_dt0": [
+    1.1978937726026133,
+    0.0004275802617124348
+   ],
+   "baoab_minus_nhc_1fs_pct": [
+    0.3296421543545336,
+    0.04167020540909346
+   ],
+   "baoab_minus_dt0_pct": [
+    0.0274757482442215,
+    0.046664520169073166
+   ],
+   "changes_density": true,
+   "equals_dt0": true
+  },
+  "P nhc-tau0p1: atomic - molecular = predicted": {
+   "measured": [
+    -70.34171231371829,
+    28.650161638991086
+   ],
+   "predicted": -66.78128637918913,
+   "pass": true
+  },
+  "P nhc-tau1: atomic - molecular = predicted": {
+   "measured": [
+    -77.11510730659428,
+    12.123898779770837
+   ],
+   "predicted": -66.70817616308433,
+   "pass": true
+  },
+  "P nhc-tau0p025: atomic - molecular = predicted": {
+   "measured": [
+    -78.30548557230095,
+    10.462188258976704
+   ],
+   "predicted": -66.79388312153263,
+   "pass": true
+  },
+  "P nhc-tau0p1-0p5fs: atomic - molecular = predicted": {
+   "measured": [
+    -53.204867626269,
+    15.054980097646094
+   ],
+   "predicted": -16.280161948912525,
+   "pass": false
+  },
+  "P baoab-g1: atomic - molecular = predicted": {
+   "measured": [
+    -36.17311303518858,
+    28.096063372941092
+   ],
+   "predicted": -64.90492872139019,
+   "pass": true
+  },
+  "P baoab-g0p1: atomic - molecular = predicted": {
+   "measured": [
+    -62.10505244868676,
+    21.26641803536598
+   ],
+   "predicted": -65.19540863276424,
+   "pass": true
+  },
+  "P nhc-shift: atomic - molecular = predicted": {
+   "measured": [
+    -56.70799906431173,
+    20.225251436844594
+   ],
+   "predicted": -65.83638038554213,
+   "pass": true
+  },
+  "P nve-1fs: atomic - molecular = predicted": {
+   "measured": [
+    -76.33955279553253,
+    17.588648282194434
+   ],
+   "predicted": -66.2650001992598,
+   "pass": true
+  },
+  "P nve-0p5fs: atomic - molecular = predicted": {
+   "measured": [
+    -13.375856715661147,
+    22.86993760246728
+   ],
+   "predicted": -16.47922680107033,
+   "pass": true
+  },
+  "post hoc: residual scatter (NHC and NVE arms)": {
+   "weighted_mean_K": 0.1697066780227951,
+   "se_K": 0.12836978032607754,
+   "chi2": 21.357497952553665,
+   "dof": 5,
+   "error_scale": 2.066760651481137,
+   "se_scaled_K": 0.26530961081721444
+  },
+  "P pooled 1 fs arms: atomic - molecular - predicted = 0": {
+   "measured": [
+    -5.607785571795168,
+    6.160751336684361
+   ],
+   "arms": 7,
+   "pass": true
+  }
+ }
+}
