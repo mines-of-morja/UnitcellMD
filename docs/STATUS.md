@@ -230,6 +230,15 @@ Last update: 2026-11-13.
 <!-- Newest first. One entry per task:
 YYYY-MM-DD — <task ID> — <what changed> — evidence: <tests / report> — next: <task ID> -->
 
+2026-11-29 — algebraic description of the engine, three fixes, i-PI repair (author's requests) — ucmd-engine branch
+`theory-and-fixes` (worktree `ucmd-engine-theory`, from `dea7ebd`; **not merged, not pushed**): `docs/theory.md`; constrained
+Langevin no longer books removed noise as heat (`conserved_energy` drifted −N_c kT(1−c²)/2 per step; trajectories unchanged bit
+for bit); constrained and `remove_angular` runs start at the requested T and count N_f right; the i-PI provider, in `main`
+since PR #2 although the 2026-11-21 review had not passed it, now speaks the protocol (E3.1's two criteria met with ASE 3.29;
+E3.2–E3.9 untouched). No study run.toml uses the affected paths on the CPU engine. Choices for review: ADR 0023 — evidence:
+154 tests (2 slow ignored), fmt, clippy, architecture, no-default-features; `validation/theory` and `validation/ipi` on that
+branch; CI not run (not pushed) — next: the author reviews; merge into engine `main`
+
 2026-11-29 — V-1: bridge pressure tensor built; GPU water check and Green–Kubo runs queued (agent viscosity) — OpenMM's
 flexible barostat cannot give shear stress: its off-diagonals are the kinetic part alone, and in 8.5 its diagonal lacks the
 configurational part too (the ded7 bench gap). The bridge now fills spec 0.1.1's tensor itself, from central strain differences
