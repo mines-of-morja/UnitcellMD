@@ -1,0 +1,14 @@
+{
+ "source": "trial T2, model M1, three NPT runs, reported_only (docs/research/trials/T2/t2_result.json)",
+ "D_li_m2_s": 5.430141630431926e-11,
+ "D_pf6_m2_s": 7.642337833437599e-11,
+ "kappa_NE_reported_S_m": 0.49617954549937426,
+ "pairs_per_m3": 5.9851510719747835e+26,
+ "density_g_cm3": 1.194678693239461,
+ "counts": {
+  "Li": 47,
+  "PF6": 47,
+  "EC": 168,
+  "EMC": 332
+ }
+}
