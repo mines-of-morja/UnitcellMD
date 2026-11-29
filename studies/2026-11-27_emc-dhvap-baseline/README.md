@@ -52,3 +52,17 @@ continued from its checkpoint. Output: `docs/research/emc-literature/dhvap_basel
   `docs/design/SC-7-emc-refit.md`); nothing is run before the author decides.
 - Consistent, but not used (trials rule 2): the 1 M scan found D(EMC) and D(Li⁺) very sensitive to EMC's ε (exponent −4), and
   T4 finds the ions too slow. A 30 % over-cohesive solvent is a candidate cause.
+
+## Addendum (2026-11-29): the two phases were at different temperatures
+
+V-3 (`studies/2026-11-28_v3-thermo-consistency`, ADR 0020) found that the two halves of this measurement sample different
+temperatures. The gas phase ran Langevin BAOAB at 1 fs, whose configurations are at T₀ (the 292.4 K above is only the on-step
+display). The liquid ran Nosé–Hoover at 1 fs, whose slow modes sit at about T₀ + 4.0 K in EMC. So ΔH_vap = U_gas − U_liq + RT
+is **biased low**.
+- With the liquid's own 0.5 fs value and the Δt² law, ΔH_vap(Δt → 0) = 54.21 + (54.21 − 53.17)/3 = **54.56 ± 0.05 kJ/mol**,
+  1.39 above the 1 fs value (`studies/2026-11-28_v3-thermo-consistency/dhvap_dt0.py`, output
+  `docs/research/emc-literature/dhvap_dt0.json`).
+- The conclusion holds and gets stronger: the model is **about 14 kJ/mol (34 %) above** the 40.5 working range.
+- The DMC calibration has the same protocol (liquid Nosé–Hoover at 1 fs, gas BAOAB). Its ratio r = 0.97 compares two biases of
+  the same sign and similar size, so "shared by the carbonate types" stands. Its absolute excess (+12.2) is a lower bound.
+- For SC-7's fit, liquid and gas use the same scheme (ADR 0020, decision 1: Langevin BAOAB at 1 fs for statics).
