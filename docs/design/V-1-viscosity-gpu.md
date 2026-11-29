@@ -98,13 +98,22 @@ rigid, 1089 for the scalar molecular pressure). Three effects add up:
 2. **On the CPU and Reference platforms, OpenMM's flexible-barostat diagonal is right** up to the cutoff jumps of its
    truncated energy: within 14 bar of the engine's atomic diagonal on water and 2.2 bar on the 1 M box. Its rigid
    trace/3 is 361 bar on water, against the molecular 368.
-3. **In the benchmark the HIP values look like the kinetic part alone.**
-   - The bench's atomic and rigid traces exceed the scalar molecular pressure by about the kinetic energies of all atoms
-     and of all molecules, as if the configurational part were zero.
-   - That fits the stale-energy behaviour of 8.5 on HIP seen before (pressure.py: a second call without a state read
-     gave +40 000 bar).
-   - Job cbac evaluates OpenMM's estimators and the bridge's on the same HIP state, with a state read before each call.
-     It confirms or refutes this (REPORT §2).
+3. **OpenMM 8.5 gives the kinetic part alone, on every platform** (job `j20261128-195319-5487`, the same states; a
+   state read before each call; the figures are trace/3, bar):
+
+   | | atomic | rigid | kinetic, all atoms | scalar MonteCarloBarostat |
+   |---|---|---|---|---|
+   | water, 8.5 HIP | 4187.5 | 1315.3 | 4040.0 | 346.0 |
+   | water, 8.5 CPU | 4212.6 | 1342.3 | 4040.0 | 346.2 |
+   | water, 8.6.1 Reference | 1427.2 | 362.3 | 4040.0 | 346.0 |
+   | 1 M, 8.5 HIP | 3627.9 | 296.8 | 3594.2 | 123.5 |
+   | 1 M, 8.6.1 Reference | 956.4 | 123.0 | 3594.2 | 123.5 |
+
+   - In 8.5 the flexible barostat's diagonal is the kinetic part, of all atoms or of the molecules, plus a little; the
+     configurational part is missing.
+   - 8.6.1 is right, and the scalar MonteCarloBarostat is right in both versions.
+   - So the benchmark's 3802 (atomic) and 319 bar (rigid) were kinetic energies. Its 1089 bar is the real molecular
+     pressure of a state 2 ps after a minimization.
 
 The bridge's probe reads a fresh energy for every strained state, so it is not exposed to this.
 
