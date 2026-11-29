@@ -230,6 +230,18 @@ Last update: 2026-11-13.
 <!-- Newest first. One entry per task:
 YYYY-MM-DD — <task ID> — <what changed> — evidence: <tests / report> — next: <task ID> -->
 
+2026-11-28/29 — V-3 thermodynamic consistency done (agent-consistency) — the 1 fs offset is the integrator's; what the
+thermostat holds decides where the liquid sits. Molecule centres +3.4 ± 0.2 K with on-step Nosé–Hoover at any τ (0.025–1 ps;
+coupling part −0.23 ± 0.16 K); NVE +4.6 ± 0.3 K. BAOAB +0.2 ± 0.3 K, and its 1 fs NPT density 1.19822 g/cm³ equals the Δt → 0
+limit (+0.33 % over 1 fs NHC); a lowered NHC target (289.554 K for 293.15 K) gives 293.65 ± 0.49 K. OpenMM's MC barostat accepts
+with T₀ (+28 bar in water), which explains SC-3's CPU/GPU "DIFFERENT" (predicted before reading). **ADR 0020** amends 0017: BAOAB
+for statics, lowered NHC target for transport; E2.5 Q1–Q2 (production stays flexible) and E2.7 Q1–Q4 decided under delegation.
+One bias row for V-6: slow modes +3.4 ± 0.2 K at 1 fs, density −0.33 %, D +6 to +9 %. Open: 0.5 fs +1.7 ± 0.3 K against 0.9
+predicted. SC-7 step 0's ΔH_vap at Δt → 0 is 54.56 (addendum, a04f806). V-2's runs (NHC, 293.15 K) keep their 1/L slope; their
+D∞ and η carry the +3.4 K. Branches local, not merged: builder `v3-xh-constraints` (fe691bc), engine `v3-machine-profile`
+(622c645, a missing UCMD_MACHINE_PROFILE now errors instead of falling back to the CPU). — evidence:
+`studies/2026-11-28_v3-thermo-consistency` (README Result, result.json) — next: author reviews ADR 0020 and the two branches.
+
 2026-11-28 — V-4 done, V-2 queued (agent-finite-size) — **V-4:** the salt-free M1 solvent (168 EC + 332 EMC, three packings,
 SC-4's 0.5 fs protocol) is 1.12168 ± 0.00025 g/cm³ at 20 °C, **+2.86 %** against the Landesfeind fit at c = 0 (SC-4's
 extrapolated intercept consistent, −1.9 SE; ideal mixing predicted +2.22 %). With the measured ρ0, V_φ is 56.9 ± 4.9, 68.0, 70.1,
