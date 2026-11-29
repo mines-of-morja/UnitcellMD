@@ -230,6 +230,18 @@ Last update: 2026-11-13.
 <!-- Newest first. One entry per task:
 YYYY-MM-DD — <task ID> — <what changed> — evidence: <tests / report> — next: <task ID> -->
 
+2026-11-29 — V-1: bridge pressure tensor built; GPU water check and Green–Kubo runs queued (agent viscosity) — OpenMM's
+flexible barostat cannot give shear stress: its off-diagonals are the kinetic part alone, and in 8.5 its diagonal lacks the
+configurational part too (the ded7 bench gap). The bridge now fills spec 0.1.1's tensor itself, from central strain differences
+(ε = 10⁻³) of an LJ-shifted energy plus the virial-route tail (ADR 0022). Bridge minus engine 0.33–0.62 bar on HIP double and
+Reference (tolerance 1 bar); mixed precision 1.3–4.9 bar, white noise. Sampling every 2 fs (4 fs missed the pre-fixed 1 % rule,
+1.30/1.39 %). The study follows ADR 0020 (NHC targets 289.554 K for the 1 M box and 294.121 K for EMC, 0.5 fs NPT volumes). The
+water Green–Kubo check was refused by the mixed-precision identity check (1.1e-6 against 1e-6, tolerance kept) and reruns in
+double (jobs 030b, gate 0a22); 15 study jobs queued at p1 after it and after V-2. Branch `v1-bridge-pressure-tensor` (local,
+8278cbe with REPORT). — evidence: `docs/design/V-1-viscosity-gpu.md`, `ucmd-engine-visc/validation/v1-pressure-tensor/REPORT.md`
+— next: the water gate, then η of EMC and 1 M; author: the 2 fs rule (1.7× the cost of 4 fs), ADR 0012's energy tolerance on
+SPC/Fw, merge of the branch.
+
 2026-11-28/29 — V-3 thermodynamic consistency done (agent-consistency) — the 1 fs offset is the integrator's; what the
 thermostat holds decides where the liquid sits. Molecule centres +3.4 ± 0.2 K with on-step Nosé–Hoover at any τ (0.025–1 ps;
 coupling part −0.23 ± 0.16 K); NVE +4.6 ± 0.3 K. BAOAB +0.2 ± 0.3 K, and its 1 fs NPT density 1.19822 g/cm³ equals the Δt → 0
