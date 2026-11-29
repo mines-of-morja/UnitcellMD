@@ -129,3 +129,10 @@ at 300.2 K (expected about 4 bar at 298.16 K if both agreed). That is a differen
 (1.0079) agrees with the GPU's, so the CPU's NVT run in `2026-11-20_water-spcfw-viscosity-cpu` is
 the odd one out; what differs between it and these runs (thermostat, cutoff, PME, tail
 correction, temperature) has not been compared yet. It does not change the verdict above.
+
+**Resolved (2026-11-29, SC-3).** The ~100 bar are two effects of the 1 fs step with flexible O–H bonds, not of the setup:
+(1) the CPU engine logged the atomic on-step pressure, about 127 bar below the molecular one that the GPU reports
+(`docs/tasks/2026-11-24-sanity-check`: −129 ± 9 bar measured); (2) the liquid runs warmer than displayed, which raises the true
+pressure (`docs/research/water-pressure/README.md`). The CPU barostat used the atomic pressure too: with the molecular one
+(engine `main` since SC-3 option B) the CPU NPT density at 1 fs is 0.51 % lower
+(`studies/2026-11-25_water-npt-cpu-molecular/README.md`, Result).

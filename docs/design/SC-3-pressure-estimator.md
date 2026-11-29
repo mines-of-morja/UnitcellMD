@@ -1,6 +1,7 @@
 # SC-3: atomic pressure of flexible molecules at finite timestep (design note, for approval)
 
-- **Status:** **option B approved by the author 2026-11-25.** The barostat half is coded on ucmd-engine
+- **Status:** **closed 2026-11-29 (author).** Test 2 done (below); test 1 is covered by V-3, test 3 belongs to V-1.
+  **Option B approved by the author 2026-11-25.** The barostat half is coded on ucmd-engine
   branch `sc3-molecular-pressure` (not pushed, not merged); question 3 is decided (3a) and built. The session
   looking for the cause of the water pressure writes no engine code. No new runs before the reboot of that day. Evidence: `docs/tasks/2026-11-24-sanity-check/README.md`.
 
