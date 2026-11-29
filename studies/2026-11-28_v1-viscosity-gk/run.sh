@@ -4,7 +4,8 @@
 # Uses the engine and bridge of the worktree ucmd-engine-visc (branch v1-bridge-pressure-tensor; the queue's study
 # driver runs an engine without the bridge tensor) in the image ucmd-openmm:gfx906-hip, HIP mixed precision.
 # Restartable: an unfinished run continues from its checkpoint. Each job stops gracefully after LIMIT_S seconds;
-# then submit the same run again.
+# then submit the same run again. Protocol as amended 2026-11-29 (README §3a): tensor every 2 fs; Nose-Hoover target
+# T0 - (2/3) dT_half from V-3's prediction.json (ADR 0020); packages at the mean volume of SC-1's 0.5 fs NPT runs.
 set -euo pipefail
 RUN=${1:?usage: run.sh RUN}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,13 +13,17 @@ W="$(cd "$HERE/../.." && pwd)"
 ENGINE="$W/ucmd-engine-visc"
 LIMIT_S=${LIMIT_S:-6900}   # 115 min: the queue's 2 h per job
 case "$RUN" in
-  emc_s[123][ab]) temp=298.15; steps=1000000 ;;
-  m1_s[123][ab])  temp=293.15; steps=1500000 ;;
+  emc_s[123]a)   t0=298.15; key=emc; steps=600000 ;;
+  m1_s[123][ab]) t0=293.15; key=1M;  steps=1000000 ;;
   *) echo "unknown run $RUN" >&2; exit 2 ;;
 esac
+# ADR 0020: the thermostat holds the on-step kinetic energy, so the target is T0 minus the slow-mode excess
+# (2/3) dT_half of this system at 1 fs, as V-3 measured it (studies/2026-11-28_v3-thermo-consistency/prediction.json)
+temp=$(python3 -c "import json,sys; p=json.load(open(sys.argv[1])); print(repr($t0 - p[sys.argv[2]]['1fs']['T_slow_minus_T_onstep_K (NHC, NVE)']))" \
+  "$W/studies/2026-11-28_v3-thermo-consistency/prediction.json" "$key")
 SMOKE=${V1_SMOKE:-}                # V1_SMOKE=1: 8 steps on OpenMM's CPU platform in runs/smoke-RUN (plumbing only)
 [ -z "$SMOKE" ] || steps=8
-pkg="${RUN%?}"                     # emc_s1a -> emc_s1
+pkg="${RUN%?}_0p5"                 # emc_s1a -> emc_s1_0p5 (the end of SC-1's 0.5 fs NPT run s1)
 seed=$((20261128 + $(printf '%d' "'${RUN: -1}") * 10 + ${RUN: -2:1}))
 if [ -n "$(git -C "$ENGINE" status --porcelain -- bridge crates)" ]; then
   echo "the engine worktree has uncommitted changes in bridge/ or crates/; refusing to run" >&2
@@ -62,13 +67,14 @@ directory = "out"
 
 [output.thermo]
 file = "thermo.tsv"
-every = 4
+every = 2
 pressure_tensor = true
 
 [output.trajectory]
 file = "trajectory.h5"
-every = 10000
+every = 1000
 precision = "float32"
+velocities = true
 
 [output.checkpoint]
 file = "checkpoint.ucchk"
@@ -88,6 +94,7 @@ if [ -n "$SMOKE" ]; then
     "$ENGINE/bridge/.venv/bin/ucmd-openmm" > "$d/machine.toml"
 fi
 git -C "$ENGINE" rev-parse HEAD >> "$d/engine_commits.txt"
+printf '{"T0_K": %s, "T_set_K": %s}\n' "$t0" "$temp" > "$d/temperatures.json"
 args=()
 if [ -f "$d/out/checkpoint.ucchk" ]; then
   args=(--restart out/checkpoint.ucchk)

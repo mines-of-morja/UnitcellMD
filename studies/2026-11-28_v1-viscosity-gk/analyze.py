@@ -34,13 +34,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "ucmd-analysis" / "src"))
 from ucmd_analysis import constants as c
 
-SYSTEMS = {  # README §3; reference values from docs/research/summary/literature.json (ids in README §5)
-    "emc": {"runs": ["emc_s1a", "emc_s2a", "emc_s3a", "emc_s1b"], "T_K": 298.15, "skip_ps": 50.0,
-            "segment_ps": 250.0, "eta_ref_mPa_s": 0.65, "ref": "logan2018a21_eta_ec_emc_3_7 (pure EMC, 25 C)"},
+SYSTEMS = {  # README §3a (amended 2026-11-29); references from docs/research/summary/literature.json (README §5)
+    "emc": {"runs": ["emc_s1a", "emc_s2a", "emc_s3a"], "T_K": 298.15, "skip_ps": 50.0,
+            "segment_ps": 125.0, "eta_ref_mPa_s": 0.65, "ref": "logan2018a21_eta_ec_emc_3_7 (pure EMC, 25 C)"},
     "m1": {"runs": ["m1_s1a", "m1_s2a", "m1_s3a", "m1_s1b", "m1_s2b", "m1_s3b"], "T_K": 293.15,
-           "skip_ps": 100.0, "segment_ps": 500.0, "eta_ref_mPa_s": 3.05,
+           "skip_ps": 100.0, "segment_ps": 450.0, "eta_ref_mPa_s": 3.05,
            "ref": "logan2018a21_eta_ec_emc_3_7 (1.0 mol/kg, 20 C)"},
 }  # fmt: skip
+# Lehnert's Arrhenius fit of Logan at 1.0 mol/kg (ledger lehnert2025_table_s8_eta_fit_logan): only to say how much η
+# changes over the temperature difference between this study and V-2's runs (README §5), never to correct η.
+LEHNERT_EA_J_MOL_1M = 16130.0
+GAS_CONSTANT_J_MOL_K = c.BOLTZMANN_J_PER_K * c.AVOGADRO_PER_MOL
+T_TOLERANCE_K = 0.5  # ADR 0020: T_com within 2 SE or 0.5 K of T0
 T_MAX_FRACTION = 0.4
 T_MIN_PS = 0.5  # below it the running integral oscillates with the bond vibrations
 SIGMA_CUT = 0.4  # Zhang 2015
@@ -168,9 +173,36 @@ def verdict(eta_emc: float, eta_m1: float) -> str:
     return "outside the rule: EMC too viscous but the 1 M box not (report to the author)"
 
 
+def com_temperature(traj: Path, skip_ps: float) -> tuple[float, float] | None:
+    """Mean temperature of the molecule centres (3 N_mol − 3 degrees of freedom) from the stored velocities, and its
+    standard error over ten blocks of frames (ADR 0020's check). None without velocities."""
+    import h5py
+
+    with h5py.File(traj, "r") as fh:
+        if "velocity" not in fh["particles/all"]:
+            return None
+        t = fh["particles/all/velocity/time"][()]
+        v = fh["particles/all/velocity/value"]
+        m = fh["particles/all/mass"][()]
+        mol = fh["particles/all/molecule_index"][()]
+        n_mol = int(mol.max()) + 1
+        mass = np.bincount(mol, weights=m, minlength=n_mol)
+        temps = []
+        for k in np.nonzero(t >= t[0] + skip_ps)[0]:
+            vk = v[k].astype(np.float64)
+            p = np.stack([np.bincount(mol, weights=m * vk[:, a], minlength=n_mol) for a in range(3)], axis=1)
+            kin = 0.5 * float((p * p / mass[:, None]).sum())  # kJ/mol (amu nm²/ps²)
+            temps.append(2.0 * kin / ((3 * n_mol - 3) * c.BOLTZMANN_KJMOL_PER_K))
+    if len(temps) < 10:
+        return None
+    blocks = [float(np.mean(b)) for b in np.array_split(np.array(temps), 10)]
+    return float(np.mean(temps)), float(np.std(blocks, ddof=1) / math.sqrt(len(blocks)))
+
+
 def analyse_system(name: str, runs_dir: Path) -> dict:
     s = SYSTEMS[name]
     curves, vols, analysed = [], [], 0.0
+    t_com = []
     lags = None
     for run in s["runs"]:
         thermo = runs_dir / run / "out" / "thermo.tsv"
@@ -184,6 +216,11 @@ def analyse_system(name: str, runs_dir: Path) -> dict:
             curves.append(running_eta(seg, dt, vol, s["T_K"], n_lag))
         vols.append(vol)
         analysed += len(segs) * s["segment_ps"]
+        traj = runs_dir / run / "out" / "trajectory.h5"
+        tc = com_temperature(traj, s["skip_ps"]) if traj.is_file() else None
+        if tc is not None:
+            t_com.append({"run": run, "T_com_K": tc[0], "se_K": tc[1],
+                          "ok": abs(tc[0] - s["T_K"]) <= max(2 * tc[1], T_TOLERANCE_K)})  # fmt: skip
     if len(curves) < 3:
         return {"system": name, "missing": "fewer than three segments"}
     out = tdm(np.array(curves), lags)
@@ -191,7 +228,8 @@ def analyse_system(name: str, runs_dir: Path) -> dict:
     out.update(system=name, T_K=s["T_K"], runs=len(vols), analysed_ps=analysed, L_nm=L,
                eta_ref_mPa_s=s["eta_ref_mPa_s"], reference=s["ref"],
                ratio_to_reference=out["eta_mPa_s"] / s["eta_ref_mPa_s"],
-               yeh_hummer_dD_m2_s=yeh_hummer_dd(out["eta_mPa_s"], L, s["T_K"]))  # fmt: skip
+               yeh_hummer_dD_m2_s=yeh_hummer_dd(out["eta_mPa_s"], L, s["T_K"]), T_com=t_com,
+               lower_bound=out["fit"]["tau2_ps"] >= 0.999 * out["t_cut_ps"])  # fmt: skip
     return out
 
 
@@ -204,6 +242,15 @@ def main() -> int:
     res = {name: analyse_system(name, a.runs) for name in SYSTEMS}
     if all("eta_mPa_s" in res[k] for k in SYSTEMS):
         res["t4_verdict"] = verdict(res["emc"]["eta_mPa_s"], res["m1"]["eta_mPa_s"])
+    if "eta_mPa_s" in res["m1"]:
+        # V-2's runs (and T2's) hold the on-step kinetic energy at T0, so their slow modes are warmer (ADR 0020)
+        pred = json.loads((HERE.parents[0] / "2026-11-28_v3-thermo-consistency/prediction.json").read_text())
+        dt = pred["1M"]["1fs"]["T_slow_minus_T_onstep_K (NHC, NVE)"]
+        t0 = SYSTEMS["m1"]["T_K"]
+        factor = math.exp(LEHNERT_EA_J_MOL_1M / GAS_CONSTANT_J_MOL_K * (1 / (t0 + dt) - 1 / t0))
+        res["m1"]["v2_state"] = {"slow_mode_excess_K": dt, "arrhenius_factor_eta": factor,
+                                 "note": "eta at V-2's slow-mode temperature would be about this factor times eta "
+                                 "(Lehnert's Ea at 1.0 m); the 0.3 % larger volume of V-2 is not included"}  # fmt: skip
     if a.transport and "eta_mPa_s" in res["m1"]:
         tr = json.loads(a.transport.read_text())
         m1 = res["m1"]

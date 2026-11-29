@@ -50,6 +50,53 @@ the tensor every 4 steps, a frame every 10 ps. Packages are in `packages/` (not 
 1–2 GPU hours per ns; about 13 ns in all, 13–26 GPU hours. Each job stops gracefully after 115 min and the same run is
 submitted again until it is complete. The jobs wait behind the NaCl job (`--after j20261127-103254-9aef`).
 
+## 3a. Amendment 2026-11-29, before any run (agent viscosity, under the author's delegation)
+
+The GPU validation job `j20261128-195319-5487` and V-3's ADR 0020 changed the protocol above. No run of this study
+had started. Where this section and §3 differ, this section holds.
+
+- **Sampling every 2 fs, not 4.** Validity condition 2 failed at 4 fs.
+  - In the every-step runs the running integral subsampled to 4 fs differs from the 1 fs one by at most 1.30 % (EMC)
+    and 1.39 % (1 M) over lags 0.5–2 ps. At 2 fs it is 0.23 % and 0.26 %, at 3 fs 0.68 % and 0.68 %
+    (`ucmd-engine-visc/validation/v1-pressure-tensor/out/gpu_report.json`, part B).
+  - At 2 ps lag the 4 fs value is within 0.06 % (EMC) and 0.23 % (1 M) of the 1 fs value, so the end value may well be
+    insensitive. The rule fixed beforehand looks at every lag, and it is applied as written.
+- **Temperature: ADR 0020's transport protocol.** V-3 found the slow modes 3.6 K (1 M) and 4.0 K (EMC) above an
+  on-step Nosé–Hoover target at 1 fs, whatever τ is.
+  - The target is therefore T₀ − (2/3)·ΔT_half, taken from V-3's `prediction.json` by `run.sh`: 289.554 K for the 1 M
+    box (T₀ = 293.15 K) and 294.121 K for EMC (T₀ = 298.15 K).
+  - The analysis uses T₀.
+  - Velocities are stored every 1 ps. The molecule-centre temperature T_com must lie within 2 SE or 0.5 K of T₀
+    (validity condition 4). `analyze.py` reproduces V-3's arm `nhc-shift`: 293.65 ± 0.49 K.
+  - τ stays 1 ps: V-3 measured no dependence on τ (−0.23 ± 0.16 K over 0.025–1 ps), and the water validation uses
+    1 ps.
+- **Volume:** the packages are the ends of SC-1's 0.5 fs NPT runs, scaled to the mean volume of their last 1000 ps
+  (`packages/*_0p5.ucsys`): 1 M 78.31, 78.39, 78.31 nm³; EMC 83.34, 83.29, 83.35 nm³.
+  - These are about 0.3 % smaller than the 1 fs volumes of §3 (1 M and EMC).
+  - That is close to the Δt → 0 density, which ADR 0020 asks of the transport runs. V-3's BAOAB density of the 1 M
+    box is 0.1 % higher still.
+  - The packages of §3 (`m1_s1` …, `emc_s1` …) are not used.
+- **Length and segments, from the measured cost.**
+  - A tensor costs 9–10 ms on HIP in mixed precision. A tensor row of the 1 M box cost 21 ms in the every-step run,
+    3 ms of it the identity tracker, now skipped on tensor rows (ucmd-engine 5c38cb2).
+  - Expected about 9 ms per fs at 2 fs sampling, i.e. 2.6 GPU hours per ns.
+  - Runs: EMC `emc_s1a`, `emc_s2a`, `emc_s3a`, 0.6 ns each, segments of 125 ps. 1 M: the six runs of §3, 1.0 ns
+    each, segments of 450 ps. About 20 GPU hours.
+- **Validity condition 1** is met for single points: on HIP in double precision, bridge minus engine is 0.62 bar
+  (water), 0.33 (1 M) and 0.38 (EMC).
+- **The water Green–Kubo part runs again in double precision.** In mixed precision the bridge refused the SPC/Fw
+  package at its model-identity check: energy 30293.716 against 30293.684 kJ/mol, 1.1·10⁻⁶ relative against the
+  tolerance 10⁻⁶, which is unchanged.
+  - Jobs `j20261129-084427-030b` and `j20261129-084441-0a22`.
+  - The study jobs wait for the second. It fails if the water criterion fails.
+- **Mixed precision for the study runs, as planned.** If a run fails the identity check, it is reported, not rerun with
+  a looser tolerance.
+- **State relative to V-2** (reading R4 and the Yeh–Hummer correction): V-2's 1x runs hold the on-step temperature at
+  293.15 K at the 1 fs NPT volume, so its slow modes are about 3.6 K warmer and its volume about 0.3 % larger.
+  - `analyze.py` reports the Arrhenius factor that Lehnert's E_a (16.13 kJ/mol at 1.0 m) gives for 3.6 K. It is
+    stated next to the comparison, not applied.
+  - The Yeh–Hummer ΔD of V-2's and T2's D uses this η, with that difference stated.
+
 ## 4. Analysis (`analyze.py`, tests in `test_analyze.py`)
 
 - Per run, after the skip, consecutive segments; per segment the running Green–Kubo integral of the five traceless

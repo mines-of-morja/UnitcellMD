@@ -127,6 +127,15 @@ Reason:
 What would change it: η at 4 fs differing from the 1 fs value by more than 1 % at any lag ≥ 0.5 ps in those runs. Then
 the interval is 2 fs.
 
+**Amendment 2026-11-29 (agent viscosity, under the delegation): the study samples every 2 fs.**
+- The carbonate check of job `j20261128-195319-5487` failed the rule above at 4 fs: at most 1.30 % (EMC) and 1.39 %
+  (1 M) over lags of 0.5–2 ps. At 2 fs it is 0.23 % and 0.26 %.
+- The excess grows smoothly with the interval (2, 3, 4, 5, 6, 8 fs: 0.23, 0.68, 1.30, 2.1, 3.1, 8.7 % for EMC). That
+  looks like the trapezoid error of the oscillating short-lag correlation rather than aliasing. At 2 ps lag, 4 fs is
+  within 0.06 % and 0.23 %.
+- The rule is applied as fixed. Relaxing it to the plateau value would halve the tensor cost; that is for the author
+  (§9).
+
 ## 5. Cost
 
 - **OpenMM's own finite-difference tensor** (bench ded7, 1 M box, HIP): 7.7 ms in mixed precision and 18 ms in double,
@@ -187,6 +196,21 @@ Unit tests:
   - Pass if |η − 0.75| ≤ 2·√(σ² + 0.01²), with 0.01 Wu's stated inaccuracy.
   - And if |η − 0.768| ≤ 2·√(σ² + 0.015²), against our CPU value.
 
+**Amendment 2026-11-29 (agent viscosity, under the delegation), after V-3 (ADR 0020):**
+- **Target:** the study's Nosé–Hoover target is T₀ − (2/3)·ΔT_half from V-3's `prediction.json`: 289.554 K for the
+  1 M box, 294.121 K for EMC. The analysis uses T₀, velocities are stored every 1 ps, and T_com is checked. The volume
+  is the mean volume of SC-1's 0.5 fs NPT runs.
+  - Reason: at the old target the slow modes, which carry η, would sit 3.6 K (1 M) and 4.0 K (EMC) above T₀. With
+    E_a ≈ 16 kJ/mol that is about 8 % on η, a third of T4's margin.
+  - ADR 0020 is the project's transport protocol now.
+- **τ stays 1 ps:** V-3 found no dependence on τ, and the water validation uses 1 ps.
+- **The water validation keeps 300.2 K and 1 fs Nosé–Hoover.** It is compared with Wu's 1 fs run and with our CPU run
+  of the same protocol, both of which carry the same integrator offset (+6.1 K on the slow modes at 1 fs, V-3).
+- **It runs in double precision** (`run_water_gk.sh`). In mixed precision the package failed the model-identity check
+  by 1.1·10⁻⁶ against 10⁻⁶ (energy 30293.716 against 30293.684 kJ/mol). The tolerance is not changed.
+- **V-2's D are at the old target and the 1 fs volume.** Their Yeh–Hummer correction uses this η, with the state
+  difference stated: `analyze.py` reports Lehnert's Arrhenius factor for 3.6 K.
+
 What would change it:
 - V-3 finding a thermostat effect on transport at τ = 1 ps;
 - the water validation failing;
@@ -212,3 +236,8 @@ Reason: the measured minimum of the error.
   and the bridge does not. The two start states then differ by M V⊗V (about 10 bar of pressure in the test box). Only
   runs that start from package velocities are affected.
 - **Branch `v1-bridge-pressure-tensor`** is local. Merging and pushing are the author's.
+- **The sampling rule of §4** costs a factor of about 1.7 in GPU time against 4 fs. Whether the plateau value should be
+  the criterion is the author's to decide.
+- **The mixed-precision identity check** of the SPC/Fw package fails by a hair (1.1·10⁻⁶ against 10⁻⁶). With 0.01 nm
+  displacements the stiff O–H bonds give large positive terms that largely cancel. Whether ADR 0012's energy tolerance
+  should be relative to the total or to the sum of the magnitudes is the author's (ADR 0012).
