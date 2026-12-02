@@ -1,0 +1,92 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to this file.
+
+[study]
+created = "2026-12-03"
+question = "Timing probe, NOT the final system: NPT density and wall time of 1 M LiPF6 in EC:DMC:EMC 30:35:35 vol % WITHOUT VC (VC parameters pending), 25 C, 1 fs, 3 ns, one packing seed. The VC system is studies/2026-12-03_gruber-ecdmcemc-vc-25C."
+requested_by = "the author, 2026-12-03 (see how long the dynamics take on the queue)"
+
+[systems]
+recipes = "recipes/*.toml"
+
+[scan]
+temperature_C = [25]
+
+[protocol]
+seed = 20261203
+
+[estimate]
+seconds_per_atom_per_run = 0.75
+
+[index]
+group_by = "T"
+row_by = "system"
+grid = "density"
+
+[views]
+by-temperature = "{T}/{system}"
+
+[minimize_template]
+spec_version = "0.1.0"
+
+[minimize_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 0
+seed = 1
+
+[[minimize_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+# 1 fs (ADR 0017), 3 ns NPT, NHC + c-rescale as the earlier 1 M NPT studies.
+[run_template]
+spec_version = "0.1.0"
+
+[run_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 3000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.momentum]
+remove_com_every = 100
+
+[run_template.thermostat]
+kind = "nose-hoover-chain"
+tau_ps = 0.1
+chain_length = 3
+
+[run_template.barostat]
+kind = "c-rescale"
+pressure_bar = 1.01325
+tau_ps = 1.0
+compressibility_per_bar = 4.5e-5
+every = 50
+
+[[run_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 1000
+
+[run_template.output.trajectory]
+file = "trajectory.h5"
+every = 2000
+precision = "float32"
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 500000
