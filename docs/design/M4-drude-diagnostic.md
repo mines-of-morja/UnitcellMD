@@ -1,7 +1,6 @@
 # M4-0 design — a Drude diagnostic: does explicit polarization close the Li⁺ binding gap?
 
-- **State:** draft; decided to go ahead under the author's delegation of 2026-12-04 ([delegated-2026-12-04.md](../decisions/delegated-2026-12-04.md)), nothing
-  implemented beyond the data transcription (`docs/research/opls-pol/`). Not the polarizable route itself (route C of the ion plan): this is the cheap test
+- **State:** implemented and run 2026-12-04 (`tools/ffcheck/li_binding_drude.py`; result in section 8 and in `tools/ffcheck/README.md`); decided to go ahead under the author's delegation of 2026-12-04 ([delegated-2026-12-04.md](../decisions/delegated-2026-12-04.md)). Not the polarizable route itself (route C of the ion plan): this is the cheap test
   that tells whether C is worth a design.
 - **Source model:** OPLS&Pol, Wang & Wu, npj Comput. Mater. 12, 248 (2026), SI Tables 7–10, Eq. 9–18 (CC BY 4.0 article; the SI states no licence).
 - **Rule kept:** a diagnostic, not a model choice. No parameter enters `main`, a package or a study; nothing is fitted; no κ, D or η is used.
@@ -73,3 +72,13 @@ Counterpoise and basis-set differences stay on the QM side as in `tools/qm`.
 2. **Which topology for EC?** Our Caleman EC (M1), noting the paper's own types are not stated numerically.
 3. **EMC–DMC K_LJ, PF₆⁻–PF₆⁻:** not needed for the gas-phase test; needed later (derive K_LJ from Eq. 14 with an r_CoM from a fixed-charge RDF).
 4. **VC:** not covered; no work until the diagnostic and a neat-density reproduction have passed.
+
+## 8. Result (2026-12-04), against section 6
+
+Full table, tests and limits in [tools/ffcheck/README.md](../../tools/ffcheck/README.md). In short (kcal/mol, EC / EMC / DMC):
+
+- **Reproduction:** the paper's own fixed-charge RESP model, rebuilt on our assembly, gives −53.13 / −40.56 / −37.80 against the paper's −53.17 / −41.74 / −39.21 (SI Figs. 5, 6b): within 1.4. The paper has no gas-phase number for OPLS&Pol itself.
+- **OPLS&Pol:** −56.7 / −44.4 / −41.7 (literal Eq. 19–24), −59.5 / −46.6 / −43.9 (Thole on excluded pairs too); our MP2: −48.15 / −41.92 / −41.27.
+- **Outcome:** EMC and DMC within 5 of QM, EC 8.5 too strong, EC − EMC = −12.3 against −6.24: **partial, not a pass** (section 6).
+- **What it says:** the Drude oscillators add 3.5–3.9 (or 6) kcal/mol for all three solvents alike. The solvent discrimination comes with the RESP charges (EC − EMC −0.2 with our charges and the paper's LJ, −12.6 with RESP q', no Drude). About 6 kcal/mol of the old 12–18 gap is the Li⁺ LJ (σ 1.506 Å against our package's). So the gas-phase gap of the fixed-charge M0/M1 is mostly not missing induction. It is a question of Li⁺ LJ and carbonate charges, which route A (pair terms) can address.
+- **Not concluded:** anything about density, κ or the liquid shell composition (gas phase, section 6 last bullet). Q7 is unchanged; the evidence for explicit polarization remains the condensed-phase literature (Maiti 2023), not this test.

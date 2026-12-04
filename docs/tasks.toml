@@ -228,7 +228,7 @@ waits_for = "literature reading first; GPU behind the p0 reruns"
 [[task]]
 id = "M4-0"
 title = "Drude diagnostic: does OPLS&Pol close the gas-phase Li+ binding gap?"
-state = "open"
+state = "done"
 claimed_by = ""
 priority = 4
 needs = "cpu"
@@ -236,4 +236,5 @@ author = false
 goal = "Q7 decides when polarization is worth building; this is the cheap test of whether explicit polarization removes the 12-18 kcal/mol under-binding of fixed-charge models, using the transcribed OPLS&Pol parameters (docs/research/opls-pol, checks pass)."
 deliverable = "tools/ffcheck/li_binding_drude.py with tests (finite-difference forces, closed-form Thole case), and a REPORT with the table of docs/design/M4-drude-diagnostic.md section 2 and the reproduction status."
 acceptance = "As stated in docs/design/M4-drude-diagnostic.md section 6, fixed before the run. A diagnostic only: nothing enters main, a package or a study."
+result = "tools/ffcheck/li_binding_drude.py with 22 tests (2026-12-04). The paper's fixed-charge RESP model is reproduced to 1.4 kcal/mol; OPLS&Pol gives EC/EMC/DMC -56.7/-44.4/-41.7 against MP2 -48.15/-41.92/-41.27, EC - EMC -12.3 against -6.24: partial, not a pass. Drude adds 3.5-3.9 kcal/mol for all solvents; the discrimination comes with the RESP charges; about 6 kcal/mol of the old gap is the Li+ LJ. See docs/design/M4-drude-diagnostic.md section 8."
 waits_for = "nothing; CPU only"

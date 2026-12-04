@@ -1988,6 +1988,40 @@
    "version_read": "VoR and SI (PDFs in ../Lit), 2026-12-04",
    "checked_vor": true,
    "note": "No density of a LiPF6 carbonate electrolyte at 1 M was found. Our systems are about three times larger (91 LiPF6)."
+  },
+  "wang2026_gas_phase_li_binding": {
+   "quantity": "gas-phase Li+ binding energies, DFT reference and fixed-charge RESP deviation, and the LJ table of OPLS&Pol",
+   "value": {
+    "E_bind_DFT_M06_2X_def2_TZVP_D3zero_kcal_per_mol": {
+     "EC": 50.85,
+     "EMC": 45.42,
+     "DMC": 44.75,
+     "FEC": 46.16,
+     "DME": 64.29,
+     "PF6-": 138.34
+    },
+    "Li_O_distance_DFT_A": {
+     "EC": 1.72,
+     "EMC": 1.72,
+     "DMC": 1.72
+    },
+    "dE_bind_fixed_charge_RESP_minus_DFT_kcal_per_mol": {
+     "EC": 2.32,
+     "EMC": -3.68,
+     "DMC": -5.54,
+     "FEC": 0.08,
+     "DME": -10.42
+    },
+    "LJ_Li_sigma_A": 1.506,
+    "LJ_Li_epsilon_kcal_per_mol": 0.165,
+    "LJ_types": "O 2.96/0.21, O1 2.9/0.140, C 3.5/0.066, C2 3.55/0.07, H 2.5/0.03 (sigma in A, epsilon in kcal/mol); full table in docs/research/opls-pol/lj.json"
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026)",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "SI Supplementary Fig. 5 (E_bind, distances), Supplementary Fig. 6b (heatmap), Supplementary Fig. 2 (LJ table); E_bind of EC and EMC also in the main text (Results, EC-rich solvation)",
+   "version_read": "SI (PDF in ../Lit), 2026-12-04; numbers read from rendered pages, printed in the figures",
+   "checked_vor": true,
+   "note": "The deviations of Fig. 6b are for the NON-polarizable force field with RESP charges (CFF), not for OPLS&Pol itself; the SI shows no gas-phase E_bind of OPLS&Pol. Values are printed in the figures, read by eye from images (no machine check)."
   }
  }
 }

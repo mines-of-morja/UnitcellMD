@@ -66,3 +66,60 @@ MP2/aug-cc-pVTZ gives 0.175–0.176 nm.
    salt concentration, the condensed-phase result is only a slight EC preference. This test
    checks the potential, not the shell composition. Whether M1's −2 kcal/mol is enough in the
    liquid, the M1 run of `studies/2026-11-20_li-preference-m1` shows.
+
+## `li_binding_drude.py`: the Drude diagnostic (M4-0, 2026-12-04)
+
+Design and acceptance, fixed before the run: [docs/design/M4-drude-diagnostic.md](../../docs/design/M4-drude-diagnostic.md).
+A diagnostic of the transcribed OPLS&Pol model (Wang & Wu, npj Comput. Mater. 12, 248 (2026), SI Tables 7–10 and
+Fig. 2, `docs/research/opls-pol/`), not a model for any study. Bonded terms are our package's; charges q', polarizabilities,
+Drude set-up (K_D, Thole a = 2.6 on all Drude pairs, Tang–Toennies for Li⁺) and the LJ table are the paper's.
+
+```sh
+tools/ffcheck/build_packages.sh OUT                                   # as for li_binding.py
+tools/oracle/.venv/bin/python tools/ffcheck/li_binding_drude.py OUT/m1_EC.ucsys OUT/m0_EMC.ucsys OUT/m0_DMC.ucsys \
+    [--no-drude] [--lj paper|package] [--charges paper|package] [--exclusion exclude|screened] [--no-tt]
+FFCHECK_PACKAGES=OUT tools/oracle/.venv/bin/python -m pytest tools/ffcheck   # the last test needs the packages
+```
+
+Tests (22 with the old ones): printed equations (SI 15, 17, 20–24) against the implementation; the undamped limit is
+plain Coulomb of the split charges; one Drude atom's induction energy against −½ k_e α q²/R⁴ (this fixes the unit of
+q_D); the spring against OpenMM's `DrudeForce`; finite-difference forces of the assembled system (both exclusion readings);
+the graph labels; and the fixed-charge path against `li_binding.py` (identical to 2e-3 kcal/mol).
+
+### Result (all kcal/mol, Li⁺ on the carbonyl O, relaxed complexes and molecules, OpenMM Reference, results in
+`results/li_binding_drude_2026-12-04.json`)
+
+| | EC | EMC | DMC | EC − EMC | Li–O (Å) |
+|---|---|---|---|---|---|
+| MP2/aug-cc-pVTZ, ours (`../qm`) | −48.15 | −41.92 | −41.27 | −6.24 | 1.76 |
+| paper, M06-2X/def2-TZVP (SI Fig. 5) | −50.85 | −45.42 | −44.75 | −5.43 | 1.72 |
+| paper, fixed charge RESP (DFT + SI Fig. 6b) | −53.17 | −41.74 | −39.21 | −11.43 | |
+| (1) our M0/M1 charges and LJ, no Drude (= `li_binding.py`) | −31.84 | −30.60 | −29.86 | −1.24 | 1.94–1.97 |
+| (2) our charges, **paper LJ** (Li⁺ σ 1.506 Å, ε 0.165) | −38.04 | −37.86 | −37.03 | −0.18 | 1.75–1.77 |
+| (3) **paper q'**, paper LJ, no Drude | −53.13 | −40.56 | −37.80 | −12.57 | 1.73–1.74 |
+| (4) (3) + Drude, literal Eq. 19–24 (`exclude`) | **−56.67** | **−44.40** | **−41.73** | **−12.27** | 1.73–1.74 |
+| (5) (3) + Drude, Thole on excluded pairs too (`screened`) | −59.47 | −46.62 | −43.86 | −12.85 | 1.74–1.75 |
+| (6) (4) without the Tang–Toennies term | −83.7 | −6.3 × 10⁶ | −2.4 × 10⁴ | | collapse |
+
+**Reading:**
+1. **Reproduction (publication rule 4):** line (3) is the paper's own fixed-charge RESP model, and it reproduces the paper's
+   numbers to 0.04 (EC), 1.2 (EMC) and 1.4 (DMC) kcal/mol. Our assembly (charges, atom mapping, LJ table, our bonded terms) therefore
+   matches theirs. The SI shows no gas-phase E_bind of OPLS&Pol itself, so lines (4) and (5) have no published number to meet.
+2. **The Drude layer adds 3.5, 3.8, 3.9 kcal/mol (literal reading) or 6.3, 6.1, 6.1 (Thole on excluded pairs)**, nearly the
+   same for the three solvents. Polarization as parametrized here does not separate EC from EMC.
+3. **Where the 12–18 kcal/mol gap of our fixed-charge models goes:** about 6 from the Li⁺ LJ alone (1 → 2), 15 more for EC but only
+   3 for EMC and 1 for DMC from the RESP charges (2 → 3), and 3.5–6 from the Drude oscillators (3 → 4/5). The solvent
+   discrimination (EC − EMC: −0.2 → −12.6) comes with the **charges**, not with the Drude particles.
+4. **Against the acceptance of the design (§6, fixed before the run):** EMC (+2.5) and DMC (+0.5) are within 5 kcal/mol of our MP2;
+   EC is 8.5 too strong, and EC − EMC is −12.3 against −6.24 (limit ±2). So **not a pass**; by the design's wording this is
+   "partial": the under-binding is gone and the model overshoots for EC. The gas phase overstates the EC preference (Olguin 2016),
+   which the paper compensates in the liquid with the pair-specific K_LJ; none of that is tested here.
+5. **Tang–Toennies is needed:** without it the Li⁺ polarization collapses onto an O (line 6).
+
+**Limits:** bonded terms are LigParGen/Caleman OPLS-AA, not the paper's (its SI shows them as images only); the EMC
+atom mapping (O42/O43, C42/C43/C44) is inferred from polarizabilities and group neutrality, and does not change LJ (equal types);
+the LJ values were read by eye from an image (SI Fig. 2); the SI does not say whether LAMMPS applies Thole to
+1-2/1-3 pairs, hence lines (4) and (5); Li–O distances are 0.01 Å longer than the paper's DFT (1.72) and 0.02 Å shorter than our MP2 (1.76).
+One minimum per start set (as `li_binding.py`), conformers of EMC/DMC as in the packages. The Reference platform only; the GPU
+check of `docs/research/polarizable-sources.md` §4 is not done. A combination of our charges with the paper's
+Drude set-up (also run: EC −42.3, EMC −49.5, DMC −42.0) is not meaningful: q' of the Drude model is a different partition of the charge.

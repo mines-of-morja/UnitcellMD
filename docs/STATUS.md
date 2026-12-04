@@ -55,6 +55,13 @@ Last update: 2026-11-13.
   (`research/opls-pol/`, all pass; K_LJ of Eq. 14 reproduces Table 10 to 0.3 %); Drude diagnostic designed ([design/M4-drude-diagnostic.md](design/M4-drude-diagnostic.md)).
   **A mistake:** removing the merged worktrees on 2026-12-04 deleted the raw V-1 water output and the build used by the queued T_com checks; `ucmd-engine-consist` was restored at 36b2837
   and rebuilt, the V-1 judgement is in the report. **Results of V-1 and V-2 (both jobs done):** model η = 12.8 ± 1.7 mPa s for the 1 M EC:EMC box at 20 °C (experiment 3.05, ×4.2) and 1.80 ± 0.13 for pure EMC at 25 °C (0.65, ×2.8): T4 rule 1, the solvent is too viscous, next M2. V-2: the finite-size correction of κ_NE is small (+6 % from the fit, +17 % from Yeh–Hummer with the model's own η), the slope is unresolved, κ/κ_NE = 0.66 ± 0.12; the earlier −9 % estimate (measured η) is withdrawn. **T1 of Q7 cannot fire** (precondition SC-7 unmet; κ failure with an off-band viscosity is a solvent problem first). Details in [decisions/delegated-2026-12-04.md](decisions/delegated-2026-12-04.md). **Next:** SC-7 (EMC refit, then V-1 again), implement M4-0.
+- **2026-12-04 — M4-0 done: the Drude diagnostic (author: "agree, continue").**
+  `tools/ffcheck/li_binding_drude.py` (22 tests in `tools/ffcheck`, ruff clean) builds the transcribed OPLS&Pol model (Eq. 9–24, Thole on all Drude pairs, Tang–Toennies for Li⁺)
+  on our packages with the paper's LJ table (read from SI Fig. 2 into `docs/research/opls-pol/lj.json`). **Reproduction:** the paper's own fixed-charge RESP result is matched to 1.4 kcal/mol
+  (EC −53.13, EMC −40.56, DMC −37.80 against −53.17, −41.74, −39.21 from SI Figs. 5, 6b). **Result:** OPLS&Pol gives −56.7 / −44.4 / −41.7 against our MP2 −48.15 / −41.92 / −41.27:
+  EC 8.5 too strong, EC − EMC −12.3 against −6.24, so "partial", not a pass (acceptance of the design, fixed before). The Drude particles add only 3.5–3.9 kcal/mol (6 with Thole on excluded pairs) for all
+  solvents alike; the solvent discrimination comes with the RESP charges and about 6 kcal/mol of the old 12–18 gap is the Li⁺ LJ (σ 1.506 Å). Without the Tang–Toennies term the model collapses.
+  So the gas-phase gap is mostly **not** missing induction; route A (Li⁺ LJ and carbonate charges, pair terms) can address it. Q7 unchanged. Details: [design/M4-drude-diagnostic.md](design/M4-drude-diagnostic.md) §8, `tools/ffcheck/README.md`. Not done: the GPU Drude check.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this

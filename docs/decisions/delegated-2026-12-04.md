@@ -70,6 +70,8 @@ This replaces an earlier estimate in this file that used the *measured* viscosit
 [polarizable-sources.md](../research/polarizable-sources.md)) would lower the cost of C and could justify an earlier,
 exploratory test of one published set as a *diagnostic* (not a trigger). That is the author's call.
 
+**Update, M4-0 (same day).** The gas-phase Drude diagnostic (`tools/ffcheck`, [design §8](../design/M4-drude-diagnostic.md)) is partial: the Drude layer adds 3.5–6 kcal/mol alike for EC, EMC and DMC, and most of the old gas-phase gap comes from the Li⁺ LJ and the charge set. It neither triggers nor argues against T1/T2; it moves the first thing to try into route A.
+
 **Reversible:** yes. It is a stated rule, not a run.
 
 
