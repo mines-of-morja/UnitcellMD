@@ -1922,6 +1922,72 @@
    "version_read": "VoR main text and ESI (PDFs in ../Lit), 2026-12-04",
    "checked_vor": true,
    "note": "Temperature is 333 K, not 298 K. Scaling factor 0.8, not our 0.75. No numbers for the size of the gap were read from the figures."
+  },
+  "wang2026_oplspol_functional_form": {
+   "quantity": "OPLS&Pol Drude model settings: force constant, Thole, Tang-Toennies, LJ scaling, thermostat",
+   "value": {
+    "K_D_kcal_per_mol_per_A2": 500,
+    "Drude_initial_displacement_A": 0.1,
+    "polarizability_on": "non-hydrogen atoms only (H alpha lumped into the bonded heavy atom)",
+    "Thole": "damping parameter a = 2.6 for all polarizable particles, applied to ALL Drude pairs (DC-DC, DP-DP, DC-DP) regardless of connectivity, truncated at 1.2 nm",
+    "Tang_Toennies": "modified TT damping (Goloviznina 2021) for Li+ Drude cores only, b_TT = 4.5, c_TT = 1.0",
+    "LJ": "baseline OPLS-AA LJ with pair-specific scaling factors K_LJ (Supplementary Table 10)",
+    "thermostat": "dual Nose-Hoover: Drude cores and all H at the target temperature, Drude particles at 1 K",
+    "protocol": "LAMMPS, 1 fs, SHAKE on C-H bonds, PPPM 1e-5, cutoff 1.2 nm, 10 ns NPT then 20 ns NVT, analysis on the last 10 ns; initial box 5.0 nm (stated sufficient against finite-size effects)"
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026)",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "Methods (MD simulations setup, Thermostatting of OPLS&Pol); SI Notes 1-2 (Eqs. 9-17) and Note 11 (LAMMPS input)",
+   "version_read": "VoR and SI (PDFs in ../Lit), 2026-12-04",
+   "checked_vor": true,
+   "note": "Thole screening on all Drude pairs is not what OpenMM's DrudeForce.addScreenedPair does by default (an explicit pair list); this is our reading, not tested."
+  },
+  "wang2026_oplspol_coverage_and_availability": {
+   "quantity": "species covered by OPLS&Pol, and where the parameters are published",
+   "value": {
+    "salts": [
+     "LiFSI",
+     "LiTFSI",
+     "LiPF6"
+    ],
+    "carbonates": [
+     "EC",
+     "EMC",
+     "DMC"
+    ],
+    "additive": "FEC",
+    "not_covered": "VC (vinylene carbonate) does not appear in the paper or the SI",
+    "base": "OPLS-AA bonded and LJ; RESP charges; Li+ from Dang, PF6- and other anions from Lopes et al.",
+    "data_availability": "complete parameter set and a representative LAMMPS input script 'provided as open-source resources in the Supplementary Material'; data otherwise on reasonable request",
+    "parameters_in": "SI Tables 7-11 (charges, polarizabilities and dipoles, r_CoM and K_LJ), as tables in a PDF"
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026)",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "Results (library), Data availability, SI Tables 7-11",
+   "version_read": "VoR and SI (PDFs in ../Lit), 2026-12-04",
+   "checked_vor": true,
+   "note": "Article licence CC BY 4.0. The SI file itself carries no separate licence statement. No machine-readable parameter files were seen, only the tables. Software named: LAMMPS; ORCA 6.0 and Multiwfn for the descriptors."
+  },
+  "wang2026_oplspol_validation_scope": {
+   "quantity": "what OPLS&Pol was validated against for carbonates",
+   "value": {
+    "neat_density_g_cm3_OPLSPol": {
+     "EC": 1.3158,
+     "EMC": 1.0266,
+     "DMC": 1.067
+    },
+    "neat_density_note": "from SI Table 12; the experimental column prints reference superscripts merged into the numbers, so experiment values are not entered here",
+    "density_statistics": "R2 0.998, MAE 0.007 g/cm3 on EC, FEC, EMC, DMC (main text, Fig. 4c)",
+    "conductivity": "Nernst-Einstein only (neglects cross-correlations); agreement claimed for low-concentration electrolytes, systematic deviations for high-concentration ones; no Onsager kappa, no viscosity of the carbonate electrolytes",
+    "carbonate_electrolytes": "solvation structure and PF6- speciation; systems of 32-39 LiPF6 with about 200-400 solvent molecules; 333.15 K (3LiPF6:13EC:20EMC), 303.15 K (7:20:40) and 298.15 K (1:3:7 EC:DMC)",
+    "performance": "1.651 Matom-step/s on 21,420 atoms, Hygon 7495 CPU, 2 MPI processes"
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026)",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "Results (Figs. 4, 7, 9, 10), Methods (efficiency benchmark), SI Tables 3, 4, 12",
+   "version_read": "VoR and SI (PDFs in ../Lit), 2026-12-04",
+   "checked_vor": true,
+   "note": "No density of a LiPF6 carbonate electrolyte at 1 M was found. Our systems are about three times larger (91 LiPF6)."
   }
  }
 }

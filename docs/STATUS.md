@@ -45,7 +45,7 @@ Last update: 2026-11-13.
   Trigger for route C: [decisions/delegated-2026-12-04.md](decisions/delegated-2026-12-04.md) (finite-size-corrected κ more than
   max(25 %, 2 × SEM) low after route A, or a shell/fourth-term failure; today not fired, not evaluable before V-1 and V-2). Sources and
   licences: [research/polarizable-sources.md](research/polarizable-sources.md): APPLE&P by request only, CL&Pol and OPLS&Pol unverified (the
-  OPLS&Pol paper is behind a login: **author: put it in `../Lit`**), OpenMM Drude present in our builds, GPU kernels untested. Three ledger
+  OPLS&Pol paper and SI now in `../Lit` and read: open (CC BY 4.0, parameters in the SI), covers Li⁺, PF₆⁻, EC, EMC, DMC but **not VC**; validated for neat densities and solvation, not for electrolyte density, Onsager κ or viscosity; LAMMPS only), OpenMM Drude present in our builds, GPU kernels untested. Three ledger
   entries added. Not done: the GPU Drude check (needs the queue; waits for the author's yes).
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
