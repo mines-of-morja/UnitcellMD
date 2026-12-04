@@ -20,6 +20,13 @@ Reading of the evidence that a polarizable model helps (Maiti 2023, full text re
 - Borodin 2009: EC/LiPF₆ and DMC/LiPF₆ conductivity overestimated by up to 37 %, mixed solvent better. It uses NE-type diffusion with
   a correlation factor R_d, not an Onsager κ, so the numbers are not comparable with ours without that caveat.
 
+**Citation of OPLS&Pol, verified in Crossref on 2026-12-04** (record read; the paper itself not yet): C. Wang, Q. Wu, "A systematic drude-based
+parameterization workflow and polarizable force field for battery electrolytes", npj Comput. Mater. 12, 248 (2026), published online
+2026-05-14, DOI 10.1038/s41524-026-02118-6, article licence CC BY 4.0 (version of record from 2026-07-27); preprint "Transferable Drude-Based
+Polarizable Force Field Framework for Predictive Modeling of Battery Electrolytes", Research Square, 2026-02-06, DOI 10.21203/rs.3.rs-8788588/v1
+(Suzhou Laboratory). The article licence says nothing about the licence of the parameter files. The search name "OPLS&Pol" is poorly indexed:
+search by title or DOI.
+
 ## 2. The engine side: OpenMM Drude
 
 Read: OpenMM User Guide "Drude Plugin" and the API pages; directory listings of `openmm/openmm` and `amd/openmm-hip`. Local check.
