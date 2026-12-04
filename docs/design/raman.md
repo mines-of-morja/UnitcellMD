@@ -1,5 +1,7 @@
 # Raman spectrum from the trajectory (design; decided under delegation 2026-12-03, see docs/decisions/delegated-2026-12-03.md D1; nothing implemented)
 
+**Continued in** [A8-spectra-and-stefan-maxwell.md](A8-spectra-and-stefan-maxwell.md) (2026-12-04): where it lives, IR, Stefan–Maxwell, GUI, acceptance tests, open questions.
+
 **Why a design first (CLAUDE.md):** the engine has no polarizability, and classical fixed-charge MD gives no
 Raman intensity by itself. A spectrum needs the time series of the system polarizability tensor α(t).
 
