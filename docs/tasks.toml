@@ -223,7 +223,8 @@ author = false
 goal = "VC (1.5 wt % in the Gruber electrolyte) is a LigParGen model with no neat-liquid check. Delegated decision 2026-12-04: no VC value counts as validated until density and heat of vaporization are compared with measurement."
 deliverable = "Ledger entries for the density of VC against temperature and for its heat of vaporization (sources read, not quoted from memory); one neat NPT run of the VC model at the same protocol as the other solvents; a short README with the criterion first."
 acceptance = "Density within 2 % of the measured value at the run temperature, as for the other solvents (solvent-densities README); heat of vaporization reported with the source's uncertainty."
-waits_for = "literature reading first; GPU behind the p0 reruns"
+progress = "Literature search 2026-12-04 (web search only, nothing read in full): the only enthalpy of vaporization found is NIST WebBook 41.3 +- 2.1 kJ/mol (Choi and Joncich 1971, from data at 308-400 K, not 298 K; a second entry, 46.9 kJ/mol at 323 K, is Stephenson and Malanowski 1987). No peer-reviewed density of VC against temperature found; supplier and safety data sheets give 1.355 g/mL at 25 C and 1.36 at 20 C (melting point about 15 C), which are not ledger sources. A supplier kinematic viscosity of 1306 mm2/s contradicts the SDS and is not used. Not entered in the ledger. Open: read Choi and Joncich 1971 itself, and find a measured density (DECHEMA table for 1,3-dioxol-2-one not opened)."
+waits_for = "a measured density with a citable source (the 1971 heat-of-vaporization paper to be read); then GPU behind the p0 reruns"
 
 [[task]]
 id = "M4-0"

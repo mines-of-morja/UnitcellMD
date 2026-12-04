@@ -10,8 +10,9 @@ set -euo pipefail
 W="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 NPT="$W/studies/2026-12-03_gruber-ecdmcemc-vc-25C"
 NVT="$W/studies/2026-12-03_gruber-vc-nvt-25C"
-UCMD="$HOME/.cache/ucmd-scan/ucmd"
-PROFILE="$HOME/.config/ucmd/machine-gpu-mixed-scan.toml"
+# the dT_half run needs forces in the trajectory: the engine of V-3 (ucmd-engine-consist) writes them, the older scan build does not
+ENG="$W/ucmd-engine-consist"
+UCMD="$ENG/target/release/ucmd"
 PY="$W/ucmd-analysis/.venv/bin/python"
 export HDF5_USE_FILE_LOCKING=FALSE
 T0=298.15
@@ -22,11 +23,13 @@ for k in 1 2 3; do
   [ -d "$pkg" ] || [ -f "$pkg" ] || "$PY" "$W/tools/study/package_from_run.py" "$run" "$pkg"
   d="$NPT/chain/dt/s$k"
   mkdir -p "$d"
-  if [ ! -f "$d/out/trajectory.h5" ] || [ "$(tail -1 "$d/out/thermo.tsv" | cut -f1)" -lt 20000 ]; then
+  relpkg=$(python3 -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" "$pkg" "$d")  # run.toml paths must be relative
+  has_forces() { "$PY" -c "import h5py,sys; sys.exit(0 if 'force' in h5py.File(sys.argv[1])['particles/all'] else 1)" "$1" 2>/dev/null; }
+  if ! has_forces "$d/out/trajectory.h5" || [ "$(tail -1 "$d/out/thermo.tsv" | cut -f1)" -lt 20000 ]; then
     rm -rf "$d/out"
     cat > "$d/run.toml" <<TOML
 spec_version = "0.1.0"
-system = "$pkg"
+system = "$relpkg"
 title = "dT_half measurement, replica $k"
 
 [run]
@@ -72,7 +75,9 @@ forces = true
 file = "checkpoint.ucchk"
 every = 20000
 TOML
-    (cd "$d" && UCMD_MACHINE_PROFILE="$PROFILE" "$UCMD" run run.toml > run.log 2>&1)
+    printf '[executables]\nucmd-openmm = "%s"\n\n[backend]\nkind = "openmm"\nplatform = "HIP"\nprecision = "mixed"\n' \
+      "$ENG/bridge/docker/ucmd-openmm-docker-hip.sh" > "$d/machine.toml"
+    (cd "$d" && UCMD_MACHINE_PROFILE="$d/machine.toml" "$UCMD" run run.toml > run.log 2>&1)
   fi
 done
 "$PY" "$NPT/chain/dthalf.py" 1.0 5 "$NPT"/chain/dt/s?/out/trajectory.h5 > "$NPT/chain/dthalf.json"
