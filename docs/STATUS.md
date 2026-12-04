@@ -47,6 +47,14 @@ Last update: 2026-11-13.
   licences: [research/polarizable-sources.md](research/polarizable-sources.md): APPLE&P by request only, CL&Pol and OPLS&Pol unverified (the
   OPLS&Pol paper and SI now in `../Lit` and read: open (CC BY 4.0, parameters in the SI), covers Li⁺, PF₆⁻, EC, EMC, DMC but **not VC**; validated for neat densities and solvation, not for electrolyte density, Onsager κ or viscosity; LAMMPS only), OpenMM Drude present in our builds, GPU kernels untested. Three ledger
   entries added. Not done: the GPU Drude check (needs the queue; waits for the author's yes).
+- **2026-12-04 — the open questions worked (author: "work on the open questions and make decisions that fit into the project").**
+  Decisions (delegated, open to overrule): [decisions/delegated-2026-12-04.md](decisions/delegated-2026-12-04.md), second set: Q9 bands adopted; the five A8–A10 questions answered
+  (analysis placement, both quantum-correction columns, private polarizability file, 50 ps first segment, no external Stefan–Maxwell reference); GPU order unchanged; new tasks SC-9 (VC
+  neat check) and M4-0 (Drude diagnostic). **Work done:** (1) V-1 and V-2 had finished runs and no analysis: both queued as CPU jobs (`j20261204-195505-661c`, `j20261204-195104-03d2`); V-1's
+  water validation passed per the queue log. (2) `ucmd-analysis` `stefan-maxwell` merged into `main` (`fa58967`, 71 tests; not pushed). (3) OPLS&Pol parameters transcribed with checks
+  (`research/opls-pol/`, all pass; K_LJ of Eq. 14 reproduces Table 10 to 0.3 %); Drude diagnostic designed ([design/M4-drude-diagnostic.md](design/M4-drude-diagnostic.md)).
+  **A mistake:** removing the merged worktrees on 2026-12-04 deleted the raw V-1 water output and the build used by the queued T_com checks; `ucmd-engine-consist` was restored at 36b2837
+  and rebuilt, the V-1 judgement is in the report. **Next:** read the V-1 and V-2 results when the CPU jobs finish (they decide whether Q7's T1 can fire); implement M4-0.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this

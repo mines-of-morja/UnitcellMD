@@ -140,7 +140,7 @@ claimed_by = "agent-viscosity"
 priority = 1
 needs = "gpu"
 author = true
-waits_for = "GPU validation j20261128-192306-cbac (ucmd-engine-visc/validation/v1-pressure-tensor), then the Green-Kubo runs of studies/2026-11-28_v1-viscosity-gk after the NaCl job"
+waits_for = "analysis of the finished runs: queue job j20261204-195505-661c (cpu). The water GPU validation passed (queue log j20261129-084441-0a22, REPORT section 5); the raw output of that run was lost on 2026-12-04"
 goal = "eta of the model is the unknown behind T4, the Yeh-Hummer correction of D and kappa_NE (Jo's feedback section 1) and the reading of SC-7 (EMC 30 % over-cohesive). The GPU backend refuses pressure_tensor (spec 0.1.1). OpenMM 8.5 MonteCarloFlexibleBarostat.computeCurrentPressure gives all six components (T4 amendment)."
 deliverable = "(1) Design note: bridge fills the six tensor columns; sampling interval from the benchmark; atomic or molecular virial (SC-3: atomic is biased at 1 fs). (2) After approval, test-first: bridge tensor equals the CPU engine's on single points. (3) Study: Green-Kubo eta of pure EMC and of the 1 M M1 box, README with criterion first."
 acceptance = "Tensor agrees with the CPU engine within a tolerance fixed in the design. eta reported with its error from independent runs and compared with Logan 2018 (EC:EMC 3:7, molal, convert with the density) and Gruber 2026 (band). eta is a test quantity: no parameter is chosen from it."
@@ -156,7 +156,7 @@ author = false
 goal = "Jo's feedback section 1: D and kappa_NE are not corrected for the 4.3 nm box. D against 1/L at three box sizes gives D at infinite size and, from the slope (xi kT / 6 pi eta), an estimate of eta that checks V-1. It also shows whether the collective kappa depends on box size."
 deliverable = "Study folder: 1 M M1 box, 20 C, NPT then NVT at the NPT volume, three sizes (about 1x, 2x, 4x the atoms), seeds per size from the measured noise (scan: 11 % per run in kappa_NE); README with question, protocol, analysis and criterion before the first run; analyze.py with tests."
 acceptance = "D_inf per species with error; eta from the slope with error, stated next to V-1; corrected kappa_NE and kappa/kappa_NE. The cost estimate in the README before submitting to the queue."
-waits_for = "queue: NPT 2x/8x (91ae, 1dc4, 4897, 2072), NVT 1x (8537, 1f33, f43b), packages (b43b, f26a); then the long NVT 2x/8x jobs (orchestrator schedules them around NaCl)"
+waits_for = "analysis of the finished runs (1x: 3, 2x: 2, 8x: 2 NVT runs of 10 ns): queue job j20261204-195104-03d2 (cpu)"
 
 [[task]]
 id = "V-3"
@@ -211,3 +211,29 @@ after = ["V-2", "V-3", "V-4"]
 goal = "Jo's feedback: finite-size row of the bias table is wrong for kappa_NE; time-step and +3.4 K rows are one bias; zeta at 1 M uses which V_phi (0.95 vs 0.98); Fig. 3 crossing points; Lehnert's implied densities rest on an assumption; t+ reference good to about 0.1 only."
 deliverable = "docs/research/summary_2611xx/ (dated successor; 261126 stays unchanged), every correction listed with its old text, numbers from scripts."
 acceptance = "Every point of Jo's sections 1-5 answered: corrected, or kept with a reason."
+
+[[task]]
+id = "SC-9"
+title = "Vinylene carbonate (VC): neat-liquid check before VC enters a result"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "literature, then gpu"
+author = false
+goal = "VC (1.5 wt % in the Gruber electrolyte) is a LigParGen model with no neat-liquid check. Delegated decision 2026-12-04: no VC value counts as validated until density and heat of vaporization are compared with measurement."
+deliverable = "Ledger entries for the density of VC against temperature and for its heat of vaporization (sources read, not quoted from memory); one neat NPT run of the VC model at the same protocol as the other solvents; a short README with the criterion first."
+acceptance = "Density within 2 % of the measured value at the run temperature, as for the other solvents (solvent-densities README); heat of vaporization reported with the source's uncertainty."
+waits_for = "literature reading first; GPU behind the p0 reruns"
+
+[[task]]
+id = "M4-0"
+title = "Drude diagnostic: does OPLS&Pol close the gas-phase Li+ binding gap?"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "cpu"
+author = false
+goal = "Q7 decides when polarization is worth building; this is the cheap test of whether explicit polarization removes the 12-18 kcal/mol under-binding of fixed-charge models, using the transcribed OPLS&Pol parameters (docs/research/opls-pol, checks pass)."
+deliverable = "tools/ffcheck/li_binding_drude.py with tests (finite-difference forces, closed-form Thole case), and a REPORT with the table of docs/design/M4-drude-diagnostic.md section 2 and the reproduction status."
+acceptance = "As stated in docs/design/M4-drude-diagnostic.md section 6, fixed before the run. A diagnostic only: nothing enters main, a package or a study."
+waits_for = "nothing; CPU only"

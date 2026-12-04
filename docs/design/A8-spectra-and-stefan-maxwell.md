@@ -1,6 +1,6 @@
 # A8–A10, B2e design — Stefan–Maxwell diffusivities, IR and Raman spectra, shown in the GUI
 
-- **State:** draft for the author's approval; nothing is implemented. Supersedes the "nothing implemented" status of
+- **State:** draft for the author's approval. **Update 2026-12-04:** the five questions of §8 are answered under delegation (`docs/decisions/delegated-2026-12-04.md`, second set); A8 items 1–3 are implemented and merged in `ucmd-analysis` (`fa58967`); the rest is not. Supersedes the "nothing implemented" status of
   `raman.md` (its route choice stands, see §5).
 - **Request (2026-12-04):** "the engine should be able to compute Stefan–Maxwell coefficients and Raman spectra (as well as
   IR) and also display them in the GUI in ucmd-builder."
