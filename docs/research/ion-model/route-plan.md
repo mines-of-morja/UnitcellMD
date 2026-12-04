@@ -124,14 +124,19 @@ The rule is strategy principle 1: no ion parameter may compensate a solvent erro
 
 ### C: explicit polarization (strategy M4), only after a measured failure of A
 
-- **Trigger, to be fixed by the author before A runs** (Q7). For example: A passes its density and structure bands, but
-  the **finite-size-corrected** κ_NE (V-1/V-2) is still outside the transport band.
+- **Trigger, decided 2026-12-04 under the author's delegation** (Q7; `docs/decisions/delegated-2026-12-04.md`, open to overrule):
+  after A, with its preconditions met, the **finite-size-corrected** Onsager κ (V-2 box series, cross-checked with the model's own
+  viscosity from V-1) is more than max(25 %, 2 × SEM) below the measured σ at both state points (T1), or the EC share of the Li⁺ shell
+  stays outside the DRS estimate with the Li–O terms inside their QM bounds, or A needs a fourth term (T2). Today's reading: not fired,
+  not yet evaluable.
 - The corrected value matters: Yeh–Hummer alone lifts M1's κ_NE from 0.50 to 0.60–0.80 S/m, depending on the model's η
   (`summary_261126-corrections/` row 1). A trigger on the uncorrected value would fire too early.
 - **Needs:**
   - spec and bridge work: Drude particles, Thole screening, Tang–Toennies damping for Li⁺, a dual thermostat (README §7C);
   - about 2–4 × the compute;
-  - a published polarizable parameter set whose licence permits use (CL&Pol; APPLE&P availability unchecked).
+  - a published polarizable parameter set whose licence permits use. Checked 2026-12-04 (`docs/research/polarizable-sources.md`): APPLE&P is
+    available only by request from Wasatch Molecular (code Lucretius, not open); CL&Pol and OPLS&Pol are unverified (the OPLS&Pol paper
+    is not yet read); OpenMM's Drude plugin exists in our builds, but its GPU kernels are untested on the gfx906.
 
 ## 4. What would show that the plan is wrong
 
@@ -164,7 +169,7 @@ The rule is strategy principle 1: no ion parameter may compensate a solvent erro
 - **Q5, ζ:** fixed before the pair fit. Which one: 0.75, ECC from n_D (T5), or a short-range value?
 - **Q6, source label:** "fitted by us to the cited data X, Y, Z" as each new parameter's source (CLAUDE.md: every parameter
   cites a source)? The fit script and its inputs would be committed with the parameters.
-- **Q7, trigger for C:** which measured failure of A starts the polarizable route, stated before A runs?
+- **Q7, trigger for C:** **decided 2026-12-04** (delegated; see §3C and `docs/decisions/delegated-2026-12-04.md`). The 25 % band is a judgement for the author to confirm.
 - **Q8, the held-out test:** Jo's group's ternary data (Gruber 2026) as the prediction test of the whole model, never fitted?
   This needs a DMC model that passes its solvent tests (SC-7's DMC calibration) and a decision on the 1.5 wt % VC.
 - **Q9, bands:** section 5.

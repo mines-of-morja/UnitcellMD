@@ -41,6 +41,12 @@ Last update: 2026-11-13.
   their worktrees. Remaining worktrees: `ucmd-engine-rerun` and `ucmd-engine-scan` (detached, used by study jobs). Older
   entries below that call these branches "not merged" or "not pushed" are history. No polarizable force field exists in
   the engine yet (strategy rung M4 only; `research/forcefield-strategy.md`, `research/ion-model/route-plan.md` route C).
+- **2026-12-04 — Q7 decided and polarizable sources checked (author: "answer Q7, apply the changes, start with literature and licence check").**
+  Trigger for route C: [decisions/delegated-2026-12-04.md](decisions/delegated-2026-12-04.md) (finite-size-corrected κ more than
+  max(25 %, 2 × SEM) low after route A, or a shell/fourth-term failure; today not fired, not evaluable before V-1 and V-2). Sources and
+  licences: [research/polarizable-sources.md](research/polarizable-sources.md): APPLE&P by request only, CL&Pol and OPLS&Pol unverified (the
+  OPLS&Pol paper is behind a login: **author: put it in `../Lit`**), OpenMM Drude present in our builds, GPU kernels untested. Three ledger
+  entries added. Not done: the GPU Drude check (needs the queue; waits for the author's yes).
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this

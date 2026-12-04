@@ -1883,6 +1883,45 @@
    "location": "SI Table S IV (p. 3) and Table S II (p. 2). The SI also has density (S I), conductivity (S III) and the same for LiFSA, not entered here",
    "version_read": "VoR and SI (library PDFs)",
    "checked_vor": true
+  },
+  "borodin2009_applep_availability": {
+   "quantity": "availability of the APPLE&P parameter database and of the MD code used for LiPF6 in EC:DMC",
+   "value": "force field parameters 'version f1e' available upon request from Wasatch Molecular Inc. (with SystemGenerator tools); simulations with a version of Lucretius that includes many-body polarization (Ayyagari, Bedrov, Borodin, Smith)",
+   "source": "O. Borodin, G. D. Smith, J. Phys. Chem. B 113, 1763 (2009)",
+   "doi": "10.1021/jp809614h",
+   "location": "text before Eq. 1 (parameter database), Simulation Details (Lucretius), refs 58 and 65",
+   "version_read": "VoR PDF in ../Lit, 2026-12-04",
+   "checked_vor": true,
+   "note": "Solvents covered in this paper: EC and DMC only (Table 6). Not open: request-based database, in-house code."
+  },
+  "borodin2009_applep_conductivity": {
+   "quantity": "ionic conductivity of EC/LiPF6 and DMC/LiPF6 from MD (self-diffusion plus a dynamic degree of ion correlation R_d, not Onsager) against experiment",
+   "value": {
+    "overestimate_max_percent": 37,
+    "mixed_solvent": "in better agreement",
+    "previous_nonpolarizable_work_cited": "a factor of 6 lower at 1 M"
+   },
+   "source": "O. Borodin, G. D. Smith, J. Phys. Chem. B 113, 1763 (2009)",
+   "doi": "10.1021/jp809614h",
+   "location": "text around Figure 12 (Concentration and temperature dependence of ion conductivity)",
+   "version_read": "VoR PDF in ../Lit, 2026-12-04",
+   "checked_vor": true,
+   "note": "The conductivity here comes from NE-type diffusion with R_d, so it is not comparable with an Onsager kappa without that caveat."
+  },
+  "maiti2023_methods_nonpolarizable_vs_applep": {
+   "quantity": "simulation settings of the OPLS-AA (charges unscaled, and ions scaled by 0.8) and APPLE&P runs, and the stated conductivity result",
+   "value": {
+    "T_K": 333,
+    "opls_code": "GROMACS 2019.3, 2 fs, NPT, Nose-Hoover 0.5 ps, PME, cutoff 1.6 nm, H bonds constrained, 1 microsecond of analysis after 20 ns",
+    "applep_code": "Lucretius (Univ. of Utah), 4 ns equilibration + 100 ns NPT, multiple time step 0.5/1.5/3 fs, all bonds SHAKE",
+    "result_text": "polarizable conductivity in excellent agreement with experiment; standard OPLS up to nearly one order of magnitude lower at high salt concentration; charge scaling 0.8 raises it but it remains lower"
+   },
+   "source": "M. Maiti et al., Phys. Chem. Chem. Phys. 25, 20350 (2023)",
+   "doi": "10.1039/d3cp01236k",
+   "location": "Simulation details (p. 20352) and Results text on Fig. 2 (p. 20353)",
+   "version_read": "VoR main text and ESI (PDFs in ../Lit), 2026-12-04",
+   "checked_vor": true,
+   "note": "Temperature is 333 K, not 298 K. Scaling factor 0.8, not our 0.75. No numbers for the size of the gap were read from the figures."
   }
  }
 }
