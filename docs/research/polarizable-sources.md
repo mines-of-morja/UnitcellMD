@@ -75,13 +75,12 @@ Read: OpenMM User Guide "Drude Plugin" and the API pages; directory listings of 
 - **Gaps to a Gruber run:** VC, and a validated electrolyte density, viscosity and Onsager κ. All three would be our own work.
 - **Q7** is decided in `../decisions/delegated-2026-12-04.md`: no case for a build yet. This finding changes the cost of C, not the trigger.
 
-## 4. What is needed from the author, and next checks
+## 4. Decisions and next checks
 
 1. ~~The paper.~~ **Done:** in `../Lit` as `Wang_2026_npj_Comput._Mater._12_248.pdf` and `…_SI.pdf`.
-2. **Whether the SI has more than one file** (Nature lists the ESM files; I have `41524_2026_2118_MOESM1_ESM.pdf` only, 74 pages). If a second file
-   holds LAMMPS data or force-field files, send it. Otherwise the parameters must be transcribed from the PDF tables, which needs a check against the figures.
-3. **Licence question to the owners:** Wasatch Molecular for APPLE&P is now secondary. The author decides whether to ask. A short note to the OPLS&Pol authors
-   (corresponding author in the paper) about the SI licence and a machine-readable parameter file would settle the last licence point; the author decides.
-4. **GPU check (needs the queue, small):** Drude on HIP and OpenCL in `ucmd-openmm:gfx906-hip`, now with the OPLS&Pol needs in mind: DrudeLangevinIntegrator plus a Thole-like
-   custom pair force over all Drude pairs and a Li⁺ TT custom force. I would submit it only after the author agrees.
-5. **CL&Pol:** only needed if we want its Li⁺ treatment independently; the repository and licence are still unverified.
+2. **The SI is one PDF** (author, 2026-12-04; the images belong to the paper). The parameters are transcribed from its tables 7–11, with checks against the totals
+   printed in the same tables. **No contact with the authors** (author, 2026-12-04): the licence of the SI is carried as an open point (article CC BY 4.0, the SI states no licence of its own).
+3. **APPLE&P** is not pursued (by request only).
+4. **GPU check (needs the queue, small):** Drude on HIP and OpenCL in `ucmd-openmm:gfx906-hip`, with the OPLS&Pol needs in mind: DrudeLangevinIntegrator plus a Thole-like
+   custom pair force over all Drude pairs and a Li⁺ TT custom force. Submitted only after the author agrees.
+5. **CL&Pol:** only needed if we want its Li⁺ treatment independently; the repository and licence are unverified.
