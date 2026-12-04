@@ -29,6 +29,18 @@ Last update: 2026-11-13.
 
 ## Current
 
+- **2026-12-04 — engine branches merged and cleaned up (author: "continue as suggested", then "push if the tests pass").**
+  ucmd-engine `main` now contains `theory-and-fixes` (docs/theory.md, constrained-Langevin heat bookkeeping, start
+  temperature, i-PI server rewrite, ADR 0023) and `v1-bridge-pressure-tensor` (bridge pressure tensor from strain finite
+  differences; its water Green–Kubo check was still pending when merged). Evidence on the merged `main`: fmt, clippy
+  `-D warnings`, architecture check, `UCMD_REQUIRE_SPEC=1 cargo test --workspace` and the 55 bridge tests all pass;
+  `validation/argon` re-run through the queue (job j20261204-133909-d9fb) passes all criteria with numbers identical to the
+  2026-11-27 run. Pushed (`b14845d`). Deleted, being contained in `main`: the engine branches `e37-identity`,
+  `sc2-bridge-velocities`, `v3-consistency`, `v3-machine-profile`, `ucmd-ff-provider`, `theory-and-fixes`,
+  `v1-bridge-pressure-tensor` and the builder branches `vc-molecule`, `claude/a17-nacl-spce`, `v3-xh-constraints`, with
+  their worktrees. Remaining worktrees: `ucmd-engine-rerun` and `ucmd-engine-scan` (detached, used by study jobs). Older
+  entries below that call these branches "not merged" or "not pushed" are history. No polarizable force field exists in
+  the engine yet (strategy rung M4 only; `research/forcefield-strategy.md`, `research/ion-model/route-plan.md` route C).
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this
