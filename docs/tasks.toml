@@ -140,7 +140,7 @@ claimed_by = "agent-viscosity"
 priority = 1
 needs = "gpu"
 author = true
-waits_for = "analysis of the finished runs: queue job j20261204-195505-661c (cpu). The water GPU validation passed (queue log j20261129-084441-0a22, REPORT section 5); the raw output of that run was lost on 2026-12-04"
+waits_for = "author review of the result (analysed 2026-12-04, job j20261204-195505-661c): eta 12.8 +- 1.7 mPa s (M1 1 M, 20 C; x4.2) and 1.80 +- 0.13 (EMC; x2.8), T4 rule 1 -> SC-7. Water GPU validation passed (queue log j20261129-084441-0a22); its raw output was lost on 2026-12-04"
 goal = "eta of the model is the unknown behind T4, the Yeh-Hummer correction of D and kappa_NE (Jo's feedback section 1) and the reading of SC-7 (EMC 30 % over-cohesive). The GPU backend refuses pressure_tensor (spec 0.1.1). OpenMM 8.5 MonteCarloFlexibleBarostat.computeCurrentPressure gives all six components (T4 amendment)."
 deliverable = "(1) Design note: bridge fills the six tensor columns; sampling interval from the benchmark; atomic or molecular virial (SC-3: atomic is biased at 1 fs). (2) After approval, test-first: bridge tensor equals the CPU engine's on single points. (3) Study: Green-Kubo eta of pure EMC and of the 1 M M1 box, README with criterion first."
 acceptance = "Tensor agrees with the CPU engine within a tolerance fixed in the design. eta reported with its error from independent runs and compared with Logan 2018 (EC:EMC 3:7, molal, convert with the density) and Gruber 2026 (band). eta is a test quantity: no parameter is chosen from it."
@@ -156,7 +156,7 @@ author = false
 goal = "Jo's feedback section 1: D and kappa_NE are not corrected for the 4.3 nm box. D against 1/L at three box sizes gives D at infinite size and, from the slope (xi kT / 6 pi eta), an estimate of eta that checks V-1. It also shows whether the collective kappa depends on box size."
 deliverable = "Study folder: 1 M M1 box, 20 C, NPT then NVT at the NPT volume, three sizes (about 1x, 2x, 4x the atoms), seeds per size from the measured noise (scan: 11 % per run in kappa_NE); README with question, protocol, analysis and criterion before the first run; analyze.py with tests."
 acceptance = "D_inf per species with error; eta from the slope with error, stated next to V-1; corrected kappa_NE and kappa/kappa_NE. The cost estimate in the README before submitting to the queue."
-waits_for = "analysis of the finished runs (1x: 3, 2x: 2, 8x: 2 NVT runs of 10 ns): queue job j20261204-195104-03d2 (cpu)"
+waits_for = "author review of the result (analysed 2026-12-04, job j20261204-195104-03d2): slope unresolved (eta lower bound 9 mPa s), kappa_NE(inf) 0.526 +- 0.041 S/m (+6 % over 1x), kappa/kappa_NE 0.66 +- 0.12; species inconsistent with one 1/L law (chi2 16.6/3). Result file docs/research/finite-size/v2.json"
 
 [[task]]
 id = "V-3"

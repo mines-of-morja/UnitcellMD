@@ -41,12 +41,30 @@ measured σ by more than **max(25 %, 2 × SEM)**, at both state points, where κ
 - **Why T2 as well:** Maiti 2023 found that the polarizable model changes the Li⁺ neighbourhood and the Li–anion pairing, and agrees best
   with FTIR on the EC/EMC shell composition. A shell failure that survives the Li–O terms is the same physics.
 
-**Reading today (indicative, not a result).** From the preliminary 25 °C results (`combined_prelim.json`, 3 × 20 ns):
-κ = 0.60 ± 0.09 S/m and κ_NE = 0.69 ± 0.02 against 1.109 S/m measured (−46 %, −37 %). The Yeh–Hummer estimate in the summary,
-with the **measured** viscosity, would raise each D by 0.41×10⁻¹⁰ m²/s (59 % of D(Li⁺)). Applied to κ_NE that gives about 1.01 S/m (−9 %),
-and to κ at constant ionicity about 0.87 S/m (−22 %). This flatters the model: the model's own viscosity is probably higher, so the
-true correction is smaller, and Yeh–Hummer corrects the self terms, not necessarily the distinct ones. So **T1 has not fired and
-cannot be evaluated** until V-1 (model viscosity) and V-2 (box sizes) have run. Until then there is no case for a Drude build.
+**Reading today (V-1 and V-2 analysed, 2026-12-04; the 25 °C numbers are still the preliminary 3 × 20 ns).**
+This replaces an earlier estimate in this file that used the *measured* viscosity (κ_NE ≈ 1.01 S/m, −9 %). It was too flattering.
+
+*What was measured* (`studies/2026-11-28_v1-viscosity-gk/result/viscosity.json`, `docs/research/finite-size/v2.json`, M1 fixed charge, ζ = 0.75):
+
+| | model | experiment | ratio |
+|---|---|---|---|
+| η, pure EMC, 25 °C (V-1, 3 runs, 1.5 ns) | 1.80 ± 0.13 mPa s | 0.65 (Logan 2018) | 2.8 |
+| η, EC:EMC 3:7, 1.0 mol/kg, 20 °C (V-1, 6 runs, 5.4 ns) | 12.8 ± 1.7 mPa s (plateau check 9.5 ± 0.7) | 3.05 (Logan 2018) | 4.2 |
+
+- **V-1 verdict by its own rule (T4 rule 1):** both more than 25 % above experiment, so cause (a), the solvent is too viscous; next M2 (SC-7).
+- **V-2 (three box sizes, 4.3 / 5.4 / 8.6 nm, 7 NVT runs):**
+  - D_Li⁺ rises with L (4.54 → 4.87 → 5.40 ×10⁻¹¹ m²/s). D_PF₆⁻, D_EC, D_EMC do not follow one 1/L law (χ² = 16.6 for 3 dof).
+  - The common slope S = 1.2 ± 2.8 ×10⁻¹¹ m²/s·nm is **unresolved**. η from it: lower bound 9 mPa s, consistent with V-1's 12.8 but no check.
+  - κ_NE at infinite size 0.526 ± 0.041 S/m, against 0.496 at 4.3 nm: the correction is **+6 %**. The Onsager κ (mean 0.347 ± 0.047) has no resolved size slope (−1.2 ± 1.1 S/m·nm; 0.26, 0.44, 0.39 S/m for the three sizes), so κ/κ_NE = 0.66 ± 0.12 at infinite size.
+  - Yeh–Hummer with V-1's own η (12.8 mPa s, L = 4.28 nm) gives ΔD = 1.1 ×10⁻¹¹ m²/s, hence κ_NE about +17 % (0.58 S/m): within 1.3 σ of the fit and about three times its central value. So **the correction is between +6 % and +17 %**, not the +45 % that the measured viscosity implied.
+- **Consequence for the 25 °C Gruber state point (indicative):** κ = 0.60 ± 0.09 and κ_NE = 0.69 ± 0.02 S/m against 1.109 measured. A +6 to +17 % correction leaves both 30–45 % low. The gap is real and not a finite-size artefact.
+
+*Can T1 fire? No, for two reasons.*
+1. Preconditions 1 and 2 are not met: SC-7 (EMC refit) is not done, and the solvent has no density/viscosity pass (EMC ×2.8, M1 electrolyte ×4.2 in η).
+2. The fourth "not trigger" applies: a κ failure together with a model viscosity off by more than the band is a solvent problem first. A viscosity four times too high already explains a large part of a low conductivity; a polarizable ion model fitted on top of it would absorb a solvent error.
+
+*What this changes.* The route is: **SC-7 (M2) → rerun V-1 on the refit solvent → route A → then T1/T2.** The polarizable route stays closed; the cost estimate of C and the M4-0 diagnostic (gas-phase Li⁺ binding, CPU only) are unaffected, since they test a different question (induction in the gas phase).
+*Limits of this reading:* V-2 predates ADR 0020 (slow modes about 3.6 K warm; η at the true temperature about 0.92 × V-1's, which does not move any conclusion); V-2 has 2–3 runs per size; the 25 °C numbers are from a different composition and box than V-1 and V-2 (EC:EMC 20 °C). The experimental σ of the 20 °C system is not in the ledger, so no κ comparison at that point is made here.
 
 **What would change it.** A polarizable model that is open and runs on our GPU (see
 [polarizable-sources.md](../research/polarizable-sources.md)) would lower the cost of C and could justify an earlier,

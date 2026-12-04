@@ -1,0 +1,120 @@
+{
+ "emc": {
+  "eta_mPa_s": 1.7989152818399956,
+  "eta_sd_mPa_s": 0.1329425230655093,
+  "fit": {
+   "c1": 0.35909721107515963,
+   "c2": 1.439818070764836,
+   "tau1_ps": 0.2314061926669407,
+   "tau2_ps": 3.7657189960429585,
+   "eta": 1.7989152818399956
+  },
+  "t_cut_ps": 47.91000000022876,
+  "b": 0.6633435245457661,
+  "segments": 12,
+  "plateau_check_mPa_s": 1.7054677415298316,
+  "plateau_check_sem_mPa_s": 0.17547611499070664,
+  "plateau_check_lag_ps": 23.956000000114386,
+  "system": "emc",
+  "T_K": 298.15,
+  "runs": 3,
+  "analysed_ps": 1500.0,
+  "L_nm": 4.367786474759849,
+  "eta_ref_mPa_s": 0.65,
+  "reference": "logan2018a21_eta_ec_emc_3_7 (pure EMC, 25 C)",
+  "ratio_to_reference": 2.7675619720615314,
+  "yeh_hummer_dD_m2_s": 7.885870880343313e-11,
+  "T_com": [
+   {
+    "run": "emc_s1a",
+    "T_com_K": 298.1715985339077,
+    "se_K": 0.7550906480772546,
+    "ok": true
+   },
+   {
+    "run": "emc_s2a",
+    "T_com_K": 297.895698700977,
+    "se_K": 0.4868564271921281,
+    "ok": true
+   },
+   {
+    "run": "emc_s3a",
+    "T_com_K": 298.0719286627049,
+    "se_K": 0.7657971176831846,
+    "ok": true
+   }
+  ],
+  "lower_bound": false
+ },
+ "m1": {
+  "eta_mPa_s": 12.805938468714466,
+  "eta_sd_mPa_s": 1.7292323586775413,
+  "fit": {
+   "c1": 0.9613177121402212,
+   "c2": 11.844620756574244,
+   "tau1_ps": 0.8453426079844504,
+   "tau2_ps": 31.19667701228931,
+   "eta": 12.805938468714466
+  },
+  "t_cut_ps": 84.1500000004018,
+  "b": 0.9642061973106002,
+  "segments": 12,
+  "plateau_check_mPa_s": 9.494149619520766,
+  "plateau_check_sem_mPa_s": 0.7193730392946538,
+  "plateau_check_lag_ps": 42.07600000020091,
+  "system": "m1",
+  "T_K": 293.15,
+  "runs": 6,
+  "analysed_ps": 5400.0,
+  "L_nm": 4.278795810942322,
+  "eta_ref_mPa_s": 3.05,
+  "reference": "logan2018a21_eta_ec_emc_3_7 (1.0 mol/kg, 20 C)",
+  "ratio_to_reference": 4.198668350398186,
+  "yeh_hummer_dD_m2_s": 1.111844070443436e-11,
+  "T_com": [
+   {
+    "run": "m1_s1a",
+    "T_com_K": 293.07995053271804,
+    "se_K": 0.4066597146245815,
+    "ok": true
+   },
+   {
+    "run": "m1_s2a",
+    "T_com_K": 293.21043295548407,
+    "se_K": 0.35667887352581107,
+    "ok": true
+   },
+   {
+    "run": "m1_s3a",
+    "T_com_K": 293.29728241284755,
+    "se_K": 0.412418628159862,
+    "ok": true
+   },
+   {
+    "run": "m1_s1b",
+    "T_com_K": 293.10618969448717,
+    "se_K": 0.3955588497058478,
+    "ok": true
+   },
+   {
+    "run": "m1_s2b",
+    "T_com_K": 293.50705179011936,
+    "se_K": 0.5757075859880006,
+    "ok": true
+   },
+   {
+    "run": "m1_s3b",
+    "T_com_K": 293.4486931450966,
+    "se_K": 0.6212284249762269,
+    "ok": true
+   }
+  ],
+  "lower_bound": false,
+  "v2_state": {
+   "slow_mode_excess_K": 3.5960229810575512,
+   "arrhenius_factor_eta": 0.922936263642502,
+   "note": "eta at V-2's slow-mode temperature would be about this factor times eta (Lehnert's Ea at 1.0 m); the 0.3 % larger volume of V-2 is not included"
+  }
+ },
+ "t4_verdict": "rule 1: both more than 25 % above experiment -> cause (a), solvent too viscous; next M2"
+}

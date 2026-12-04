@@ -54,7 +54,7 @@ Last update: 2026-11-13.
   water validation passed per the queue log. (2) `ucmd-analysis` `stefan-maxwell` merged into `main` (`fa58967`, 71 tests; not pushed). (3) OPLS&Pol parameters transcribed with checks
   (`research/opls-pol/`, all pass; K_LJ of Eq. 14 reproduces Table 10 to 0.3 %); Drude diagnostic designed ([design/M4-drude-diagnostic.md](design/M4-drude-diagnostic.md)).
   **A mistake:** removing the merged worktrees on 2026-12-04 deleted the raw V-1 water output and the build used by the queued T_com checks; `ucmd-engine-consist` was restored at 36b2837
-  and rebuilt, the V-1 judgement is in the report. **Next:** read the V-1 and V-2 results when the CPU jobs finish (they decide whether Q7's T1 can fire); implement M4-0.
+  and rebuilt, the V-1 judgement is in the report. **Results of V-1 and V-2 (both jobs done):** model η = 12.8 ± 1.7 mPa s for the 1 M EC:EMC box at 20 °C (experiment 3.05, ×4.2) and 1.80 ± 0.13 for pure EMC at 25 °C (0.65, ×2.8): T4 rule 1, the solvent is too viscous, next M2. V-2: the finite-size correction of κ_NE is small (+6 % from the fit, +17 % from Yeh–Hummer with the model's own η), the slope is unresolved, κ/κ_NE = 0.66 ± 0.12; the earlier −9 % estimate (measured η) is withdrawn. **T1 of Q7 cannot fire** (precondition SC-7 unmet; κ failure with an off-band viscosity is a solvent problem first). Details in [decisions/delegated-2026-12-04.md](decisions/delegated-2026-12-04.md). **Next:** SC-7 (EMC refit, then V-1 again), implement M4-0.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this
