@@ -99,7 +99,7 @@ For atoms i, j in different molecules (intramolecular pairs beyond the exclusion
 
 | step | content | compute | output |
 |---|---|---|---|
-| S0 | GPU cost of the custom pair form plus Drude against plain LJ on the 1 M box size (OpenMM, a few ps each) | GPU, < 1 h | decides form or fallback |
+| S0 | GPU cost of the custom pair form plus Drude against plain LJ on the 1 M box size (OpenMM, a few ps each) | GPU, < 1 h | decides form or fallback (rule fixed in `tools/abinitio/README.md`: SAPT-FF + Drude at most 4× LJ) |
 | S1 | DMC monomer: conformers, ESP charges, probe polarizabilities, rule-4 check against Wang & Wu | CPU, hours | `tools/abinitio/sets/dmc-pilot/` |
 | S2 | DMC–DMC dimer set at the AI-1 level; fit; held-out test | CPU, about a day | fit report |
 | S3 | AI-3: neat DMC liquid, predicted ρ, ΔH_vap, ε, η; criteria fixed in the study README first | GPU, hours | first method error |
