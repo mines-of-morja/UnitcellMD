@@ -7,6 +7,7 @@ import unittest
 
 from zeta_ecc import (
     LEDGER,
+    dn_dT_from_ledger,
     ledger_inputs,
     load_entries,
     lorentz_lorenz,
@@ -57,6 +58,19 @@ class VolumeFractions(unittest.TestCase):
 
 
 class LedgerWiring(unittest.TestCase):
+    def test_temperature_slope_is_negative_and_small(self):
+        # Liquid refractive index falls with temperature; the DMC pair gives about -4e-4 per K.
+        slope = dn_dT_from_ledger(load_entries(LEDGER))
+        self.assertLess(slope, 0.0)
+        self.assertGreater(slope, -1e-3)
+
+    def test_ec_estimate_at_25_c_is_above_the_45_c_value(self):
+        # Going down 20 K must raise the index, so the 25 C estimate is at least the 45 C value.
+        entries = load_entries(LEDGER)
+        n45 = ledger_inputs(entries)["nD_EC_318K"][0]
+        n25 = n45 - 20.0 * dn_dT_from_ledger(entries)
+        self.assertGreater(n25, n45)
+
     def test_inputs_come_from_the_ledger(self):
         entries = load_entries(LEDGER)
         x = ledger_inputs(entries)

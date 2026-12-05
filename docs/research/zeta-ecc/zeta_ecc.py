@@ -51,17 +51,36 @@ def volume_fractions(mass_fractions: dict[str, float], rho: dict[str, float]) ->
     return {k: x / total for k, x in v.items()}
 
 
+def dn_dT_from_ledger(entries: dict) -> float:
+    """Temperature slope of n_D (per K) from the DMC pair in the Comelli 2006 record (298.15 and 308.15 K).
+
+    Used only to move the EC index from 45 C to 25 C. Pure EC melts near 36 C, so its 25 C index
+    is supercooled and not measured; the slope is taken from DMC and assumed the same for EC.
+    """
+    nd = entries["nD_comelli2006_dmc_dec_pc"]["value"]["nD"]["DMC"]
+    return (nd["308.15"] - nd["298.15"]) / (308.15 - 298.15)
+
+
 def ledger_inputs(entries: dict) -> dict:
     """Pull the n_D and density values this calculation uses, with their ledger keys."""
-    dmc_keys = ["nD_oh2018_dmc_emc_ec", "nD_comelli2006_dmc_dec_pc", "nD_arbad2006_dmc_dec_pc",
-                "nD_kim2010_dmc", "nD_mali2017_dmc"]
+    dmc_keys = [
+        "nD_oh2018_dmc_emc_ec",
+        "nD_comelli2006_dmc_dec_pc",
+        "nD_arbad2006_dmc_dec_pc",
+        "nD_kim2010_dmc",
+        "nD_mali2017_dmc",
+    ]
     nd_dmc = [entries[k]["value"]["nD"]["DMC"]["298.15"] for k in dmc_keys]
     return {
         "nD_DMC_25C": (nd_dmc, dmc_keys),
-        "nD_EMC_25C": (entries["oh2018_table1_emc_density_nd"]["value"]["n_D"],
-                       ["oh2018_table1_emc_density_nd"]),
-        "nD_EC_318K": (entries["nD_oh2018_dmc_emc_ec"]["value"]["nD"]["EC"]["318.15"],
-                       ["nD_oh2018_dmc_emc_ec"]),
+        "nD_EMC_25C": (
+            entries["oh2018_table1_emc_density_nd"]["value"]["n_D"],
+            ["oh2018_table1_emc_density_nd"],
+        ),
+        "nD_EC_318K": (
+            entries["nD_oh2018_dmc_emc_ec"]["value"]["nD"]["EC"]["318.15"],
+            ["nD_oh2018_dmc_emc_ec"],
+        ),
         "rho_EC_318K": entries["density_dmc_emc_ec_fluid2018"]["value"]["EC 318.15"][0],
         "rho_EMC_25C": entries["density_dmc_emc_ec_fluid2018"]["value"]["EMC 298.15"][0],
         "rho_DMC_25C": entries["density_dmc_emc_ec_fluid2018"]["value"]["DMC 298.15"][0],
@@ -73,32 +92,48 @@ def main() -> None:
     x = ledger_inputs(entries)
     nd_dmc = sum(x["nD_DMC_25C"][0]) / len(x["nD_DMC_25C"][0])
     nd_emc = x["nD_EMC_25C"][0]
-    nd_ec_bound = x["nD_EC_318K"][0]  # n_D falls with T, so this is a lower bound at 25 C
+    nd_ec_45 = x["nD_EC_318K"][0]
+    slope = dn_dT_from_ledger(entries)
+    # EC at 25 C is supercooled (melts near 36 C): estimate from the 45 C value and the DMC slope.
+    nd_ec_25 = nd_ec_45 + (318.15 - 298.15) * (-slope)
     rho = {"EC": x["rho_EC_318K"], "EMC": x["rho_EMC_25C"], "DMC": x["rho_DMC_25C"]}
 
     print("Inputs (ledger keys in brackets):")
     print(f"  n_D DMC 25 C  {nd_dmc:.5f}  mean of {len(x['nD_DMC_25C'][0])} sources")
     print(f"  n_D EMC 25 C  {nd_emc:.4f}  [{x['nD_EMC_25C'][1][0]}]")
-    print(f"  n_D EC 45 C   {nd_ec_bound:.4f}  [{x['nD_EC_318K'][1][0]}], lower bound at 25 C")
-    print(f"  rho EC 45 C   {rho['EC']:.1f} kg/m3; EMC, DMC 25 C {rho['EMC']:.1f}, {rho['DMC']:.1f}")
+    print(f"  n_D EC 45 C   {nd_ec_45:.4f}  [{x['nD_EC_318K'][1][0]}]")
+    print(
+        f"  dn/dT         {slope * 1e4:.2f} e-4 per K  [nD_comelli2006_dmc_dec_pc, DMC, assumed for EC]"
+    )
+    print(
+        f"  n_D EC 25 C   {nd_ec_25:.4f}  estimate: 45 C value + 20 K x slope (supercooled, not measured)"
+    )
+    print(
+        f"  rho EC 45 C   {rho['EC']:.1f} kg/m3; EMC, DMC 25 C {rho['EMC']:.1f}, {rho['DMC']:.1f}"
+    )
 
     phi_ec_emc = volume_fractions({"EC": 0.30, "EMC": 0.70}, rho)
-    print("\nEC:EMC 3:7 w:w (volume fractions "
-          f"EC {phi_ec_emc['EC']:.3f}, EMC {phi_ec_emc['EMC']:.3f}):")
-    for label, n_ec in [("EC n = 45 C value", nd_ec_bound), ("EC n + 0.01", nd_ec_bound + 0.01)]:
-        parts = [(n_ec, phi_ec_emc["EC"]), (nd_emc, phi_ec_emc["EMC"])]
-        n_lin, n_ll = mix_linear(parts), mix_lorentz_lorenz(parts)
-        print(f"  {label:20s} zeta linear {zeta_from_n(n_lin):.4f}   Lorentz-Lorenz {zeta_from_n(n_ll):.4f}")
+    print(
+        "\nEC:EMC 3:7 w:w (volume fractions "
+        f"EC {phi_ec_emc['EC']:.3f}, EMC {phi_ec_emc['EMC']:.3f}), EC index at 25 C:"
+    )
+    parts = [(nd_ec_25, phi_ec_emc["EC"]), (nd_emc, phi_ec_emc["EMC"])]
+    n_lin, n_ll = mix_linear(parts), mix_lorentz_lorenz(parts)
+    print(f"  zeta Lorentz-Lorenz {zeta_from_n(n_ll):.4f}   linear n^2 {zeta_from_n(n_lin):.4f}")
+    print(
+        f"  sensitivity, EC index -0.01 / +0.01: "
+        f"{zeta_from_n(mix_lorentz_lorenz([(nd_ec_25 - 0.01, phi_ec_emc['EC']), (nd_emc, phi_ec_emc['EMC'])])):.4f} / "
+        f"{zeta_from_n(mix_lorentz_lorenz([(nd_ec_25 + 0.01, phi_ec_emc['EC']), (nd_emc, phi_ec_emc['EMC'])])):.4f}"
+    )
 
     phi_3 = {"EC": 0.30, "DMC": 0.35, "EMC": 0.35}  # EC:DMC:EMC 30:35:35 vol %, given by volume
+    parts3 = [(nd_ec_25, phi_3["EC"]), (nd_dmc, phi_3["DMC"]), (nd_emc, phi_3["EMC"])]
+    n3_lin, n3_ll = mix_linear(parts3), mix_lorentz_lorenz(parts3)
     print("\nEC:DMC:EMC 30:35:35 vol %:")
-    for label, n_ec in [("EC n = 45 C value", nd_ec_bound), ("EC n + 0.01", nd_ec_bound + 0.01)]:
-        parts = [(n_ec, phi_3["EC"]), (nd_dmc, phi_3["DMC"]), (nd_emc, phi_3["EMC"])]
-        n_lin, n_ll = mix_linear(parts), mix_lorentz_lorenz(parts)
-        print(f"  {label:20s} zeta linear {zeta_from_n(n_lin):.4f}   Lorentz-Lorenz {zeta_from_n(n_ll):.4f}")
+    print(f"  zeta Lorentz-Lorenz {zeta_from_n(n3_ll):.4f}   linear n^2 {zeta_from_n(n3_lin):.4f}")
 
-    print("\nPure solvents (25 C, EC at its 45 C bound):")
-    for name, n in [("EC", nd_ec_bound), ("EMC", nd_emc), ("DMC", nd_dmc)]:
+    print("\nPure solvents (25 C; EC index estimated as above):")
+    for name, n in [("EC", nd_ec_25), ("EMC", nd_emc), ("DMC", nd_dmc)]:
         print(f"  {name:4s} n {n:.4f}  zeta {zeta_from_n(n):.4f}")
 
     print(f"\nKirby & Jungwirth 2019 quote eps = 1.78: zeta {zeta_from_n(math.sqrt(1.78)):.4f}")
