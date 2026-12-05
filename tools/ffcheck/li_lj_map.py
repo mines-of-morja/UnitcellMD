@@ -38,13 +38,34 @@ import li_binding_drude as ld
 
 # The grid of issue #25: σ 0.12-0.30 nm linear, ε 0.002-0.8 kJ/mol logarithmic.
 SIGMA_NM = tuple(round(0.12 + 0.01 * k, 2) for k in range(19))
-EPSILON_KJMOL = tuple(float(x) for x in np.geomspace(0.002, 0.8, 16))
+EPSILON_KJMOL = tuple(float(f"{x:.6g}") for x in np.geomspace(0.002, 0.8, 16))
 Q_LI = (1.0, 0.75)
 
 # MP2/aug-cc-pVTZ Li–O of the Li⁺·carbonate complexes, 1.75-1.76 Å (tools/ffcheck/README.md,
 # tools/qm); the band of the design: 1.76 ± 0.02 Å.
 TARGET_LI_O_NM = 0.176
 BAND_HALF_NM = 0.002
+
+# Grid points are stored as a table, one line per point.
+COLUMNS = ("solvent", "q_li_e", "sigma_nm", "epsilon_kjmol", "e_bind_kcalmol", "li_o_nm",
+           "lowest_is_carbonyl", "e_bind_lowest_kcalmol")
+
+
+def to_table(rows: list[dict]) -> dict:
+    return {"columns": list(COLUMNS), "rows": [[r[c] for c in COLUMNS] for r in rows]}
+
+
+def from_table(table: dict) -> list[dict]:
+    return [dict(zip(table["columns"], r, strict=True)) for r in table["rows"]]
+
+
+def dumps(out: dict) -> str:
+    """JSON of the result; the `points` table with one row per line."""
+    table = out["points"]
+    text = json.dumps({**out, "points": "@POINTS@"}, indent=1, ensure_ascii=False)
+    rows = ",\n  ".join(json.dumps(r) for r in table["rows"])
+    block = f'{{"columns": {json.dumps(table["columns"])}, "rows": [\n  {rows}\n ]}}'
+    return text.replace('"@POINTS@"', block) + "\n"
 
 
 def point(job: tuple[str, float, str, tuple[float, float] | None]) -> dict:
@@ -135,7 +156,7 @@ def git_commit() -> str:
     try:
         out = subprocess.run(["git", "-C", str(here), "rev-parse", "--short", "HEAD"],
                              capture_output=True, text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "-C", str(here), "status", "--porcelain", "--", "."],
+        dirty = subprocess.run(["git", "-C", str(here), "status", "--porcelain", "--", "*.py"],
                                capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -182,10 +203,10 @@ def main() -> None:
         "target_li_o_nm": TARGET_LI_O_NM,
         "band_half_width_nm": BAND_HALF_NM,
         "corners": corner_rows,
-        "points": rows,
+        "points": to_table(rows),
         "band": {str(q): band(rows, q) for q in Q_LI},
     }
-    args.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    args.out.write_text(dumps(out), encoding="utf-8")
     print(f"wrote {args.out}: {len(rows)} grid points, {len(corner_rows)} corners", file=sys.stderr)
 
 

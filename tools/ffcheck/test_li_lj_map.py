@@ -8,6 +8,7 @@ grid point at the package's own Li⁺ LJ against the package run.
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
@@ -26,7 +27,7 @@ def test_grid_is_the_issue_grid():
     assert np.allclose(np.diff(lm.SIGMA_NM), 0.01)
     eps = np.array(lm.EPSILON_KJMOL)
     assert eps[0] == pytest.approx(0.002) and eps[-1] == pytest.approx(0.8)
-    assert np.allclose(np.diff(np.log(eps)), math.log(400.0) / (len(eps) - 1))
+    assert np.allclose(eps, np.geomspace(0.002, 0.8, len(eps)), rtol=5e-6, atol=0.0)  # 6 significant digits
     assert lm.Q_LI == (1.0, 0.75)
 
 
@@ -80,6 +81,16 @@ def test_band_ignores_the_other_charge_and_the_corners():
     pts.append({"solvent": "EC", "q_li_e": 1.0, "sigma_nm": None, "epsilon_kjmol": None,
                 "li_o_nm": 9.9, "e_bind_kcalmol": 0.0})
     assert lm.band(pts, 1.0) == lm.band(synthetic(1.0), 1.0)
+
+
+def test_table_round_trip():
+    rows = [dict(p, lowest_is_carbonyl=True, e_bind_lowest_kcalmol=p["e_bind_kcalmol"])
+            for p in synthetic()[:5]]
+    out = {"date": "x", "points": lm.to_table(rows)}
+    back = json.loads(lm.dumps(out))
+    assert back["date"] == "x"
+    assert lm.from_table(back["points"]) == rows
+    assert lm.dumps(out).count("\n") > len(rows)  # one line per row
 
 
 def test_li_lj_needs_the_li_mode():
