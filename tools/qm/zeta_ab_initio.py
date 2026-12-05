@@ -25,11 +25,18 @@ Limits, stated openly:
 Pure Python, no Psi4. CLI:
 
     python zeta_ab_initio.py --volume-nm3 12.5 --model EC:60:EC.npz --species PF6:20:42.0
+
+or with the species counts of a built system package (V is the model's own mean NPT
+volume, given by hand):
+
+    python zeta_ab_initio.py --system system.json --volume-nm3 79.1 \
+        --model EC=EC.npz --model EMC=EMC.npz --alpha PF6=42.0
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import math
 from pathlib import Path
 
@@ -62,6 +69,60 @@ def alpha_from_model(path) -> float:
     return isotropic_mean(read_model(path)["alpha0_au"])
 
 
+def read_system_counts(path) -> list[tuple[str, int]]:
+    """Species counts of a built system package: the 'components' of system.json, each
+    {\"molecule_type\": name, \"count\": n}. Duplicate molecule types are merged, in
+    first-seen order."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    components = doc.get("components")
+    if not components:
+        raise ValueError(f"{path}: no 'components' list (not a spec system.json?)")
+    counts: dict[str, int] = {}
+    for comp in components:
+        name = str(comp["molecule_type"])
+        counts[name] = counts.get(name, 0) + int(comp["count"])
+    return list(counts.items())
+
+
+# Li⁺ (α ≈ 0.19 bohr³ [to be ledgered], tiny against the ~40–80 bohr³ of the molecular
+# species) may be dropped without an explicit --ignore; a note is printed.
+LI_NAMES = frozenset({"Li", "Li+"})
+
+
+def resolve_system_species(counts, models: dict, alphas: dict, ignore=()):
+    """Pair the system counts with the polarizabilities: models maps name → npz path,
+    alphas maps name → α in bohr³. A species with neither is refused unless it is in
+    ignore; Li⁺ is dropped with a note (its α is tiny). Returns
+    ([(name, count, alpha_au)], notes)."""
+    ignored = set(ignore)
+    species, notes = [], []
+    for name, count in counts:
+        if name in models and name in alphas:
+            raise ValueError(f"{name!r}: both --model and --alpha given")
+        if name in models:
+            alpha = alpha_from_model(models[name])
+        elif name in alphas:
+            alpha = float(alphas[name])
+        elif name in ignored:
+            notes.append(f"{name}: ignored (--ignore), {count} x not in the sum")
+            continue
+        elif name in LI_NAMES:
+            notes.append(
+                f"{name}: no α given, ignored ({count} x); the Li⁺ polarizability is tiny "
+                "against the molecular ones [to be ledgered]"
+            )
+            continue
+        else:
+            raise ValueError(
+                f"no polarizability for species {name!r}: give --model {name}=FILE.npz or "
+                f"--alpha {name}=VALUE_AU, or drop it with --ignore {name}"
+            )
+        species.append((name, int(count), alpha))
+    if not species:
+        raise ValueError("every species was dropped; at least one α is required")
+    return species, notes
+
+
 def estimate(species, volume_nm3: float) -> dict:
     """n, ε∞ and ζ for species = [(name, count, alpha_iso_au), ...] in a box of volume_nm3."""
     if volume_nm3 <= 0:
@@ -88,7 +149,12 @@ def estimate(species, volume_nm3: float) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--volume-nm3", type=float, required=True, help="NPT box volume, nm³")
+    ap.add_argument(
+        "--volume-nm3",
+        type=float,
+        required=True,
+        help="the model's own mean NPT box volume, nm³",
+    )
     ap.add_argument(
         "--species",
         action="append",
@@ -100,20 +166,76 @@ def main() -> None:
         "--model",
         action="append",
         default=[],
-        metavar="NAME:COUNT:FILE.npz",
-        help="isotropic alpha from a polarizability.py model file",
+        metavar="NAME:COUNT:FILE.npz or NAME=FILE.npz",
+        help="isotropic alpha from a polarizability.py model file (NAME=FILE with --system, "
+        "the count comes from the package)",
+    )
+    ap.add_argument(
+        "--system",
+        type=Path,
+        default=None,
+        help="system.json of a built package: the counts per species come from its "
+        "'components' (molecule_type, count), the α from --model NAME=FILE.npz and "
+        "--alpha NAME=VALUE_AU",
+    )
+    ap.add_argument(
+        "--alpha",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE_AU",
+        help="isotropic alpha in bohr³ (with --system)",
+    )
+    ap.add_argument(
+        "--ignore",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="species of the system to drop from the sum (with --system)",
     )
     args = ap.parse_args()
-    species = []
-    for s in args.species:
-        name, count, alpha = s.split(":", 2)
-        species.append((name, int(count), float(alpha)))
-    for s in args.model:
-        name, count, path = s.split(":", 2)
-        species.append((name, int(count), alpha_from_model(Path(path))))
+    notes: list[str] = []
+    if args.system is not None:
+        if args.species:
+            ap.error(
+                "--species NAME:COUNT:ALPHA_AU cannot be combined with --system (the "
+                "counts come from the system package)"
+            )
+        models: dict[str, Path] = {}
+        for s in args.model:
+            if "=" not in s:
+                ap.error(
+                    f"--model {s!r}: with --system use NAME=FILE.npz (the count comes "
+                    "from the system package)"
+                )
+            name, path = s.split("=", 1)
+            models[name] = Path(path)
+        alphas: dict[str, float] = {}
+        for s in args.alpha:
+            if "=" not in s:
+                ap.error(f"--alpha {s!r}: use NAME=VALUE_AU")
+            name, value = s.split("=", 1)
+            alphas[name] = float(value)
+        try:
+            species, notes = resolve_system_species(
+                read_system_counts(args.system), models, alphas, args.ignore
+            )
+        except ValueError as exc:
+            ap.error(str(exc))
+    else:
+        if args.alpha or args.ignore:
+            ap.error("--alpha and --ignore need --system (else use --species)")
+        species = []
+        for s in args.species:
+            name, count, alpha = s.split(":", 2)
+            species.append((name, int(count), float(alpha)))
+        for s in args.model:
+            name, count, path = s.split(":", 2)
+            species.append((name, int(count), alpha_from_model(Path(path))))
     if not species:
         ap.error("at least one --species or --model is required")
     result = estimate(species, args.volume_nm3)
+    for note in notes:
+        print(f"note: {note}")
     print(
         f"box volume {args.volume_nm3} nm³; α as polarizability volume "
         f"(1 bohr³ = {BOHR3_TO_ANGSTROM3} Å³, CODATA 2018)"

@@ -3,6 +3,7 @@
 python -m pytest tools/qm/test_zeta_ab_initio.py
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -81,3 +82,105 @@ def test_alpha_from_model_file(tmp_path):
         inputs_sha256="0" * 64,
     )
     assert zeta.alpha_from_model(path) == pytest.approx(6.0)
+
+
+# -- input from a built system package (system.json 'components') ------------------------
+
+
+def _model_file(tmp_path, alpha_iso=6.0):
+    n = 2
+    path = tmp_path / "M.npz"
+    pol.write_model(
+        path,
+        molecule_type="M",
+        elements=["C", "H"],
+        xyz_ref_nm=np.zeros((n, 3)),
+        masses_amu=[12.011, 1.008],
+        alpha0_au=np.diag([alpha_iso - 1.0, alpha_iso, alpha_iso + 1.0]),
+        dalpha_dx_au=np.zeros((3 * n, 3, 3)),
+        qm_method="wb97x-d",
+        qm_basis="aug-cc-pvdz",
+        qm_code="psi4 1.9.1",
+        qm_frozen_core=True,
+        fd_step_angstrom=0.005,
+        inputs_sha256="0" * 64,
+    )
+    return path
+
+
+def _system_json(tmp_path, components):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    path = tmp_path / "system.json"
+    doc = {"atom_count": 1, "components": components}
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return path
+
+
+def test_read_system_counts(tmp_path):
+    path = _system_json(
+        tmp_path,
+        [
+            {"count": 47, "molecule_type": "Li"},
+            {"count": 47, "molecule_type": "PF6"},
+            {"count": 168, "molecule_type": "EC"},
+            {"count": 5, "molecule_type": "EC"},  # duplicate: merged
+        ],
+    )
+    assert zeta.read_system_counts(path) == [("Li", 47), ("PF6", 47), ("EC", 173)]
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"atom_count": 1}), encoding="utf-8")
+    with pytest.raises(ValueError, match="no 'components'"):
+        zeta.read_system_counts(bad)
+
+
+def test_resolve_system_species_model_alpha_and_li_note(tmp_path):
+    model = _model_file(tmp_path, alpha_iso=42.0)
+    counts = [("Li", 20), ("PF6", 20), ("EC", 60)]
+    species, notes = zeta.resolve_system_species(
+        counts, models={"PF6": model}, alphas={"EC": 80.0}
+    )
+    assert species == [("PF6", 20, pytest.approx(42.0)), ("EC", 60, 80.0)]
+    assert len(notes) == 1 and "Li" in notes[0] and "ignored" in notes[0]
+
+
+def test_resolve_refuses_species_without_alpha(tmp_path):
+    counts = [("EC", 60), ("PF6", 20)]
+    with pytest.raises(ValueError, match="no polarizability for species 'PF6'"):
+        zeta.resolve_system_species(counts, models={}, alphas={"EC": 80.0})
+    species, notes = zeta.resolve_system_species(
+        counts, models={}, alphas={"EC": 80.0}, ignore=["PF6"]
+    )
+    assert species == [("EC", 60, 80.0)]
+    assert any("PF6" in note and "--ignore" in note for note in notes)
+
+
+def test_resolve_refuses_model_and_alpha_both(tmp_path):
+    model = _model_file(tmp_path)
+    with pytest.raises(ValueError, match="both --model and --alpha"):
+        zeta.resolve_system_species([("EC", 60)], {"EC": model}, {"EC": 80.0})
+
+
+def test_resolve_refuses_everything_ignored():
+    with pytest.raises(ValueError, match="every species was dropped"):
+        zeta.resolve_system_species([("Li", 20)], {}, {})
+
+
+def test_estimate_from_system_matches_manual_path(tmp_path):
+    """--system + --alpha gives the same numbers as the manual --species path."""
+    alpha_au = 10.0 / zeta.BOHR3_TO_ANGSTROM3  # exactly 10 Å³ as polarizability volume
+    path = _system_json(tmp_path, [{"count": 10, "molecule_type": "EC"}])
+    counts = zeta.read_system_counts(path)
+    species, notes = zeta.resolve_system_species(counts, {}, {"EC": alpha_au})
+    assert notes == []
+    out = zeta.estimate(species, volume_nm3=1.0)
+    assert out["rhs"] == pytest.approx(R_HAND, rel=1e-12)
+    assert out["n"] == pytest.approx(N_HAND, abs=1e-9)
+    # with a Li component the estimate is unchanged, and the note says why
+    path_li = _system_json(
+        tmp_path / "li", [{"count": 10, "molecule_type": "EC"}, {"count": 2, "molecule_type": "Li"}]
+    )
+    species_li, notes_li = zeta.resolve_system_species(
+        zeta.read_system_counts(path_li), {}, {"EC": alpha_au}
+    )
+    assert zeta.estimate(species_li, volume_nm3=1.0)["n"] == pytest.approx(N_HAND, abs=1e-9)
+    assert any("Li" in note for note in notes_li)

@@ -121,6 +121,19 @@ python zeta_ab_initio.py --volume-nm3 12.5 --model EC:60:EC.npz --model EMC:40:E
     --species Li:20:0.192 --species PF6:20:42.0
 ```
 
+Or with the species counts of a built system package (V is the model's own mean NPT
+volume, given by hand; the counts come from the package's system.json):
+
+```sh
+python zeta_ab_initio.py --system PKG/system.json --volume-nm3 79.1 \
+    --model EC=EC.npz --model EMC=EMC.npz --alpha PF6=42.0
+```
+
+Every species of the package needs an α (`--model NAME=FILE.npz` or `--alpha
+NAME=VALUE_AU`); a species without one is refused unless dropped with `--ignore NAME`. Li⁺
+is the exception: without an α it is dropped with a printed note (its polarizability is
+tiny against the molecular ones).
+
 Lorentz–Lorenz/Clausius–Mossotti (n²−1)/(n²+2) = (4π/3) Σ_s N_s α_s with the model's own NPT
 counts and box volume (no experimental density), α as polarizability volume
 (1 bohr³ = 0.14818471 Å³, CODATA 2018); prints n, ε∞ = n², ζ = 1/√ε∞ = 1/n (Leontyev &
@@ -173,3 +186,18 @@ conformer — negligible next to polarizability.py.
 
 The pure functions (surface, design matrix, fit, equivalences, dipole, RRMS) are unit-tested
 on the host without Psi4: `python -m pytest tools/qm/test_resp.py`.
+
+## `apply_charges.py`: RESP charges into a builder molecule TOML
+
+Runs on the host, no Psi4:
+
+```sh
+python apply_charges.py --toml EC.toml --resp EC_resp.json --out EC_qm.toml
+```
+
+Writes a copy of the builder molecule TOML with the atom `charge` values replaced by the
+RESP charges of the resp.py JSON. Text-level, no TOML writer: the atom names and their
+order must match the JSON exactly and the total charge must hold to 1e-6, else it refuses;
+everything else (bonded terms, LJ, units, citations, comments, formatting) stays
+byte-for-byte identical. The builder repo is not modified — write to a new file, e.g.
+`EC_qm.toml` next to the charge JSON.
