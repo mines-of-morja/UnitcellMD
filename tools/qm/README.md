@@ -140,3 +140,67 @@ python3 tools/qm/ai1_report.py tools/qm/results/ai1_s66.json tools/qm/results/ai
 
 A requeued job resumes: it skips every system and level already in its JSON. Psi4 output goes to `tools/qm/out/`, which
 git ignores. Tests: `tools/oracle/.venv/bin/python -m pytest tools/qm/test_ai1.py` (gates and report on synthetic data).
+
+**S66 part, done 2026-12-06** (`results/ai1_s66.json`; the Li⁺ part is running, the full report follows):
+- **Gate 1 passes:** S66 1, 4, 20 and 44 within 0.003 kcal/mol of the published values.
+- **Gate 2 on S66 alone:** only SAPT2+(3)δMP2/aTZ is inside the band, with a largest deviation of −0.22 kcal/mol (S66-20).
+  SAPT0, sSAPT0 and SAPT2+ miss it (S66-20 −1.92, −1.28; S66-4 +0.57). The Li⁺ systems can only remove a level, so
+  AI-1 ends with SAPT2+(3)δMP2 or with none.
+- **Cost:** that level took 1310 s (S66-4, 15 atoms), 3369 s (S66-20, 16 atoms) and 6201 s (S66-44, 23 atoms) on 16
+  threads. The AI-2 dimer sets at this level would take months of the workstation's CPU
+  ([AI-2 design](../../docs/design/AI-2-qm-derived-force-field.md) §3). This makes AI-1b the next step.
+
+## AI-1b: SAPT(DFT) as the fitting level
+
+Written 2026-12-06, before the runs, after the S66 part of AI-1 and before its Li⁺ part. Planned in the
+[AI-2 design](../../docs/design/AI-2-qm-derived-force-field.md) §2. Decided under the author's delegation.
+
+**Question.** Does SAPT(DFT), the level Van Vleet, Misquitta & Schmidt fitted their model to, pass gate 2 at a lower
+cost than AI-1's level?
+
+**Method:** Psi4 1.9.1 `sapt(dft)` with its defaults: PBE0, δHF from a dimer HF calculation, hybrid exchange-correlation
+kernel in the dispersion. Two runs, `saptdft-adz` (aug-cc-pVDZ) and `saptdft-atz` (aug-cc-pVTZ).
+
+**Asymptotic correction (GRAC).**
+- The shift of each monomer is IP + ε_HOMO:
+  - the IP is the vertical one, at the monomer's geometry in the dimer, from DF-CCSD(T)/aug-cc-pVTZ (RHF neutral, UHF
+    cation, `occ` module);
+  - ε_HOMO is the HOMO of uncorrected PBE0 in the SAPT basis, for the monomer in its own basis.
+- Frozen core, except for bare Li⁺, whose cation Li²⁺ has no valence electron; a one-electron cation gets its UHF
+  energy, which is exact in the basis.
+- No experimental IP is used (Q-AI.1). One IP per fragment geometry; Li⁺ is computed once.
+
+**Two variants per run** (the same calculation, combined differently):
+- `-disp`: exchange-dispersion scaled by Disp20/Disp20,u (Psi4's `DISP` scheme). It contains no fitted number.
+- no suffix: Psi4's default, a fixed factor of 0.770. That factor was determined by others; its source is not yet read.
+  Should this variant be chosen, it counts as a declared method calibration under Q-AI.1, and the source must be read
+  and cited first.
+
+**Systems and bands:** the eight systems of AI-1 (S66 1, 4, 20, 44; Li⁺–EC, –DMC, –EMC, –PC) against the same `cbs`
+values, with gate 2's bands (`gate2b` in `ai1_common.py`).
+
+**Rule:**
+1. Among the passing SAPT(DFT) variants, take the one with the lowest measured wall time, summed over the eight systems.
+   At equal time (the two variants of one run) the `-disp` variant comes first.
+2. It replaces AI-1's level if its summed wall time is lower, or if AI-1 chose none.
+3. Wall time is the SAPT(DFT) calculation alone. The IPs are a one-off cost per molecule, not per dimer configuration,
+   and are reported separately.
+4. If no variant passes, AI-1's outcome stands.
+
+**Smoke tests (2026-12-06, 4 threads, not the evidence):**
+- S66-1, the water dimer, aug-cc-pVDZ: IP of the two waters 12.674 and 12.679 eV (56 s each), shifts 0.1327 hartree.
+  SAPT(DFT) −4.288 (fixed) and −4.295 (`-disp`) kcal/mol against `cbs` −4.918, in 14 s. The aug-cc-pVDZ variants are
+  therefore unlikely to pass.
+- **Sensitivity to the shift:** ±0.01 hartree changes the total by ∓0.054 kcal/mol (1.1 %), mostly through exchange.
+  An IP error of 0.1 eV (0.004 hartree) thus moves the total by about 0.02 kcal/mol, far inside the bands.
+
+**Run (queue, CPU; it adds levels to the AI-1 result files):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py s66 --ids 1 4 20 44 --levels saptdft-adz saptdft-atz \
+    --out tools/qm/results/ai1_s66.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --levels saptdft-adz saptdft-atz --out tools/qm/results/ai1_li.json
+```
+
+The report (`ai1_report.py`, same command as AI-1) gets an AI-1b section once SAPT(DFT) results exist.

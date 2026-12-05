@@ -13,6 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ai1_common import (
+    AI1B_LEVELS,
+    AI1B_RUNS,
     GATE1_ABS_KCAL,
     GATE1_REL,
     GATE2_ABS_KCAL,
@@ -21,6 +23,7 @@ from ai1_common import (
     LEVEL_ORDER,
     gate1,
     gate2,
+    gate2b,
     level_energy,
 )
 
@@ -99,15 +102,88 @@ def report(rows: list[dict], sources: list[str]) -> str:
         ),
         "",
     ]
+    if any(run in r["levels"] for r in rows for run in AI1B_RUNS):
+        lines += ai1b_section(rows, chosen, g1_ok)
     return "\n".join(lines)
+
+
+def ai1b_section(rows: list[dict], ai1_chosen: str | None, g1_ok: bool) -> list[str]:
+    lines = [
+        "## AI-1b: SAPT(DFT) (README, AI-1b; same bands as gate 2)",
+        "",
+        "GRAC shifts (hartree) = vertical IP (DF-CCSD(T)/aug-cc-pVTZ) + PBE0 HOMO:",
+        "",
+        "| system | fragment | IP (eV) | shift aDZ | shift aTZ |",
+        "|---|---|---|---|---|",
+    ]
+    ev = 27.211386245988  # CODATA 2018 hartree in eV (display only)
+    for r in rows:
+        for frag, g in sorted(r.get("grac", {}).items()):
+            sh = g["shift_hartree"]
+            lines.append(
+                f"| {r['system']} | {frag} | {g['ip']['ip_hartree'] * ev:.3f} | "
+                f"{fmt(sh.get('aug-cc-pvdz'), 4)} | {fmt(sh.get('aug-cc-pvtz'), 4)} |"
+            )
+    lines += ["", "| system | level | elst | exch | ind | disp | total | wall (s) |",
+              "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+    for r in rows:
+        for run in AI1B_RUNS:
+            s = r["levels"].get(run)
+            if s:
+                lines.append(
+                    f"| {r['system']} | {run} | {fmt(s['elst_kcalmol'])} | "
+                    f"{fmt(s['exch_kcalmol'])} | {fmt(s['ind_kcalmol'])} | "
+                    f"{fmt(s['disp_kcalmol'])} / {fmt(s['disp_scheme_disp_kcalmol'])} | "
+                    f"{fmt(s['e_int_kcalmol'])} / {fmt(s['disp_scheme_e_int_kcalmol'])} | "
+                    f"{s['wall_s']} |"
+                )
+    lines += ["", "(disp and total: fixed 0.770 / Disp20-ratio exchange-dispersion)", ""]
+    g = gate2b(rows)
+    ai1 = gate2(rows)
+    lines += ["| level | largest deviation | EC − DMC deviation | wall, all systems (s) | pass |",
+              "|---|---|---|---|---|"]  # fmt: skip
+    for lv in [*LEVEL_ORDER, *AI1B_LEVELS]:
+        d = g["levels"][lv] if lv in AI1B_LEVELS else ai1["levels"][lv]
+        worst = max(d["deviation_kcalmol"].items(), key=lambda kv: abs(kv[1]), default=None)
+        worst_s = "—" if worst is None else f"{worst[1]:+.2f} ({worst[0]})"
+        lines.append(
+            f"| {lv} | {worst_s} | {fmt(d['ec_minus_dmc_deviation_kcalmol'])} | "
+            f"{fmt(d['wall_s_total'], 0)} | {'yes' if d['pass'] else 'no'} |"
+        )
+    chosen = g["chosen"] if g1_ok else None
+    lines += [
+        "",
+        (
+            f"Cheapest passing SAPT(DFT) variant: {g['best'] or 'none'}. AI-1's level: "
+            f"{ai1_chosen or 'none'}."
+        ),
+        "",
+        f"**Fitting level for AI-2 after AI-1b: {chosen or 'none'}.**",
+        "",
+    ]
+    return lines
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("results", nargs="+", type=Path)
     args = ap.parse_args()
-    rows = [row for p in args.results for row in json.loads(p.read_text())]
+    rows = merge_rows([row for p in args.results for row in json.loads(p.read_text())])
     print(report(rows, [p.name for p in args.results]))
+
+
+def merge_rows(rows: list[dict]) -> list[dict]:
+    """One row per system: levels and GRAC data of rows with the same system are combined. The
+    same level twice is an error, not a silent overwrite."""
+    out: dict[str, dict] = {}
+    for r in rows:
+        m = out.setdefault(r["system"], {**r, "levels": {}, "grac": {}})
+        clash = m["levels"].keys() & r["levels"].keys()
+        if clash:
+            raise ValueError(f"{r['system']}: level(s) {sorted(clash)} in more than one input")
+        m["levels"].update(r["levels"])
+        m["grac"].update(r.get("grac", {}))
+    return list(out.values())
 
 
 if __name__ == "__main__":

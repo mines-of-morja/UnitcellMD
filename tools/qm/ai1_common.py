@@ -19,6 +19,30 @@ GATE2_REL = 0.02
 GATE2_DIFF_KCAL = 0.5
 # cheapest first; sSAPT0 comes from the sapt0 run
 LEVEL_ORDER = ["sapt0", "ssapt0", "sapt2+", "sapt2+(3)dmp2"]
+# AI-1b (tools/qm/README.md, "AI-1b"): SAPT(DFT) runs; "-disp" is the same run with the
+# exchange-dispersion scaled by Disp20/Disp20,u (no fitted number) instead of Psi4's fixed 0.770
+AI1B_RUNS = ["saptdft-adz", "saptdft-atz"]
+AI1B_LEVELS = [v for run in AI1B_RUNS for v in (run + "-disp", run)]
+
+
+def li_dimer_geometry(complex_xyz: str) -> str:
+    """Psi4 two-fragment geometry (Li⁺ | neutral solvent) from a li_binding_qm.py complex.
+
+    `complex_xyz` is Psi4's save_string_xyz form: a "charge multiplicity" line, then one atom per
+    line, Li first. Psi4 writes the element in capitals ("LI"), so the symbol is compared without
+    case. The coordinates are copied as written (Å).
+    """
+    atoms = [ln.split() for ln in complex_xyz.splitlines()[1:] if ln.strip()]
+    if not atoms or atoms[0][0].capitalize() != "Li":
+        raise ValueError("the first atom of the complex must be Li")
+    if any(a[0].capitalize() == "Li" for a in atoms[1:]):
+        raise ValueError("more than one Li in the complex")
+    line = "{:2s} {:>16s} {:>16s} {:>16s}".format
+    return "\n".join(
+        ["1 1", line("Li", *atoms[0][1:]), "--", "0 1",
+         *[line(a[0].capitalize(), *a[1:]) for a in atoms[1:]],
+         "units angstrom", "symmetry c1", "no_reorient", "no_com"]
+    )  # fmt: skip
 
 
 def core_pairs(z: int) -> int:
@@ -52,13 +76,50 @@ def within(value: float, reference: float, abs_tol: float, rel_tol: float) -> bo
     return abs(value - reference) <= max(abs_tol, rel_tol * abs(reference))
 
 
+def run_of(level: str) -> str:
+    """The ai1_ladder.py run that yields `level` (sSAPT0 and the "-disp" variants are derived)."""
+    if level == "ssapt0":
+        return "sapt0"
+    return level.removesuffix("-disp")
+
+
 def level_energy(row: dict, level: str) -> float | None:
     """The total interaction energy (kcal/mol) of `level` in one result row, or None."""
+    lv = row["levels"].get(run_of(level))
+    if lv is None:
+        return None
     if level == "ssapt0":
-        lv = row["levels"].get("sapt0")
-        return None if lv is None else lv["ssapt0_e_int_kcalmol"]
-    lv = row["levels"].get(level)
-    return None if lv is None else lv["e_int_kcalmol"]
+        return lv["ssapt0_e_int_kcalmol"]
+    if level.endswith("-disp"):
+        return lv["disp_scheme_e_int_kcalmol"]
+    return lv["e_int_kcalmol"]
+
+
+def level_wall(row: dict, level: str) -> float | None:
+    """Measured wall time (s) of the run behind `level` in one row (cbs: the sum of its parts)."""
+    lv = row["levels"].get(run_of(level))
+    if lv is None:
+        return None
+    w = lv["wall_s"]
+    return sum(w.values()) if isinstance(w, dict) else w
+
+
+def grac_shift(ip_hartree: float, homo_hartree: float) -> float:
+    """GRAC shift (hartree) for SAPT(DFT): the vertical IP plus the HOMO energy of the
+    uncorrected functional, i.e. how far −ε_HOMO lies below the IP. Psi4 needs it per monomer."""
+    if homo_hartree >= 0 or ip_hartree <= 0:
+        raise ValueError(f"unphysical IP {ip_hartree} or HOMO {homo_hartree} (hartree)")
+    shift = ip_hartree + homo_hartree
+    if shift <= 0:
+        raise ValueError(f"GRAC shift {shift} ≤ 0: −HOMO lies above the IP")
+    return shift
+
+
+def ip_all_electron(zs: list[int], charge: int) -> bool:
+    """True if a vertical IP of this monomer must be computed without frozen core: the cation
+    would have no active electron left (bare Li⁺ → Li²⁺)."""
+    n_cation = sum(zs) - (charge + 1) - 2 * sum(core_pairs(z) for z in zs)
+    return n_cation < 1
 
 
 def gate1(rows: list[dict]) -> list[dict]:
@@ -74,12 +135,12 @@ def gate1(rows: list[dict]) -> list[dict]:
     return out
 
 
-def gate2(rows: list[dict]) -> dict:
+def gate2(rows: list[dict], order: list[str] = LEVEL_ORDER) -> dict:
     """Per SAPT level: deviation from our cbs value per system, the EC − DMC difference, and
-    whether the level passes. `chosen` is the cheapest passing level, or None."""
+    whether the level passes. `chosen` is the first passing level of `order`, or None."""
     ref = {r["system"]: r["levels"]["cbs"]["e_int_kcalmol"] for r in rows if "cbs" in r["levels"]}
     levels = {}
-    for level in LEVEL_ORDER:
+    for level in order:
         dev, ok = {}, True
         for r in rows:
             e = level_energy(r, level)
@@ -99,5 +160,28 @@ def gate2(rows: list[dict]) -> dict:
                 ok &= abs(diff) <= GATE2_DIFF_KCAL
         levels[level] = {"deviation_kcalmol": dev, "ec_minus_dmc_deviation_kcalmol": diff,
                          "pass": ok and bool(dev)}  # fmt: skip
-    chosen = next((lv for lv in LEVEL_ORDER if levels[lv]["pass"]), None)
+        walls = [level_wall(r, level) for r in rows if r["system"] in ref]
+        levels[level]["wall_s_total"] = (
+            None if not walls or None in walls else round(sum(walls), 1)  # type: ignore[arg-type]
+        )
+    chosen = next((lv for lv in order if levels[lv]["pass"]), None)
     return {"levels": levels, "chosen": chosen}
+
+
+def gate2b(rows: list[dict]) -> dict:
+    """AI-1b: the SAPT(DFT) variants under gate 2's bands. The cheapest passing variant by
+    measured wall time (the "-disp" variant first at equal time: it has no fitted number)
+    replaces AI-1's level if its total wall time over the same systems is lower, or if AI-1
+    chose none."""
+    ai1 = gate2(rows)
+    b = gate2(rows, AI1B_LEVELS)
+    passing = [lv for lv in AI1B_LEVELS if b["levels"][lv]["pass"]]
+    best = min(passing, key=lambda lv: (b["levels"][lv]["wall_s_total"], AI1B_LEVELS.index(lv)),
+               default=None)  # fmt: skip
+    chosen = ai1["chosen"]
+    if best is not None:
+        t_best = b["levels"][best]["wall_s_total"]
+        t_ai1 = None if chosen is None else ai1["levels"][chosen]["wall_s_total"]
+        if t_ai1 is None or t_best < t_ai1:
+            chosen = best
+    return {"levels": b["levels"], "best": best, "ai1_chosen": ai1["chosen"], "chosen": chosen}

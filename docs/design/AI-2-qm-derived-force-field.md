@@ -98,9 +98,18 @@ LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (ste
 **Size:** about 500 points per pair class, which is to be confirmed against the fit residuals.
 
 **Cost:** this depends on AI-1's level (wall times recorded there).
-- At SAPT0/jun-cc-pVDZ, a 24-atom dimer takes about 1–5 min on 16 threads.
-- 500 points per class therefore take about 10–40 CPU hours.
-- The full set (about 10 classes) takes about 1–2 weeks of the workstation's CPU, through the queue (§7).
+- The first estimate assumed SAPT0/jun-cc-pVDZ, where a 24-atom dimer takes about 1–5 min on 16 threads. 500 points per
+  class would then take about 10–40 CPU hours, and the full set (about 10 classes) about 1–2 weeks (§7).
+- **Measured 2026-12-06 (AI-1, S66 part):** SAPT0 and SAPT2+ fail gate 2; only SAPT2+(3)δMP2/aug-cc-pVTZ passes. It
+  took 6201 s for ethene–pentane (23 atoms) on 16 threads.
+  - A DMC dimer (24 atoms, 12 of them heavy) has about 20 % more basis functions than ethene–pentane, so it would take
+    hours per point at this level.
+  - 500 points × 10 classes would take on the order of a year of the workstation's CPU. That is not feasible.
+- **Hence AI-1b** (SAPT(DFT), protocol in [tools/qm/README.md](../../tools/qm/README.md), queued 2026-12-06).
+  - If no affordable level passes, the fallback is the rule AI-1 fixed in advance: fit the totals to `cbs`-level
+    energies, with SAPT only splitting them into terms.
+  - That would need a cheaper `cbs`-like level for the bulk points and is a decision for this design once AI-1b is
+    known.
 
 ## 4. Tests (the QM side, before any liquid)
 

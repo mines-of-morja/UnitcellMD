@@ -16,6 +16,10 @@ Every system is a dimer of two fragments at a fixed geometry. Per system:
           + [E_CCSD(T) − E_MP2](aDZ).
 - **SAPT levels** (Psi4's SAPT module): sapt0/jun-cc-pVDZ (with sSAPT0 from the same run),
   sapt2+/aug-cc-pVDZ, sapt2+(3)dmp2/aug-cc-pVTZ. All components are stored.
+- **AI-1b, SAPT(DFT)** (README "AI-1b"): saptdft-adz and saptdft-atz, PBE0 with Psi4's defaults
+  (delta HF, hybrid kernel). The GRAC shift of each monomer is IP + ε_HOMO: the vertical IP by
+  DF-CCSD(T)/aug-cc-pVTZ (RHF neutral, UHF cation), the HOMO from PBE0 in the SAPT basis. Both
+  exchange-dispersion variants are stored: Psi4's fixed 0.770 and Disp20/Disp20,u.
 
 Frozen core throughout. A fragment without active electrons (bare Li⁺) gets its SCF energy in every
 correlated method, as in li_binding_qm.py: Psi4 would otherwise correlate the Li⁺ 1s alone while it
@@ -29,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -36,7 +41,15 @@ from pathlib import Path
 import psi4
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ai1_common import KCAL_IN_KJ, KJMOL_PER_HARTREE, active_electrons, helgaker_corl
+from ai1_common import (
+    KCAL_IN_KJ,
+    KJMOL_PER_HARTREE,
+    active_electrons,
+    grac_shift,
+    helgaker_corl,
+    ip_all_electron,
+    li_dimer_geometry,
+)
 
 KCALMOL_PER_HARTREE = KJMOL_PER_HARTREE / KCAL_IN_KJ
 DATABASES = Path(psi4.__file__).resolve().parents[4] / "share" / "psi4" / "databases"
@@ -49,6 +62,8 @@ SAPT_LEVELS = {
     "sapt2+": ("sapt2+", "aug-cc-pvdz"),
     "sapt2+(3)dmp2": ("sapt2+(3)dmp2", "aug-cc-pvtz"),
 }
+SAPT_DFT_RUNS = {"saptdft-adz": "aug-cc-pvdz", "saptdft-atz": "aug-cc-pvtz"}
+IP_BASIS = "aug-cc-pvtz"
 
 
 # options common to every calculation; each block starts from Psi4's defaults plus these
@@ -145,6 +160,98 @@ def sapt(dimer: psi4.core.Molecule, level: str) -> dict:
     return out
 
 
+def monomer_string(m: psi4.core.Molecule, charge: int, multiplicity: int) -> str:
+    """A fragment's real atoms (Å) as a standalone Psi4 geometry with the given charge."""
+    atoms = m.save_string_xyz().splitlines()[1:]  # drop Psi4's "charge multiplicity" line
+    return "\n".join(
+        [f"{charge} {multiplicity}", *atoms, "units angstrom", "symmetry c1", "no_reorient",
+         "no_com"]
+    )  # fmt: skip
+
+
+def vertical_ip(frag: psi4.core.Molecule) -> dict:
+    """Vertical IP (hartree) of a closed-shell fragment at its geometry in the dimer:
+    DF-CCSD(T)/aug-cc-pVTZ, RHF neutral and UHF cation (occ module). Frozen core unless the cation
+    has no valence electron left (Li⁺); a one-electron cation gets its UHF energy, which is exact
+    in the basis."""
+    zs, charge = real_z_and_charge(frag)
+    fc = not ip_all_electron(zs, charge)
+    t0 = time.time()
+    e = {}
+    for label, q, mult, ref in (("neutral", charge, 1, "rhf"), ("cation", charge + 1, 2, "uhf")):
+        psi4.core.clean()
+        psi4.core.clean_variables()
+        m = psi4.geometry(monomer_string(frag, q, mult))
+        set_opts({"basis": IP_BASIS, "reference": ref, "scf_type": "df", "qc_module": "occ",
+                  "cc_type": "df", "freeze_core": fc})  # fmt: skip
+        e[label] = float(psi4.energy("scf" if sum(zs) - q == 1 else "ccsd(t)", molecule=m))
+    return {
+        "ip_hartree": e["cation"] - e["neutral"],
+        "method": f"DF-CCSD(T)/{IP_BASIS}, RHF/UHF, frozen core {fc}",
+        "e_hartree": e,
+        "wall_s": round(time.time() - t0, 1),
+    }
+
+
+def pbe0_homo(frag: psi4.core.Molecule, basis: str) -> float:
+    """HOMO energy (hartree) of PBE0 without asymptotic correction, fragment in its own basis."""
+    psi4.core.clean()
+    m = psi4.geometry(monomer_string(frag, frag.molecular_charge(), 1))
+    set_opts({"basis": basis, "scf_type": "df"})
+    _, wfn = psi4.energy("pbe0", molecule=m, return_wfn=True)
+    return float(wfn.epsilon_a().np[wfn.nalpha() - 1])
+
+
+def grac_shifts(row: dict, dimer: psi4.core.Molecule, basis: str, ip_cache: dict, save) -> list:
+    """GRAC shifts (hartree) of fragments A and B for `basis`, stored in row["grac"]. IPs are
+    computed once per fragment geometry (ip_cache) and saved at once: they are the costly part."""
+    out = []
+    for i, name in ((1, "A"), (2, "B")):
+        frag = dimer.extract_subsets(i)
+        g = row.setdefault("grac", {}).setdefault(name, {"homo_hartree": {}, "shift_hartree": {}})
+        key = monomer_string(frag, frag.molecular_charge(), 1)
+        if "ip" not in g:
+            g["ip"] = ip_cache.get(key) or vertical_ip(frag)
+            save()
+        ip_cache[key] = g["ip"]
+        if basis not in g["shift_hartree"]:
+            homo = pbe0_homo(frag, basis)
+            g["homo_hartree"][basis] = homo
+            g["shift_hartree"][basis] = grac_shift(g["ip"]["ip_hartree"], homo)
+            save()
+        out.append(g["shift_hartree"][basis])
+    return out
+
+
+def saptdft(dimer: psi4.core.Molecule, run: str, shift_a: float, shift_b: float) -> dict:
+    basis = SAPT_DFT_RUNS[run]
+    psi4.core.clean()
+    psi4.core.clean_variables()
+    set_opts({"basis": basis, "scf_type": "df", "sapt_dft_grac_shift_a": shift_a,
+              "sapt_dft_grac_shift_b": shift_b})  # fmt: skip
+    t0 = time.time()
+    psi4.energy("sapt(dft)", molecule=dimer)
+    wall = round(time.time() - t0, 1)
+    v = {k: float(x) for k, x in psi4.core.scalar_variables().items()}
+    # Psi4's default: Exch-Disp20,r = 0.770 Exch-Disp20,u. The variant scales by the ratio of
+    # coupled to uncoupled dispersion instead (Psi4's "DISP" scheme), which has no fitted number.
+    exch_disp_ratio = v["DISP20"] / v["DISP20,U"] * v["EXCH-DISP20,U"]
+    total = v["SAPT TOTAL ENERGY"]
+    out = {
+        "basis": basis,
+        "grac_shift_hartree": {"A": shift_a, "B": shift_b},
+        "exch_disp_fixed_scale": psi4.core.get_option("SAPT", "SAPT_DFT_EXCH_DISP_FIXED_SCALE"),
+        "variables_kcalmol": {k: kcal(x) for k, x in v.items() if "SAPT" in k or "DISP" in k},
+        "wall_s": wall,
+        "e_int_kcalmol": kcal(total),
+        "disp_scheme_e_int_kcalmol": kcal(total - v["EXCH-DISP20,R"] + exch_disp_ratio),
+    }
+    for term in ("ELST", "EXCH", "IND", "DISP"):
+        out[term.lower() + "_kcalmol"] = kcal(v[f"SAPT {term} ENERGY"])
+    out["disp_scheme_disp_kcalmol"] = kcal(v["DISP20"] + exch_disp_ratio)
+    return out
+
+
 def s66_dimers(ids: list[str]) -> list[tuple[str, str, dict]]:
     sys.path.insert(0, str(DATABASES))
     from psi4.driver import qcdb
@@ -173,14 +280,7 @@ def li_dimers(mp2_json: Path, solvents: list[str]) -> list[tuple[str, str, dict]
         if len(hits) != 1:
             raise ValueError(f"{mp2_json}: {len(hits)} rows for {solvent}, expected 1")
         row = hits[0]
-        atoms = [ln.split() for ln in row["complex_xyz"].splitlines()[1:] if ln.strip()]
-        if atoms[0][0] != "Li":
-            raise ValueError(f"{solvent}: the first atom must be Li")
-        line = "{:2s} {:>16s} {:>16s} {:>16s}".format
-        geo = "\n".join(
-            ["1 1", line(*atoms[0]), "--", "0 1", *[line(*a) for a in atoms[1:]],
-             "units angstrom", "symmetry c1", "no_reorient", "no_com"]
-        )  # fmt: skip
+        geo = li_dimer_geometry(row["complex_xyz"])
         meta = {
             "name": f"Li+ {solvent}",
             "geometry_source": f"{mp2_json.name}: MP2/aug-cc-pVTZ complex minimum ({row['start']})",
@@ -196,7 +296,8 @@ def main() -> None:
     ap.add_argument("--ids", nargs="+", default=["1", "4", "20", "44"], help="S66 entries")
     ap.add_argument("--mp2-json", type=Path, help="li_binding_qm.py result with complex_xyz")
     ap.add_argument("--solvents", nargs="+", default=["EC", "DMC"])
-    ap.add_argument("--levels", nargs="+", default=["cbs", *SAPT_LEVELS])
+    ap.add_argument("--levels", nargs="+", default=["cbs", *SAPT_LEVELS],
+                    choices=["cbs", *SAPT_LEVELS, *SAPT_DFT_RUNS])  # fmt: skip
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--memory", default="20 GB")
@@ -204,10 +305,16 @@ def main() -> None:
         "--log-dir", type=Path, default=Path("tools/qm/out"), help="Psi4 output (ignored)"
     )
     args = ap.parse_args()
+    args.out = args.out.resolve()
+    args.mp2_json = args.mp2_json.resolve() if args.mp2_json else None
+    args.log_dir = args.log_dir.resolve()
 
     psi4.set_num_threads(args.threads)
     psi4.set_memory(args.memory)
     args.log_dir.mkdir(parents=True, exist_ok=True)
+    # Psi4 writes psi.<pid>.clean and timer.dat into the working directory: keep them in the
+    # ignored log directory, not in the repository root.
+    os.chdir(args.log_dir)
     psi4.core.set_output_file(str(args.log_dir / f"{args.out.stem}.out"), True)
     if args.set == "s66":
         systems = s66_dimers(args.ids)
@@ -218,6 +325,11 @@ def main() -> None:
 
     results = json.loads(args.out.read_text()) if args.out.exists() else []
     done = {(r["system"], lvl) for r in results for lvl in r["levels"]}
+    ip_cache = {}
+
+    def save() -> None:
+        args.out.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
+
     for key, geo, meta in systems:
         row = next((r for r in results if r["system"] == key), None)
         if row is None:
@@ -228,8 +340,14 @@ def main() -> None:
             if (key, level) in done:
                 continue  # resume: a requeued job skips what it already wrote
             dimer = psi4.geometry(geo, name=key.replace("-", "_").replace("+", "p"))
-            row["levels"][level] = cbs(dimer) if level == "cbs" else sapt(dimer, level)
-            args.out.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
+            if level == "cbs":
+                row["levels"][level] = cbs(dimer)
+            elif level in SAPT_DFT_RUNS:
+                shifts = grac_shifts(row, dimer, SAPT_DFT_RUNS[level], ip_cache, save)
+                row["levels"][level] = saptdft(dimer, level, *shifts)
+            else:
+                row["levels"][level] = sapt(dimer, level)
+            save()
             print(key, level, row["levels"][level]["e_int_kcalmol"], flush=True)
 
 

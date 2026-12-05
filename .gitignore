@@ -45,4 +45,6 @@ __pycache__/
 
 # Psi4 output files of tools/qm (the JSON results in tools/qm/results are committed)
 /tools/qm/out/
+/psi.*.clean
+/timer.dat
 studies.zip
