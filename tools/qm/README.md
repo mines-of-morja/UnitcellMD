@@ -173,3 +173,84 @@ conformer — negligible next to polarizability.py.
 
 The pure functions (surface, design matrix, fit, equivalences, dipole, RRMS) are unit-tested
 on the host without Psi4: `python -m pytest tools/qm/test_resp.py`.
+
+## `dimers.py`: rigid-monomer dimer scans (roadmap R5, ADR 0024 draft)
+
+Route (c) of
+[R5-R6-qm-nonbonded-and-drude.md](../../docs/design/R5-R6-qm-nonbonded-and-drude.md) §2: the
+dimer interaction curves the LJ parameters are fitted to.
+
+```sh
+python dimers.py --xyz-a EC.xyz --xyz-b EMC.xyz --name-a EC --name-b EMC \
+    --n-orient 8 --distances 2.8,3.2,3.6,4.0,4.5,5.0,5.5,6.0,7.0,8.0 --seed 1 \
+    --geometry-only --out dimers_EC_EMC.json        # host: geometries only, no Psi4
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e USER=psi4 -v "$PWD:/work" -w /work \
+    ucmd-psi4:1.9.1 python dimers.py --xyz-a EC.xyz --xyz-b EMC.xyz --name-a EC \
+    --name-b EMC --n-orient 8 --distances 2.8,3.2,3.6,4.0,4.5,5.0,5.5,6.0,7.0,8.0 \
+    --seed 1 --method wb97x-d --basis def2-tzvpd --out dimers_EC_EMC.json  # copy script + XYZs in
+```
+
+The host-written scan JSON is read back inside the image (the provenance hash must match) and
+the counterpoise interaction energies are filled in, the file rewritten after every point, so a
+crash keeps the work. Per orientation: one Haar-uniform rotation per monomer about its own
+centre of mass (normalized 4-d Gaussian quaternions; Shoemake, Graphics Gems III, 1992
+[to be ledgered]) and one uniform COM–COM direction; the monomers are rigid; geometries with
+an interatomic distance below `--min-contact-scale` (default 0.7) × the sum of the Bondi radii
+are rejected and counted. Energies via `psi4.energy(method, bsse_type="cp")` on the
+two-fragment molecule [to be checked against the Psi4 1.9.1 manual: bsse_type values, the
+"--" fragment syntax, interaction vs total energy]; `--bsse nocp|raw` are the alternatives.
+Charges: `--charge-a/-b` (−1 for PF₆⁻).
+
+## `lj_fit.py`: per-atom-type LJ (σ, ε) from the dimer curves
+
+Host tool (numpy + **scipy**, a new host dependency: `pip install scipy`; the Psi4 image does
+not need it), no Psi4:
+
+```sh
+python lj_fit.py --scan dimers_EC_EC.json --scan dimers_EC_EMC.json \
+    --scan dimers_EMC_EMC.json --toml EC=EC.toml --toml EMC=EMC.toml \
+    --resp EC=EC_resp.json --resp EMC=EMC_resp.json --kt-weight 5.0 --out lj_fit.json
+```
+
+Per-type (σ, ε) are fitted to E_QM − E_Coul, simultaneous over all dimer families with shared
+atom types (single curves underdetermine the types, design note §2e). E_Coul uses the fixed
+point charges (the R3 resp JSON via `--resp`, else the TOML charges) with k_e·e²·N_A =
+332.0637 kcal mol⁻¹ Å⁻¹ e⁻² (CODATA 2018; exactly 1 in Hartree atomic units). Mixing is the
+OPLS geometric rule of the builder force field (set.toml: σ_ij = √(σ_iσ_j),
+ε_ij = √(ε_iε_j)). The fit runs in the log, so σ, ε stay positive; weights
+w = min(1, exp(−E_QM/kT_w)) down-weight strongly repulsive points [mine, to be decided;
+kT_w exposed as --kt-weight, default 5 kcal/mol]; `--fixed TYPE=SIGMA_ANG,EPS_KCAL` holds
+types at given values. Uncertainties from the Jacobian at the solution
+cov = s²(JᵀJ)⁻¹, s² = RSS/(n−p), delta method from the log parameters. The output JSON
+(ucmd-lj-fit v1) carries σ/ε in Å and kcal/mol plus nm and kJ/mol for the builder, the RMSE
+per dimer family, and the SHA-256 of every input. Intermolecular only: intramolecular LJ
+(1-4 and beyond) is unchanged from the force field. The pure functions (Coulomb and LJ
+energies, weights, the fit) are unit-tested on the host:
+`python -m pytest tools/qm/test_dimers.py tools/qm/test_lj_fit.py`.
+
+## R5 workflow (resp → dimers → lj_fit)
+
+1. R3 charges per molecule (resp.py) — or the builder TOML charges for a first look.
+2. One scan per pair (dimers.py): geometries on the host, energies inside the image, one scan
+   JSON per pair.
+3. The simultaneous fit over all pairs (lj_fit.py) → the ucmd-lj-fit JSON. Writing the result
+   into a builder force field is not built yet.
+4. SAPT on a few pairs as the cross-check once its cost is known (design note Q8.1).
+
+**Cost** (design note §2e/§6): the first set (EC–EC, EMC–EMC, EC–EMC, PF₆⁻–EC, PF₆⁻–EMC,
+PF₆⁻–PF₆⁻; the Li⁺ pairs exist from T6) is of order 10³ DFT-D single points at minutes each —
+order one CPU week [estimate, to be measured on the first scan].
+
+**Open questions (for the author):**
+
+- **Functional** (Q8.1): the T6 stage-1 winner (ωB97X-D, ωB97M-V and M06-2X are run for the
+  Li⁺–solvent dimers) is not decided; --method exposes it.
+- **Counterpoise:** --bsse cp/nocp/raw; the default cp path is [to be checked against the
+  Psi4 1.9.1 manual].
+- **Dimer set** (Q8.3): which pairs, 6–10 orientations × 8–12 distances, and the monomer
+  geometries/conformers — the CLI defaults are [proposal, to be fixed by the author].
+- **Fit weights:** kT_w = 5 kcal/mol [mine, to be decided].
+- **Intramolecular LJ is unchanged**: only intermolecular terms are fitted; 1-4 and bonded
+  terms stay from the force field.
+- **Fit band:** the band the fit must meet is fixed before the fit (design note §5); not set
+  yet.
