@@ -1,0 +1,89 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to
+# this file.
+
+[study]
+created = "2026-12-03"
+question = "Transport of the Gruber electrolyte at 25 C: 20 ns NVT x3 of 1 M LiPF6 in EC:DMC:EMC 30:35:35 vol % + 1.5 wt % VC from the ends of the NPT replicas, thermostat target T0 - (2/3) dT_half (ADR 0020 transport protocol); kappa, Onsager, Stefan-Maxwell, D, t+. Analysis with T0 = 298.15 K, never the target."
+requested_by = "the author, 2026-12-03; protocol decided under delegation (docs/decisions/delegated-2026-12-03.md D2)"
+
+[systems]
+# NPT replica ends at their mean volume (tools/study/package_from_run.py, by chain/stage2.sh).
+packages = "packages/*.ucsys"
+
+[scan]
+temperature_C = [21.483205576385387]  # T_set - 273.15, written by chain/stage2.sh
+
+[protocol]
+seed = 20261230
+
+[estimate]
+seconds_per_atom_per_run = 2.3
+
+[index]
+group_by = "T"
+row_by = "system"
+
+[views]
+by-temperature = "{T}/{system}"
+
+[minimize_template]
+spec_version = "0.1.0"
+
+[minimize_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 0
+seed = 1
+
+[[minimize_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+# 20 ns NVT production on the GPU backend (mixed precision, ADR 0012), Lehnert 2025 settings:
+# 1 fs, no constraints, Nosé–Hoover τ = 0.1 ps, 1.4 nm cutoff, PME to 1e-5, LJ tail correction.
+# A frame every 2 ps for the collective MSDs (Fong et al. 2020).
+[run_template]
+spec_version = "0.1.0"
+
+[run_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 20000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.momentum]
+remove_com_every = 100
+
+[run_template.thermostat]
+kind = "nose-hoover-chain"
+tau_ps = 0.1
+chain_length = 3
+
+[[run_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 1000
+
+[run_template.output.trajectory]
+file = "trajectory.h5"
+every = 1000
+precision = "float32"
+velocities = true
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 500000
