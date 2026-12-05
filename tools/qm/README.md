@@ -127,3 +127,49 @@ counts and box volume (no experimental density), α as polarizability volume
 Stuchebrukhov, PCCP 13, 2613 (2011) [to be ledgered]) and the per-species contributions.
 Limits (gas-phase α, Lorentz local field for a polar liquid, Li⁺ α tiny): in the module
 docstring.
+
+## `resp.py`: RESP charges per molecule (ADR 0024 draft, roadmap R3)
+
+The ab-initio replacement for the LigParGen 1.14*CM1A-LBCC solvent charges:
+
+```sh
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e USER=psi4 -v "$PWD:/work" -w /work \
+    ucmd-psi4:1.9.1 python resp.py --molecule EC --xyz EC.xyz --toml EC.toml \
+    --method wb97x-d --basis aug-cc-pvdz --charge 0 --out EC_resp.json   # copy script + TOML in first
+```
+
+Per molecule: the geometry is optimized at METHOD/BASIS (scf_type df, no_reorient no_com), the
+Merz–Kollman/Singh–Kollman layered vdW surface is built (scales 1.4–2.0 × the Bondi radii,
+1.0 point/Å², Fibonacci spirals; Singh & Kollman, J. Comput. Chem. 5, 437 (1984)
+[to be ledgered]; Bondi, J. Phys. Chem. 68, 441 (1964) [to be ledgered]), one SCF plus one
+oeprop GRID_ESP evaluation gives the ESP at the surface [to be checked against the Psi4 1.9.1
+manual: OEProp call, "GRID_ESP" property, grid.dat/grid_esp.dat file names and units (bohr)],
+and the charges are fitted with the two-stage RESP recipe (hyperbolic restraint
+a·Σ(√(q²+b²)−b) on the non-H atoms, a = 0.0005 then 0.001 with b = 0.1, stage 2 refits only
+the CH2/CH3 carbons and their hydrogens; Bayly et al., J. Phys. Chem. 97, 10269 (1993)
+[to be ledgered]; solved by iterative reweighting). Equivalent atoms (Morgan-like
+refinement over the bonds, from --toml or from covalent connectivity) are constrained to the
+same charge, and the total charge is exact (Lagrange multiplier). With --toml the output
+carries the builder's atom names in topology order (the XYZ must be in the same order), so the
+builder can later take the charges without new parsing logic. The JSON holds charges, total
+charge check, QM vs fitted dipole, RRMS, level, surface/fit parameters, provenance and the
+SHA-256 of the inputs.
+
+**Cost:** one geometry optimization, one SCF and one ESP evaluation per molecule and
+conformer — negligible next to polarizability.py.
+
+**Open questions (for the author):**
+
+- **QM level.** Classic RESP is HF/6-31G*; the default here is the polarizability.py level
+  wb97x-d/aug-cc-pvdz. Not decided (ADR 0024, decision c); both are CLI options.
+- **Conformers of EMC** (and PC): the multi-conformer RESP averaging is not implemented; the
+  fit is single-conformer.
+- **Gas vs solution.** RESP2-style gas/PCM averaging (Schauperl et al., J. Chem. Theory
+  Comput. 16, 5012 (2020) [to be ledgered]) is documented but not implemented;
+  `--pcm-epsilon` is a reserved placeholder that errors out. Only the gas-phase path exists;
+  the gas-phase-vs-condensed-phase double counting of polarization is ADR 0024's own risk.
+- **RESP vs alternatives** (MBIS, DDEC [to be checked]): only if RESP fails its checks
+  (ADR 0024, Q24.2).
+
+The pure functions (surface, design matrix, fit, equivalences, dipole, RRMS) are unit-tested
+on the host without Psi4: `python -m pytest tools/qm/test_resp.py`.
