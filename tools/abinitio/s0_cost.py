@@ -3,13 +3,15 @@
     python s0_cost.py PACKAGE.ucsys --platform HIP --steps 3000 --out s0.json
 
 Timing only. No parameter here is a model parameter:
-- the pair form A·exp(−B r) − f6(B r)·C6/r⁶ (Tang–Toennies damped, AI-2 §2) gets the exp-6
-  equivalent of each atom's existing LJ (α = 12, r_m = 2^(1/6) σ), so the liquid stays stable;
+- the pair form is Eq. 19 of Van Vleet, Misquitta, Schmidt 2018 (AI-2 §2: four P·exp terms, C6-C12
+  with Tang–Toennies damping, geometric rules), added as an extra kernel with zero prefactors: full
+  evaluation cost, no force. The dynamics stay those of the LJ model. Variant lj2 (the LJ kernel
+  split in two halves) measures what one extra kernel costs, which is subtracted (`derived`);
 - Drude particles (placeholder α = 1 Å³ on every atom heavier than Li, k_D = 1000 kcal mol⁻¹ Å⁻²,
   Drude mass 0.4 amu, hard wall 0.02 nm) only make the cost of the extra particles, the Drude
   force and the dual thermostat visible.
 
-Variants: lj (the oracle's system), saptff, lj+drude, saptff+drude. Same package, cutoff 1.4 nm,
+Variants: lj (the oracle's system), lj2, lj+saptff, lj+drude, lj+saptff+drude. Same package, cutoff 1.4 nm,
 PME tolerance 1e-5, 1 fs, 293.15 K, Langevin 1/ps (Drude: DrudeLangevinIntegrator, 1 K, 20/ps).
 Prints and writes ns/day per variant and whether the energies stayed finite.
 """
@@ -17,6 +19,7 @@ Prints and writes ns/day per variant and whether the energies stayed finite.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import sys
@@ -41,11 +44,23 @@ COULOMB_KJMOL_NM = 138.935457644  # ONE_4PI_EPS0 of OpenMM's unit system, for q_
 DRUDE_MASS = 0.4
 GROUP_LJ, GROUP_LJ14 = 6, 7
 
+
+def _f2n(n2: int) -> str:
+    """Tang–Toennies damping f_2n(x) as an OpenMM expression."""
+    terms = " + ".join(f"x^{k}/{math.factorial(k)}" for k in range(1, n2 + 1))
+    return f"(1 - exp(-x)*(1 + {terms}))"
+
+
+# Eq. 19 of Van Vleet, Misquitta, Schmidt, JCTC 14, 739 (2018), isotropic, short-range terms summed
+# (they share B_ij and P): the cost of the real expression, with timing-only values (see main docstring)
 SAPTFF = (
-    "A*exp(-B*r) - f6*C6/r^6;"
-    "f6 = 1 - exp(-x)*(1 + x + x^2/2 + x^3/6 + x^4/24 + x^5/120 + x^6/720); x = B*r;"
-    "A = sqrt(A1*A2); B = 0.5*(B1+B2); C6 = sqrt(C61*C62)"
+    "(Aex1*Aex2 - Ael1*Ael2 - Ain1*Ain2 - Ahf1*Ahf2)*P*exp(-Bij*r)"
+    f" - {_f2n(6)}*sqrt(C61*C62)/r^6 - {_f2n(8)}*sqrt(C81*C82)/r^8"
+    f" - {_f2n(10)}*sqrt(C101*C102)/r^10 - {_f2n(12)}*sqrt(C121*C122)/r^12;"
+    "x = Bij*r - (2*Bij^2*r + 3*Bij)*r/(Bij^2*r^2 + 3*Bij*r + 3);"
+    "P = (Bij*r)^2/3 + Bij*r + 1; Bij = sqrt(B1*B2)"
 )
+PARAMS = ("Aex", "Ael", "Ain", "Ahf", "B", "C6", "C8", "C10", "C12")
 
 
 def exp6_from_lj(sigma_nm: float, eps_kjmol: float) -> tuple[float, float, float]:
@@ -58,23 +73,43 @@ def exp6_from_lj(sigma_nm: float, eps_kjmol: float) -> tuple[float, float, float
     return 6.0 * eps_kjmol * math.exp(a) / (a - 6.0), a / r_m, a * eps_kjmol * r_m**6 / (a - 6.0)
 
 
-def replace_lj_with_saptff(system: mm.System, top) -> None:
-    """Remove the oracle's LJ forces (groups 6 and 7) and add the damped exp-6 form in their place.
-    1-4 pairs are left out (timing of the non-bonded kernel only)."""
-    for k in reversed(range(system.getNumForces())):
-        if system.getForce(k).getForceGroup() in (GROUP_LJ, GROUP_LJ14):
-            system.removeForce(k)
+def lj_force(system: mm.System) -> mm.CustomNonbondedForce:
+    return next(
+        system.getForce(k)
+        for k in range(system.getNumForces())
+        if system.getForce(k).getForceGroup() == GROUP_LJ
+    )
+
+
+def split_lj(system: mm.System) -> None:
+    """The LJ kernel twice at half strength each: same physics, one more kernel. The cost of one
+    custom kernel is then t(lj2) − t(lj)."""
+    lj = lj_force(system)
+    main, defs = lj.getEnergyFunction().split(";", 1)
+    lj.setEnergyFunction(f"0.5*({main});{defs}")
+    system.addForce(copy.deepcopy(lj))
+
+
+def add_saptff_zero(system: mm.System, top) -> None:
+    """Eq. 19 as an extra kernel with all prefactors zero: it costs the full evaluation and changes
+    no force, so the dynamics stay those of the LJ model (a bounded P·exp wall with placeholder
+    values lets Li⁺ collapse onto a carbonyl O, which a timing run must not depend on). B is the
+    exp-6 value of each atom's LJ, so exp() sees realistic arguments."""
+    lj = lj_force(system)
     f = mm.CustomNonbondedForce(SAPTFF)
-    for name in ("A", "B", "C6"):
+    for name in PARAMS:
         f.addPerParticleParameter(name)
-    for s, e in zip(top.sigma_nm, top.epsilon_kjmol, strict=True):
-        f.addParticle(list(exp6_from_lj(float(s), float(e))))
-    for i, j in (*top.excluded, *top.pairs14):
-        f.addExclusion(i, j)
+    for sig, eps in zip(top.sigma_nm, top.epsilon_kjmol, strict=True):
+        b = exp6_from_lj(float(sig), float(eps))[1]
+        f.addParticle([0.0, 0.0, 0.0, 0.0, b, 0.0, 0.0, 0.0, 0.0])
+    for k in range(lj.getNumExclusions()):
+        f.addExclusion(*lj.getExclusionParticles(k))
     f.setNonbondedMethod(mm.CustomNonbondedForce.CutoffPeriodic)
     f.setCutoffDistance(CUTOFF_NM)
-    f.setUseLongRangeCorrection(True)
-    f.setForceGroup(GROUP_LJ)
+    # OpenMM's numerical long-range correction does not converge for this expression; it is a
+    # one-off at context creation, not part of the per-step cost. Production: analytic C_2n tail.
+    f.setUseLongRangeCorrection(False)
+    f.setForceGroup(GROUP_LJ + 10)
     system.addForce(f)
 
 
@@ -131,8 +166,10 @@ def time_variant(name: str, pkg: Path, platform: str, steps: int) -> dict:
     top = load_topology(pkg)
     positions = np.asarray(top.positions_nm, dtype=float)
     system = molecular_system(top, cutoff_nm=CUTOFF_NM, ewald_tolerance=EWALD_TOL)
+    if name == "lj2":
+        split_lj(system)
     if "saptff" in name:
-        replace_lj_with_saptff(system, top)
+        add_saptff_zero(system, top)
     n_drude = 0
     if "drude" in name:
         positions, n_drude = add_drude(system, top, positions)
@@ -161,18 +198,32 @@ def main() -> None:
     ap.add_argument("package", type=Path)
     ap.add_argument("--platform", default="HIP")
     ap.add_argument("--steps", type=int, default=3000)
-    ap.add_argument("--variants", nargs="+", default=["lj", "saptff", "lj+drude", "saptff+drude"])
+    ap.add_argument(
+        "--variants", nargs="+", default=["lj", "lj2", "lj+saptff", "lj+drude", "lj+saptff+drude"]
+    )
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     rows = []
     for v in args.variants:
         rows.append(time_variant(v, args.package, args.platform, args.steps))
         print(json.dumps(rows[-1]), flush=True)
-    base = next((r["ns_per_day"] for r in rows if r["variant"] == "lj"), None)
+    t = {r["variant"]: r["wall_s"] / r["steps"] for r in rows}
     for r in rows:
-        r["cost_vs_lj"] = round(base / r["ns_per_day"], 2) if base else None
+        r["cost_vs_lj"] = round(t[r["variant"]] / t["lj"], 3) if "lj" in t else None
+    derived = {}
+    if {"lj", "lj2"} <= t.keys():
+        kernel = t["lj2"] - t["lj"]  # one LJ custom kernel
+        derived["lj_kernel_share"] = round(kernel / t["lj"], 3)
+        for v in ("lj+saptff", "lj+saptff+drude"):
+            if v in t:  # the SAPT-FF kernel replaces the LJ kernel in the real model
+                derived[v.replace("lj+", "") + "_cost_vs_lj"] = round((t[v] - kernel) / t["lj"], 3)
+        if "lj+drude" in t:
+            derived["lj+drude_cost_vs_lj"] = round(t["lj+drude"] / t["lj"], 3)
+    print(json.dumps(derived), flush=True)
     meta = {"package": str(args.package), "platform": args.platform, "openmm": mm.__version__}
-    args.out.write_text(json.dumps({"meta": meta, "rows": rows}, indent=1) + "\n")
+    args.out.write_text(
+        json.dumps({"meta": meta, "rows": rows, "derived": derived}, indent=1) + "\n"
+    )
 
 
 if __name__ == "__main__":
