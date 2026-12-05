@@ -41,3 +41,6 @@ __pycache__/
 /studies/2026-11-28_box-size-1M-nvt8x/packages/
 /studies/2026-11-28_v1-viscosity-gk/packages/
 /studies/2026-12-07_t3-density-nvt/packages/
+
+# Psi4 output files of tools/qm (the JSON results in tools/qm/results are committed)
+/tools/qm/out/

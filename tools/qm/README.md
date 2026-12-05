@@ -81,3 +81,62 @@ table; for them this is our own number, at the level checked above on EC and DMC
   about 0.2 Å too far from the carbonyl O. That is the distance ECC-R would adjust
   (forcefield-strategy.md, M3).
 - Comparison with M0 and M1: `../ffcheck/README.md`.
+
+## AI-1: interaction-energy reference ladder (ab initio route)
+
+Part of [ab-initio-direction.md](../../docs/research/ab-initio-direction.md), step AI-1. Written 2026-12-05,
+before the queued runs. Question, systems, levels and pass criteria are fixed here. Decided under the author's delegation
+([delegated-2026-12-05.md](../../docs/decisions/delegated-2026-12-05.md)).
+
+**Question.** Which SAPT level is accurate enough to provide the fitting data of the QM-derived force field (route R1)?
+It is judged against a supermolecular CCSD(T)/CBS estimate that has first reproduced a published benchmark (rule 4).
+
+**Reference protocol `cbs`** (the S66 protocol: Řezáč, Riley, Hobza, *J. Chem. Theory Comput.* 7, 2427 (2011),
+doi 10.1021/ct2002946, method section read 2026-12-05 in the PMC copy):
+- E_int = E_HF(aug-cc-pVQZ) + E_corl,MP2(CBS, aug-cc-pVTZ/aug-cc-pVQZ, Helgaker X⁻³) + [CCSD(T) − MP2](aug-cc-pVDZ);
+- every term counterpoise-corrected, at fixed geometries.
+- Here: DF-HF and DF-MP2 for the aTZ and aQZ terms, conventional CCSD(T) (fnocc) for the aDZ correction, frozen core.
+  Frozen core is not stated in S66's method section.
+- Bare Li⁺ has no active electrons under frozen core, so it gets its SCF energy in every correlated method (the trap of
+  §"Frozen core and bare Li⁺").
+
+**SAPT levels:** SAPT0/jun-cc-pVDZ and sSAPT0 (same run), SAPT2+/aug-cc-pVDZ, SAPT2+(3)δMP2/aug-cc-pVTZ.
+
+**Systems:**
+- **S66 1, 4, 20, 44:** water dimer, water–N-methylacetamide, acetic acid dimer, ethene–pentane, at the S66 geometries in
+  Psi4's `databases/S66.py`. They cover hydrogen bonds, a carbonyl acceptor and dispersion.
+- **Li⁺–EC, –DMC, –EMC, –PC:** at the MP2/aug-cc-pVTZ complex minima of `results/li_binding_mp2_aug-cc-pvtz.json`.
+
+**Pass criteria (`ai1_common.py`):**
+- **Gate 1, reproduction.** Our `cbs` value of every S66 system lies within max(0.10 kcal/mol, 1 %) of the published
+  value. Without gate 1 no level is chosen.
+- **Gate 2, the fitting level.** A SAPT level passes when two conditions hold:
+  - every system lies within max(0.5 kcal/mol, 2 %) of our `cbs` value;
+  - the Li⁺ EC − DMC difference lies within 0.5 kcal/mol of `cbs`.
+
+  The fitting level for AI-2 is the cheapest passing level, in the order SAPT0, sSAPT0, SAPT2+, SAPT2+(3)δMP2.
+- **If no level passes:** AI-2 fits the force-field totals to `cbs`-level energies, and SAPT only splits them into terms.
+  How that is done is AI-2's decision. Either way, the outcome is reported with the numbers.
+
+**Ledger:**
+- The S66 values are read at run time from Psi4 1.9.1's `S66.py` (`BIND`: water dimer −4.918 kcal/mol). That file cites
+  Řezáč 2011.
+- The paper's Table 2 was not read; the PMC page was truncated before it.
+- The paper carries a 2014 correction (*J. Chem. Theory Comput.* 10, 1359 (2014)), not read. Both must be checked
+  before any number from here is published.
+
+**Smoke tests before the runs (2026-12-05, not the evidence):**
+- S66 1, the water dimer: `cbs` −4.9184 against −4.918 published. SAPT0 −5.168, SAPT2+ −4.604. Total 51 s, 8 threads.
+- A Li⁺–water test geometry (not a system of the set): ran through all paths.
+
+**Run (queue, CPU):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py s66 --ids 1 4 20 44 --out tools/qm/results/ai1_s66.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --out tools/qm/results/ai1_li.json
+python3 tools/qm/ai1_report.py tools/qm/results/ai1_s66.json tools/qm/results/ai1_li.json > tools/qm/results/ai1_REPORT.md
+```
+
+A requeued job resumes: it skips every system and level already in its JSON. Psi4 output goes to `tools/qm/out/`, which
+git ignores. Tests: `tools/oracle/.venv/bin/python -m pytest tools/qm/test_ai1.py` (gates and report on synthetic data).
