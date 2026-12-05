@@ -372,7 +372,14 @@ def run(
     charges: str = "paper",
     drude: bool = True,
     q_li: float | None = None,
+    li_lj: tuple[float, float] | None = None,
 ) -> dict:
+    """One gas-phase binding calculation; see the module docstring.
+
+    `li_lj` = (σ nm, ε kJ/mol) replaces the paper's Li⁺ LJ when `lj="li"` (the A0.1 map).
+    """
+    if li_lj is not None and lj != "li":
+        raise ValueError("li_lj needs lj='li'")
     params = load_parameters()
     top = load_topology(path)
     info = _package_info(path)
@@ -399,7 +406,7 @@ def run(
         override = dict(zip(solvent, paper_lj(labels, name), strict=True))
         override[li] = paper_lj_li()
     elif lj == "li":  # the paper's Li⁺ only; the solvent keeps the package's LJ
-        override = {li: paper_lj_li()}
+        override = {li: paper_lj_li() if li_lj is None else li_lj}
     common = {
         "solvent_atoms": solvent, "solvent_name": name, "sites_params": sp, "li_params": li_par,
         "decouple": pf6, "exclusion": exclusion, "tt": tt, "lj_override": override,

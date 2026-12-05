@@ -134,3 +134,51 @@ Drude set-up (also run: EC −42.3, EMC −49.5, DMC −42.0) is not meaningful:
 | q_Li = 0.75, paper Li⁺ LJ | −27.70 | −27.27 | −26.66 | −0.43 | 1.81 / 1.79 |
 
 The Li⁺ LJ moves the distance to the QM value (1.76 Å) and adds 5–6 kcal/mol; it does not help the EC − EMC difference. See `docs/design/IM-A0-li-lj-and-charges.md`.
+
+## `li_lj_map.py`: the Li⁺ (σ, ε) sensitivity map (A0.1, 2026-12-05)
+
+Step A0.1 of [docs/design/IM-A0-li-lj-and-charges.md](../../docs/design/IM-A0-li-lj-and-charges.md) (issue #25). **A map, not a
+fit: no parameter is chosen.** Same model as the "Li⁺ LJ alone" table above: our charges, solvent LJ and bonded terms, fixed
+charges; only the Li⁺ σ and ε change (geometric mixing as in the package). Grid: σ 0.12–0.30 nm in steps of 0.01, ε 0.002–0.8
+kJ/mol in 16 logarithmic steps, q_Li = 1 and 0.75, for EC (M1), EMC and DMC (M0): 1824 points, plus the two cited sets.
+
+```sh
+tools/ffcheck/build_packages.sh OUT
+nice tools/oracle/.venv/bin/python tools/ffcheck/li_lj_map.py OUT/m1_EC.ucsys OUT/m0_EMC.ucsys OUT/m0_DMC.ucsys \
+    --out tools/ffcheck/results/li_lj_map_2026-12-05.json --jobs 4                      # 4 min on 4 cores
+ucmd-builder/.venv/bin/python tools/ffcheck/li_lj_map_plot.py tools/ffcheck/results/li_lj_map_2026-12-05.{json,png}
+FFCHECK_PACKAGES=OUT tools/oracle/.venv/bin/python -m pytest tools/ffcheck              # 33 tests
+```
+
+Tests (`test_li_lj_map.py`): the grid is the issue's; the crossing and band interpolation on a synthetic linear map with a
+known answer; the four cited corners against the table above to 0.01 kcal/mol (they agree to the printed digit); a grid point
+at the package's own Li⁺ LJ against the package run (1e-6). Results: `results/li_lj_map_2026-12-05.json` (per point E_bind and
+Li–O with Li⁺ on the carbonyl O; for all 1824 points that is also the lowest minimum of all starts), figure
+`results/li_lj_map_2026-12-05.png`.
+
+![Li⁺ LJ sensitivity map](results/li_lj_map_2026-12-05.png)
+
+**Along the line where Li–O(EC) = 1.76 Å** (σ interpolated at each ε; kcal/mol):
+
+| q_Li | σ at ε = 0.002 → 0.8 kJ/mol | E_bind EC | E_bind EMC | E_bind DMC | EC − EMC | EC − DMC | Li–O EMC, DMC (Å) |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.236 → 0.147 nm | −37.5 … −38.4 | −37.3 … −38.3 | −36.5 … −37.5 | −0.14 … −0.15 | −0.98 | 1.73–1.74 |
+| 0.75 | 0.225 → 0.141 nm | −28.1 … −29.0 | −27.9 … −28.8 | −27.3 … −28.1 | −0.19 … −0.21 | −0.83 | 1.73–1.74 |
+| MP2/aug-cc-pVTZ | | −48.15 | −41.92 | −41.27 | −6.24 | −6.89 | 1.75–1.76 |
+
+**Reading:**
+1. **The region that puts Li–O at 1.76 ± 0.02 Å is a narrow line, not an area.** At fixed ε the band is 0.006–0.010 nm wide in
+   σ. Along it, √ε_Li σ_Li⁶ changes by a factor of 1.2 at most while ε changes 400-fold: at this distance Li–O is set by the Li–O repulsion
+   coefficient (with geometric mixing C₁₂ ∝ √ε_Li σ_Li⁶). The gas-phase distance therefore fixes one combination of the two
+   numbers, not both. The paper's Li⁺ (σ 1.506 Å, ε 0.165 kcal/mol) lies on the line (EC 1.77 Å); the package's JJ06 (σ 0.287 nm,
+   ε 0.0021 kJ/mol) is far off it (1.97 Å).
+2. **No point on the line moves EC − EMC.** It stays at −0.14 … −0.15 kcal/mol (q_Li = 1) and −0.19 … −0.21 (0.75), against
+   −6.24 from MP2. E_bind changes by only 1 kcal/mol along the line, the same for all three solvents.
+3. **Over the whole grid, EC − EMC follows the Li–O distance, and it has the wrong trend.** It spans −3.0 … +5.2 kcal/mol
+   (q_Li = 1), but in 0.1 Å bins of Li–O(EC) it spreads by at most 1 kcal/mol, most of it the slope within the bin. EC is preferred more only when Li⁺ sits further out (−3.0 at
+   Li–O ≈ 2.6 Å); at the QM distance the difference is near zero. No point on the grid reaches −6.24. With our fixed charges, the
+   Li⁺ LJ cannot supply the EC/EMC discrimination; this supports the design's statement that it is a property of the charges
+   (M4-0 line 3: the RESP charges give it).
+4. **Limits:** gas phase, one Li⁺ and one solvent molecule; the solvent LJ is the package's (the paper's solvent LJ, line (2) of the
+   M4-0 table, gives the same picture at the paper corner: EC − EMC −0.18); the liquid Li–O and coordination are A0.3's question.
+   The MP2 numbers are ours (`../qm`); EMC is not in Olguin 2016.
