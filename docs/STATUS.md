@@ -146,6 +146,29 @@ Last update: 2026-12-07.
   - **Proposed for the plan:** hold SC-7 and M3; M4 becomes part of the main route; steps AI-0 to AI-4.
   - Nothing is implemented, no parameter chosen, no job submitted. **Waiting for the author:** Q-AI.1 (how strict "no
     experimental input" is), Q-AI.2 (route), Q-AI.3 (hold SC-7 and M3), Q-AI.4 (publications).
+- **2026-12-05 — the ab initio route started (author: "continue as intended and make the decisions on your own in scope of the project").**
+  - **Decisions:** Q-AI.1–4 and IM-A0's Q-A0.1–4 were decided as recommended, open to overrule:
+    [decisions/delegated-2026-12-05.md](decisions/delegated-2026-12-05.md).
+    - No experimental number in a parameter; a declared method calibration on disjoint systems only.
+    - R1 is the main route.
+    - SC-7 and M3 are on hold (SC-7 `blocked` in tasks.toml); M1 is the frozen empirical baseline.
+    - A0.1 and A0.2 may start; A0.3 is on hold.
+    - The software paper is unchanged.
+  - **AI-0 done:** `tools/ffcheck/param_origin.py` (tests pass). The M1 baseline has a QM share of **0 % of 11 component
+    terms**: 5 experiment, 3 mixed, 2 transport-fitted (ζ), 1 open; 9 claims not yet checked
+    (`tools/ffcheck/results/param_origin_m1_1M.md`).
+  - **AI-1 running** ([tools/qm/README.md](../tools/qm/README.md), "AI-1"; criteria fixed before the runs). Our
+    CCSD(T)/CBS must reproduce S66 (gate 1), then the cheapest adequate SAPT level is chosen (gate 2).
+    - Queue CPU jobs: `j20261205-115349-13a2` (S66) and `j20261205-115359-c316` (Li⁺, after it).
+    - First point: the water dimer, −4.9184 against −4.918 published.
+  - **AI-4 written:** [research/predictions.md](research/predictions.md), the protocol for recording predictions before
+    the measurement. Candidate properties are proposals for the author.
+  - **AI-2 drafted:** [design/AI-2-qm-derived-force-field.md](design/AI-2-qm-derived-force-field.md).
+    - The form is SAPT-FF (McDaniel & Schmidt 2013): charges, Born–Mayer exchange, damped C6/C8, Drude with Thole.
+    - It waits for AI-1's level. The pilot (DMC) runs as a standalone OpenMM tool.
+    - **For the author:** the spec extension (Drude sites, a non-LJ pair form; proposed after S2) and about 1–2 weeks of
+      CPU for the dimer sets.
+  - Not pushed. GitHub issues #25/#26 (IM-A0) can be unblocked at the next board update.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this

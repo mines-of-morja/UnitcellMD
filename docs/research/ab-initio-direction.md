@@ -1,7 +1,11 @@
 # Toward ab initio prediction: what the goal changes
 
-- **Status:** proposal, 2026-12-05. Only the goal is decided (by the author). Nothing here is implemented, no parameter is chosen,
-  no job is submitted. Every step needs the author's approval and, where it sets a parameter, a cited source (CLAUDE.md).
+- **Status:** the goal is the author's (2026-12-05). The author then delegated the rest ("continue as intended and make the
+  decisions on your own in scope of the project"). Q-AI.1 to Q-AI.4 were decided as recommended in §8, open to overrule:
+  [delegated-2026-12-05.md](../decisions/delegated-2026-12-05.md). Spec changes and contact with outside people stay with the
+  author.
+- **Progress:** AI-1 is queued on the CPU (tools/qm/README.md, "AI-1"). AI-0, AI-2 and AI-4 follow
+  (`docs/tasks.toml`). No force-field parameter is chosen.
 - **Companions:** [forcefield-strategy.md](forcefield-strategy.md) (the empirical track M0–M4), [publication.md](publication.md),
   [polarizable-sources.md](polarizable-sources.md), [../../tools/qm/README.md](../../tools/qm/README.md).
 
@@ -124,6 +128,8 @@ about one run.
   test the rest.
 
 ## 8. Questions for the author (with recommendations)
+
+*Decided 2026-12-05 under the author's delegation, as recommended below: [delegated-2026-12-05.md](../decisions/delegated-2026-12-05.md).*
 
 1. **Q-AI.1, the strictness of "no experimental input".**
    - Recommended: no experimental number in any parameter.

@@ -189,3 +189,21 @@ Li–O with Li⁺ on the carbonyl O; for all 1824 points that is also the lowest
 4. **Limits:** gas phase, one Li⁺ and one solvent molecule; the solvent LJ is the package's (the paper's solvent LJ, line (2) of the
    M4-0 table, gives the same picture at the paper corner: EC − EMC −0.18); the liquid Li–O and coordination are A0.3's question.
    The MP2 numbers are ours (`../qm`); EMC is not in Olguin 2016.
+
+## `param_origin.py`: where the parameters come from (AI-0)
+
+Step AI-0 of [ab-initio-direction.md](../../docs/research/ab-initio-direction.md). The script classifies every component and
+energy term (charges, LJ, bonded) of a package as qm, experiment, mixed, transport-fitted, formal or open. It reads the
+package's provenance (`forcefield_sources`, `transforms`) and follows `derived_from`, both as a path and as embedded
+provenance. Each class claim comes from the table `param_origin.json`, with a citation and a `checked` flag: a claim not
+read in its source stays `checked: false` until it is. An unknown source or transform is reported as `unknown` (exit code
+2), never guessed. Standard library only; tests in `test_param_origin.py`.
+
+**M1 baseline, 1 M LiPF₆ in EC:EMC** (`results/param_origin_m1_1M.md`, 2026-12-05): **QM share 0 % of 11 component
+terms.**
+- Experiment: 5 terms (all LJ, and the EC charges).
+- Mixed: 3 (the EMC charges, the EC and EMC bonded terms).
+- Transport-fitted: 2 (the Li⁺ and PF₆⁻ charges, through ζ = 0.75 fitted to κ).
+- Open: 1 (PF₆⁻ bonded).
+
+Nine of the eleven claims are not yet checked against their sources. The ab initio route (R1) is measured by this share.
