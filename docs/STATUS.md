@@ -138,6 +138,14 @@ Last update: 2026-12-07.
   New gas-phase numbers (`tools/ffcheck/README.md`): the cited Li⁺ LJ (σ 1.506 Å, ε 0.165 kcal/mol, SI of Wang & Wu) alone moves Li–O from 1.94–1.97 Å to 1.75–1.77 Å (QM 1.76) and adds 5–6 kcal/mol, at q_Li = 1 and (less) at 0.75, but does
   not help EC − EMC (−1.24 → −0.21; QM −6.24), which the RESP carbonyl charges carry. The old "Li⁺ σ does nothing" scan had JJ06's tiny ε. Proposed: A0.1 Li⁺ (σ, ε) map (CPU), A0.2 read Dang's original, A0.3 one 3 ns liquid diagnostic after SC-7; four questions for the author with defaults. The charge question goes to SC-7/M1.
 - **2026-12-05 — task board updated and state pushed (author, in a session with Jo: "update the issues, list all new tasks, push").** New issues: UnitcellMD #22 (SC-9 VC literature), #23 (second reading of the OPLS&Pol SI figures), #24 (V-1/V-2 README results), #25–#26 (IM-A0.1 and A0.2, `blocked` until the author answers Q-A0.4); ucmd-analysis #8 (A8.2–A8.3), #9 (A9 VDOS/IR, `needs-design`), #10 (A10 Raman, `blocked`); ucmd-builder #4 (B2e, `blocked`). Status comments on the trial issues #8–#11 (T4: V-1 says the solvent is too viscous) and on ucmd-analysis #1–#3; ucmd-builder #1 closed (spec pin done). `CONTRIBUTING.md` and `.github/copilot-instructions.md` now say: work from `main`, pull requests into `main` (the review branches are merged and deleted). `ucmd-analysis` `main` (Stefan–Maxwell) pushed; the other repos were already on `origin`. No GPU, queue or author-only task is posted for Jo.
+- **2026-12-05 — the goal set to ab initio prediction (author); proposal written.** [research/ab-initio-direction.md](research/ab-initio-direction.md):
+  - **Audit:** no parameter of the current model (M1) is ab initio. OPLS-AA LJ, LigParGen charges and JJ06 Li⁺ are fitted to
+    experiment; ζ = 0.75 is fitted to κ. QM (`tools/qm`) is only a test.
+  - **Proposed route:** R1, a QM-derived polarizable force field (SAPT terms plus Drude), as the main route. R2, an ML
+    potential trained on DFT, later as a condensed-phase reference.
+  - **Proposed for the plan:** hold SC-7 and M3; M4 becomes part of the main route; steps AI-0 to AI-4.
+  - Nothing is implemented, no parameter chosen, no job submitted. **Waiting for the author:** Q-AI.1 (how strict "no
+    experimental input" is), Q-AI.2 (route), Q-AI.3 (hold SC-7 and M3), Q-AI.4 (publications).
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this
@@ -155,6 +163,12 @@ Last update: 2026-12-07.
      (M1). Corrected 2026-11-25: this item compared 1.176 (25 °C) with "our boxes 1.202", a nominal density.
 
 ## Decisions by the author
+
+- **2026-12-05, the overall goal: ab initio prediction.** "The overall target should be ab-initio computations. Currently we
+  used a lot of experimental data, but the goal of this project is: simulate and predict what the experiment will result
+  before the experiment is done", so that an experimentalist learns what to expect and why. Experiment moves from fit target
+  to test. What this changes, and the open questions Q-AI.1–4, are in
+  [research/ab-initio-direction.md](research/ab-initio-direction.md) (proposal).
 
 - **2026-11-28, Gates B1a and B2a:** approved after the author's hands-on tests ("sind getestet und passt"); no change requested.
   - The branches `b1`, `b2a` are already in ucmd-builder `main`; the "waiting for the author" item 1 (hands-on, gates) is closed.
