@@ -25,25 +25,54 @@
 
 ## 2. Functional form *(delegated)*
 
-For atoms i, j in different molecules (intramolecular pairs beyond the exclusions get the same form):
+**The isotropic model of Van Vleet, Misquitta & Schmidt** ("Iso-Iso FF"; J. Chem. Theory Comput. 14, 739 (2018),
+doi 10.1021/acs.jctc.7b00851; arXiv:1807.07096 v1, Eqs. 18, 19, 21–23 read 2026-12-05). It is the descendant of McDaniel &
+Schmidt, J. Phys. Chem. A 117, 2053 (2013). For atoms i, j of different molecules:
 
-    E_ij = q_i q_j / (4π ε0 r)                                   electrostatics (point charges)
-         + A_ij exp(−B_ij r)                                       exchange + short-range penetration
-         − Σ_{n=6,8} f_n(B_ij r) C_n,ij / r^n                      dispersion, Tang–Toennies damped
-    plus Drude oscillators (α_i = q_D,i² / k_D) with Thole screening   induction
+    V = V_exch + V_elst + V_ind + V_δHF + V_disp                                   (their Eq. 18)
+    V_exch = A_exch,ij P(B_ij r) exp(−B_ij r),   P(x) = x²/3 + x + 1             (Slater-ISA overlap form)
+    V_elst = −A_elst,ij P exp(−B_ij r) + q_i q_j / (4π ε0 r)                       (penetration + point charges)
+    V_ind  = −A_ind,ij  P exp(−B_ij r) + V_pol^(2)                                 (Drude, second order)
+    V_δHF  = −A_δHF,ij  P exp(−B_ij r) + V_pol^(3−∞)                               (Drude, higher order)
+    V_disp = −Σ_{n=3..6} f_2n(x) C_2n,ij / r^(2n)                                  (Tang–Toennies, modified x)
+    A_ij = A_i A_j,   B_ij = √(B_i B_j),   C_2n,ij = √(C_2n,i C_2n,j)
+    f_2n(x) = 1 − e^(−x) Σ_{k=0..2n} x^k / k!,   x = B r − (2B²r + 3B) r / (B²r² + 3Br + 3)
+    Drude polarization with Thole damping ρ = (3a/4π) exp(−a u³), a = 0.39, u = r / (α_i α_j)^(1/6)
 
-- **This is the form of McDaniel & Schmidt**, J. Phys. Chem. A 117, 2053 (2013): physically motivated force fields from
-  SAPT. Its terms map one to one onto SAPT's electrostatics, exchange, induction and dispersion. The paper's details (its
-  combination rules, whether δHF goes into the exponential term, how B is obtained) are **to be read** before any of them
-  is adopted. The sketch above is the generic form.
-- **Why not 12-6 LJ with Drude** (the CL&Pol and OPLS&Pol form):
-  - r⁻¹² mixes exchange with dispersion, so the "why" is lost;
-  - it is too steep for the Li⁺–carbonyl contact, which M4-0 showed is what decides the binding.
-  - LJ + Drude stays the **fallback** if the custom pair form costs too much on the GPU (measured in step S0 below).
-- **Combination rules:** geometric for A and C_n, an arithmetic-type rule for B; the paper's rules are to be read.
-  Pair-specific overrides (ADR 0015) are allowed only for ion–solvent pairs, and only fitted to QM.
-- **Li⁺:** no Drude particle (its polarizability is tiny). The Li⁺–Drude interaction is damped by Tang–Toennies, which
-  M4-0 showed is essential: without it the model collapses.
+**How they fit it** (their §4.2.2–4.2.4):
+- Each term is fitted separately to the matching DFT-SAPT component: exchange E⁽¹⁾_exch; electrostatics E⁽¹⁾_pol;
+  induction E⁽²⁾_ind + E⁽²⁾_ind-exch; δHF; dispersion E⁽²⁾_disp + E⁽²⁾_disp-exch. "No parameters are fit to reproduce the
+  total energy."
+- Q, α_i, C_2n and B are computed from monomer densities (ISA). B is then relaxed under a harmonic penalty and stays
+  within 5–10 % of B^ISA.
+- Only the A_i are fitted, to 1000 quasi-random DFT-SAPT (PBE0/AC) configurations per dimer, with Fermi–Dirac weights
+  w = 1/(exp(−E/(5|E_min|)) + 1).
+
+**Our adaptation:**
+- **Monomer quantities without CamCASP.** Their ISA monomer properties come from CamCASP, which is not open source.
+  - B_i: from Psi4's MBIS partitioning (a Slater width per atom), relaxed like theirs.
+  - α_i: from the point-charge probe response (§3).
+  - C_2n: fitted to SAPT dispersion with B fixed, where they compute them. That is a deviation, stated as one.
+- **The SAPT flavour** comes from AI-1 (SAPT0 to SAPT2+(3)δMP2 against CCSD(T)/CBS). Their choice, SAPT(DFT) with PBE0
+  and asymptotic correction, is added as **AI-1b**.
+  - SAPT(DFT) needs a GRAC shift per monomer from the ionization potential. The IP is computed (ΔCCSD(T)), not taken
+    from experiment (Q-AI.1).
+  - It is judged with the same gate-2 bands. It replaces AI-1's level if it passes and is cheaper in measured wall time.
+- **Polarization in MD:** OpenMM's DrudeForce with their Thole form (they chose it "for later compatibility with the
+  OpenMM software package").
+- **Li⁺:** no Drude particle (tiny polarizability). Its short-range terms are the same P·exp form. M4-0 showed that
+  Li⁺–Drude damping is essential; here it is the Thole form above, which is to be checked on the Li⁺ binding curves
+  (§4).
+- **Their own caveat:** the authors found errors in the induction model limiting accuracy for "extremely polar
+  molecules (notably water)". Carbonates are strongly polar, so induction is the term to watch.
+
+**Why not 12-6 LJ with Drude** (the CL&Pol and OPLS&Pol form):
+- r⁻¹² mixes exchange with dispersion, so the "why" is lost;
+- it is too steep for the Li⁺–carbonyl contact, which M4-0 showed decides the binding.
+
+LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (step S0, rule in `tools/abinitio/README.md`).
+
+**Pair overrides** (ADR 0015) are allowed only for ion–solvent pairs, and only fitted to QM.
 
 ## 3. QM data per term *(delegated; level from AI-1)*
 
