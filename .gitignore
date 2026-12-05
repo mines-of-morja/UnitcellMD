@@ -12,6 +12,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Locally built force-field check packages (tools/ffcheck/build_packages.sh output)
+/tools/ffcheck/out/
+
 # Study data (studies/README.md): the plans are committed, the runs stay local
 /studies/*/systems/
 /studies/*/runs/

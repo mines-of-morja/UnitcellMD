@@ -134,3 +134,70 @@ Drude set-up (also run: EC −42.3, EMC −49.5, DMC −42.0) is not meaningful:
 | q_Li = 0.75, paper Li⁺ LJ | −27.70 | −27.27 | −26.66 | −0.43 | 1.81 / 1.79 |
 
 The Li⁺ LJ moves the distance to the QM value (1.76 Å) and adds 5–6 kcal/mol; it does not help the EC − EMC difference. See `docs/design/IM-A0-li-lj-and-charges.md`.
+
+## `li_pair_fit.py` (A0.1 map, R4 fits; ADR 0024 draft)
+
+The A0.1 Li⁺ LJ sensitivity map of [IM-A0](../../docs/design/IM-A0-li-lj-and-charges.md) §4 and the two R4 fits of ADR
+0024 (ab-initio-first, draft): (A) one Li⁺ (σ, ε) for all solvents, (B) one Li⁺–O(carbonyl) (σ, ε) pair per solvent,
+applied as an ADR 0015 pair override. Targets are the MP2/aug-cc-pVTZ binding energies and Li–O distances of `tools/qm`,
+q_Li = 1, Li⁺ on the carbonyl O. Weights (our choice, not from the literature): 1 kcal/mol of binding energy counts as
+0.02 Å of Li–O. Results: `results/li_pair_fit.json` (provenance paths repo-relative, packages identified by hash).
+
+```sh
+cd tools/ffcheck
+../oracle/.venv/bin/python li_pair_fit.py out/m0_EC.ucsys out/m0_EMC.ucsys out/m0_DMC.ucsys out/m0_PC.ucsys \
+    [--qm ../qm/results/li_binding_mp2_aug-cc-pvtz.json] [--map-only] --out results/li_pair_fit.json
+```
+
+**Packing deviation:** the packages in `out/` were built with the builder's insertion packer
+(`[packing] method = "insertion"`, tolerance 0.2 nm), not with packmol as `build_packages.sh` does it. At the package's
+Jensen–Jorgensen point the map reproduces the M0 binding energies of the table above to 0.001 kcal/mol (EC −29.757,
+EMC −30.601, DMC −29.856, PC −30.717), so the packer is immaterial for these one-molecule gas-phase systems. `out/` is
+git-ignored.
+
+### A0.1 map (223 (σ, ε) points per solvent and q_Li: a 17 × 13 grid plus the two cited Li⁺ LJ points)
+
+"In band" = Li–O at the QM distance ± 0.02 Å. EC − EMC on the points where EC or EMC is in band:
+
+| q_Li | EC | EMC | DMC | PC | common points | EC − EMC on band points (kcal/mol) | QM |
+|---|---|---|---|---|---|---|---|
+| 1.00 | 10/223 | 12/223 | 11/223 | 9/223 | none | +2.37 … +3.17 | −6.24 |
+| 0.75 | 10/223 | 10/223 | 9/223 | 9/223 | none | +1.66 … +2.25 | −6.24 |
+
+### Fit A: one Li⁺ (σ, ε) for all solvents (ε bounded to the map range, ≤ 2 kJ/mol)
+
+σ = 0.1284 nm, ε = 1.9986 kJ/mol (0.478 kcal/mol), weighted cost 139.09. E_bind in kcal/mol, Li–O in Å:
+
+| | E_bind | QM | ΔE | Li–O | QM | Δr |
+|---|---|---|---|---|---|---|
+| EC | −37.75 | −48.15 | +10.40 | 1.713 | 1.762 | −0.049 |
+| EMC | −41.28 | −41.92 | +0.64 | 1.671 | 1.754 | −0.084 |
+| DMC | −40.41 | −41.27 | +0.86 | 1.672 | 1.758 | −0.086 |
+| PC | −38.86 | −49.86 | +11.00 | 1.710 | 1.758 | −0.048 |
+| EC − EMC | +3.53 | −6.24 | | | | |
+
+### Fit B: one Li⁺–O(carbonyl) pair per solvent (ADR 0015 override; ε open to 100 kJ/mol)
+
+| | σ (nm) | ε (kJ/mol) | ε (kcal/mol) | override types |
+|---|---|---|---|---|
+| EC | 0.1646 | 41.50 | 9.92 | Li.Li – EC.opls_801 |
+| EMC | 0.1765 | 11.35 | 2.71 | Li.Li – EMC.opls_802 |
+| DMC | 0.1760 | 12.20 | 2.92 | Li.Li – DMC.opls_802 |
+| PC | 0.1641 | 43.68 | 10.44 | Li.Li – PC.opls_805 |
+
+All residuals are 0 by construction: two parameters meet two targets per solvent. It interpolates; it does not transfer.
+
+**Reading:**
+1. **No single Li⁺ LJ puts all four solvents on the QM distance at once** (no common band point at either q_Li), and
+   wherever the distance is right, EC − EMC is +1.7 to +3.2 kcal/mol against QM −6.24 — the wrong sign. The Li⁺ LJ alone
+   cannot create the EC preference. This is the M4-0 finding again: the discrimination sits in the solvent charges.
+2. **Fit A has no interior optimum.** The cost falls monotonically with ε; the fit stops at the ε ceiling of the map
+   range (1.9986 of 2.0 kJ/mol). Even there it meets only EMC and DMC; EC and PC stay 10–11 kcal/mol too weak, all
+   distances are 0.05–0.09 Å too short, and EC − EMC keeps the wrong sign (+3.53).
+3. **Fit B's ε is not physical.** The cyclic carbonates need ε ≈ 41–44 kJ/mol (≈ 10 kcal/mol), about 60× the largest
+   cited Li⁺ ε (Wang & Wu 0.69 kJ/mol). A pair term that strong is not a dispersion correction; it absorbs the induction
+   energy the fixed charges miss. Under ADR 0024 this points to polarization (R6), not to pair overrides.
+
+Tests (`test_li_pair_fit.py`): the fit recovers a known (σ, ε); an override set to the combination rule changes nothing,
+also with a decoupled atom present; the override's minimum is the exact 1D pair minimum; the weights and units; the QM
+file parsing.
