@@ -11,6 +11,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+*.zip
 
 # Study data (studies/README.md): the plans are committed, the runs stay local
 /studies/*/systems/
@@ -44,3 +45,4 @@ __pycache__/
 
 # Psi4 output files of tools/qm (the JSON results in tools/qm/results are committed)
 /tools/qm/out/
+studies.zip
