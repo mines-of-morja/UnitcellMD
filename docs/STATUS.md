@@ -29,6 +29,15 @@ Last update: 2026-11-13.
 
 ## Current
 
+- **2026-12-05 — IM-A0.1, the Li⁺ (σ, ε) sensitivity map (issue #25; author answered Q-A0.4 "yes").** Gas phase, our
+  charges and solvent LJ, only the Li⁺ LJ varied: σ 0.12–0.30 nm × ε 0.002–0.8 kJ/mol (16 log steps), q_Li = 1 and 0.75,
+  EC (M1), EMC, DMC (M0); 1824 points in 4 CPU minutes. Li–O = 1.76 ± 0.02 Å is a narrow line, set by √ε σ⁶ (the Li–O
+  repulsion coefficient); the paper's Li⁺ lies on it, JJ06 does not. Along the line EC − EMC stays at −0.15 kcal/mol
+  (q_Li = 1; −0.20 at 0.75) against −6.24 (MP2), and no grid point reaches −6.24: the Li⁺ LJ cannot supply the EC/EMC
+  discrimination with our charges. No parameter chosen. Evidence: `tools/ffcheck/README.md` section A0.1,
+  `tools/ffcheck/results/li_lj_map_2026-12-05.{json,png}`; 33 ffcheck tests pass (the four cited corners reproduce the
+  README table to the printed digit), ruff clean. Next: A0.3 (liquid, GPU) stays with the author.
+
 - **2026-12-04 — engine branches merged and cleaned up (author: "continue as suggested", then "push if the tests pass").**
   ucmd-engine `main` now contains `theory-and-fixes` (docs/theory.md, constrained-Langevin heat bookkeeping, start
   temperature, i-PI server rewrite, ADR 0023) and `v1-bridge-pressure-tensor` (bridge pressure tensor from strain finite

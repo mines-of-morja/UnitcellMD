@@ -257,6 +257,7 @@ goal = "M4-0 showed that the gas-phase Li-O distance of our force fields (0.194-
 deliverable = "A0.1 Li+ (sigma, epsilon) sensitivity map in the gas phase (tools/ffcheck); A0.2 Dang's original read, ledger entries; A0.3 one 3 ns liquid diagnostic with the cited Li+ LJ (after SC-7 and the author's yes). Design: docs/design/IM-A0-li-lj-and-charges.md."
 acceptance = "The outcomes of A0.3 as fixed in the design (section 4) before the run. No parameter is chosen; the substitution goes to the author as a candidate."
 waits_for = "author's approval of the design (Q-A0.1 to Q-A0.4); A0.3 also SC-7 and a free GPU"
+progress = "2026-12-05: Q-A0.4 answered yes by the author. A0.1 done (tools/ffcheck/li_lj_map.py, README section A0.1): Li-O = 1.76 A is a line in (sigma, epsilon), fixed by sqrt(eps) sigma^6; along it EC - EMC stays at -0.15 kcal/mol (q_Li = 1) against -6.24 (MP2). A0.2 in another session (#26)."
 
 # Tasks of the spectra and Stefan-Maxwell design (docs/design/A8-spectra-and-stefan-maxwell.md), posted as issues 2026-12-05:
 #   A8.2-A8.3 ucmd-analysis#8   A9 ucmd-analysis#9   A10 ucmd-analysis#10 (blocked)   B2e ucmd-builder#4 (blocked)
