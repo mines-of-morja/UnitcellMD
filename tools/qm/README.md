@@ -81,3 +81,49 @@ table; for them this is our own number, at the level checked above on EC and DMC
   about 0.2 Å too far from the carbonyl O. That is the distance ECC-R would adjust
   (forcefield-strategy.md, M3).
 - Comparison with M0 and M1: `../ffcheck/README.md`.
+
+## `polarizability.py`: static α and ∂α/∂x per molecule (ab-initio route, ADR 0024 draft)
+
+```sh
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e USER=psi4 -v "$PWD:/work" -w /work \
+    ucmd-psi4:1.9.1 python polarizability.py --molecule EC --xyz EC.xyz \
+    --method wb97x-d --basis aug-cc-pvdz --step 0.005 --out EC.npz   # copy the script in first
+```
+
+Per molecule (A10 design note §4): optimize at ωB97X-D/aug-cc-pVDZ (frozen core, `scf_type df`,
+`no_reorient no_com`), then the static polarizability α₀ and one α per displaced geometry, one
+Cartesian coordinate ±h at a time (6N central differences, h = 0.005 Å [to be decided]). α is
+taken by the finite-field route α_ij = ∂μ_i/∂F_j (options `perturb_h true`,
+`perturb_with dipole`, `perturb_dipole [Fx,Fy,Fz]` [to be checked against the Psi4 1.9.1
+manual: option names, dipole variable, sign convention]; field step 0.002 a.u. [to be decided;
+mine]), which works for any SCF/DFT method without response keywords. Output: one NPZ model
+file per molecule type (A10 §3 format: reference geometry in nm, masses, α₀ in bohr³,
+∂α/∂x in bohr², level/basis/code, step, SHA-256 of the inputs) plus a provenance JSON, like the
+other tools. PF₆⁻ runs with `--charge -1`.
+
+**Cost [mine]:** one α = 6 field-perturbed SCFs (±F_x, ±F_y, ±F_z), one model =
+(6N + 1) × 6 SCFs plus one optimization:
+
+| molecule | atoms N | α jobs (6N+1) | field-perturbed SCFs (×6) |
+|---|---|---|---|
+| EC (C₃H₄O₃) | 10 | 61 | 366 |
+| EMC (C₄H₈O₃) | 15 | 91 | 546 |
+| DMC (C₃H₆O₃) | 12 | 73 | 438 |
+| VC (C₃H₂O₃, `ucmd-builder/.../opls-aa-carbonates/VC.toml`) | 8 | 49 | 294 |
+| PF₆⁻ | 7 | 43 | 258 |
+
+## `zeta_ab_initio.py`: ECC ζ from the ab-initio α (trial T5 without measured n_D)
+
+Runs on the host, no Psi4:
+
+```sh
+python zeta_ab_initio.py --volume-nm3 12.5 --model EC:60:EC.npz --model EMC:40:EMC.npz \
+    --species Li:20:0.192 --species PF6:20:42.0
+```
+
+Lorentz–Lorenz/Clausius–Mossotti (n²−1)/(n²+2) = (4π/3) Σ_s N_s α_s with the model's own NPT
+counts and box volume (no experimental density), α as polarizability volume
+(1 bohr³ = 0.14818471 Å³, CODATA 2018); prints n, ε∞ = n², ζ = 1/√ε∞ = 1/n (Leontyev &
+Stuchebrukhov, PCCP 13, 2613 (2011) [to be ledgered]) and the per-species contributions.
+Limits (gas-phase α, Lorentz local field for a polar liquid, Li⁺ α tiny): in the module
+docstring.
