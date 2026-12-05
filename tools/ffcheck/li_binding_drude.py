@@ -365,7 +365,13 @@ def load_parameters() -> dict:
 
 
 def run(
-    path: Path, exclusion: str, tt: bool, lj: str = "paper", charges: str = "paper", drude: bool = True
+    path: Path,
+    exclusion: str,
+    tt: bool,
+    lj: str = "paper",
+    charges: str = "paper",
+    drude: bool = True,
+    q_li: float | None = None,
 ) -> dict:
     params = load_parameters()
     top = load_topology(path)
@@ -381,7 +387,7 @@ def run(
         sp = [(float(top.charges_e[a]), alpha) for a, (_, alpha) in zip(solvent, sp, strict=True)]
     if not drude:
         sp = [(q, None) for q, _ in sp]
-    li_q = params["ions"]["Li+"]["atoms"][0]["q"]
+    li_q = params["ions"]["Li+"]["atoms"][0]["q"] if q_li is None else q_li
     li_par = (li_q, params["ions"]["Li+"]["A"] * NM_PER_ANGSTROM**3 if drude else None)
     starts, carbonyl = _starts(top, solvent, mt)
     centre = top.positions_nm[solvent].mean(axis=0)
@@ -392,6 +398,8 @@ def run(
     if lj == "paper":
         override = dict(zip(solvent, paper_lj(labels, name), strict=True))
         override[li] = paper_lj_li()
+    elif lj == "li":  # the paper's Li⁺ only; the solvent keeps the package's LJ
+        override = {li: paper_lj_li()}
     common = {
         "solvent_atoms": solvent, "solvent_name": name, "sites_params": sp, "li_params": li_par,
         "decouple": pf6, "exclusion": exclusion, "tt": tt, "lj_override": override,
@@ -422,6 +430,7 @@ def run(
         "exclusion": exclusion,
         "tang_toennies": tt,
         "lj": lj,
+        "q_li_e": li_q,
         "charges": charges,
         "drude": drude,
         "e_bind_kcalmol": round(best["e"] / KCAL_IN_KJ, 3),
@@ -441,12 +450,14 @@ def main() -> None:
     ap.add_argument("packages", nargs="+", type=Path)
     ap.add_argument("--exclusion", choices=("exclude", "screened"), default="exclude")
     ap.add_argument("--no-tt", action="store_true", help="switch the Li⁺ Tang-Toennies damping off")
-    ap.add_argument("--lj", choices=("paper", "package"), default="paper")
+    ap.add_argument("--lj", choices=("paper", "li", "package"), default="paper",
+                    help="paper: all LJ of the paper's table; li: only Li⁺; package: our own")
+    ap.add_argument("--q-li", type=float, default=None, help="Li⁺ charge (default 1)")
     ap.add_argument("--charges", choices=("paper", "package"), default="paper")
     ap.add_argument("--no-drude", action="store_true", help="fixed charges only (the paper's CFF comparison)")
     args = ap.parse_args()
     rows = [
-        run(p, args.exclusion, not args.no_tt, args.lj, args.charges, not args.no_drude)
+        run(p, args.exclusion, not args.no_tt, args.lj, args.charges, not args.no_drude, args.q_li)
         for p in args.packages
     ]
     json.dump(rows, sys.stdout, indent=1)

@@ -62,6 +62,9 @@ Last update: 2026-11-13.
   EC 8.5 too strong, EC − EMC −12.3 against −6.24, so "partial", not a pass (acceptance of the design, fixed before). The Drude particles add only 3.5–3.9 kcal/mol (6 with Thole on excluded pairs) for all
   solvents alike; the solvent discrimination comes with the RESP charges and about 6 kcal/mol of the old 12–18 gap is the Li⁺ LJ (σ 1.506 Å). Without the Tang–Toennies term the model collapses.
   So the gas-phase gap is mostly **not** missing induction; route A (Li⁺ LJ and carbonate charges, pair terms) can address it. Q7 unchanged. Details: [design/M4-drude-diagnostic.md](design/M4-drude-diagnostic.md) §8, `tools/ffcheck/README.md`. Not done: the GPU Drude check.
+- **2026-12-05 — route A step 0 designed (author: "yes, continue").** [design/IM-A0-li-lj-and-charges.md](design/IM-A0-li-lj-and-charges.md), draft, task IM-A0, awaiting approval; nothing implemented, no parameter chosen.
+  New gas-phase numbers (`tools/ffcheck/README.md`): the cited Li⁺ LJ (σ 1.506 Å, ε 0.165 kcal/mol, SI of Wang & Wu) alone moves Li–O from 1.94–1.97 Å to 1.75–1.77 Å (QM 1.76) and adds 5–6 kcal/mol, at q_Li = 1 and (less) at 0.75, but does
+  not help EC − EMC (−1.24 → −0.21; QM −6.24), which the RESP carbonyl charges carry. The old "Li⁺ σ does nothing" scan had JJ06's tiny ε. Proposed: A0.1 Li⁺ (σ, ε) map (CPU), A0.2 read Dang's original, A0.3 one 3 ns liquid diagnostic after SC-7; four questions for the author with defaults. The charge question goes to SC-7/M1.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this

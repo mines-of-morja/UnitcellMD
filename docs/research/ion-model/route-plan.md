@@ -81,6 +81,8 @@ The rule is strategy principle 1: no ion parameter may compensate a solvent erro
 
 ### A: a few pair-specific terms (Madrid-2019 recipe), the main route
 
+**2026-12-05 addendum (M4-0):** the gas-phase Li–O distance is closed by a cited Li⁺ LJ alone, and the EC/EMC discrimination lies in the carbonyl charges, not in the Li⁺ terms or the Drude layer. A first diagnostic with the cited Li⁺ LJ, before any pair term: [design/IM-A0-li-lj-and-charges.md](../../design/IM-A0-li-lj-and-charges.md) (task IM-A0, draft, awaiting approval).
+
 `forcefield.pair_overrides` (spec 0.1.2) carries per-pair σ and ε. No spec or engine change is needed.
 
 | Pair term | Why | Data that constrain it (fit side) | Data status |

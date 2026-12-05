@@ -77,7 +77,7 @@ Drude set-up (K_D, Thole a = 2.6 on all Drude pairs, Tang–Toennies for Li⁺) 
 ```sh
 tools/ffcheck/build_packages.sh OUT                                   # as for li_binding.py
 tools/oracle/.venv/bin/python tools/ffcheck/li_binding_drude.py OUT/m1_EC.ucsys OUT/m0_EMC.ucsys OUT/m0_DMC.ucsys \
-    [--no-drude] [--lj paper|package] [--charges paper|package] [--exclusion exclude|screened] [--no-tt]
+    [--no-drude] [--lj paper|li|package] [--charges paper|package] [--q-li Q] [--exclusion exclude|screened] [--no-tt]
 FFCHECK_PACKAGES=OUT tools/oracle/.venv/bin/python -m pytest tools/ffcheck   # the last test needs the packages
 ```
 
@@ -123,3 +123,14 @@ the LJ values were read by eye from an image (SI Fig. 2); the SI does not say wh
 One minimum per start set (as `li_binding.py`), conformers of EMC/DMC as in the packages. The Reference platform only; the GPU
 check of `docs/research/polarizable-sources.md` §4 is not done. A combination of our charges with the paper's
 Drude set-up (also run: EC −42.3, EMC −49.5, DMC −42.0) is not meaningful: q' of the Drude model is a different partition of the charge.
+
+**Li⁺ LJ alone (2026-12-05, `--charges package --no-drude --lj li`, our charges and solvent LJ, only the Li⁺ σ, ε replaced by the paper's):**
+
+| | EC | EMC | DMC | EC − EMC | Li–O EC / EMC (Å) |
+|---|---|---|---|---|---|
+| q_Li = 1, package Li⁺ LJ | −31.84 | −30.60 | −29.86 | −1.24 | 1.97 / 1.94 |
+| q_Li = 1, paper Li⁺ LJ | −38.07 | −37.86 | −37.03 | −0.21 | 1.77 / 1.75 |
+| q_Li = 0.75, package Li⁺ LJ | −22.97 | −21.78 | −21.24 | −1.19 | 2.02 / 1.99 |
+| q_Li = 0.75, paper Li⁺ LJ | −27.70 | −27.27 | −26.66 | −0.43 | 1.81 / 1.79 |
+
+The Li⁺ LJ moves the distance to the QM value (1.76 Å) and adds 5–6 kcal/mol; it does not help the EC − EMC difference. See `docs/design/IM-A0-li-lj-and-charges.md`.

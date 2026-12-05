@@ -239,3 +239,16 @@ deliverable = "tools/ffcheck/li_binding_drude.py with tests (finite-difference f
 acceptance = "As stated in docs/design/M4-drude-diagnostic.md section 6, fixed before the run. A diagnostic only: nothing enters main, a package or a study."
 result = "tools/ffcheck/li_binding_drude.py with 22 tests (2026-12-04). The paper's fixed-charge RESP model is reproduced to 1.4 kcal/mol; OPLS&Pol gives EC/EMC/DMC -56.7/-44.4/-41.7 against MP2 -48.15/-41.92/-41.27, EC - EMC -12.3 against -6.24: partial, not a pass. Drude adds 3.5-3.9 kcal/mol for all solvents; the discrimination comes with the RESP charges; about 6 kcal/mol of the old gap is the Li+ LJ. See docs/design/M4-drude-diagnostic.md section 8."
 waits_for = "nothing; CPU only"
+
+[[task]]
+id = "IM-A0"
+title = "Ion model route A, step 0: the cited Li+ LJ as a diagnostic (design first)"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "cpu, literature; then gpu (A0.3)"
+author = true
+goal = "M4-0 showed that the gas-phase Li-O distance of our force fields (0.194-0.204 nm against QM 0.176) is closed by the Li+ LJ of Wang and Wu (sigma 1.506 A, epsilon 0.165 kcal/mol) alone, and that the EC/EMC discrimination is carried by the carbonyl charges, not by the Drude layer. Test the Li+ LJ substitution before any pair term is fitted."
+deliverable = "A0.1 Li+ (sigma, epsilon) sensitivity map in the gas phase (tools/ffcheck); A0.2 Dang's original read, ledger entries; A0.3 one 3 ns liquid diagnostic with the cited Li+ LJ (after SC-7 and the author's yes). Design: docs/design/IM-A0-li-lj-and-charges.md."
+acceptance = "The outcomes of A0.3 as fixed in the design (section 4) before the run. No parameter is chosen; the substitution goes to the author as a candidate."
+waits_for = "author's approval of the design (Q-A0.1 to Q-A0.4); A0.3 also SC-7 and a free GPU"
