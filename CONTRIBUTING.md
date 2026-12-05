@@ -6,22 +6,15 @@ adds how to get the current code and where to commit.
 
 ## Get the current state
 
-`main` holds only what the author has approved at a gate, so it lags behind. The current work is
-on the review branches:
-
-| repo | start from | what it holds |
-|---|---|---|
-| UnitcellMD (this repo) | `b2a` | plan, spec, studies, research, tools |
-| ucmd-builder | `b2a` | builder library, CLI, GUI |
-| ucmd-analysis | `a1` | analysis library and CLI (transport, structure, ε, ΔH_vap, viscosity) |
-| ucmd-engine | `e25-constraints` | engine and OpenMM bridge; the tip of a stack: `b2a` → `e27-barostat` → `e37-openmm` → `e37-identity` → `e29-pressure-tensor` → `e25-constraints` |
+`main` is the current state (since the gates B1a, B2a and A1 the review branches were merged into it
+and deleted). All four repos are cloned side by side inside the umbrella repo:
 
 ```sh
-git clone -b b2a https://github.com/mines-of-morja/UnitcellMD.git
+git clone https://github.com/mines-of-morja/UnitcellMD.git
 cd UnitcellMD
-git clone -b e25-constraints https://github.com/mines-of-morja/ucmd-engine.git
-git clone -b b2a https://github.com/mines-of-morja/ucmd-builder.git
-git clone -b a1  https://github.com/mines-of-morja/ucmd-analysis.git
+git clone https://github.com/mines-of-morja/ucmd-engine.git
+git clone https://github.com/mines-of-morja/ucmd-builder.git
+git clone https://github.com/mines-of-morja/ucmd-analysis.git
 ```
 
 Setup, test and lint commands for each repo are in the table in CLAUDE.md. Read
@@ -29,10 +22,11 @@ Setup, test and lint commands for each repo are in the table in CLAUDE.md. Read
 
 ## Tasks
 
-Open tasks are GitHub issues with the label `task`, in all repos of the organization:
+Open tasks are GitHub issues with the label `task`, in all repos of the organization (the list of record is
+[docs/tasks.toml](docs/tasks.toml); no GPU, queue or large-data task is posted for outside contributors):
 [all open tasks](https://github.com/issues?q=is%3Aopen+label%3Atask+org%3Amines-of-morja).
 The author (or the author's agent) posts them; each says its goal, context, deliverable,
-acceptance criteria and the review branch.
+acceptance criteria and the base branch.
 
 - **Claim** a task by assigning yourself or commenting on it, before you start.
 - **`needs-design`:** the first deliverable is a design note as a draft pull request. Implement
@@ -49,15 +43,16 @@ acceptance criteria and the review branch.
 
 ## Where to commit
 
-- **`main`:** only the author merges, after a gate.
-- **Review branches** (`b2a`, `a1`, `e…`): the author's agent commits here every day. Do not
-  commit to them directly.
-- **Your work:** one branch per task, `<your-name>/<task-id>-<short-title>`, made from the review
-  branch of that repo. Open a pull request into that review branch. Rebase on it before asking
-  for review.
-- **Tasks** come from [PLAN.md](PLAN.md) (IDs like `A1.5`) or from the author. A new task, or a
-  change to an interface, a spec file or a physical parameter, needs the author's approval
-  first: open a draft pull request with a short design note and wait.
+- **`main`:** protected by convention: nobody commits to it directly. The author (or the author's
+  agent) merges pull requests into it after review, with `--no-ff`.
+- **Your work:** one branch per task, `<your-name>/<task-id>-<short-title>`, made from the current
+  `main` of that repo. Open a pull request into `main`. Rebase on `main` before asking for review.
+- **Tasks** come from [docs/tasks.toml](docs/tasks.toml) (its open entries are mirrored as issues),
+  [PLAN.md](PLAN.md) (IDs like `A1.5`) or from the author. A new task, or a change to an
+  interface, a spec file or a physical parameter, needs the author's approval first: open a draft
+  pull request with a short design note and wait.
+- **Do not** touch the author's working files: `studies/*/` run folders, `docs/STATUS.md` (the
+  author's agent keeps it), queue and machine profiles. Study data stays local.
 - Small pull requests. Commit messages `<area>: <what>`, with the why in the body.
 
 ## Before a pull request

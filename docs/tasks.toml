@@ -134,6 +134,7 @@ result = "Second reading agrees (docs/research/landesfeind-density/README.md); F
 
 [[task]]
 id = "V-1"
+issue = "UnitcellMD#24 (README result sections)"
 title = "Model viscosity by Green-Kubo: pressure tensor from the GPU bridge"
 state = "claimed"
 claimed_by = "agent-viscosity"
@@ -147,6 +148,7 @@ acceptance = "Tensor agrees with the CPU engine within a tolerance fixed in the 
 
 [[task]]
 id = "V-2"
+issue = "UnitcellMD#24 (README result sections)"
 title = "Box-size series of the 1 M box: D at infinite size and eta without new code"
 state = "claimed"
 claimed_by = "agent-finite-size"
@@ -214,6 +216,7 @@ acceptance = "Every point of Jo's sections 1-5 answered: corrected, or kept with
 
 [[task]]
 id = "SC-9"
+issue = "UnitcellMD#22"
 title = "Vinylene carbonate (VC): neat-liquid check before VC enters a result"
 state = "open"
 claimed_by = ""
@@ -228,6 +231,7 @@ waits_for = "a measured density with a citable source (the 1971 heat-of-vaporiza
 
 [[task]]
 id = "M4-0"
+issue = "UnitcellMD#23 (second reading of the SI figures)"
 title = "Drude diagnostic: does OPLS&Pol close the gas-phase Li+ binding gap?"
 state = "done"
 claimed_by = ""
@@ -242,6 +246,7 @@ waits_for = "nothing; CPU only"
 
 [[task]]
 id = "IM-A0"
+issue = "UnitcellMD#25 (A0.1), UnitcellMD#26 (A0.2); A0.3 is GPU and stays with the author"
 title = "Ion model route A, step 0: the cited Li+ LJ as a diagnostic (design first)"
 state = "open"
 claimed_by = ""
@@ -252,3 +257,6 @@ goal = "M4-0 showed that the gas-phase Li-O distance of our force fields (0.194-
 deliverable = "A0.1 Li+ (sigma, epsilon) sensitivity map in the gas phase (tools/ffcheck); A0.2 Dang's original read, ledger entries; A0.3 one 3 ns liquid diagnostic with the cited Li+ LJ (after SC-7 and the author's yes). Design: docs/design/IM-A0-li-lj-and-charges.md."
 acceptance = "The outcomes of A0.3 as fixed in the design (section 4) before the run. No parameter is chosen; the substitution goes to the author as a candidate."
 waits_for = "author's approval of the design (Q-A0.1 to Q-A0.4); A0.3 also SC-7 and a free GPU"
+
+# Tasks of the spectra and Stefan-Maxwell design (docs/design/A8-spectra-and-stefan-maxwell.md), posted as issues 2026-12-05:
+#   A8.2-A8.3 ucmd-analysis#8   A9 ucmd-analysis#9   A10 ucmd-analysis#10 (blocked)   B2e ucmd-builder#4 (blocked)

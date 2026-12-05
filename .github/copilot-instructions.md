@@ -3,9 +3,8 @@
 At the start of every session, read `CLAUDE.md` (the rules), `CONTRIBUTING.md` (branches) and
 `docs/STATUS.md` (current state). They are binding. The essentials:
 
-- **Branches:** never commit to `main` or to the review branches (`b2a`, `a1`, `e…`). Work on
-  `<name>/<task-id>-<short-title>`, made from the review branch of the repo, and open a pull
-  request into that review branch.
+- **Branches:** never commit to `main`. Work on `<name>/<task-id>-<short-title>`, made from the
+  current `main` of the repo, and open a pull request into `main`.
 - **Tasks:** work only on GitHub issues labelled `task`
   (https://github.com/issues?q=is%3Aopen+label%3Atask+org%3Amines-of-morja). For `needs-design`,
   deliver the design note as a draft pull request and stop. Never start a `blocked` issue.
