@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-11-13.
+Last update: 2026-12-06.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -28,6 +28,53 @@ Last update: 2026-11-13.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-06 — task issues #22, #23, #24 worked (author: "go through the issues and add solutions to resolve them").**
+  Each on its own branch from `main`, as one pull request; none merged. #26 and #27 were left to the sessions that hold
+  them (unpushed work on `claude/26-dang-li-original` and `claude/27-m3-zeta-literature`); the trial issues #8–#11 are
+  discussions for the author.
+  - **#24 → PR #29 (documentation):** Result sections in the V-1 and V-2 study READMEs, every number from
+    `result/viscosity.json` and `docs/research/finite-size/v2.json`, with the producing queue command.
+    - V-1 validity conditions: 1, 3 and 4 held. Condition 2 failed at 4 fs, so the runs sampled every 2 fs (§3a).
+    - V-2 readings: R1 unresolved (η > 9.0 mPa s), R2 not held (χ² 16.6), R5 no size dependence of κ, R6 held.
+    - Gaps: V-2's R3 (the 2× residual) is not computed by `analyze.py`. V-1 ran without `--transport`, so the
+      corrected D and κ of its §5 are not in the JSON.
+  - **#23 → PR #30 (second reading of the OPLS&Pol SI figures, 600 dpi):** every value of SI Figs. 2, 5 and 6b is
+    confirmed, so `lj.json` and the ledger are unchanged.
+    - **SI Fig. 1 settles the EMC labels, and it shows an error:** the two methyl H labels in `label_atoms` were
+      swapped (H43 belongs on the O-CH₃, H42 on the ethyl CH₃; q' 0.0772 against 0.0711 e). Corrected; 33 ffcheck
+      tests pass.
+    - EMC E_bind with the paper's q' moves by +0.16 to +0.19 kcal/mol: line (4) −44.40 → −44.23, and EC − EMC
+      −12.27 → −12.44 (`tools/ffcheck/results/li_binding_drude_2026-12-06.json`). The M4-0 outcome (partial, not a
+      pass) is unchanged.
+    - **Open for the author:** the fixed-charge EMC dipole moves from 0.92 to 0.63 D, against the paper's 0.98 ± 0.29
+      (SI Table 9). The figure was followed; the tension is recorded in `docs/research/opls-pol/second-reading.md`.
+    - Stale by that 0.2 kcal/mol once #30 is merged: the 2026-12-04 M4-0 entry below (−44.4, −12.3) and lines 19–20
+      of `design/IM-A0-li-lj-and-charges.md` (left alone: the #26 session edits that file).
+  - **#22 → PR #31 (SC-9 VC literature):**
+    - ΔH_vap: ledger entry `nist_webbook_vc_dhvap`, secondary (`checked_vor: false`). It holds 41.3 ± 2.1 kJ/mol from
+      vapor pressures at 308–400 K (Choi and Joncich 1971) and 46.9 at 323 K (Stephenson and Malanowski 1987), both
+      read in the NIST WebBook. No value exists at 298 K.
+    - Density: no peer-reviewed or evaluated measurement of neat VC found. The supplier values (1.355 g/mL at 25 °C,
+      1.36 at 20 °C) are noted in `research/vc-neat-liquid.md` and not entered.
+    - So SC-9's 2 % density criterion has no measured value to apply to. Using the vendor band is the author's call.
+    - The 1971 paper (ACS), the ECHA dossier and DETHERM refuse automated access; the paper in `../Lit` would allow a
+      `checked_vor` entry.
+  - **Git (same session):** `git fsck` reported the empty tree `4b825dc…` missing in all four repos. It was referenced
+    only by reflog entries of an empty root commit removed in the 2026-11-12 rebase. Written with
+    `git mktree </dev/null`; fsck is clean in all repos and worktrees, and no history was rewritten.
+  - **ucmd-analysis #8 → ucmd-analysis PR #11 (A8.2, A8.3):**
+    - A8.2: a synthetic trajectory with prescribed Đ, n = 3 and 4. L is built by an independent route (the friction
+      balance solved as a response problem), with correlated OU collective velocities. `stefan_maxwell` recovers every
+      Đ_ij and 1/Đ_ij within 3 block errors.
+    - A8.3: new `stefan_maxwell_green_kubo()` gives the Green–Kubo L_ij of all species, next to the Einstein form over
+      the same lags. Both forms meet the A1.5 criterion for every L_ij, and they differ by at most 0.13 % (limit 1 %).
+    - 78 tests pass, ruff check and format are clean, no new dependency.
+    - Margin: the largest A8.2 deviation is 2.7 SEM with 5 blocks (4 degrees of freedom), so another seed could fail
+      a check by chance. Criteria and seeds were fixed before the run; more blocks or a longer run is the author's
+      call.
+  - **Not taken:** the `needs-design` and `blocked` task issues (ucmd-analysis #1–#3, #9, #10; ucmd-builder #4) wait for
+    designs or decisions by the author.
 
 - **2026-12-05 — IM-A0.1, the Li⁺ (σ, ε) sensitivity map (issue #25; author answered Q-A0.4 "yes").** Gas phase, our
   charges and solvent LJ, only the Li⁺ LJ varied: σ 0.12–0.30 nm × ε 0.002–0.8 kJ/mol (16 log steps), q_Li = 1 and 0.75,
