@@ -10,6 +10,7 @@ Plan and pass criteria, fixed before the runs: tools/qm/README.md, section "AI-1
 
 Every system is a dimer of two fragments at a fixed geometry. Per system:
 
+- **cbs-cv** (README "AI-1c"): the same composite with Li in aug-cc-pwCVXZ and its 1s correlated.
 - **cbs**, the S66 reference protocol (Řezáč, Riley, Hobza, J. Chem. Theory Comput. 7, 2427
   (2011)): every term counterpoise-corrected,
   E_int = E_HF(aQZ) + E_corl,MP2(CBS from aTZ, aQZ by Helgaker's X⁻³ formula)
@@ -18,7 +19,8 @@ Every system is a dimer of two fragments at a fixed geometry. Per system:
   sapt2+/aug-cc-pVDZ, sapt2+(3)dmp2/aug-cc-pVTZ. All components are stored.
 - **AI-1b, SAPT(DFT)** (README "AI-1b"): saptdft-adz and saptdft-atz, PBE0 with Psi4's defaults
   (delta HF, hybrid kernel). The GRAC shift of each monomer is IP + ε_HOMO: the vertical IP by
-  DF-CCSD(T)/aug-cc-pVTZ (RHF neutral, UHF cation), the HOMO from PBE0 in the SAPT basis. Both
+  DF-CCSD(T)/aug-cc-pVTZ, Li aug-cc-pwCVTZ (RHF neutral, UHF cation), the HOMO from PBE0 in the
+  SAPT basis. Both
   exchange-dispersion variants are stored: Psi4's fixed 0.770 and Disp20/Disp20,u.
 
 Frozen core throughout. A fragment without active electrons (bare Li⁺) gets its SCF energy in every
@@ -42,9 +44,11 @@ import psi4
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ai1_common import (
+    CORE_EPS,
     KCAL_IN_KJ,
     KJMOL_PER_HARTREE,
     active_electrons,
+    frozen_cores_except_li,
     grac_shift,
     helgaker_corl,
     ip_all_electron,
@@ -64,6 +68,7 @@ SAPT_LEVELS = {
 }
 SAPT_DFT_RUNS = {"saptdft-adz": "aug-cc-pvdz", "saptdft-atz": "aug-cc-pvtz"}
 IP_BASIS = "aug-cc-pvtz"
+IP_BASIS_LI = "aug-cc-pwcvtz"
 
 
 # options common to every calculation; each block starts from Psi4's defaults plus these
@@ -90,16 +95,28 @@ def species(dimer: psi4.core.Molecule) -> dict[str, psi4.core.Molecule]:
     return {"AB": dimer, "A": dimer.extract_subsets(1, 2), "B": dimer.extract_subsets(2, 1)}
 
 
-def run_correlated(method: str, m: psi4.core.Molecule, want: list[str]) -> dict[str, float]:
-    """Energies named in `want` (Psi4 variable names) for one species; correlation 0 without
-    active electrons."""
+def run_correlated(
+    method: str, m: psi4.core.Molecule, want: list[str], frozen: int | None = None
+) -> dict[str, float]:
+    """Energies named in `want` (Psi4 variable names) for one species.
+
+    frozen None: Psi4's frozen core; a species without active electrons (bare Li⁺) gets its SCF
+    energy and zero correlation. frozen n (cbs-cv): exactly the n lowest orbitals are frozen,
+    checked to be cores (below −5 hartree) with the next orbital above it."""
     psi4.core.clean()
     psi4.core.clean_variables()
     zs, charge = real_z_and_charge(m)
-    if active_electrons(zs, charge) == 0:
+    if frozen is None and active_electrons(zs, charge) == 0:
         e = float(psi4.energy("scf", molecule=m))
         return {k: (0.0 if "CORRELATION" in k else e) for k in want}
-    psi4.energy(method, molecule=m)
+    if frozen is not None:
+        psi4.set_options({"freeze_core": False, "num_frozen_docc": frozen})
+    _, wfn = psi4.energy(method, molecule=m, return_wfn=True)
+    if frozen is not None:
+        eps = wfn.epsilon_a().np
+        if wfn.nfrzc() != frozen or any(eps[:frozen] > CORE_EPS) or eps[frozen] < CORE_EPS:
+            raise RuntimeError(f"frozen orbitals are not the cores: nfrzc {wfn.nfrzc()}, eps "
+                               f"{eps[: frozen + 2]}")  # fmt: skip
     return {k: float(psi4.variable(k)) for k in want}
 
 
@@ -107,22 +124,37 @@ def interaction(per_species: dict[str, dict[str, float]], key: str) -> float:
     return per_species["AB"][key] - per_species["A"][key] - per_species["B"][key]
 
 
-def cbs(dimer: psi4.core.Molecule) -> dict:
+def cbs(dimer: psi4.core.Molecule, cv: bool = False) -> dict:
+    """The S66 composite. cv (level cbs-cv, README "AI-1c"): Li carries aug-cc-pwCVXZ and its 1s
+    is correlated; only the other atoms' cores are frozen."""
     parts: dict[str, float] = {}
     walls: dict[str, float] = {}
+    sp = species(dimer)
+    frozen = {n: frozen_cores_except_li(real_z_and_charge(m)[0]) for n, m in sp.items()}
+
+    def basis(x: str, opts: dict) -> None:
+        set_opts(opts | ({} if cv else {"basis": f"aug-cc-pv{x}z"}))
+        if cv:
+            psi4.basis_helper(f"assign aug-cc-pv{x}z\nassign Li aug-cc-pwcv{x}z", name=f"cv{x}z")
+
+    def run(method: str, keys: list[str]) -> dict:
+        return {
+            n: run_correlated(method, m, keys, frozen[n] if cv else None) for n, m in sp.items()
+        }
+
     mp2_keys = ["SCF TOTAL ENERGY", "MP2 CORRELATION ENERGY"]
-    for basis in ("aug-cc-pvqz", "aug-cc-pvtz"):
+    for x in ("q", "t"):
         t0 = time.time()
-        set_opts({"basis": basis, "scf_type": "df", "mp2_type": "df"})
-        res = {n: run_correlated("mp2", m, mp2_keys) for n, m in species(dimer).items()}
-        parts[f"corl_mp2_{basis}"] = interaction(res, "MP2 CORRELATION ENERGY")
-        if basis == "aug-cc-pvqz":
+        basis(x, {"scf_type": "df", "mp2_type": "df"})
+        res = run("mp2", mp2_keys)
+        parts[f"corl_mp2_aug-cc-pv{x}z"] = interaction(res, "MP2 CORRELATION ENERGY")
+        if x == "q":
             parts["hf_aug-cc-pvqz"] = interaction(res, "SCF TOTAL ENERGY")
-        walls[basis] = round(time.time() - t0, 1)
+        walls[f"aug-cc-pv{x}z"] = round(time.time() - t0, 1)
     t0 = time.time()
-    set_opts({"basis": "aug-cc-pvdz", "scf_type": "pk", "mp2_type": "conv", "qc_module": "fnocc"})
+    basis("d", {"scf_type": "pk", "mp2_type": "conv", "qc_module": "fnocc"})
     cc_keys = ["MP2 TOTAL ENERGY", "CCSD(T) TOTAL ENERGY"]
-    res = {n: run_correlated("ccsd(t)", m, cc_keys) for n, m in species(dimer).items()}
+    res = run("ccsd(t)", cc_keys)
     parts["delta_ccsdt_aug-cc-pvdz"] = interaction(res, "CCSD(T) TOTAL ENERGY") - interaction(
         res, "MP2 TOTAL ENERGY"
     )
@@ -131,12 +163,16 @@ def cbs(dimer: psi4.core.Molecule) -> dict:
         parts["corl_mp2_aug-cc-pvtz"], parts["corl_mp2_aug-cc-pvqz"], 3, 4
     )  # fmt: skip
     total = parts["hf_aug-cc-pvqz"] + corl + parts["delta_ccsdt_aug-cc-pvdz"]
-    return {
+    out = {
         "e_int_kcalmol": kcal(total),
         "e_int_kjmol": round(total * KJMOL_PER_HARTREE, 4),
         "parts_kcalmol": {k: kcal(v) for k, v in parts.items()} | {"corl_mp2_cbs": kcal(corl)},
         "wall_s": walls,
     }
+    if cv:
+        out["basis"] = "aug-cc-pVXZ, Li aug-cc-pwCVXZ"
+        out["frozen_orbitals"] = frozen
+    return out
 
 
 def sapt(dimer: psi4.core.Molecule, level: str) -> dict:
@@ -171,7 +207,7 @@ def monomer_string(m: psi4.core.Molecule, charge: int, multiplicity: int) -> str
 
 def vertical_ip(frag: psi4.core.Molecule) -> dict:
     """Vertical IP (hartree) of a closed-shell fragment at its geometry in the dimer:
-    DF-CCSD(T)/aug-cc-pVTZ, RHF neutral and UHF cation (occ module). Frozen core unless the cation
+    DF-CCSD(T)/aug-cc-pVTZ (Li: aug-cc-pwCVTZ), RHF neutral and UHF cation (occ module). Frozen core unless the cation
     has no valence electron left (Li⁺); a one-electron cation gets its UHF energy, which is exact
     in the basis."""
     zs, charge = real_z_and_charge(frag)
@@ -184,10 +220,13 @@ def vertical_ip(frag: psi4.core.Molecule) -> dict:
         m = psi4.geometry(monomer_string(frag, q, mult))
         set_opts({"basis": IP_BASIS, "reference": ref, "scf_type": "df", "qc_module": "occ",
                   "cc_type": "df", "freeze_core": fc})  # fmt: skip
+        if 3 in zs:  # the Li 1s pair needs core-correlating functions (README, AI-1c)
+            psi4.basis_helper(f"assign {IP_BASIS}\nassign Li {IP_BASIS_LI}", name="ip_li_cv")
         e[label] = float(psi4.energy("scf" if sum(zs) - q == 1 else "ccsd(t)", molecule=m))
     return {
         "ip_hartree": e["cation"] - e["neutral"],
-        "method": f"DF-CCSD(T)/{IP_BASIS}, RHF/UHF, frozen core {fc}",
+        "method": f"DF-CCSD(T)/{IP_BASIS}{f' (Li {IP_BASIS_LI})' if 3 in zs else ''}, RHF/UHF, "
+        f"frozen core {fc}",
         "e_hartree": e,
         "wall_s": round(time.time() - t0, 1),
     }
@@ -297,7 +336,7 @@ def main() -> None:
     ap.add_argument("--mp2-json", type=Path, help="li_binding_qm.py result with complex_xyz")
     ap.add_argument("--solvents", nargs="+", default=["EC", "DMC"])
     ap.add_argument("--levels", nargs="+", default=["cbs", *SAPT_LEVELS],
-                    choices=["cbs", *SAPT_LEVELS, *SAPT_DFT_RUNS])  # fmt: skip
+                    choices=["cbs", "cbs-cv", *SAPT_LEVELS, *SAPT_DFT_RUNS])  # fmt: skip
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--memory", default="20 GB")
@@ -340,8 +379,8 @@ def main() -> None:
             if (key, level) in done:
                 continue  # resume: a requeued job skips what it already wrote
             dimer = psi4.geometry(geo, name=key.replace("-", "_").replace("+", "p"))
-            if level == "cbs":
-                row["levels"][level] = cbs(dimer)
+            if level in ("cbs", "cbs-cv"):
+                row["levels"][level] = cbs(dimer, cv=level == "cbs-cv")
             elif level in SAPT_DFT_RUNS:
                 shifts = grac_shifts(row, dimer, SAPT_DFT_RUNS[level], ip_cache, save)
                 row["levels"][level] = saptdft(dimer, level, *shifts)

@@ -164,7 +164,16 @@ Last update: 2026-12-07.
     - **Cost finding:** that level took 6201 s for a 23-atom dimer. The AI-2 dimer sets would need about a year of CPU,
       not the 1–2 weeks estimated for SAPT0.
     - **Li⁺ part:** the first job (`…-c316`) stopped at setup because Psi4 writes the element as "LI". Fixed, with a test
-      on the real MP2 minima; rerun as `j20261205-233805-1411`.
+      on the real MP2 minima; rerun as `j20261205-233805-1411`, done 2026-12-06.
+    - **As run, no level passes gate 2.** SAPT2+(3)δMP2 overbinds Li⁺ by 1.3–1.7 kcal/mol (about 3 %). SAPT2+ is inside the
+      band on Li⁺ and matches EC − DMC to 0.01, but fails S66-4.
+    - **AI-1c (found in the outputs):** Psi4's SAPT correlates the 1s of bare Li⁺ (`FOCC A = 0`), while the `cbs`
+      reference froze it, so the Li⁺ rows compared different things.
+      - New reference `cbs-cv`: Li in aug-cc-pwCVXZ with the 1s correlated. Protocol and rule are in the README, written
+        before any `cbs-cv` number; the as-run outcome stays on record.
+      - Smoke test on Li⁺–water: 0.79 kcal/mol deeper.
+      - Queued as `j20261206-052910-6c23`, after the AI-1b Li⁺ job.
+      - The Li⁺ IP for the GRAC shift now also uses aug-cc-pwCVTZ on Li: 75.48 against 74.85 eV.
     - **AI-1b** (SAPT(DFT), protocol and rule written before the runs in the same README): queued after it as
       `j20261205-235040-2826` (S66) and `…-a46b` (Li⁺). Smoke test: GRAC IPs by ΔCCSD(T); the shift sensitivity is
       0.054 kcal/mol per 0.01 hartree.

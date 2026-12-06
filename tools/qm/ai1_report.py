@@ -24,12 +24,27 @@ from ai1_common import (
     gate1,
     gate2,
     gate2b,
+    has_li,
     level_energy,
 )
 
 
 def fmt(x: float | None, nd: int = 2) -> str:
     return "—" if x is None else f"{x:.{nd}f}"
+
+
+def gate_table(levels: dict, order: list[str]) -> list[str]:
+    lines = ["| level | largest deviation | EC − DMC deviation | wall, all systems (s) | pass |",
+             "|---|---|---|---|---|"]  # fmt: skip
+    for lv in order:
+        d = levels[lv]
+        worst = max(d["deviation_kcalmol"].items(), key=lambda kv: abs(kv[1]), default=None)
+        worst_s = "—" if worst is None else f"{worst[1]:+.2f} ({worst[0]})"
+        lines.append(
+            f"| {lv} | {worst_s} | {fmt(d['ec_minus_dmc_deviation_kcalmol'])} | "
+            f"{fmt(d['wall_s_total'], 0)} | {'yes' if d['pass'] else 'no'} |"
+        )
+    return lines
 
 
 def report(rows: list[dict], sources: list[str]) -> str:
@@ -53,14 +68,15 @@ def report(rows: list[dict], sources: list[str]) -> str:
     g1_ok = bool(g1) and all(g["pass"] for g in g1)
     lines += ["", f"**Gate 1: {'pass' if g1_ok else 'not passed'}.**", ""]
 
+    refs = ["cbs", "cbs-cv"] if any("cbs-cv" in r["levels"] for r in rows) else ["cbs"]
     lines += [
         "## Interaction energies (kcal/mol)",
         "",
-        "| system | cbs | " + " | ".join(LEVEL_ORDER) + " |",
-        "|---|---|" + "---|" * len(LEVEL_ORDER),
+        "| system | " + " | ".join(refs + LEVEL_ORDER) + " |",
+        "|---|" + "---|" * len(refs + LEVEL_ORDER),
     ]
     for r in rows:
-        cells = [fmt(level_energy(r, lv)) for lv in ["cbs", *LEVEL_ORDER]]
+        cells = [fmt(level_energy(r, lv)) for lv in refs + LEVEL_ORDER]
         lines.append(f"| {r['system']} | " + " | ".join(cells) + " |")
 
     lines += ["", "## SAPT components (kcal/mol)", "",
@@ -80,34 +96,62 @@ def report(rows: list[dict], sources: list[str]) -> str:
     lines += [
         "",
         (
-            f"## Gate 2: SAPT level against our CBS (pass: every system within max({GATE2_ABS_KCAL} "
-            f"kcal/mol, {GATE2_REL:.0%}), EC − DMC within {GATE2_DIFF_KCAL})"
+            f"## Gate 2 as run: SAPT level against our CBS (pass: every system within "
+            f"max({GATE2_ABS_KCAL} kcal/mol, {GATE2_REL:.0%}), EC − DMC within {GATE2_DIFF_KCAL})"
         ),
         "",
-        "| level | largest deviation | EC − DMC deviation | pass |",
-        "|---|---|---|---|",
-    ]
-    for lv in LEVEL_ORDER:
-        d = g2["levels"][lv]
-        worst = max(d["deviation_kcalmol"].items(), key=lambda kv: abs(kv[1]), default=None)
-        worst_s = "—" if worst is None else f"{worst[1]:+.2f} ({worst[0]})"
-        diff = d["ec_minus_dmc_deviation_kcalmol"]
-        lines.append(f"| {lv} | {worst_s} | {fmt(diff)} | {'yes' if d['pass'] else 'no'} |")
-    chosen = g2["chosen"] if g1_ok else None
-    lines += [
+        *gate_table(g2["levels"], LEVEL_ORDER),
         "",
-        (
-            f"**Fitting level for AI-2: {chosen or 'none (see README, AI-1, rule if no level passes)'}"
-            f"{'' if g1_ok else ' (gate 1 not passed, so no level is chosen)'}.**"
-        ),
+        f"AI-1 as run (frozen-core reference): {g2['chosen'] or 'no level passes'}.",
         "",
     ]
+
+    li = [r for r in rows if "cbs" in r["levels"] and has_li(r)]
+    scheme = "cv" if li else "cbs"
+    if li:
+        lines += ai1c_section(rows, li)
     if any(run in r["levels"] for r in rows for run in AI1B_RUNS):
-        lines += ai1b_section(rows, chosen, g1_ok)
+        lines += ai1b_section(rows, scheme)
+
+    g = gate2b(rows, scheme)
+    if not g1_ok:
+        final = "none (gate 1 not passed, so no level is chosen)"
+    elif not g["complete"]:
+        final = "pending (the AI-1c reference cbs-cv is missing for a Li⁺ system)"
+    else:
+        final = g["chosen"] or "none (README, AI-1: rule if no level passes)"
+    lines += [f"**Fitting level for AI-2: {final}.**", ""]
     return "\n".join(lines)
 
 
-def ai1b_section(rows: list[dict], ai1_chosen: str | None, g1_ok: bool) -> list[str]:
+def ai1c_section(rows: list[dict], li: list[dict]) -> list[str]:
+    lines = [
+        "## AI-1c: Li⁺ systems against the core-consistent reference cbs-cv (README, AI-1c)",
+        "",
+        "| system | cbs (Li 1s frozen) | cbs-cv (Li 1s correlated) | cbs-cv − cbs |",
+        "|---|---|---|---|",
+    ]
+    for r in li:
+        a = level_energy(r, "cbs")
+        b = level_energy(r, "cbs-cv")
+        lines.append(
+            f"| {r['system']} | {fmt(a)} | {fmt(b)} | "
+            f"{'—' if a is None or b is None else f'{b - a:+.2f}'} |"
+        )
+    g = gate2(rows, scheme="cv")
+    if not g["complete"]:
+        return [*lines, "", "Gate 2 with cbs-cv: pending (cbs-cv missing).", ""]
+    return [
+        *lines,
+        "",
+        "Gate 2 with cbs-cv for the Li⁺ systems (S66 systems unchanged):",
+        "",
+        *gate_table(g["levels"], LEVEL_ORDER),
+        "",
+    ]
+
+
+def ai1b_section(rows: list[dict], scheme: str) -> list[str]:
     lines = [
         "## AI-1b: SAPT(DFT) (README, AI-1b; same bands as gate 2)",
         "",
@@ -137,31 +181,23 @@ def ai1b_section(rows: list[dict], ai1_chosen: str | None, g1_ok: bool) -> list[
                     f"{fmt(s['e_int_kcalmol'])} / {fmt(s['disp_scheme_e_int_kcalmol'])} | "
                     f"{s['wall_s']} |"
                 )
-    lines += ["", "(disp and total: fixed 0.770 / Disp20-ratio exchange-dispersion)", ""]
-    g = gate2b(rows)
-    ai1 = gate2(rows)
-    lines += ["| level | largest deviation | EC − DMC deviation | wall, all systems (s) | pass |",
-              "|---|---|---|---|---|"]  # fmt: skip
-    for lv in [*LEVEL_ORDER, *AI1B_LEVELS]:
-        d = g["levels"][lv] if lv in AI1B_LEVELS else ai1["levels"][lv]
-        worst = max(d["deviation_kcalmol"].items(), key=lambda kv: abs(kv[1]), default=None)
-        worst_s = "—" if worst is None else f"{worst[1]:+.2f} ({worst[0]})"
-        lines.append(
-            f"| {lv} | {worst_s} | {fmt(d['ec_minus_dmc_deviation_kcalmol'])} | "
-            f"{fmt(d['wall_s_total'], 0)} | {'yes' if d['pass'] else 'no'} |"
-        )
-    chosen = g["chosen"] if g1_ok else None
-    lines += [
+    g = gate2b(rows, scheme)
+    ref = "cbs-cv for the Li⁺ systems" if scheme == "cv" else "cbs"
+    return [
+        *lines,
+        "",
+        "(disp and total: fixed 0.770 / Disp20-ratio exchange-dispersion)",
+        "",
+        f"Against {ref}:",
+        "",
+        *gate_table(g["ai1_levels"] | g["levels"], [*LEVEL_ORDER, *AI1B_LEVELS]),
         "",
         (
-            f"Cheapest passing SAPT(DFT) variant: {g['best'] or 'none'}. AI-1's level: "
-            f"{ai1_chosen or 'none'}."
+            f"Cheapest passing SAPT(DFT) variant: {g['best'] or 'none'}. AI-1's level against the "
+            f"same reference: {g['ai1_chosen'] or 'none'}."
         ),
         "",
-        f"**Fitting level for AI-2 after AI-1b: {chosen or 'none'}.**",
-        "",
     ]
-    return lines
 
 
 def main() -> None:

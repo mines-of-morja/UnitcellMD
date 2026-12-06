@@ -56,6 +56,17 @@ def core_pairs(z: int) -> int:
     raise ValueError(f"no frozen-core count for Z = {z}")
 
 
+# an orbital below this (hartree) is a core orbital of a second-row atom (C 1s ≈ −11, O 1s ≈ −21);
+# the Li⁺ 1s lies near −2.8 and valence orbitals above −2
+CORE_EPS = -5.0
+
+
+def frozen_cores_except_li(zs: list[int]) -> int:
+    """Frozen orbitals of the core-consistent reference cbs-cv (README "AI-1c"): the cores of all
+    atoms except Li, whose 1s is correlated (it is active in Psi4's SAPT of bare Li⁺)."""
+    return sum(core_pairs(z) for z in zs if z != 3)
+
+
 def active_electrons(zs: list[int], charge: int) -> int:
     """Electrons left to correlate under frozen core, for the real (non-ghost) atoms `zs`."""
     n = sum(zs) - charge - 2 * sum(core_pairs(z) for z in zs)
@@ -135,21 +146,42 @@ def gate1(rows: list[dict]) -> list[dict]:
     return out
 
 
-def gate2(rows: list[dict], order: list[str] = LEVEL_ORDER) -> dict:
-    """Per SAPT level: deviation from our cbs value per system, the EC − DMC difference, and
-    whether the level passes. `chosen` is the first passing level of `order`, or None."""
-    ref = {r["system"]: r["levels"]["cbs"]["e_int_kcalmol"] for r in rows if "cbs" in r["levels"]}
+def has_li(row: dict) -> bool:
+    """True if the system contains a Li atom (from its stored Psi4 geometry)."""
+    return any(ln.split()[:1] == ["Li"] for ln in row.get("geometry", "").splitlines())
+
+
+def reference(row: dict, scheme: str = "cbs") -> float | None:
+    """Gate 2's reference energy (kcal/mol), or None if it is missing.
+
+    "cbs": the frozen-core S66 composite, as AI-1 was run and recorded.
+    "cv" (AI-1c, README): in systems with Li, the core-consistent cbs-cv instead, whose Li 1s is
+    correlated as in Psi4's SAPT of bare Li⁺; other systems keep cbs."""
+    level = "cbs-cv" if scheme == "cv" and has_li(row) else "cbs"
+    lv = row["levels"].get(level)
+    return None if lv is None else lv["e_int_kcalmol"]
+
+
+def gate2(rows: list[dict], order: list[str] = LEVEL_ORDER, scheme: str = "cbs") -> dict:
+    """Per SAPT level: deviation from the reference per system, the EC − DMC difference, and
+    whether the level passes. The judged systems are those with a cbs result; a missing
+    reference (scheme "cv" before cbs-cv exists) fails every level (`complete` False).
+    `chosen` is the first passing level of `order`, or None."""
+    judged = [r for r in rows if "cbs" in r["levels"]]
+    ref_all = {r["system"]: reference(r, scheme) for r in judged}
+    complete = all(v is not None for v in ref_all.values())
+    ref = {k: v for k, v in ref_all.items() if v is not None}
+    by_sys = {r["system"]: r for r in rows}
     levels = {}
     for level in order:
-        dev, ok = {}, True
-        for r in rows:
-            e = level_energy(r, level)
-            if r["system"] not in ref or e is None:
-                ok = False if r["system"] in ref else ok
+        dev, ok = {}, complete
+        for system, e_ref in ref.items():
+            e = level_energy(by_sys[system], level)
+            if e is None:
+                ok = False
                 continue
-            dev[r["system"]] = round(e - ref[r["system"]], 4)
-            ok &= within(e, ref[r["system"]], GATE2_ABS_KCAL, GATE2_REL)
-        by_sys = {r["system"]: r for r in rows}
+            dev[system] = round(e - e_ref, 4)
+            ok &= within(e, e_ref, GATE2_ABS_KCAL, GATE2_REL)
         diff = None
         if {"Li-EC", "Li-DMC"} <= ref.keys():
             e_ec, e_dmc = (level_energy(by_sys[s], level) for s in ("Li-EC", "Li-DMC"))
@@ -158,23 +190,24 @@ def gate2(rows: list[dict], order: list[str] = LEVEL_ORDER) -> dict:
             else:
                 diff = round((e_ec - e_dmc) - (ref["Li-EC"] - ref["Li-DMC"]), 4)
                 ok &= abs(diff) <= GATE2_DIFF_KCAL
-        levels[level] = {"deviation_kcalmol": dev, "ec_minus_dmc_deviation_kcalmol": diff,
-                         "pass": ok and bool(dev)}  # fmt: skip
-        walls = [level_wall(r, level) for r in rows if r["system"] in ref]
-        levels[level]["wall_s_total"] = (
-            None if not walls or None in walls else round(sum(walls), 1)  # type: ignore[arg-type]
-        )
+        walls = [level_wall(r, level) for r in judged]
+        levels[level] = {
+            "deviation_kcalmol": dev,
+            "ec_minus_dmc_deviation_kcalmol": diff,
+            "pass": ok and bool(dev),
+            "wall_s_total": None if not walls or None in walls else round(sum(walls), 1),  # type: ignore[arg-type]
+        }
     chosen = next((lv for lv in order if levels[lv]["pass"]), None)
-    return {"levels": levels, "chosen": chosen}
+    return {"levels": levels, "chosen": chosen, "complete": complete, "scheme": scheme}
 
 
-def gate2b(rows: list[dict]) -> dict:
+def gate2b(rows: list[dict], scheme: str = "cbs") -> dict:
     """AI-1b: the SAPT(DFT) variants under gate 2's bands. The cheapest passing variant by
     measured wall time (the "-disp" variant first at equal time: it has no fitted number)
     replaces AI-1's level if its total wall time over the same systems is lower, or if AI-1
     chose none."""
-    ai1 = gate2(rows)
-    b = gate2(rows, AI1B_LEVELS)
+    ai1 = gate2(rows, scheme=scheme)
+    b = gate2(rows, AI1B_LEVELS, scheme=scheme)
     passing = [lv for lv in AI1B_LEVELS if b["levels"][lv]["pass"]]
     best = min(passing, key=lambda lv: (b["levels"][lv]["wall_s_total"], AI1B_LEVELS.index(lv)),
                default=None)  # fmt: skip
@@ -184,4 +217,5 @@ def gate2b(rows: list[dict]) -> dict:
         t_ai1 = None if chosen is None else ai1["levels"][chosen]["wall_s_total"]
         if t_ai1 is None or t_best < t_ai1:
             chosen = best
-    return {"levels": b["levels"], "best": best, "ai1_chosen": ai1["chosen"], "chosen": chosen}
+    return {"levels": b["levels"], "ai1_levels": ai1["levels"], "best": best,
+            "ai1_chosen": ai1["chosen"], "chosen": chosen, "complete": b["complete"]}  # fmt: skip

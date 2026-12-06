@@ -195,8 +195,8 @@ def test_report_has_an_ai1b_section_only_with_saptdft_runs():
             lv |= {k: 0.0 for k in ("elst_kcalmol", "exch_kcalmol", "ind_kcalmol", "disp_kcalmol",
                                     "disp_scheme_disp_kcalmol")}  # fmt: skip
     text = ai1_report.report(r, ["synthetic"])
-    assert "Fitting level for AI-2: sapt2+" in text
-    assert "Fitting level for AI-2 after AI-1b: saptdft-adz-disp" in text
+    assert "AI-1 as run (frozen-core reference): sapt2+" in text
+    assert "Fitting level for AI-2: saptdft-adz-disp" in text
 
 
 def test_merge_rows_combines_inputs_and_rejects_duplicates():
@@ -206,3 +206,39 @@ def test_merge_rows_combines_inputs_and_rejects_duplicates():
     assert len(m) == 1 and set(m[0]["levels"]) == {"cbs", "saptdft-adz"} and "A" in m[0]["grac"]
     with pytest.raises(ValueError):
         ai1_report.merge_rows(a + a)
+
+
+def with_li_geometry(r):
+    for row in r:
+        if row["system"].startswith("Li-"):
+            row["geometry"] = "1 1\nLi 0 0 0\n--\n0 1\nO 0 0 1.8\nunits angstrom"
+    return r
+
+
+def test_cv_scheme_is_pending_without_cbs_cv_and_rejudges_li_with_it():
+    r = with_li_geometry(rows())
+    assert c.has_li(r[1]) and not c.has_li(r[0])
+    assert c.gate2(r)["chosen"] == "sapt2+"  # as run: unchanged
+    pending = c.gate2(r, scheme="cv")
+    assert not pending["complete"] and pending["chosen"] is None
+    assert "Fitting level for AI-2: pending" in ai1_report.report(r, ["synthetic"])
+    # cbs-cv 1 kcal/mol deeper on both Li systems: sapt2+ (-50.3, -43.2) is now 0.7/0.8 above
+    # the reference but within 2 %; sSAPT0 (-50.6, -42.5) has EC − DMC still off by 1.1
+    r[1]["levels"]["cbs-cv"] = {"e_int_kcalmol": -51.0}
+    r[2]["levels"]["cbs-cv"] = {"e_int_kcalmol": -44.0}
+    g = c.gate2(r, scheme="cv")
+    assert g["complete"]
+    assert g["levels"]["sapt2+"]["deviation_kcalmol"]["Li-EC"] == pytest.approx(0.7)
+    assert g["levels"]["sapt2+"]["deviation_kcalmol"]["S66-1"] == pytest.approx(0.15)
+    assert g["chosen"] == "sapt2+"
+    text = ai1_report.report(r, ["synthetic"])
+    assert (
+        "Fitting level for AI-2: sapt2+" in text and "| Li-EC | -50.00 | -51.00 | -1.00 |" in text
+    )
+
+
+def test_frozen_cores_except_li():
+    ec = [6] * 3 + [8] * 3 + [1] * 4
+    assert c.frozen_cores_except_li([3, *ec]) == 6
+    assert c.frozen_cores_except_li([3]) == 0
+    assert c.frozen_cores_except_li([8, 1, 1]) == 1

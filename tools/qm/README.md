@@ -150,6 +150,13 @@ git ignores. Tests: `tools/oracle/.venv/bin/python -m pytest tools/qm/test_ai1.p
   threads. The AI-2 dimer sets at this level would take months of the workstation's CPU
   ([AI-2 design](../../docs/design/AI-2-qm-derived-force-field.md) §3). This makes AI-1b the next step.
 
+**Li⁺ part, done 2026-12-06** (`results/ai1_li.json`; report `results/ai1_REPORT.md`):
+- **No level passes gate 2 as run.** SAPT2+(3)δMP2 overbinds all four Li⁺ complexes by 1.3–1.7 kcal/mol (about 3 %,
+  against a band of 2 %). SAPT2+ is inside the band on Li⁺ (up to +0.93, Li–PC) and gets EC − DMC right to 0.01, but it
+  fails S66-4. SAPT0 and sSAPT0 overbind Li⁺ by up to 4 kcal/mol and miss EC − DMC by 2.3.
+- **AI-1 as run therefore ends with "no level passes".**
+- Reading the outputs showed that the Li⁺ comparison was not like for like (AI-1c below). The decision is taken there.
+
 ## AI-1b: SAPT(DFT) as the fitting level
 
 Written 2026-12-06, before the runs, after the S66 part of AI-1 and before its Li⁺ part. Planned in the
@@ -165,6 +172,10 @@ kernel in the dispersion. Two runs, `saptdft-adz` (aug-cc-pVDZ) and `saptdft-atz
 - The shift of each monomer is IP + ε_HOMO:
   - the IP is the vertical one, at the monomer's geometry in the dimer, from DF-CCSD(T)/aug-cc-pVTZ (RHF neutral, UHF
     cation, `occ` module);
+  - Li carries aug-cc-pwCVTZ in the IP calculation (added 2026-12-06, before any Li⁺ run, see AI-1c). In aug-cc-pVTZ
+    the Li⁺ 1s pair is barely correlated: the IP of Li⁺ came out at 74.85 eV, against 75.48 eV with the core-valence
+    set. Li²⁺ is close to exact in both, −4.4989 and −4.4999 hartree against −Z²/2 = −4.5. The shift changes by
+    0.023 hartree, about 0.1 kcal/mol at the water dimer's sensitivity (below);
   - ε_HOMO is the HOMO of uncorrected PBE0 in the SAPT basis, for the monomer in its own basis.
 - Frozen core, except for bare Li⁺, whose cation Li²⁺ has no valence electron; a one-electron cation gets its UHF
   energy, which is exact in the basis.
@@ -204,3 +215,51 @@ bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/
 ```
 
 The report (`ai1_report.py`, same command as AI-1) gets an AI-1b section once SAPT(DFT) results exist.
+
+## AI-1c: a core-consistent reference for the Li⁺ systems
+
+Written 2026-12-06, after the Li⁺ part of AI-1 and before any `cbs-cv` number. Decided under the author's delegation.
+
+**Finding (from the Psi4 outputs, not from the energies):**
+- Psi4's SAPT does not freeze the 1s of bare Li⁺: it has no valence shell (`FOCC A = 0` in every Li⁺ SAPT run). SAPT
+  therefore contains the Li⁺ core correlation; its dispersion is −0.3 to −0.8 kcal/mol, and would be zero with the core
+  frozen.
+- The `cbs` reference freezes the Li 1s in the complex and gives Li⁺ alone its SCF energy, so it has none of it.
+- The Li⁺ rows of gate 2 thus compared different quantities, against the "frozen core throughout" of the AI-1 protocol.
+  The S66 rows are not affected.
+- SAPT cannot be made consistent the other way. Psi4 does not freeze the only shell of Li⁺, and a frozen Li⁺ would have
+  zero dispersion, which the force field cannot use (it needs a Li⁺ C6).
+
+**Reference `cbs-cv`** (`ai1_ladder.py`, level `cbs-cv`):
+- the S66 composite of `cbs`, step by step;
+- Li in aug-cc-pwCVXZ (X = Q, T, D in the three steps), all other atoms in aug-cc-pVXZ;
+- the Li 1s is correlated; the cores of all other atoms are frozen (`num_frozen_docc`), and each run checks that the
+  frozen orbitals are exactly those below −5 hartree;
+- counterpoise as before. Li⁺ alone is now correlated (two electrons).
+
+**Rule (fixed now):**
+1. Gate 2 and AI-1b are judged with `cbs-cv` on the four Li⁺ systems and `cbs` on S66, with unchanged bands. That
+   judgment decides the fitting level (`reference(..., "cv")` in `ai1_common.py`).
+2. The as-run outcome ("no level passes") stays in the report and here.
+3. **Why:** gate 2 asks whether a SAPT level reproduces the best estimate of the interaction energy. A reference
+   without the Li⁺ core correlation that SAPT contains is not that estimate.
+4. **Caveat:** the rule was written after seeing the as-run Li⁺ numbers. The correction is likely to make the reference
+   deeper (it did in the smoke test). That would shrink SAPT2+(3)δMP2's overbinding and enlarge SAPT2+'s underbinding,
+   so it moves the levels in opposite directions and favours none of them by construction.
+
+**Smoke tests (2026-12-06, 4 threads, not the evidence; Li⁺–water geometries, not systems of the set):**
+- With the H atoms toward Li⁺: `cbs` +25.59 and `cbs-cv` +24.35 kcal/mol. The MP2 correlation part changed from −0.86 to
+  −2.00; the frozen orbitals were 1 (complex), 0 (Li⁺) and 1 (water).
+- O toward Li⁺ (Li–O 1.93 Å): `cbs` −33.02, `cbs-cv` −33.81 kcal/mol (−0.79). SAPT(DFT)/aug-cc-pVDZ −32.49 kcal/mol,
+  with a Li⁺ GRAC shift of 0.38 hartree.
+- The SAPT(DFT) path for bare Li⁺ ran through. MKL printed "Parameter 2 was incorrect on entry to DORGQR" once, which
+  is probably the one-electron UHF of Li²⁺ (no β orbital). The energies were unaffected: Li²⁺ came out at −4.4999
+  hartree against the exact −4.5.
+
+**Run (queue, CPU; after the AI-1b Li⁺ job, which writes the same file):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --levels cbs-cv --out tools/qm/results/ai1_li.json
+```
+
