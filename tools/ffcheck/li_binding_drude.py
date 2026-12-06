@@ -162,10 +162,11 @@ def coulomb_force(terms: list[PairTerm]) -> mm.CustomBondForce:
 def label_atoms(solvent: str, elements: list[str], bonds: list[tuple[int, int]]) -> list[str]:
     """Table 7 label of every template atom, from element and bonding (not from names or order).
 
-    EMC: the CH₂ side is O42/C42/H41, the O-CH₃ side O43/C43/H42, the ethyl CH₃ C44/H43. The
-    table does not say which is which; the assignment follows the polarizabilities (C42 1.625 is the
-    only carbon unlike the methyls; O43 0.601 equals DMC's methoxy O) and the neutrality of the
-    CH₃ groups (C43 + 3 H42 = +0.23, C44 + 3 H43 = −0.01, C42 + 2 H41 = +0.41).
+    EMC, as drawn in SI Fig. 1 (SI page 15): C44H₃–C42H₂–O42–C41(=O41)–O43–C43H₃, i.e. the CH₂
+    side is O42/C42/H41, the O-CH₃ side O43/C43/H43, the ethyl CH₃ C44/H42. Table 7 alone does not
+    say which is which; before the figure was read (second reading, 2026-12-06,
+    docs/research/opls-pol/second-reading.md) the H labels of the two methyls were inferred the
+    other way round.
     """
     n = len(elements)
     nb: list[list[int]] = [[] for _ in range(n)]
@@ -203,7 +204,7 @@ def label_atoms(solvent: str, elements: list[str], bonds: list[tuple[int, int]])
     for i, el in enumerate(elements):
         if el == "H":
             parent = labels[nb[i][0]]
-            labels[i] = {"C21": "H21", "C51": "H51", "C42": "H41", "C43": "H42", "C44": "H43"}[parent]
+            labels[i] = {"C21": "H21", "C51": "H51", "C42": "H41", "C43": "H43", "C44": "H42"}[parent]
     return labels
 
 
