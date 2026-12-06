@@ -1,0 +1,423 @@
+{
+ "tool": "tools/ffcheck/li_binding_drude.py",
+ "packages": "built by tools/ffcheck/build_packages.sh (m1_EC, m0_EMC, m0_DMC)",
+ "openmm": "8.6.1 (tools/oracle/.venv), Reference platform",
+ "date": "2026-12-06",
+ "note": "Rerun of every configuration of li_binding_drude_2026-12-04.json after the EMC H labels were corrected to SI Fig. 1 (H43 on the O-CH3, H42 on the ethyl CH3); docs/research/opls-pol/second-reading.md",
+ "runs": [
+  {
+   "args": [
+    "--charges",
+    "package",
+    "--no-drude",
+    "--lj",
+    "package"
+   ],
+   "rows": [
+    {
+     "package": "m1_EC.ucsys",
+     "solvent": "EC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "package",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": false,
+     "e_bind_kcalmol": -31.844,
+     "li_o_nm": 0.1967,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 5.549,
+     "table_dipole_debye": 6.0356,
+     "e_bind_carbonyl_kcalmol": -31.844,
+     "li_o_carbonyl_nm": 0.1967
+    },
+    {
+     "package": "m0_EMC.ucsys",
+     "solvent": "EMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "package",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": false,
+     "e_bind_kcalmol": -30.601,
+     "li_o_nm": 0.1939,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.543,
+     "table_dipole_debye": 0.9776,
+     "e_bind_carbonyl_kcalmol": -30.601,
+     "li_o_carbonyl_nm": 0.1939
+    },
+    {
+     "package": "m0_DMC.ucsys",
+     "solvent": "DMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "package",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": false,
+     "e_bind_kcalmol": -29.856,
+     "li_o_nm": 0.1941,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.46,
+     "table_dipole_debye": 1.0792,
+     "e_bind_carbonyl_kcalmol": -29.856,
+     "li_o_carbonyl_nm": 0.1941
+    }
+   ]
+  },
+  {
+   "args": [
+    "--charges",
+    "package",
+    "--no-drude",
+    "--lj",
+    "paper"
+   ],
+   "rows": [
+    {
+     "package": "m1_EC.ucsys",
+     "solvent": "EC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": false,
+     "e_bind_kcalmol": -38.039,
+     "li_o_nm": 0.1771,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 5.549,
+     "table_dipole_debye": 6.0356,
+     "e_bind_carbonyl_kcalmol": -38.039,
+     "li_o_carbonyl_nm": 0.1771
+    },
+    {
+     "package": "m0_EMC.ucsys",
+     "solvent": "EMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": false,
+     "e_bind_kcalmol": -37.864,
+     "li_o_nm": 0.1747,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.543,
+     "table_dipole_debye": 0.9776,
+     "e_bind_carbonyl_kcalmol": -37.864,
+     "li_o_carbonyl_nm": 0.1747
+    },
+    {
+     "package": "m0_DMC.ucsys",
+     "solvent": "DMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": false,
+     "e_bind_kcalmol": -37.029,
+     "li_o_nm": 0.1748,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.46,
+     "table_dipole_debye": 1.0792,
+     "e_bind_carbonyl_kcalmol": -37.029,
+     "li_o_carbonyl_nm": 0.1748
+    }
+   ]
+  },
+  {
+   "args": [
+    "--no-drude"
+   ],
+   "rows": [
+    {
+     "package": "m1_EC.ucsys",
+     "solvent": "EC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": false,
+     "e_bind_kcalmol": -53.126,
+     "li_o_nm": 0.1726,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 7.186,
+     "table_dipole_debye": 6.0356,
+     "e_bind_carbonyl_kcalmol": -53.126,
+     "li_o_carbonyl_nm": 0.1726
+    },
+    {
+     "package": "m0_EMC.ucsys",
+     "solvent": "EMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": false,
+     "e_bind_kcalmol": -40.363,
+     "li_o_nm": 0.1731,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.628,
+     "table_dipole_debye": 0.9776,
+     "e_bind_carbonyl_kcalmol": -40.363,
+     "li_o_carbonyl_nm": 0.1731
+    },
+    {
+     "package": "m0_DMC.ucsys",
+     "solvent": "DMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": false,
+     "e_bind_kcalmol": -37.799,
+     "li_o_nm": 0.1738,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.463,
+     "table_dipole_debye": 1.0792,
+     "e_bind_carbonyl_kcalmol": -37.799,
+     "li_o_carbonyl_nm": 0.1738
+    }
+   ]
+  },
+  {
+   "args": [],
+   "rows": [
+    {
+     "package": "m1_EC.ucsys",
+     "solvent": "EC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -56.67,
+     "li_o_nm": 0.173,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 6.537,
+     "table_dipole_debye": 6.0356,
+     "e_bind_carbonyl_kcalmol": -56.67,
+     "li_o_carbonyl_nm": 0.173
+    },
+    {
+     "package": "m0_EMC.ucsys",
+     "solvent": "EMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -44.229,
+     "li_o_nm": 0.1732,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.202,
+     "table_dipole_debye": 0.9776,
+     "e_bind_carbonyl_kcalmol": -44.229,
+     "li_o_carbonyl_nm": 0.1732
+    },
+    {
+     "package": "m0_DMC.ucsys",
+     "solvent": "DMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -41.728,
+     "li_o_nm": 0.174,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.068,
+     "table_dipole_debye": 1.0792,
+     "e_bind_carbonyl_kcalmol": -41.728,
+     "li_o_carbonyl_nm": 0.174
+    }
+   ]
+  },
+  {
+   "args": [
+    "--exclusion",
+    "screened"
+   ],
+   "rows": [
+    {
+     "package": "m1_EC.ucsys",
+     "solvent": "EC",
+     "exclusion": "screened",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -59.473,
+     "li_o_nm": 0.1737,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 6.353,
+     "table_dipole_debye": 6.0356,
+     "e_bind_carbonyl_kcalmol": -59.473,
+     "li_o_carbonyl_nm": 0.1737
+    },
+    {
+     "package": "m0_EMC.ucsys",
+     "solvent": "EMC",
+     "exclusion": "screened",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -46.462,
+     "li_o_nm": 0.1742,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.343,
+     "table_dipole_debye": 0.9776,
+     "e_bind_carbonyl_kcalmol": -46.462,
+     "li_o_carbonyl_nm": 0.1742
+    },
+    {
+     "package": "m0_DMC.ucsys",
+     "solvent": "DMC",
+     "exclusion": "screened",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -43.858,
+     "li_o_nm": 0.175,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.125,
+     "table_dipole_debye": 1.0792,
+     "e_bind_carbonyl_kcalmol": -43.858,
+     "li_o_carbonyl_nm": 0.175
+    }
+   ]
+  },
+  {
+   "args": [
+    "--no-tt"
+   ],
+   "rows": [
+    {
+     "package": "m1_EC.ucsys",
+     "solvent": "EC",
+     "exclusion": "exclude",
+     "tang_toennies": false,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -83.698,
+     "li_o_nm": 0.1604,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 6.537,
+     "table_dipole_debye": 6.0356,
+     "e_bind_carbonyl_kcalmol": -83.698,
+     "li_o_carbonyl_nm": 0.1604
+    },
+    {
+     "package": "m0_EMC.ucsys",
+     "solvent": "EMC",
+     "exclusion": "exclude",
+     "tang_toennies": false,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -106611.415,
+     "li_o_nm": 0.1104,
+     "nearest_is_carbonyl_o": false,
+     "solvent_dipole_debye": 0.202,
+     "table_dipole_debye": 0.9776,
+     "e_bind_carbonyl_kcalmol": -60.678,
+     "li_o_carbonyl_nm": 0.1601
+    },
+    {
+     "package": "m0_DMC.ucsys",
+     "solvent": "DMC",
+     "exclusion": "exclude",
+     "tang_toennies": false,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "paper",
+     "drude": true,
+     "e_bind_kcalmol": -23557.553,
+     "li_o_nm": 0.1484,
+     "nearest_is_carbonyl_o": false,
+     "solvent_dipole_debye": 0.068,
+     "table_dipole_debye": 1.0792,
+     "e_bind_carbonyl_kcalmol": -57.522,
+     "li_o_carbonyl_nm": 0.1607
+    }
+   ]
+  },
+  {
+   "args": [
+    "--charges",
+    "package"
+   ],
+   "rows": [
+    {
+     "package": "m1_EC.ucsys",
+     "solvent": "EC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": true,
+     "e_bind_kcalmol": -42.273,
+     "li_o_nm": 0.1774,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 5.057,
+     "table_dipole_debye": 6.0356,
+     "e_bind_carbonyl_kcalmol": -42.273,
+     "li_o_carbonyl_nm": 0.1774
+    },
+    {
+     "package": "m0_EMC.ucsys",
+     "solvent": "EMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": true,
+     "e_bind_kcalmol": -49.505,
+     "li_o_nm": 0.1818,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.122,
+     "table_dipole_debye": 0.9776,
+     "e_bind_carbonyl_kcalmol": -49.505,
+     "li_o_carbonyl_nm": 0.1818
+    },
+    {
+     "package": "m0_DMC.ucsys",
+     "solvent": "DMC",
+     "exclusion": "exclude",
+     "tang_toennies": true,
+     "lj": "paper",
+     "q_li_e": 1.0,
+     "charges": "package",
+     "drude": true,
+     "e_bind_kcalmol": -42.027,
+     "li_o_nm": 0.1747,
+     "nearest_is_carbonyl_o": true,
+     "solvent_dipole_debye": 0.145,
+     "table_dipole_debye": 1.0792,
+     "e_bind_carbonyl_kcalmol": -42.027,
+     "li_o_carbonyl_nm": 0.1747
+    }
+   ]
+  }
+ ]
+}
