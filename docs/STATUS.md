@@ -63,7 +63,18 @@ Last update: 2026-12-06.
   - **Git (same session):** `git fsck` reported the empty tree `4b825dc…` missing in all four repos. It was referenced
     only by reflog entries of an empty root commit removed in the 2026-11-12 rebase. Written with
     `git mktree </dev/null`; fsck is clean in all repos and worktrees, and no history was rewritten.
-  - **Next:** ucmd-analysis #8 (A8.2–A8.3, Stefan–Maxwell validation tests), unclaimed, CPU and tests only.
+  - **ucmd-analysis #8 → ucmd-analysis PR #11 (A8.2, A8.3):**
+    - A8.2: a synthetic trajectory with prescribed Đ, n = 3 and 4. L is built by an independent route (the friction
+      balance solved as a response problem), with correlated OU collective velocities. `stefan_maxwell` recovers every
+      Đ_ij and 1/Đ_ij within 3 block errors.
+    - A8.3: new `stefan_maxwell_green_kubo()` gives the Green–Kubo L_ij of all species, next to the Einstein form over
+      the same lags. Both forms meet the A1.5 criterion for every L_ij, and they differ by at most 0.13 % (limit 1 %).
+    - 78 tests pass, ruff check and format are clean, no new dependency.
+    - Margin: the largest A8.2 deviation is 2.7 SEM with 5 blocks (4 degrees of freedom), so another seed could fail
+      a check by chance. Criteria and seeds were fixed before the run; more blocks or a longer run is the author's
+      call.
+  - **Not taken:** the `needs-design` and `blocked` task issues (ucmd-analysis #1–#3, #9, #10; ucmd-builder #4) wait for
+    designs or decisions by the author.
 
 - **2026-12-05 — IM-A0.1, the Li⁺ (σ, ε) sensitivity map (issue #25; author answered Q-A0.4 "yes").** Gas phase, our
   charges and solvent LJ, only the Li⁺ LJ varied: σ 0.12–0.30 nm × ε 0.002–0.8 kJ/mol (16 log steps), q_Li = 1 and 0.75,
