@@ -2022,6 +2022,29 @@
    "version_read": "SI (PDF in ../Lit), 2026-12-04; numbers read from rendered pages, printed in the figures",
    "checked_vor": true,
    "note": "The deviations of Fig. 6b are for the NON-polarizable force field with RESP charges (CFF), not for OPLS&Pol itself; the SI shows no gas-phase E_bind of OPLS&Pol. Values are printed in the figures, read by eye from images (no machine check)."
+  },
+  "nist_webbook_vc_dhvap": {
+   "quantity": "enthalpy of vaporization of vinylene carbonate (VC, 1,3-dioxol-2-one, CAS 872-36-6), kJ/mol, as compiled by the NIST Chemistry WebBook (no measured density of VC in the WebBook)",
+   "value": {
+    "dHvap_kJ_mol": 41.3,
+    "dHvap_unc_kJ_mol": 2.1,
+    "dHvap_T_range_K": [
+     308,
+     400
+    ],
+    "dHvap_method": "vapor pressure, mercury manometer (WebBook codes V, MM); Choi and Joncich 1971",
+    "dHvap_323K_kJ_mol": 46.9,
+    "dHvap_323K_basis": "Stephenson and Malanowski 1987, least squares on vapor pressures 308-350 K (code A); no uncertainty given",
+    "dfH_liquid_kJ_mol": -460.0,
+    "dfH_liquid_unc_kJ_mol": 2.0,
+    "dfH_gas_kJ_mol": -418.61
+   },
+   "source": "NIST Chemistry WebBook, SRD 69, 1,3-Dioxol-2-one (C872366), phase-change, condensed-phase and gas-phase pages; primary: J. K. Choi, M. J. Joncich, J. Chem. Eng. Data 16, 87-90 (1971); R. M. Stephenson, S. Malanowski, Handbook of the Thermodynamics of Organic Compounds (Elsevier, 1987)",
+   "doi": "10.1021/je60048a026 (Choi and Joncich 1971, checked in Crossref 2026-12-06); 10.1007/978-94-009-3173-2 (Stephenson and Malanowski 1987)",
+   "location": "webbook.nist.gov/cgi/cbook.cgi?ID=C872366, Mask=4 (dvapH tables A and B), Mask=2 (dfH liquid, dcH liquid), Mask=1 (dfH gas)",
+   "version_read": "NIST WebBook pages, read 2026-12-06; the 1971 paper and the 1987 handbook were NOT read (ACS refuses automated access; not in ../Lit)",
+   "checked_vor": false,
+   "note": "Secondary compilation. The 41.3 +- 2.1 is the WebBook's standard-state value (table A, compiled ALS) but rests on vapor pressures at 308-400 K (table B, compiled AC), so it is a mean over that range, not a value at 298.15 K. A value at 298.15 K would be higher; the size needs the heat-capacity change of vaporization, which the WebBook does not give for VC (no Cp of the liquid), so it is not estimated here. The 1987 value at 323 K (46.9) disagrees with it by 5.6 kJ/mol, beyond the quoted 2.1, and has no uncertainty. Consistency check on the WebBook's own numbers: dfH(gas) - dfH(liquid) = -418.61 + 460 = 41.4 kJ/mol, the second table A row (DRB, 41.4), so dfH(gas) is derived from the same 1971 dvapH, not independent. Density: none in the WebBook; see docs/research/vc-neat-liquid.md."
   }
  }
 }
