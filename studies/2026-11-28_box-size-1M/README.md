@@ -138,6 +138,7 @@ Across the seven runs:
 - κ shows no resolved size dependence; a single run has about ±20–30 %.
 
 **Already seen:** the scan's base runs (NPT, 5 ns) and the noise and β numbers above. None of the NVT runs exists.
+(This was the state before the runs. All seven NVT runs are done; see [Result](#result).)
 
 ## Running it (workspace root)
 
@@ -157,3 +158,62 @@ Across the seven runs:
 - Shao et al., J. Phys. Chem. B 124, 4774 (2020): the box-size dependence of the Nernst–Einstein deviation.
 
 None is in `../Lit`.
+
+## Result
+
+Analysed 2026-12-04 by queue job `j20261204-195104-03d2` (CPU), from the workspace root:
+
+    env HDF5_USE_FILE_LOCKING=FALSE ucmd-analysis/.venv/bin/python studies/2026-11-28_box-size-1M/analyze.py \
+        docs/research/finite-size/v2.json
+
+Every number below is a field of [`docs/research/finite-size/v2.json`](../../docs/research/finite-size/v2.json) (rounded;
+`preliminary` false, `not_finished` empty), or plain arithmetic on its fields where the text says so. The trajectories
+stay local. All seven NVT runs ran 10 ns at 1 fs (9.5 ns analysed after the 0.5 ns skip), so the 8× cost rule
+(decision 6) did not shorten them.
+
+**Per size** (mean ± SE over runs; D in 10⁻¹¹ m²/s from lags 0.5–2.5 ns; κ and κ_NE in S/m):
+
+| size | runs | L (nm) | D Li⁺ | D PF₆⁻ | D EC | D EMC | κ | κ_NE |
+|---|---|---|---|---|---|---|---|---|
+| 1× | 3 | 4.283 | 4.54 ± 0.13 | 8.52 ± 0.09 | 14.49 ± 0.46 | 9.05 ± 0.16 | 0.257 ± 0.080 | 0.496 ± 0.002 |
+| 2× | 2 | 5.397 | 4.87 ± 0.01 | 8.32 ± 0.04 | 14.55 ± 0.13 | 9.60 ± 0.46 | 0.436 ± 0.014 | 0.500 ± 0.001 |
+| 8× | 2 | 8.566 | 5.40 ± 0.23 | 8.26 ± 0.11 | 14.50 ± 0.24 | 10.06 ± 0.12 | 0.394 ± 0.075 | 0.518 ± 0.013 |
+
+Per run (field `runs`), κ is 0.352, 0.321, 0.099 (1×), 0.422, 0.449 (2×) and 0.469, 0.319 S/m (8×).
+
+**Joint Yeh–Hummer fit** (field `fit`; estimate ± jackknife SE):
+
+| quantity | value |
+|---|---|
+| common slope S | 1.24 ± 2.77 × 10⁻¹¹ m²/s·nm |
+| η from S (2 SE interval) | lower bound 8.99 mPa s, upper bound ∞ (`resolved` false) |
+| D∞ Li⁺, PF₆⁻, EC, EMC | 5.37 ± 0.57, 8.49 ± 0.53, 14.68 ± 0.60, 10.03 ± 0.49 × 10⁻¹¹ m²/s |
+| own slope Li⁺, PF₆⁻, EC, EMC | 7.42 ± 3.06, −1.84 ± 1.55, −0.11 ± 4.28, 8.15 ± 2.37 × 10⁻¹¹ m²/s·nm |
+| χ² of the own slopes against S (3 dof) | 16.6 (`consistent` false) |
+| κ_NE∞ | 0.526 ± 0.041 S/m |
+| κ, mean of the seven runs | 0.347 ± 0.047 S/m |
+| κ against 1/L: slope, intercept | −1.18 ± 1.12 S/m·nm, 0.568 ± 0.209 S/m |
+| κ/κ_NE uncorrected; corrected (κ mean / κ_NE,blocks∞) | 0.68 ± 0.09; 0.66 ± 0.12 |
+
+**Readings fixed before the runs:**
+
+| | rule | outcome |
+|---|---|---|
+| R1 | η resolved if S ≥ 3 SE | **not resolved**: S/SE = 0.45 (arithmetic). Only the lower bound is given: η > 9.0 mPa s. |
+| R2 | species agree if χ² ≤ 7.81 | **not held**: χ² = 16.6. The common fit stays the reported number. Deviation of each own slope from S, in its own SE (arithmetic): EMC +2.9, Li⁺ +2.0, PF₆⁻ −2.0, EC −0.3. |
+| R3 | residual of the 2× point from the joint line, in SE | **not reported**: `analyze.py` does not compute it and it is not in `v2.json`. |
+| R4 | V-2 and V-1 agree if 1/η differs by ≤ 2 combined SE | 1/η = 0.020 ± 0.045 (V-2) against 0.078 ± 0.011 (mPa s)⁻¹ (V-1, 12.8 ± 1.7): 1.2 combined SE (arithmetic). Formally they agree, but V-2's 1/η is consistent with zero, so this is no check of V-1 (R1). Against measurement (reported only): Logan 2018 3.05 cP, Gruber 2026 3.16 mPa s (band); V-2's lower bound is already about three times both. |
+| R5 | κ depends on L if \|slope\| > 2 SE | **no resolved dependence**: \|slope\|/SE = 1.06 (arithmetic). From 1× to 8× (Δ(1/L) = 0.117 nm⁻¹) a change of about 0.26 S/m could have been resolved (2 SE × Δ(1/L), arithmetic). |
+| R6 | NPT densities settle: halves within 0.3 % | **held**: largest \|halves\| 0.16 % (1× `s1`). Densities 1.1937–1.1949 (1×), 1.1937, 1.1940 (2×), 1.1941, 1.1941 g/cm³ (8×): 2× and 8× agree with 1× to better than 0.1 %. |
+
+NVT drifts (two halves, lags 0.25–1.25 ns; field `drift_*_pct`) range from −13.0 to +8.0 % for Li⁺, −3.4 to +14.4 % for
+PF₆⁻, −1.7 to +2.7 % for EC and −1.9 to +8.0 % for EMC. β over the fit window is 0.85–0.90 (Li⁺), 0.92–0.97 (PF₆⁻),
+0.95–1.00 (EC) and 0.92–0.96 (EMC).
+
+**Reading** (as in `docs/decisions/delegated-2026-12-04.md`, "Reading today"; nothing beyond it). D(Li⁺) rises with L,
+but the four species do not follow one 1/L law, and the common slope is unresolved. Its η bound (> 9 mPa s) is
+consistent with V-1's 12.8 mPa s but does not check it. The finite-size correction of κ_NE from the fit is +6 % (0.526
+at infinite size against 0.496 at 4.3 nm). With V-1's η, Yeh–Hummer gives about +17 %. So the correction lies between
++6 % and +17 %, not the +45 % that the measured viscosity implied. The Onsager κ has no resolved size slope, and κ/κ_NE
+is 0.66 ± 0.12 at infinite size. Limits stated there: V-2 predates ADR 0020 (slow modes about 3.6 K warm), and it has
+two or three runs per size.
