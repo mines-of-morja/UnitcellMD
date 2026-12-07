@@ -1,0 +1,100 @@
+# Decisions taken under the author's delegation, night of 2026-12-06/07 (open to overrule)
+
+The author, 2026-12-07 ~00:45 CET, before going to sleep: "make good decisions with your own reasoning about the engine
+and look into the project … The computer will stay on over night, so the dynamics can continue." Status: decided by the
+agent (session claude-gruber), for review. Nothing in this file chooses a force-field parameter, changes `spec/`, or pushes.
+
+## N1 — continue the no-VC NVT probe 176d on the idle GPU
+
+**Decision.** `ucmd_queue.py continue j20261203-002048-176d`. It is the author's own request of 2026-12-03 ("use the night"),
+stopped by this agent the same night only so that the VC chain went first. The note at the time said "continue it later".
+It resumes from its checkpoint (0.75 of 10 ns) and needs about 4 GPU hours. **What would change it:** the author wanting
+the GPU for something else; then `ucmd_queue.py stop 176d` checkpoints it again.
+
+## N2 — analyse the second NVT batch and pool six segments
+
+**Decision.** The batch-b analysis goes through the queue as CPU jobs at p5, behind the running Psi4 job, using the same
+scripts and arguments as batch a. summary_260412 is then rebuilt over all six 20 ns segments (a1–a3, b1–b3), with the error
+as the standard error over the six. a*k* and b*k* start from the same NPT end state, with new velocities and the first
+500 ps skipped. They are treated as independent and the batch means are printed beside the pooled value, so any
+difference shows. **What would change it:** the batch means disagreeing beyond their errors. Then the pooled error is
+optimistic and the report must say so.
+
+## N3 — the Yeh–Hummer correction is shown as an upper bound
+
+**Decision.** The summary still shows D corrected with the *measured* η (2.83 mPa s), because published work does that. It
+now says this is an upper bound. The correction belongs to the simulated fluid, and V-1 measured the same force field's η
+in 1 M EC:EMC at 20 °C as 12.8 ± 1.7 mPa s, 4.2× the experimental value. The 4.2× ratio is printed as an analogy: the
+correction would be about 0.10 instead of 0.41 × 10⁻¹⁰ m²/s. That ratio is **not applied**, since this mix (with DMC and
+VC, at 25 °C) has not been simulated. **What would change it:** a Green–Kubo η of this mix (N4).
+
+## N4 — no viscosity run of the Gruber mix started tonight (proposal only)
+
+**Not done, proposed.** A Green–Kubo η of the Gruber box would settle N3, and trial T4 for this mix.
+
+- **Protocol:** V-1's (the study `2026-11-28_v1-viscosity-gk`, tensor every 2 fs, ADR 0020 target).
+- **Cost:** about 4.6 GPU h/ns. V-1's 7036-atom box ran at 9.6 ns/day; this box has 12,975 atoms. Six runs of 1 ns, like
+  V-1's 1 M set, are about 28 GPU hours.
+- **Why not started:** it needs the engine of the unpushed worktree `ucmd-engine-visc` (spec 0.1.1 pressure tensor, still
+  awaiting approval). It would also hold the GPU for more than a day. Both are the author's call.
+
+## N5 — GitHub issues
+
+- **#27 (M3, ζ from the refractive index):** already done by another session in the worktree `UnitcellMD-wt27`: two local
+  commits, not pushed, note `docs/research/zeta-ecc.md`. Result: ζ_ECC = 0.721 ± 0.001 for both mixes, against Lehnert's
+  fitted 0.75. Left untouched. It needs the author's review and permission to push and open the draft PR.
+- **#26:** blocked on the author's Q-A0.4. Not touched.
+- **#8–#11 (trials T3–T6):** discussions for the author. No comments posted, because the repository is public and nothing
+  is pushed or posted overnight.
+
+# Second set, 2026-12-07 afternoon (author: "push and merge into main. What about the GPU … What decisions are still
+# open? Make good decisions by focusing on the project scope")
+
+## N6 — #27 merged
+
+PR #34 (another session's branch, pushed by it at 13:39) was marked ready and merged with a merge commit (954c8e2), which
+closed #27. Before the merge, one commit fixed the documented test command, which failed with an ImportError from the
+repo root, and updated the note's status line. The merge does **not** approve the note's proposed S6 sensitivity run
+(about 40 GPU h, ζ 0.721 vs 0.75).
+
+## N7 — the GPU goes to SC-7 step 1a (the project's critical path)
+
+- **Why this, and why now:** T4 is decided ("solvent too viscous", #9 closed). Its next step is M2, which is SC-7. SC-7's
+  design and its fit order are the author's own (approved 2026-11-28), and its GPU work waited only "behind the V tasks",
+  which are done.
+- **The conditions of Q1 hold:** the script is committed; Goldberg 2026 is read (`checked_vor: true`); its 40.35 kJ/mol
+  lies inside the 40.5 ± 1.0 band, so the target stands. The density target `oh2018_table1_emc_density_nd` is read.
+- **Study:** `studies/2026-12-07_sc7-step1a` (3 liquids on the GPU, p3) and `…-gas` (9 gas runs on the CPU, p3). The
+  points are s_ε ∈ {1.00, 0.85, 0.70} at s_σ = 1.00: probe values of the approved map, not parameters.
+- **One stated deviation:** gas γ = 1 instead of step 0's 5 ps⁻¹. That is the statics scheme the protocol note asks for;
+  the configurational averages are independent of γ to leading order.
+- **The claim:** SC-7 is claimed by `unitcellmd-b4`, a session no longer listed. This agent continues the task.
+- **What would change it:** the author preferring another use of the GPU. `ucmd_queue.py cancel` stops it at no cost to
+  anything else.
+
+## N8 — A1.7 NaCl run resumed
+
+`nacl_m3_w4000` (the author's approved A1.7 study) was orphaned on 2026-12-03, when the power loss damaged its job file.
+It stopped at 35.3 of 42 ns, with a checkpoint. It is resubmitted at p2, behind SC-7, to continue from that checkpoint:
+about 3 GPU h to finish approved work. If the trajectory proves truncated, the run is reported, not restarted from zero.
+
+## N9 — no viscosity run of the Gruber mix (N4, now decided)
+
+T4's own sequence is "M2 (SC-7), then V-1 again". SC-7 will change the LJ types of EMC and, through the held-out DMC test,
+possibly DMC's. A 28 GPU-h η of the Gruber mix on today's model would describe a model about to be replaced. It is
+deferred to after SC-7, where it becomes part of "V-1 again". The Gruber summary already states its Yeh–Hummer
+correction as an upper bound.
+
+## N10 — Q-A0.4 (#26): recommended "yes"; posting is left to the author
+
+A0.1 has already run and been merged (PR #28), so the default "yes, CPU and literature only, chooses nothing" is in effect
+already. The issue asks for the author's answer *by a comment*, and a comment under the author's account is theirs to
+post. Nothing was posted.
+
+## Still the author's (not decidable under delegation)
+
+- Approval of the Raman design (`docs/design/raman.md`). Recommendation: keep it parked until SC-7 has a new EMC, since
+  spectra of the old model would be redone.
+- Rotating the queue token: an action on the author's machine and account.
+- The failed Psi4 jobs 2826 and a46b, and the stuck 6c23 (`--after` a failed job). They belong to the session
+  `unitcellmd-ai`; the tolerance is not ours to change.
