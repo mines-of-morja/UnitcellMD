@@ -35,13 +35,14 @@ Last update: 2026-12-07.
     [forcefield-strategy.md](research/forcefield-strategy.md).
   - **Why not submitted:** T4 decided M2 (SC-7) comes first; the strategy's S5/S6 order and principle 2 say the ζ test
     is a last resort on the chosen model. Release: when SC-7 has a passing refit and V-1 has been run again on it.
-  - ADR 0024 stays **proposed** until the author accepts it.
+  - ADR 0024 **accepted** by the author on 2026-12-07 ("accept and merge"), together with PR #40.
 
 - **2026-12-07 — M3-zeta (issue #27) merged and documented (author: "push and merge into main"; "make good decisions … keeping the documentation up to date").**
   - **Result:** ζ_ECC = 0.721 at 25 °C for EC:EMC 3:7 w:w and EC:DMC:EMC 30:35:35 vol % (Lorentz–Lorenz; linear n² within 0.0001), against Lehnert's fitted 0.75. Note [research/zeta-ecc.md](research/zeta-ecc.md); script and 9 tests in `research/zeta-ecc/`; PR #34 merged; task `M3-zeta` done in [tasks.toml](tasks.toml).
-  - **Decisions:** index n_D at 589 nm; Lorentz–Lorenz mixing with linear as check; EC at 25 °C is supercooled (melts near 36 °C), so its index is an estimate (1.4258 from the 45 °C ledger value and the DMC slope). Written as [ADR 0024](decisions/0024-zeta-from-refractive-index.md), **proposed**, for the author to accept.
+  - **Decisions:** index n_D at 589 nm; Lorentz–Lorenz mixing with linear as check; EC at 25 °C is supercooled (melts near 36 °C), so its index is an estimate (1.4258 from the 45 °C ledger value and the DMC slope). Written as [ADR 0024](decisions/0024-zeta-from-refractive-index.md), **accepted** 2026-12-07.
   - **Not decided:** the ζ value of any run; the 1 M κ sensitivity run (strategy S6, about 40 GPU h, needs the author's approval and the queue).
   - **Open:** primary EC n_D at 25 °C (not found in four searches); the two NIST EC points at 313–323 K are listed on the static page but not readable there; a dispersion-based index (Sellmeier over the visible) is not done.
+  - **Cross-check (2026-12-07):** Leontyev & Stuchebrukhov 2011, read in `../Lit`, give ε_el = n² and 1.7–2.2 for organic materials; the mixture's 1.92 is inside it (ledger `leontyev2011_eps_el_organic_range`).
   - **Strategy:** [forcefield-strategy.md](research/forcefield-strategy.md) M3 row and §8 step 1 now point to the result.
 
 - **2026-12-07 — the Gruber chain finished; SC-7 step 1a started; local work integrated (author: "make the decisions with

@@ -33,6 +33,8 @@ that makes the 0.75 choice testable?
   - Together, the solvent-data uncertainty is about ±0.001 in ζ.
 - Lehnert's fitted 0.75 is 0.029 higher than 0.721. In ζ² terms the ion–ion electrostatics differ by
   about 8 %. Whether that changes κ is not computed here; it is the S6 question, and it is not run.
+- **Cross-check:** Leontyev & Stuchebrukhov 2011 (read, `leontyev2011_eps_el_organic_range`) write ε_el = n², n the
+  refractive index, and give 1.7–2.2 as the typical range for organic materials. Our mixture ε_el = 1.92 lies inside it.
 - Kirby & Jungwirth quote ε = 1.78 and ζ = 0.75. That ε is a water-like index (n = 1.334), not a
   carbonate's. For these mixes n² ≈ 1.92 and ζ ≈ 0.72.
 
@@ -60,11 +62,13 @@ that makes the 0.75 choice testable?
    docs follow-up, not left as an uncommitted change.
 7. **Push and PR:** done at the author's request on 2026-12-07 (PR #34, merged; closes #27). The
    merge does not approve the S6 sensitivity run (next steps, item 2).
-8. **Convention:** recorded as ADR 0024 (proposed). It fixes how ζ is derived, not which ζ any run uses.
+8. **Convention:** recorded as ADR 0024 (accepted 2026-12-07). It fixes how ζ is derived, not which ζ any run uses.
 
 ## Sources
 
 All values come from the ledger ([summary/literature.json](summary/literature.json)), by key:
+
+- ε_el range and ε_el = n²: `leontyev2011_eps_el_organic_range` (Leontyev & Stuchebrukhov 2011, read, VoR).
 
 - DMC n_D at 25 °C: `nD_oh2018_dmc_emc_ec` (1.3662), `nD_comelli2006_dmc_dec_pc` (1.3666),
   `nD_arbad2006_dmc_dec_pc` (1.366), `nD_kim2010_dmc` (1.36647), `nD_mali2017_dmc` (1.3664). Mean

@@ -5,7 +5,7 @@
 Lehnert fits ζ = 0.75 to κ, which makes κ an input. The electronic continuum correction (ECC)
 gives ζ = 1/√n² from the solvent's refractive index, which keeps κ a prediction. The n_D sources are in the
 ledger and give **ζ_ECC = 0.721** for EC:EMC 3:7 w:w ([zeta-ecc.md](../zeta-ecc.md); convention in
-[ADR 0024](../../decisions/0024-zeta-from-refractive-index.md), proposed). ECC's standard justification is for
+[ADR 0024](../../decisions/0024-zeta-from-refractive-index.md), accepted 2026-12-07). ECC's standard justification is for
 ions in polar solvents; whether it carries over to carbonates is the open point (strategy M3).
 
 ## Status (2026-12-07)
