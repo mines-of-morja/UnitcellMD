@@ -29,8 +29,22 @@ Last update: 2026-12-08.
 
 ## Current
 
+- **2026-12-08 — open branches integrated (author: "a good point to commit and merge open branches").**
+  - Merged into `main` with `--no-ff`: `claude/26-ai1b-s0-followup` (AI-1b IP fix, S0 follow-up; was only on the
+    local `main`), `claude/sc7-solve` (SC-7 solve, chained after step 1b), `claude/ccsdt-summary-2026-12-07`,
+    `claude/publication-roadmap`. Plus `tools/abinitio/results/s0_cost_hip_ig.json`, which the S0 README already
+    names and which was only in the root tree. SC-7 tests (19) and the tool tests pass.
+  - **Not merged: `claude/26-dang-li-original`,** the branch of the root checkout. Session `overnight-gruber` works on it
+    tonight (Gruber question), its queued jobs read study files there, and it carries run outputs up to 0.6 GB per
+    file. Its remaining text (Gruber results, summary_260412, AI-1 notes) comes to `main` path by path when that
+    session ends, never by merging the branch. Note: it has its own `decisions/delegated-2026-12-08.md`, a different
+    file from the one on `main`; it needs another name when it comes over.
+  - The root's uncommitted SC-7 files are identical to what `main` now has. The step-1b `study.toml` files there are
+    written by SC-7's chain and stay with it.
+  - GPU hang guard (`~/.cache/ucmd-overnight/gpu-telemetry.sh`) restarted 2026-12-08 at the author's request.
+
 - **2026-12-08 — V-6's two findings fixed (author: "make informed decisions to fix the issues"; decisions D1–D2 in
-  [decisions/delegated-2026-12-08.md](decisions/delegated-2026-12-08.md)).** On the PR #41 branch.
+  [decisions/delegated-2026-12-08.md](decisions/delegated-2026-12-08.md)).** Merged with PR #41.
   - **ADR 0020 item 5 corrected in place:** the 1 fs D bias for +3.4 K is +8 to +13 % (Ea 16–25 kJ/mol), not +6 to
     +9 % (that is the factor for 2.55 K). Copies corrected in the V-3 README, trial T3 and `tasks.toml`. No decision
     changes.
