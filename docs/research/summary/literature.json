@@ -587,7 +587,7 @@
    "checked_vor": false
   },
   "logan2018a21_eta_ec_emc_3_7": {
-   "quantity": "dynamic viscosity of LiPF6 in EC:EMC 30:70 w:w, salt-free and 1.0 mol/kg, Ostwald viscometer (+-2 % after interpolation, as stated in Logan A3350); and pure EMC at 25 C quoted by Logan from Barthel & Gores",
+   "quantity": "dynamic viscosity of LiPF6 in EC:EMC 30:70 w:w (EC:EMC:MA 30:70:0), salt-free and 1.0 mol/kg, Ostwald viscometer, uncertainty 2 % of the measured value (p. A24); and pure EMC at 25 C quoted by Logan from Barthel & Gores, Handbook of Battery Materials (1998) p. 457 (their ref. 26)",
    "value": {
     "T_C": [
      10,
@@ -611,10 +611,10 @@
    },
    "source": "E. R. Logan, E. M. Tonita, K. L. Gering, J. Li, X. Ma, L. Y. Beaulieu, J. R. Dahn, J. Electrochem. Soc. 165, A21 (2018)",
    "doi": "10.1149/2.0271802jes",
-   "location": "Tables II-V (mixtures) and Table I (EMC), as transcribed in docs/research/emc-literature/README.md",
-   "version_read": "NOT read in V-5: transcribed by an agent of session unitcellmd-c8 (2026-11-27) from the open-access PDF; that PDF is not in ../Lit (the Logan file there is A3350, which shows these data only as figures)",
-   "checked_vor": false,
-   "note": "Two readings of the same Logan data disagree by about 8 %: the Arrhenius fit that Lehnert 2025 made to them (lehnert2025_table_s8_eta_fit_logan) gives 3.30 cP at 1.0 m, 20 C, against 3.05 here, and is 5-8 % higher at every T. Read the A21 tables before any comparison. 1.0 mol/kg is about 1.04 mol/L (Bergstrom 2021 Table I)."
+   "location": "Tables II-V (10/20/30/40 C), row EC EMC MA 30 70 0, columns 0 and 1.0 mol/kg; Table I, EMC row, footnote b = ref. 26",
+   "version_read": "VoR PDF (open access, CC BY 4.0, from iopscience), read 2026-12-08 page by page against the first transcription (session unitcellmd-c8, 2026-11-27): all eight mixture values and the EMC value match as printed. The PDF is not in ../Lit (the Logan file there is A3350)",
+   "checked_vor": true,
+   "note": "The Arrhenius fit of Lehnert 2025 (lehnert2025_table_s8_eta_fit_logan) gives 3.30 cP at 1.0 m, 20 C, against 3.05 here, and is 5-8 % higher at every T. The A21 tables are now checked, so the offset is on the fit side: Lehnert cite Logan A3350 (their SI ref. [46]), which shows the data only as figures. Use these table values. 1.0 mol/kg is about 1.04 mol/L (Bergstrom 2021 Table I)."
   },
   "lehnert2025_table_s8_eta_fit_logan": {
    "quantity": "Arrhenius fit eta = eta0 exp(Ea/(R T)) that Lehnert et al. made to Logan's measured viscosities of LiPF6 in EC:EMC 3:7 w:w (their SI ref. [46] = Logan et al., J. Electrochem. Soc. 165, A3350 (2018)), molal concentrations, used for their Stokes-Einstein radius",

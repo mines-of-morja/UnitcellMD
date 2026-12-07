@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UnitcellMD results summary, 2026-12-07</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 13mm 16mm; }
+  :root { --ink: #1f1f1e; --muted: #6b6a63; --rule: #d9d8d2; --tint: #f3f2ee; --accent: #2a78d6; }
+  html { background: #ffffff; }
+  body { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 9.8pt; line-height: 1.28;
+         color: var(--ink); background: #ffffff; margin: 0; }
+  h1, h2, h3, .sans, table, figcaption, .meta { font-family: "Noto Sans", "DejaVu Sans", sans-serif; }
+  h1 { font-size: 16.5pt; line-height: 1.2; margin: 0 0 4pt; font-weight: 700; }
+  .subtitle { font-size: 11pt; color: var(--muted); margin: 0 0 6pt; font-family: "Noto Sans", sans-serif; }
+  .meta { font-size: 8.5pt; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: 6pt; margin-bottom: 10pt; }
+  h2 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+  h3 { font-size: 10pt; margin: 9pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 5pt; }
+  ul { margin: 0 0 5pt; padding-left: 15pt; }
+  li { margin: 0 0 2.5pt; }
+  .box { background: var(--tint); border-left: 3px solid var(--accent); padding: 7pt 10pt 4pt; margin: 4pt 0 8pt; }
+  .box h2 { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.3pt; margin: 4pt 0 7pt; }
+  tr { break-inside: avoid; }
+  table.keep { break-inside: auto; }
+  th, td { text-align: left; padding: 2.6pt 5pt; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; border-bottom: 1.2px solid var(--muted); }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  figure { margin: 6pt 0 8pt; break-inside: avoid; }
+  figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  figcaption { font-size: 8.2pt; color: var(--ink); margin-top: 3pt; }
+  figcaption b { font-weight: 600; }
+  .two { display: flex; gap: 12pt; align-items: flex-start; }
+  .two > * { flex: 1; }
+  .note { font-size: 8.5pt; color: var(--muted); }
+  .refs { font-size: 8.1pt; padding-left: 14pt; }
+  .refs li { margin-bottom: 1.5pt; }
+  td.old { color: var(--muted); font-style: italic; }
+  .draft { font-family: "Noto Sans", sans-serif; font-size: 8pt; color: #9a5b00; }
+</style>
+</head>
+<body>
+
+<h1>Open molecular dynamics for LiPF₆ carbonate electrolytes</h1>
+<p class="subtitle">Densities, viscosity and transport against experiment, with the corrections to the summary of 26 November</p>
+<div class="meta">Moritz Limbacher · UnitcellMD, github.com/mines-of-morja · ${date} · Working results, not peer reviewed; every
+result is exploration, not a production set. Successor of the summary of 26 November, which stays unchanged. Built from commit ${build_id}.
+It answers every point of Jo's feedback of 27 November, sections 1–5. Section 5 lists each correction next to the old text, quoted verbatim
+from that summary (rendered by its own template, commit ${old_ref}, from the same sources). New since then: the model's viscosity (V-1), a
+box-size series (V-2), the thermostat study (V-3), the salt-free solvent (V-4) and a literature note (V-5). Runs after 28 November (trial T3,
+the EMC refit SC-7) are not in it.</div>
+
+<div class="box">
+<h2>Summary</h2>
+<ul>
+<li><b>Densities: right at 1 M by cancellation, now measured.</b> The salt-free model solvent is ${rho0_dev} % too dense (V-4; was an
+extrapolated ${rho0_old} %). Each mole of salt adds ${sc4_slope_def} % too little density, and the two cancel near 1 M: the M1 electrolyte is
+${m1_el_dev} % above the fit of [1] at 1 fs and ${baoab_dev} % once the 1 fs bias is removed (BAOAB, V-3). The fit is known to ${q_lf_err}.</li>
+<li><b>Viscosity: the model's solvent is too viscous.</b> Green–Kubo η of the 1 M box is ${eta_m1} mPa s against ${eta_m1_ref} measured
+(×${eta_m1_x}); pure EMC ${eta_emc} against ${eta_emc_ref} (×${eta_emc_x}). That points at the EMC parameters, which SC-7 refits on density and
+ΔH<sub>vap</sub>, not on transport.</li>
+<li><b>Conductivity: about a factor ${k_on_m1_x} too low.</b> M1 now has a collective κ: ${k_on_m1} S/m (${k_on_m1_frac} % of the measured ${k_exp} S/m),
+from ${n_v2_runs} runs at three box sizes. κ<sub>NE</sub> is ${k_t2_corr} S/m (${k_t2_corr_pct} %) after both corrections. The box raises it, the 1 fs
+bias lowers it, and they nearly cancel. <b>No model run meets the ±15 % criterion.</b></li>
+<li><b>Mobilities or correlations: open.</b> In the model κ/κ<sub>NE</sub> = ${ratio_inf} at infinite size: the ion correlations take about a third
+of κ<sub>NE</sub>. The 26 November claim that the gap lies in the mobilities, not in the correlations, is withdrawn (Jo, section 1). Splitting the gap
+against experiment needs a measured D for EC:EMC, and none is in the ledger.</li>
+<li><b>Two biases, now measured.</b> The 1 fs step with flexible bonds and an on-step thermostat is one bias, not two: the slow modes run ${dT_1fs} K warm,
+density ${baoab_vs_nhc} % low, D +${d_bias_lo} to +${d_bias_hi} % high (V-3, ADR 0020). The finite box lowers D and κ<sub>NE</sub> by ${box_lo}–${box_hi} %
+(V-1, V-2).</li>
+<li><b>Transference number: no test yet,</b> and no pass band tighter than ±0.1 (the reference itself scatters).</li>
+<li><b>Against the literature (section 6): the density findings stand, corrected.</b> With the measured salt-free density the salt's apparent volume is right
+at 0.1 M and grows too large with c. ζ = ${zstar1_new} would be needed at 1 M, and more than 1 at 3 M. Lehnert's published boxes are their model's own
+equilibrated densities (their SI S1.2), with a weighted slope of ${leh_slope_w} against ${lf_slope} g cm⁻³ M⁻¹ measured.</li>
+</ul>
+</div>
+
+<h2>1. Densities</h2>
+${fig_density}
+<figure><figcaption><b>Fig. 1.</b> Simulated density against its reference, in percent. Pure solvents (M0, LigParGen) against measured densities at the
+run temperature; EC of M1 against 39 °C; the 1 M electrolyte and the salt-free M1 solvent against the measured density fit of [1] at 20 °C (its own
+uncertainty ${q_lf_err}); water against the SPC/Fw model value of Wu [4], a check of the engine, not of the model. Bars: ±2 SE where an SE exists. Grey band: ±2 %.</figcaption></figure>
+
+<div class="two">
+<div>
+<h3>Pure solvents, model M0 (NPT 1 atm, 0.5 ns)</h3>
+<table>
+<tr><th>solvent</th><th class="n">ρ 25 °C</th><th class="n">vs measured</th><th class="n">ρ 40 °C</th><th class="n">vs measured</th></tr>
+${solvent_rows}
+</table>
+<p class="note">g/cm³. Measured values from NIST ThermoML records (papers not read), interpolated to the run temperature where needed.
+EC at 39 °C: M0 ${ec_m0_39} (${ec_m0_dev39} %), M1 ${ec_m1} (${ec_m1_dev} %) against ${ec_exp39}.</p>
+</div>
+<div>
+<h3>1 M LiPF₆ in EC:EMC 3:7 (w:w), 20 °C, 1 atm</h3>
+<table>
+<tr><th>run</th><th class="n">step</th><th class="n">runs</th><th class="n">ρ (g/cm³)</th><th class="n">vs fit [1]</th></tr>
+${el_rows}
+</table>
+<p class="note">Fit of [1] at 1 M, 20 °C: ${rho_lf} g/cm³. ± is the SE over independent runs (one run: block SE). The last row uses BAOAB,
+which at 1 fs gives the Δt → 0 density (${baoab_vs_dt0} % from the extrapolation of SC-1, V-3).</p>
+</div>
+</div>
+
+<ul>
+<li><b>The electrolyte agrees, the solvents do not.</b> In M0 the too-dense EMC and the too-light EC cancel in the mixture. M1 corrects EC. Its
+salt-free solvent is ${rho0} g/cm³, ${rho0_dev} % above the fit of [1] at c = 0 and ${rho0_dev_si} % above the measured salt-free point of its SI
+(V-4). Ideal mixing of the pure-solvent errors predicted ${rho0_ideal} %.</li>
+<li><b>The time-step shift is a temperature (V-3).</b> 0.5 fs minus 1 fs: 1 M box ${sc1_1M}, pure EMC ${sc1_EMC}, water ${sc1_water} (SC-1). The
+on-step thermostat holds the displayed temperature while the slow modes run warm, and the liquid expands. BAOAB at 1 fs removes it: ${baoab_vs_nhc} %
+over Nosé–Hoover at 1 fs. Statics now use BAOAB, transport a lowered Nosé–Hoover target (ADR 0020).</li>
+<li><b>Water</b> (engine check): ${w_rho} g/cm³ against ${w_rho_wu} for the same model [4] (${w_rho_dev} %). Pressure budget at Wu's 1.012 g/cm³:
+molecular pressure ${w_pmol} bar, of which the warm liquid gives ${w_warm} and ${w_rest} remain open. Our dispersion tail at 0.9 nm is ${w_tail} bar.
+Wu's density is probably at zero <i>atomic</i> pressure (${w_patom} bar at 1.012 here; an inference, the paper does not say).</li>
+</ul>
+
+<h2>2. Viscosity and transport</h2>
+<div class="two">
+<div>
+<h3>Viscosity (Green–Kubo, V-1)</h3>
+<table>
+<tr><th>system</th><th class="n">model (mPa s)</th><th class="n">measured</th><th class="n">ratio</th></tr>
+<tr><td>1 M M1, 20 °C, 6 runs</td><td class="n">${eta_m1}</td><td class="n">${eta_m1_ref} [14]</td><td class="n">${eta_m1_x}</td></tr>
+<tr><td>pure EMC (M0), 25 °C, 3 runs</td><td class="n">${eta_emc}</td><td class="n">${eta_emc_ref} [14]</td><td class="n">${eta_emc_x}</td></tr>
+</table>
+</div>
+<div>
+<p class="note">± is the bootstrap SD of the fitted η. Model-free check at half the cut-off: ${eta_m1_plateau} mPa s (1 M). These runs hold the
+molecule centres at the target temperature (checked per run); at the warm slow modes of the other 1 fs runs η would be about ${eta_t_factor} × this value. The box-size series gives only a lower bound,
+η &gt; ${eta_v2_low} mPa s (V-2). [14]: 1.0 mol/kg, ${logan_checked}. Another solvent (EC:DMC:EMC with VC) has ${eta_gruber_1M} mPa s at 1 M, 20 °C [15].</p>
+</div>
+</div>
+
+${fig_kappa}
+<figure><figcaption><b>Fig. 2.</b> Conductivity at 1 M and 20 °C, as simulated (no correction applied). Black line and grey band: the measured value of [1]
+(Eq. 15) and the ±15 % pass criterion. Diamonds: κ from the Onsager matrix (all ion correlations); open circles: Nernst–Einstein κ<sub>NE</sub> from
+self-diffusion only. Bars ±2 SE; the single scan probe carries the run-to-run noise of the scan (${noise_k} %).</figcaption></figure>
+<table>
+<tr><th>run</th><th>model</th><th>quantity</th><th class="n">runs</th><th class="n">S/m</th><th class="n">fraction of measured</th></tr>
+${k_rows}
+</table>
+<ul>
+<li><b>Corrections of κ<sub>NE</sub>.</b> The finite box makes D and κ<sub>NE</sub> too low. The box-size series gives +${box_lo} % (κ<sub>NE</sub>
+${k_ne_1x} → ${k_ne_inf} S/m); Yeh–Hummer with the model's η gives +${box_hi} % (ΔD = ${dD_yh} ·10⁻¹¹ m²/s per species, L = ${L_m1} nm). The
+1 fs bias makes D too high by ${d_bias_lo}–${d_bias_hi} %. Net: ${net_lo} to ${net_hi} %. Trial T2's κ<sub>NE</sub> of ${k_t2} S/m becomes
+${k_t2_corr} S/m, ${k_t2_corr_pct} % of measured.</li>
+<li><b>The Onsager κ of M1</b> is ${k_on_m1} S/m, mean of ${n_v2_runs} runs at 1×, 2× and 8× the atoms. No size dependence is resolved (slope ${k_size_z} SE),
+so the box correction is not applied. With the 1 fs correction it is ${k_on_m1_corr} S/m, a factor ${k_on_m1_corr_x} below experiment.</li>
+<li><b>Mobility and correlation.</b> κ/κ<sub>NE</sub> is ${ratio_unc} in the boxes and ${ratio_inf} at infinite size (M1; the M0 pilot alone:
+${ratio_pilot}): in the model the correlations lower κ by about a third below κ<sub>NE</sub>. Whether that is more or less than in the real electrolyte
+needs a measured D for EC:EMC; none is in the ledger (the nearest is LiPF₆ in EC:DMC [16]).</li>
+<li><b>The scan shows where the lever is</b> (25 November summary): the ion charge scale ζ and the EMC attraction ε move κ<sub>NE</sub>, the Li⁺ size
+does not. The fastest probe, ${best_name}, gives ${best_k} S/m uncorrected and ${probe_corr} S/m (${probe_corr_pct} %) with the base model's box
+correction: ${probe_band} the band. Its own η is not known. Weaker EMC attraction also lowers the too-high density of pure EMC, so the direction is
+consistent; whether EMC can be refitted that way is decided on density and ΔH<sub>vap</sub> (SC-7), never on κ. A map, not a fit.</li>
+</ul>
+
+<div class="two">
+<div>
+<h3>Transference number t₊, 1 M, 20 °C</h3>
+<table>
+<tr><th>frame</th><th class="n">this work (M0 pilot)</th><th class="n">experiment</th><th class="n">Lehnert MD [2]</th></tr>
+<tr><td>solvent (SOL)</td><td class="n">${tp_sol}</td><td class="n">${tp_lf} (fit ${tp_lf_fit}) [1]</td><td class="n">${tp_l_sol}</td></tr>
+<tr><td>volume (VOL), two ion-volume conventions</td><td class="n">${tp_vol}</td><td class="n">${tp_l_vol_nmr} (eNMR) [2]</td><td class="n">${tp_l_vol_md}</td></tr>
+<tr><td>centre of mass</td><td class="n">${tp_com}</td><td class="n">—</td><td class="n">${tp_l_com}</td></tr>
+</table>
+<p class="note">One 20 ns run, 5 blocks. The SOL value is ${tp_sol_z} SE from the measured one: consistent, and not a test. The reference is soft
+(fit R² 0.82; EC:EMC has the largest scatter in [1]), so no pass band tighter than ±0.1. A 10 % error would need ${q_tp_time}; that time goes to
+κ first.</p>
+</div>
+<div>
+<h3>Self-diffusion, 10⁻¹¹ m²/s, 1 fs</h3>
+<table>
+<tr><th>runs</th><th class="n">Li⁺</th><th class="n">PF₆⁻</th><th class="n">EC</th><th class="n">EMC</th></tr>
+${d_rows}
+</table>
+<p class="note">All rows but the last are in a box of 4.3 nm. The last is the joint 1/L fit of the box-size series; the four species do not follow one 1/L
+law (χ² ${v2_chi2} for ${v2_dof} degrees of freedom), so it is an estimate. At 0.5 fs, D is ${sc1_d_lo} to ${sc1_d_hi} % different (SC-1). No measured D
+for LiPF₆ in EC:EMC is in the ledger.</p>
+</div>
+</div>
+<p><b>The transport methods themselves check out on water</b> (SPC/Fw, against the same model in [4]): D = ${w_d} ·10⁻⁵ cm²/s in our box, against ${w_d_wu}
+reported and ${w_d_exp_box} expected in their smaller box (Yeh–Hummer, with our η); Green–Kubo η = ${w_eta} mPa s against ${w_eta_wu} ± ${w_eta_inacc}.</p>
+
+<h2>3. What is known to bias these numbers</h2>
+<table>
+<tr><th>effect</th><th>size</th><th>direction for the comparison</th></tr>
+<tr><td>1 fs step, flexible X–H bonds, thermostat on the on-step kinetic energy (one effect; was two rows)</td>
+<td>slow modes ${dT_1fs} K warm (theory +${dT_1fs_theory}; coupling part ${dT_couple}); density ${baoab_vs_nhc} %; D +${d_bias_lo} to +${d_bias_hi} %
+(E<sub>a</sub> 16–25 kJ/mol). At 0.5 fs still ${dT_05} K (theory +${dT_05_theory}; open)</td>
+<td>density low; D, κ<sub>NE</sub>, κ high. Removed in new runs by BAOAB (statics) and a lowered target (transport), ADR 0020</td></tr>
+<tr><td>finite box, L = ${L_m1} nm</td><td>D and κ<sub>NE</sub>: +${box_lo} % (box-size fit) to +${box_hi} % (Yeh–Hummer [17], model η)</td>
+<td>D and κ<sub>NE</sub> low; Onsager κ: no size dependence resolved</td></tr>
+<tr><td>both together, κ<sub>NE</sub></td><td>${net_lo} to ${net_hi} %</td><td>nearly cancel</td></tr>
+<tr><td>Monte Carlo barostat accepts with the target T</td><td>${el_baro}; water ${w_baro}</td><td>negligible for the electrolyte</td></tr>
+<tr><td>references</td><td>density fit ${q_lf_err}; t₊ about ±0.1; η of different labs 10–25 % (V-5)</td><td>limits every pass band</td></tr>
+</table>
+
+<h2>4. Not done yet</h2>
+<ul>
+<li><b>A model that passes.</b> The viscosity verdict (T4 rule 1) sends the work to the EMC refit (SC-7, running) and then to V-1 again on the refit solvent.</li>
+<li><b>κ(T) and the κ maximum against c</b> (decisions 7 and 9): no runs. They need a model that first passes at 1 M, 20 °C.</li>
+<li><b>Thermodynamic factor: first known-answer test ${a17_word}</b> (binary Lennard-Jones mixture of Cheng 2022, ucmd-analysis ${a17_ref}):
+S⁰<sub>AB</sub> = ${a17_value} against ${a17_target} published. No electrolyte value before the NaCl target passes too (on hold).</li>
+<li><b>Measured self-diffusion for EC:EMC</b> to compare with: none in the ledger.</li>
+</ul>
+
+<h2>5. Corrections to the summary of 26 November</h2>
+<p class="note">One row per point of Jo's feedback, sections 1–5 (27 November). Quoted text is verbatim from the 26 November summary; italic text describes
+what it did without a quotable sentence. ${n_corr} points; every one is answered. The preparation with the arithmetic for each point is in
+<i>docs/research/summary_261126-corrections</i>.</p>
+<table class="keep">
+<tr><th class="n">#</th><th>Jo</th><th>26 November</th><th>now</th><th>answer</th><th>from</th></tr>
+${corr_rows}
+</table>
+<h3>Our own corrections</h3>
+<ul>
+<li><b>D bias of the 1 fs step.</b> ADR 0020 first gave "D +6 to +9 %" for the +3.4 K. Arrhenius with E<sub>a</sub> 16–25 kJ/mol gives
++${d_bias_lo} to +${d_bias_hi} % for +3.4 K, and +${d_jo_lo} to +${d_jo_hi} % only for the 2.55 K of Jo's section 2. This summary uses
++${d_bias_lo} to +${d_bias_hi} %; the ADR was corrected on 8 December.</li>
+<li><b>The pilot's κ/κ<sub>NE</sub>.</b> The 26 November summary printed ${q_ionicity}, quoted from the report; its own transport file gives ${ratio_pilot}.
+This summary takes the file.</li>
+<li><b>Jo's order of checks (section 7)</b> became tasks: viscosity and box size (V-1, V-2), temperature at 0.5 fs and X–H constraints (V-3), salt-free
+solvent (V-4), Lehnert's volumes (answered by their SI, no run), collective κ for M1 (V-2) and measured D (V-5: none for EC:EMC). The claim that the
+scan's sensitivity exponents survive the box correction (Jo, section 1) is not tested: the probes have no η.</li>
+</ul>
+
+<h2>6. Against the literature: what agrees, what disagrees, what may be new</h2>
+<p class="note">Literature searched on 27 November and re-read on 28 November (V-5: 17 papers, full text). "Not found" is the result of these searches,
+not a review. Every novelty claim must survive a systematic search before it goes into a paper.</p>
+${fig_rho_c}
+<figure><figcaption><b>Fig. 3.</b> Density of LiPF₆ in EC:EMC 3:7 at 20 °C over concentration, against the measured fit of [1] (grey band: its own
+uncertainty). Black open circles: the measured points of [1] at 20 °C (SI Fig. S1, digitized; there is none at 0.1 M); the line lies ${line_vs_si3} %
+above the 3 M point. Orange: model M1, NPT, one run per point (SC-4, 0.5 fs), and the salt-free solvent (V-4); open triangles: the 3 M box with
+ζ = 0.65 and 0.85. Open grey squares: the densities that Lehnert's particle numbers imply, which are their model's NPT densities [2, SI S1.2 and
+Table S1]; bars: half an ion pair (at 0.1 M ±${leh_bound_01} %, off the axis). M1 crosses the fit near ${cross_m1} M, Lehnert's boxes near ${cross_leh} M.</figcaption></figure>
+
+<h3>Agrees</h3>
+<table class="keep">
+<tr><th>finding</th><th>this work</th><th>literature</th><th>how read</th></tr>
+<tr><td>OPLS-AA EC (Caleman) gives the right density</td><td>${ec_m1_dev} % at 39 °C (M1)</td><td>same model, same result [3]</td><td>SI, read</td></tr>
+<tr><td>open-chain carbonates of OPLS-type force fields are too dense</td><td>M0 (LigParGen): ${m0_emc} % EMC, ${m0_dmc} % DMC at 25 °C</td>
+<td>OPLS-AA: ${sea_emc} % EMC, ${sea_dmc} % DMC (two printed decimals) [5]</td><td>preprint, read</td></tr>
+<tr><td>temperature slope of the electrolyte density</td><td>dρ/dT = ${sc4_dT} ×10⁻³ g cm⁻³ K⁻¹</td><td>${lf_dT} ×10⁻³ [1]</td><td>ledger</td></tr>
+<tr><td>non-polarizable models give too-slow ions</td><td>κ a factor ${k_on_m1_x} low (M1)</td>
+<td>"dynamics largely underestimated" for the non-polarizable variants [6]; transport underestimated with the default ion charges [5]</td>
+<td>[6] full text, read (V-5); [5] read</td></tr>
+<tr><td>a lower density gives faster ions</td><td>lower ζ and weaker EMC attraction both lower ρ and raise κ<sub>NE</sub> (exponents ${q_scan_zeta_exp} and
+${q_scan_eps_exp})</td><td>density imposed on a 1 M EC:DMC box changes D several-fold [7]; scaling the charges lowers the density and speeds the dynamics [6]</td>
+<td>[7] read; [6] full text, read (V-5)</td></tr>
+<tr><td>the methods reproduce published model values</td><td>water D and η, the thermodynamic-factor test, the t₊ frame identity (sections 2 and 4)</td>
+<td>[4]; Cheng 2022; [2]</td><td>ledger</td></tr>
+</table>
+
+<h3>Disagrees</h3>
+<table class="keep">
+<tr><th>finding</th><th>this work</th><th>literature</th></tr>
+<tr><td><b>κ at ζ = 0.75</b></td><td>same Li⁺ and PF₆⁻ parameters, same ζ, other solvent parameters: κ a factor ${k_on_m1_x} low (M1, ${n_v2_runs} runs of 10 ns)</td>
+<td>Lehnert's model meets κ below 2 M with ζ = 0.75, fitted to κ [2]</td></tr>
+<tr><td><b>Li⁺ shell</b>, within 0.516 nm, 1 M, 20 °C</td><td>M1: EC ${sh_ec}, EMC ${sh_emc} (EC share ${sh_share} %); EC in the first shell ${sh_first}</td>
+<td>Lehnert's model: EC ${sh_l_ec}, EMC ${sh_l_emc} (${sh_l_share} %) [2, Fig. S10]. Dielectric spectroscopy: ${drs} bound EC per Li⁺ (our reading of [8])</td></tr>
+<tr><td><b>density over c</b></td><td>dρ/dc = ${sc4_slope} g cm⁻³ M⁻¹. Apparent molar volume of the salt with the measured salt-free density: ${vphi0_01},
+${vphi0_1}, ${vphi0_2}, ${vphi0_3} cm³/mol at 0.1, 1, 2, 3 M</td><td>dρ/dc = ${lf_slope}; V<sub>φ</sub> = ${vphi_exp} cm³/mol (linear fit),
+${vphi_si3} from the measured 0 and 3 M points [1]</td></tr>
+</table>
+<ul>
+<li><b>κ: a ζ fitted to κ absorbs the solvent model.</b> With the same ions and ζ, the solvent parameters are the main difference between the two models,
+and κ differs by more than a factor of 2. The model's solvent is also ${eta_m1_x} times too viscous. A ζ calibrated with one solvent parameter set does not carry over to another.</li>
+<li><b>Shell:</b> Lehnert's counting rule for Fig. S10 was not compared with ours. Both models stay below the dielectric estimate, ours by more.
+M0 → M1 changed only the EC parameters and moved the EC share from ${sh_share_m0} to ${sh_share} %, so the solvent model sets the shell.</li>
+</ul>
+
+<h3>Not found in the literature searched: candidates for new results</h3>
+<ol>
+<li><b>The 1 M density check passes by cancellation.</b> The salt-free model solvent is ${rho0_dev} % too dense (measured, V-4), like its EMC. Each mole
+of salt then adds ${sc4_slope_def} % too little density. The two cancel near 1 M, and 3 M is ${dev3_line} % against the fit (${dev3_si} % against the
+measured point). Lehnert's boxes, which are their model's NPT densities, give a weighted slope of ${leh_slope_w} against ${lf_slope} [1], and their 3 M
+box is ${leh_3} % against the fit, ${leh_3_in_bounds} times the integer-step bound. The two models share the ion model (JJ06 Li⁺, CL&amp;P PF₆⁻, ζ = 0.75), not the
+solvent parameters, so the slope belongs to the ions. Not found: a carbonate paper that tests a scaled-charge model's ρ(c) over 0.1–3 M against
+experiment with numbers. [5] and [6] show ρ(c) only in figures; that of [6] should be digitized before this goes into a paper (V-5).</li>
+<li><b>The charge scale cannot fix the salt volume.</b> With the measured salt-free density, V<sub>φ</sub> is right at 0.1 M (${vphi0_01} against ${vphi_exp})
+and grows too large with c. Reaching the measured V<sub>φ</sub> would need ζ ≈ ${zstar1_new} at 1 M and ${zstar3_new} at 3 M (${zstar3_si} against the
+measured 3 M point), beyond full charge (linear extrapolation, an estimate). The refractive index of this solvent gives ζ<sub>ECC</sub> = ${zeta_ecc}
+(M3), further away still. So the excess is in ion size and packing, not in missing electrostriction. The physics is known in water: scaled charges
+with the LJ of full-charge ions leave the ions too large, the reason for the ECC-R σ reduction [10] and for refitting the ion LJ to solution densities
+in the Madrid-2019 model [9]. We found it shown for no carbonate.</li>
+<li><b>A second explanation for the 3 M κ excess.</b> Lehnert write: "the MD simulations overestimate the conductivity for LiPF6 in EC:EMC and in
+EC:DMC:PC at c = 3.0 M. This could originate from using a constant scaling factor ζ" [2]. Their own 3 M density is ${leh_3} % against the fit, and in
+both our scan and [7] lighter boxes have faster ions. Part of the excess may be the volume error, not the screening. Testable (a below).</li>
+<li><b>A sensitivity map of transport.</b> ln κ<sub>NE</sub> against ln ζ has exponent ${q_scan_zeta_exp}, against the EMC ε ${q_scan_eps_exp};
+Li⁺ σ is not resolved (25 November summary). Not found: a published sensitivity of κ to the solvent LJ parameters of a carbonate.</li>
+<li><b>The temperature bias of the common protocol.</b> At 1 fs with flexible bonds and an on-step Nosé–Hoover thermostat, which is the protocol of [2],
+the slow modes run ${dT_1fs} K warm and the density reads ${baoab_vs_nhc} % low (V-3). Time-step errors are known in general; a number for this
+electrolyte was not found.</li>
+</ol>
+
+<h3>What we could simulate that would be new</h3>
+<ol type="a">
+<li><b>3 M at the measured density.</b> κ of the present model at its own density and at the density of [1]. If κ falls back toward experiment at the
+measured density, the volume error explains the excess; if not, the screening does. At 3 M the measured viscosity is many times the 1 M value [15], so
+these runs are long; at 50 °C they would be shorter (Jo, section 6).</li>
+<li><b>The same ions in other solvents.</b> Density over c of the ion model in pure EMC and in PC against [11] and [12]. There the measured
+V<sub>φ</sub> rises steeply with c in EMC and hardly at all in PC. Density runs only, cheap.</li>
+<li><b>The Madrid-2019 recipe for a carbonate.</b> Charges from the electronic continuum correction plus a few pair LJ terms fitted to ρ(c,T) in two or
+three solvents and to the Li⁺ shell, with κ, D, t₊ and η as predictions only. Pair-specific Li⁺ and PF₆⁻ terms in EC exist (Ravikumar 2018, V-5),
+taken from earlier parameter papers, not fitted to ρ(c,T). The engine and spec 0.1.2 already carry pair terms.</li>
+<li><b>κ(c,T) and the κ maximum predicted, not fitted.</b> Lehnert fit ζ to κ [2]. A model fitted only to non-transport data that places the κ maximum
+within ±0.2 M (decision 7) would be the result of the paper. In its absence a measured failure is a result too.</li>
+<li><b>The thermodynamic factor of the electrolyte</b> against the measured one [1], after the NaCl known-answer test (section 4).</li>
+</ol>
+<p class="note">None of a–e chooses a parameter from κ, D or t₊. Physical parameters and pass criteria for b and c still need the author's approval.</p>
+
+<h2>7. Runs behind these numbers</h2>
+<table>
+<tr><th>what</th><th class="n">runs</th><th class="n">ns</th><th class="n">atoms</th><th>study</th></tr>
+${run_rows}
+${run_rows_new}
+</table>
+<p class="note">Rows above the last four: ${total_runs} runs, ${total_ns} ns, as in the 26 November summary. Each study folder holds the plan, inputs and
+provenance.</p>
+
+<h3>References</h3>
+<ol class="refs">
+  <li>J. Landesfeind, H. A. Gasteiger, J. Electrochem. Soc. 166, A3079 (2019), doi:10.1149/2.0571912jes.</li>
+  <li>L. Lehnert et al., J. Electrochem. Soc. 172, 050523 (2025), doi:10.1149/1945-7111/add381, and SI.</li>
+  <li>C. Caleman et al., J. Chem. Theory Comput. 8, 61 (2012), SI (EC density at 39 °C).</li>
+  <li>Y. Wu, H. L. Tepper, G. A. Voth, J. Chem. Phys. 124, 024503 (2006), doi:10.1063/1.2136877.</li>
+  <li>P. Saxe et al., SEAMM: A Simulation Environment for Atomistic and Molecular Modeling, arXiv:2505.01400 (2025), Section 6 and Table 3 (preprint).</li>
+  <li>S. Maiti et al., Phys. Chem. Chem. Phys. 25, 20350 (2023), doi:10.1039/D3CP01236K, and ESI (read 28 November, V-5).</li>
+  <li>S. Han, Sci. Rep. 7, 46718 (2017), doi:10.1038/srep46718.</li>
+  <li>J. Self, N. T. Hahn, K. A. Persson, Energy Environ. Mater. 7, e12494 (2024), doi:10.1002/eem2.12494.</li>
+  <li>I. M. Zeron, J. L. F. Abascal, C. Vega, J. Chem. Phys. 151, 134504 (2019), doi:10.1063/1.5121392.</li>
+  <li>B. J. Kirby, P. Jungwirth, J. Phys. Chem. Lett. 10, 7531 (2019), doi:10.1021/acs.jpclett.9b02652, and the ECC-R papers cited there (not read).</li>
+  <li>A. Wang, T. Hou, M. Karanjavala, C. W. Monroe, Electrochim. Acta 358, 136688 (2020), doi:10.1016/j.electacta.2020.136688 (LiPF₆ in EMC).</li>
+  <li>T. Hou, C. W. Monroe, Electrochim. Acta 332, 135085 (2020), doi:10.1016/j.electacta.2019.135085 (LiPF₆ in PC).</li>
+  <li>S. Gong et al. (BAMBOO), arXiv:2404.07181 (density alignment of a machine-learned force field).</li>
+  <li>E. R. Logan et al., J. Electrochem. Soc. 165, A21 (2018), doi:10.1149/2.0271802jes (viscosity, Tables II–V).</li>
+  <li>M. Gruber, D. Rutz, F. Hofmann, A. Weber, J. Electrochem. Soc. 173, 120518 (2026), doi:10.1149/1945-7111/ae7d5b, SI1 (EC:DMC:EMC with VC).</li>
+  <li>S. Uchida, T. Kiyobayashi, Phys. Chem. Chem. Phys. 23, 10875 (2021), doi:10.1039/d1cp00967b, ESI (LiPF₆ in EC:DMC, PGSE-NMR).</li>
+  <li>I.-C. Yeh, G. Hummer, J. Phys. Chem. B 108, 15873 (2004), doi:10.1021/jp0477147.</li>
+</ol>
+</body>
+</html>

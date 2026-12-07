@@ -1,0 +1,119 @@
+{
+ "_about": "Markers of Fig. S1, Landesfeind & Gasteiger 2019 SI (EC:EMC 3:7), read by digitize_fig_s1.py; marker position +-1 px = +-0.002 g/cm3, axes read by hand (README).",
+ "source_sha256_prefix": "783c1829",
+ "points": [
+  {
+   "c_M": 0.0,
+   "T_C": 10,
+   "rho_figure_g_cm3": 1.10277,
+   "rho_eq_s1_g_cm3": 1.10137,
+   "x_residual_px": 0.47
+  },
+  {
+   "c_M": 0.0,
+   "T_C": 20,
+   "rho_figure_g_cm3": 1.09099,
+   "rho_eq_s1_g_cm3": 1.09047,
+   "x_residual_px": 0.22
+  },
+  {
+   "c_M": 0.0,
+   "T_C": 30,
+   "rho_figure_g_cm3": 1.08317,
+   "rho_eq_s1_g_cm3": 1.07957,
+   "x_residual_px": -0.03
+  },
+  {
+   "c_M": 0.0,
+   "T_C": 40,
+   "rho_figure_g_cm3": 1.07635,
+   "rho_eq_s1_g_cm3": 1.06867,
+   "x_residual_px": -0.28
+  },
+  {
+   "c_M": 0.0,
+   "T_C": 50,
+   "rho_figure_g_cm3": 1.06357,
+   "rho_eq_s1_g_cm3": 1.05777,
+   "x_residual_px": -1.03
+  },
+  {
+   "c_M": 1.0,
+   "T_C": 10,
+   "rho_figure_g_cm3": 1.20186,
+   "rho_eq_s1_g_cm3": 1.19257,
+   "x_residual_px": 0.38
+  },
+  {
+   "c_M": 1.0,
+   "T_C": 30,
+   "rho_figure_g_cm3": 1.1773,
+   "rho_eq_s1_g_cm3": 1.17077,
+   "x_residual_px": -0.62
+  },
+  {
+   "c_M": 1.0,
+   "T_C": 50,
+   "rho_figure_g_cm3": 1.15075,
+   "rho_eq_s1_g_cm3": 1.14897,
+   "x_residual_px": -1.12
+  },
+  {
+   "c_M": 2.0,
+   "T_C": 10,
+   "rho_figure_g_cm3": 1.28606,
+   "rho_eq_s1_g_cm3": 1.28377,
+   "x_residual_px": -0.2
+  },
+  {
+   "c_M": 2.0,
+   "T_C": 30,
+   "rho_figure_g_cm3": 1.27539,
+   "rho_eq_s1_g_cm3": 1.26197,
+   "x_residual_px": -1.2
+  },
+  {
+   "c_M": 2.0,
+   "T_C": 50,
+   "rho_figure_g_cm3": 1.22701,
+   "rho_eq_s1_g_cm3": 1.24017,
+   "x_residual_px": -1.7
+  },
+  {
+   "c_M": 3.0,
+   "T_C": 10,
+   "rho_figure_g_cm3": 1.37027,
+   "rho_eq_s1_g_cm3": 1.37497,
+   "x_residual_px": -0.78
+  },
+  {
+   "c_M": 3.0,
+   "T_C": 20,
+   "rho_figure_g_cm3": 1.35947,
+   "rho_eq_s1_g_cm3": 1.36407,
+   "x_residual_px": -1.03
+  },
+  {
+   "c_M": 3.0,
+   "T_C": 30,
+   "rho_figure_g_cm3": 1.35662,
+   "rho_eq_s1_g_cm3": 1.35317,
+   "x_residual_px": -1.28
+  },
+  {
+   "c_M": 3.0,
+   "T_C": 40,
+   "rho_figure_g_cm3": 1.34781,
+   "rho_eq_s1_g_cm3": 1.34227,
+   "x_residual_px": -1.53
+  },
+  {
+   "c_M": 3.0,
+   "T_C": 50,
+   "rho_figure_g_cm3": 1.33702,
+   "rho_eq_s1_g_cm3": 1.33137,
+   "x_residual_px": -1.78
+  }
+ ],
+ "scatter_g_cm3": 0.00629
+}

@@ -175,7 +175,7 @@ goal = "Configurational minus kinetic T is +3.7 K at 1 fs and +1.7 K at 0.5 fs (
 deliverable = "Short runs of the 1 M M1 box: (a) NVE from an equilibrated NPT state at 0.5 and 1 fs (no thermostat, no barostat), kinetic and configurational T and energy drift; (b) the same NVT with a weaker and a stronger thermostat coupling; (c) one exploratory run with X-H constraints (model change: label it, the author decides any use). Include SC-3's atomic-minus-molecular pressure."
 acceptance = "Says which part of the T offset is the integrator and which, if any, the coupling, with errors. Ends with one bias row for the summary instead of two. No tolerance loosened; no model change adopted without the author."
 
-result = "studies/2026-11-28_v3-thermo-consistency (README, Result); ADR 0020. Integrator: slow modes +3.4 +- 0.2 K at 1 fs with the on-step Nose-Hoover (theory +3.6), coupling part -0.23 +- 0.16 K over tau 0.025-1 ps, NVE +4.6 +- 0.3 K without any thermostat. BAOAB puts the slow modes at T0 (+0.2 +- 0.3 K) and gives the dt->0 density at 1 fs (1.19822 +- 0.00036, +0.33 % over 1 fs NHC); a Nose-Hoover target lowered by (2/3) dT_half does it for transport (293.65 +- 0.49 K). The MC barostat accepts with T0: +28 bar in water, explains SC-3 CPU vs GPU. One bias row: 1 fs on-step thermostat, slow modes +3.4 K, density -0.33 %, D +6-9 %. Open: 0.5 fs NHC +1.7 +- 0.3 K against 0.9 predicted."
+result = "studies/2026-11-28_v3-thermo-consistency (README, Result); ADR 0020. Integrator: slow modes +3.4 +- 0.2 K at 1 fs with the on-step Nose-Hoover (theory +3.6), coupling part -0.23 +- 0.16 K over tau 0.025-1 ps, NVE +4.6 +- 0.3 K without any thermostat. BAOAB puts the slow modes at T0 (+0.2 +- 0.3 K) and gives the dt->0 density at 1 fs (1.19822 +- 0.00036, +0.33 % over 1 fs NHC); a Nose-Hoover target lowered by (2/3) dT_half does it for transport (293.65 +- 0.49 K). The MC barostat accepts with T0: +28 bar in water, explains SC-3 CPU vs GPU. One bias row: 1 fs on-step thermostat, slow modes +3.4 K, density -0.33 %, D +8-13 % (first written +6-9 %, corrected 2026-12-08). Open: 0.5 fs NHC +1.7 +- 0.3 K against 0.9 predicted."
 
 [[task]]
 id = "V-4"
@@ -207,7 +207,8 @@ acceptance = "Each number has table/page and version read. Says which section-6 
 [[task]]
 id = "V-6"
 title = "Successor of the 26 November summary with Jo's corrections"
-state = "open"
+state = "done"
+claimed_by = "unitcellmd-48"
 priority = 3
 needs = "none"
 author = false
@@ -215,6 +216,7 @@ after = ["V-2", "V-3", "V-4"]
 goal = "Jo's feedback: finite-size row of the bias table is wrong for kappa_NE; time-step and +3.4 K rows are one bias; zeta at 1 M uses which V_phi (0.95 vs 0.98); Fig. 3 crossing points; Lehnert's implied densities rest on an assumption; t+ reference good to about 0.1 only."
 deliverable = "docs/research/summary_2611xx/ (dated successor; 261126 stays unchanged), every correction listed with its old text, numbers from scripts."
 acceptance = "Every point of Jo's sections 1-5 answered: corrected, or kept with a reason."
+result = "docs/research/summary_261207/ (build.py, template, README; PDF built locally, not sent, decision 12). 15 points of Jo's sections 1-5: 14 corrected, 1 kept with a reason (t+ band); old text checked verbatim by build.py against the 26 November page. Own finds: ADR 0020's 'D +6 to +9 %' belonged to 2.55 K, +3.4 K gives +8 to +13 % (ADR corrected 2026-12-08); pilot kappa/kappa_NE 0.88 from its file, not 0.90."
 
 [[task]]
 id = "SC-9"

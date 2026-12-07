@@ -10,7 +10,7 @@
 ## 1. Bottom line for V-1 and V-2
 
 1. **The target η at 1 M, 20 °C is about 3.0–3.3 mPa s, and it is uncertain by about 10 %.**
-   - Logan's EC:EMC 3:7 at 1.0 mol/kg (≈ 1.04 M): 3.05 cP, as transcribed by an earlier agent (`logan2018a21_eta_ec_emc_3_7`, not re-read).
+   - Logan's EC:EMC 3:7 at 1.0 mol/kg (≈ 1.04 M): 3.05 cP (`logan2018a21_eta_ec_emc_3_7`, Table III; checked against the paper 2026-12-08).
    - Lehnert's Arrhenius fit of the same Logan data: 3.30 cP (`lehnert2025_table_s8_eta_fit_logan`, ours).
    - Gruber's EC:DMC:EMC + VC: 3.16 mPa s. It is a different solvent, so it gives a band only (`gruber2026_si1_eta_rho_ec_dmc_emc_vc`).
    - Bergstrom at 30 °C is 3.04, against 2.47 (Logan) and 2.66 (fit) (`bergstrom2021_table1_ec_emc_3_7_30C`).
@@ -48,7 +48,7 @@
 
 | system | T | η | how measured | ledger id |
 |---|---|---|---|---|
-| LiPF₆ EC:EMC 3:7 w:w, 0 m | 10/20/30/40 °C | 1.30/1.11/0.97/0.87 cP | Ostwald, ±2 % | `logan2018a21_eta_ec_emc_3_7` (transcribed by an agent, PDF not in ../Lit, **unchecked**) |
+| LiPF₆ EC:EMC 3:7 w:w, 0 m | 10/20/30/40 °C | 1.30/1.11/0.97/0.87 cP | Ostwald, ±2 % | `logan2018a21_eta_ec_emc_3_7` (Tables II–V; checked against the paper 2026-12-08) |
 | same, 1.0 m (≈ 1.04 M) | 10/20/30/40 °C | 3.88/3.05/2.47/2.06 cP | same | same |
 | same, Lehnert's Arrhenius fit of Logan | 1.0 m, 10/20/25/30/40 °C | 4.17/3.30/2.96/2.66/2.16 cP (ours, from η₀, E_a) | fit, SI Table S8 | `lehnert2025_table_s8_eta_fit_logan` |
 | same fit, 0.5 / 1.5 / 2.0 m | 20 °C | 1.90 / 6.36 / 11.6 cP (ours) | fit | same |
@@ -64,7 +64,8 @@
   +5.0 % at 10, 20, 30 and 40 °C).
   - An Arrhenius fit of the four transcribed values would not be off by 8 % at all points.
   - So either the transcription or Lehnert's digitizing is off.
-  - **Read Logan A21 Tables II–V** (missing paper 1) before a model η is judged at the 10 % level.
+  - **Resolved 2026-12-08:** the transcription matches Logan A21 Tables II–V as printed. The offset is on the fit
+    side (Lehnert cite A3350, which shows the data as figures). Compare with the table values.
 - **The activation energy of η at 1 M is about 16 kJ/mol** in all three sources: Gruber 16.1 (ours), Lehnert's fit of Logan 16.1. Use it to move
   V-1's 25 °C result to 20 °C if needed.
 - **At 3 M and 20 °C, η is 17 times the 1 M value** (Gruber; ours). A 3 M Green–Kubo run is far more expensive than 1 M.

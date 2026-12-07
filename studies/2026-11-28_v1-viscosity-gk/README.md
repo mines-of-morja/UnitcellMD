@@ -119,7 +119,7 @@ had started. Where this section and §3 differ, this section holds.
 | system | value | ledger id |
 |---|---|---|
 | pure EMC, 25 °C | 0.65 cP | `logan2018a21_eta_ec_emc_3_7`, `hou2021_quoted_solvent_viscosities` |
-| LiPF₆ EC:EMC 3:7 w:w, 1.0 mol/kg, 20 °C | 3.05 cP (transcription unchecked) | `logan2018a21_eta_ec_emc_3_7` |
+| LiPF₆ EC:EMC 3:7 w:w, 1.0 mol/kg, 20 °C | 3.05 cP (Table III; checked against the paper 2026-12-08) | `logan2018a21_eta_ec_emc_3_7` |
 | the same, Lehnert's Arrhenius fit of Logan | 3.30 cP | `lehnert2025_table_s8_eta_fit_logan` |
 | EC:DMC:EMC + VC, 1 M, 20 °C (band only) | 3.16 mPa s | `gruber2026_si1_eta_rho_ec_dmc_emc_vc` |
 
