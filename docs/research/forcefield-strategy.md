@@ -2,6 +2,9 @@
 
 - **Status:** proposal, 2026-11-20. No parameter is chosen here; each step that sets one needs the
   author's approval and a cited source (CLAUDE.md).
+- **2026-12-05:** the author set ab initio prediction as the overall goal. This document is now the
+  empirical track (the baseline); the predictive route is proposed in
+  [ab-initio-direction.md](ab-initio-direction.md).
 - **Companions:**
   - [calculation-plan.md](calculation-plan.md): the calculations, their costs and statuses;
   - [forcefield-survey.md](forcefield-survey.md): candidate parameter sets;

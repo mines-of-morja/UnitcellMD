@@ -29,6 +29,32 @@ Last update: 2026-12-07.
 
 ## Current
 
+- **2026-12-07 — the Gruber chain finished; SC-7 step 1a started; local work integrated (author: "make the decisions with
+  the scope of the project in mind and keep the documentation up to date").** Decisions N1–N11:
+  [decisions/delegated-2026-12-07.md](decisions/delegated-2026-12-07.md).
+  - **Gruber EC:DMC:EMC + VC, 1 M, 25 °C: complete** ([study README §7](../studies/2026-12-03_gruber-ecdmcemc-vc-25C/README.md)).
+    - ρ +0.05 %; κ 0.545 ± 0.071 S/m, −51 %, over six 20 ns segments; the Stefan–Maxwell 1/Đ are not resolved.
+    - The summary `research/summary_260412/build.py` states the Yeh–Hummer correction as an upper bound, given V-1's η ×4.2.
+    - A viscosity run of this mix is deferred until after SC-7 (N9).
+  - **SC-7 step 1a running** (M2, next after T4): `studies/2026-12-07_sc7-step1a` (3 liquids, GPU) and `…-gas` (9 runs,
+    CPU), s_ε 1.00/0.85/0.70 at s_σ 1.00. These are map points, not parameters. The gas runs are done; the liquids run
+    about 20:30.
+    - Step 1b follows automatically by a rule fixed before the result (N12; job `9bc9`): s_σ 0.98 at the ΔH_vap
+      crossing, or a stop if the crossing is outside the map or the map is non-linear.
+    - The solve and the three-seed confirmation are not automated; they go to the author.
+  - **#27 merged** (PR #34): ζ_ECC = 0.721 ± 0.001 against the fitted 0.75; the S6 sensitivity run is not approved.
+  - **#26 done:** Q-A0.4 was answered "yes" on 2026-12-05; the Dang 1992 reading arrives with the integration (N11).
+  - **Integration (N11):** 14 unpushed commits of 12-03…07 are replayed onto main without about 2 GB of run outputs. New
+    `.gitignore` rules keep such outputs out. Sessions on `claude/26-dang-li-original` should continue from `main`.
+  - **Withdrawn:** a resubmission of the NaCl run (N8). The author had put it on hold the same day; it was cancelled
+    before it ran.
+  - **Open for others:** Psi4 jobs 2826 and a46b failed (DF-CCSD not converged in 50 iterations). 6c23, which waited
+    on a46b, was cancelled later that day ([board decisions](decisions/delegated-2026-12-07-board.md) D5). Fixing the
+    convergence and resubmitting all three is left to session `unitcellmd-ai` (AI-1). Also open: the Raman design
+    (parked until SC-7) and the queue token (rotate).
+  - **Task file made consistent (follow-up):** AI-0 done (acceptance checked: 6 tests, generated table). SC-7
+    `claimed`, no longer `blocked`, since step 1a is queued. AI-1's `waits_for` names the failed and cancelled jobs.
+
 - **2026-12-07 — trials T3–T6 (issues #8–#11; author: "try to resolve the trials 3-6 and merge them").** Author's
   answers: T4 confirmed; T3 with Jo's saving; T5 and T6 keep their order.
   - **T4 decided (#9 closed):** cause (a), the solvent is too viscous (V-1: η ×2.8 pure EMC, ×4.2 1 M, both
@@ -157,6 +183,70 @@ Last update: 2026-12-07.
   New gas-phase numbers (`tools/ffcheck/README.md`): the cited Li⁺ LJ (σ 1.506 Å, ε 0.165 kcal/mol, SI of Wang & Wu) alone moves Li–O from 1.94–1.97 Å to 1.75–1.77 Å (QM 1.76) and adds 5–6 kcal/mol, at q_Li = 1 and (less) at 0.75, but does
   not help EC − EMC (−1.24 → −0.21; QM −6.24), which the RESP carbonyl charges carry. The old "Li⁺ σ does nothing" scan had JJ06's tiny ε. Proposed: A0.1 Li⁺ (σ, ε) map (CPU), A0.2 read Dang's original, A0.3 one 3 ns liquid diagnostic after SC-7; four questions for the author with defaults. The charge question goes to SC-7/M1.
 - **2026-12-05 — task board updated and state pushed (author, in a session with Jo: "update the issues, list all new tasks, push").** New issues: UnitcellMD #22 (SC-9 VC literature), #23 (second reading of the OPLS&Pol SI figures), #24 (V-1/V-2 README results), #25–#26 (IM-A0.1 and A0.2, `blocked` until the author answers Q-A0.4); ucmd-analysis #8 (A8.2–A8.3), #9 (A9 VDOS/IR, `needs-design`), #10 (A10 Raman, `blocked`); ucmd-builder #4 (B2e, `blocked`). Status comments on the trial issues #8–#11 (T4: V-1 says the solvent is too viscous) and on ucmd-analysis #1–#3; ucmd-builder #1 closed (spec pin done). `CONTRIBUTING.md` and `.github/copilot-instructions.md` now say: work from `main`, pull requests into `main` (the review branches are merged and deleted). `ucmd-analysis` `main` (Stefan–Maxwell) pushed; the other repos were already on `origin`. No GPU, queue or author-only task is posted for Jo.
+- **2026-12-05 — the goal set to ab initio prediction (author); proposal written.** [research/ab-initio-direction.md](research/ab-initio-direction.md):
+  - **Audit:** no parameter of the current model (M1) is ab initio. OPLS-AA LJ, LigParGen charges and JJ06 Li⁺ are fitted to
+    experiment; ζ = 0.75 is fitted to κ. QM (`tools/qm`) is only a test.
+  - **Proposed route:** R1, a QM-derived polarizable force field (SAPT terms plus Drude), as the main route. R2, an ML
+    potential trained on DFT, later as a condensed-phase reference.
+  - **Proposed for the plan:** hold SC-7 and M3; M4 becomes part of the main route; steps AI-0 to AI-4.
+  - Nothing is implemented, no parameter chosen, no job submitted. **Waiting for the author:** Q-AI.1 (how strict "no
+    experimental input" is), Q-AI.2 (route), Q-AI.3 (hold SC-7 and M3), Q-AI.4 (publications).
+- **2026-12-05 — the ab initio route started (author: "continue as intended and make the decisions on your own in scope of the project").**
+  - **Decisions:** Q-AI.1–4 and IM-A0's Q-A0.1–4 were decided as recommended, open to overrule:
+    [decisions/delegated-2026-12-05.md](decisions/delegated-2026-12-05.md).
+    - No experimental number in a parameter; a declared method calibration on disjoint systems only.
+    - R1 is the main route.
+    - SC-7 and M3 are on hold (SC-7 `blocked` in tasks.toml); M1 is the frozen empirical baseline.
+    - A0.1 and A0.2 may start; A0.3 is on hold.
+    - The software paper is unchanged.
+  - **AI-0 done:** `tools/ffcheck/param_origin.py` (tests pass). The M1 baseline has a QM share of **0 % of 11 component
+    terms**: 5 experiment, 3 mixed, 2 transport-fitted (ζ), 1 open; 9 claims not yet checked
+    (`tools/ffcheck/results/param_origin_m1_1M.md`).
+  - **AI-1 running** ([tools/qm/README.md](../tools/qm/README.md), "AI-1"; criteria fixed before the runs). Our
+    CCSD(T)/CBS must reproduce S66 (gate 1), then the cheapest adequate SAPT level is chosen (gate 2).
+    - **S66 part done (2026-12-06):** gate 1 passes (S66 1, 4, 20, 44 within 0.003 kcal/mol). On S66 only
+      SAPT2+(3)δMP2/aTZ is inside gate 2's band (largest deviation −0.22 kcal/mol); SAPT0, sSAPT0 and SAPT2+ miss it.
+    - **Cost finding:** that level took 6201 s for a 23-atom dimer. The AI-2 dimer sets would need about a year of CPU,
+      not the 1–2 weeks estimated for SAPT0.
+    - **Li⁺ part:** the first job (`…-c316`) stopped at setup because Psi4 writes the element as "LI". Fixed, with a test
+      on the real MP2 minima; rerun as `j20261205-233805-1411`, done 2026-12-06.
+    - **As run, no level passes gate 2.** SAPT2+(3)δMP2 overbinds Li⁺ by 1.3–1.7 kcal/mol (about 3 %). SAPT2+ is inside the
+      band on Li⁺ and matches EC − DMC to 0.01, but fails S66-4.
+    - **AI-1c (found in the outputs):** Psi4's SAPT correlates the 1s of bare Li⁺ (`FOCC A = 0`), while the `cbs`
+      reference froze it, so the Li⁺ rows compared different things.
+      - New reference `cbs-cv`: Li in aug-cc-pwCVXZ with the 1s correlated. Protocol and rule are in the README, written
+        before any `cbs-cv` number; the as-run outcome stays on record.
+      - Smoke test on Li⁺–water: 0.79 kcal/mol deeper.
+      - Queued as `j20261206-052910-6c23`, after the AI-1b Li⁺ job.
+      - The Li⁺ IP for the GRAC shift now also uses aug-cc-pwCVTZ on Li: 75.48 against 74.85 eV.
+    - **AI-1b** (SAPT(DFT), protocol and rule written before the runs in the same README): queued after it as
+      `j20261205-235040-2826` (S66) and `…-a46b` (Li⁺). Smoke test: GRAC IPs by ΔCCSD(T); the shift sensitivity is
+      0.054 kcal/mol per 0.01 hartree.
+    - Psi4 left `psi.7.clean` and `timer.dat` in the repository root; they were committed by mistake on 2026-12-05.
+      They are removed now, and the ladder writes them into the ignored log directory.
+  - **AI-4 written:** [research/predictions.md](research/predictions.md), the protocol for recording predictions before
+    the measurement. Candidate properties are proposals for the author.
+  - **AI-2 drafted:** [design/AI-2-qm-derived-force-field.md](design/AI-2-qm-derived-force-field.md).
+    - The form is the isotropic model of Van Vleet, Misquitta & Schmidt 2018 (Eq. 19, read): charges, Slater-type
+      exchange, damped C6–C12, Drude with Thole; each term fitted to its own SAPT component.
+    - It waits for AI-1's level. The pilot (DMC) runs as a standalone OpenMM tool.
+    - **For the author:** the spec extension (Drude sites, a non-LJ pair form; proposed after S2) and about 1–2 weeks of
+      CPU for the dimer sets.
+  - Not pushed. GitHub issues #25/#26 (IM-A0) can be unblocked at the next board update.
+  - **Branch:** these commits are on `claude/26-dang-li-original`, not on `main`. Another session had checked that branch
+    out in the shared working tree at 12:38 for issue #26 (commit `37b1acf`), and the AI commits followed on top of it.
+    Nothing was moved or rewritten; how to bring them to `main` is the author's call.
+- **2026-12-07 — A1.7 target 2 (NaCl) on hold (author: "continue with the suggestions").**
+  - The machine crash of 2026-12-03 (~14:30Z) killed `nacl_m3_w4000/T25C` at 35.3 of 42 ns. Data and checkpoint are
+    intact, but the queue record `j20261127-103254-9aef.json` was damaged (NTFS). The same damage hit
+    `j20261204-183151-90ec.json` (Gruber batch b, taken before the 2026-12-04 reboot; the study ran again as jobs
+    `214e` and `5d92`, so no work is lost). Both entries are gone since the remount of 2026-12-07.
+  - The run's temperature reads 280.6 K against 298.15 K, which is unexplained, and its protocol predates ADR 0020.
+  - So it is not resumed. `status.json` is set to `stopped`, and the reasons are in the study README, "Status".
+  - Disk check (2026-12-07, read-only): `fix_data_disks.sh status` says both disks are OK (ntfs3, rw); a `stat` of every
+    entry finds no damage (3.06 M on Volume2, 0.29 M on Volume1), only Wine `dosdevices/c:` links in the Steam
+    library, which NTFS cannot hold (from October, unrelated). No repair needed; `chkdsk /f` in Windows stays
+    optional.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this
@@ -174,6 +264,12 @@ Last update: 2026-12-07.
      (M1). Corrected 2026-11-25: this item compared 1.176 (25 °C) with "our boxes 1.202", a nominal density.
 
 ## Decisions by the author
+
+- **2026-12-05, the overall goal: ab initio prediction.** "The overall target should be ab-initio computations. Currently we
+  used a lot of experimental data, but the goal of this project is: simulate and predict what the experiment will result
+  before the experiment is done", so that an experimentalist learns what to expect and why. Experiment moves from fit target
+  to test. What this changes, and the open questions Q-AI.1–4, are in
+  [research/ab-initio-direction.md](research/ab-initio-direction.md) (proposal).
 
 - **2026-11-28, Gates B1a and B2a:** approved after the author's hands-on tests ("sind getestet und passt"); no change requested.
   - The branches `b1`, `b2a` are already in ucmd-builder `main`; the "waiting for the author" item 1 (hands-on, gates) is closed.

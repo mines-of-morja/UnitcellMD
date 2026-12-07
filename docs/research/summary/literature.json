@@ -2045,6 +2045,80 @@
    "version_read": "NIST WebBook pages, read 2026-12-06; the 1971 paper and the 1987 handbook were NOT read (ACS refuses automated access; not in ../Lit)",
    "checked_vor": false,
    "note": "Secondary compilation. The 41.3 +- 2.1 is the WebBook's standard-state value (table A, compiled ALS) but rests on vapor pressures at 308-400 K (table B, compiled AC), so it is a mean over that range, not a value at 298.15 K. A value at 298.15 K would be higher; the size needs the heat-capacity change of vaporization, which the WebBook does not give for VC (no Cp of the liquid), so it is not estimated here. The 1987 value at 323 K (46.9) disagrees with it by 5.6 kJ/mol, beyond the quoted 2.1, and has no uncertainty. Consistency check on the WebBook's own numbers: dfH(gas) - dfH(liquid) = -418.61 + 460 = 41.4 kJ/mol, the second table A row (DRB, 41.4), so dfH(gas) is derived from the same 1971 dvapH, not independent. Density: none in the WebBook; see docs/research/vc-neat-liquid.md."
+  },
+  "dang1992_li_model_basis": {
+   "quantity": "Li+ model of Dang 1992: what it was derived for and tested against, from the abstract only. The Li+ LJ sigma and epsilon, the water model, the ion charge and polarizability were NOT read",
+   "value": {
+    "derived_for": "nonadditive intermolecular potentials for ion-H2O and ion-(H2O)2 complexes (ion = Li+ and F-), derived using molecular-dynamics methods",
+    "examined_against": "successive H2O binding energies and structural properties of Li+(H2O)n and F-(H2O)n clusters, n = 3-6, and simulations of aqueous ionic solutions",
+    "abstract_claim": "the results reproduce observed solvation enthalpies and structural properties of these ions",
+    "LJ_Li_sigma_A": null,
+    "LJ_Li_epsilon_kcal_per_mol": null,
+    "water_model": null,
+    "erratum": "J. Chem. Phys. 97, 1614 (1992), doi 10.1063/1.464007; content not read"
+   },
+   "source": "L. X. Dang, J. Chem. Phys. 96, 6970-6977 (1992); erratum J. Chem. Phys. 97, 1614 (1992)",
+   "doi": "10.1063/1.462555",
+   "location": "Abstract only. Citation, volume, pages and the erratum checked in Crossref on 2026-12-05",
+   "version_read": "abstract of the version of record, from the publisher's Crossref deposit (2026-12-05). Full text NOT accessible: closed access (OpenAlex: oa_status closed, no repository copy), the publisher's site refuses automated access, not in ../Lit",
+   "checked_vor": false,
+   "note": "IM-A0 step A0.2 (docs/design/IM-A0-li-lj-and-charges.md). Stays open until the full text and the erratum are read: Li+ sigma and epsilon, the water model, the Li+ charge and polarizability, the fit targets with their numbers, any statement about use with other models, and what the erratum corrects. The erratum's title ends 'in water' where the original's ends 'in polarizable water'. Any Li+ number attributed to Dang, e.g. sigma 1.506 A and epsilon 0.165 kcal/mol printed by Wang & Wu (wang2026_gas_phase_li_binding), is unverified against the original and the erratum. Secondary readings: joung2008_dang_li_secondary, wang2026_li_model_citation."
+  },
+  "joung2008_dang_li_secondary": {
+   "quantity": "SECONDARY on Dang 1992 Li+: its fit targets and setting as classified by Joung & Cheatham, and their own tests of that Li+ in non-polarizable water at full charge",
+   "value": {
+    "Dang1992_target_properties": "E_ion-water, water RDF",
+    "Dang1992_combining_rule": "Lorentz-Berthelot",
+    "Dang1992_force_field_type": "polarizable",
+    "Dang1992_boundary": "PBC/Ewald",
+    "Dang1992_ions": "Li+, F-",
+    "Dang1992_water_model": "POL1",
+    "tests_of_Dang_Li_in_nonpolarizable_water": {
+     "minus_dG_hydration_kcal_per_mol": {
+      "TIP3P": 114.7,
+      "TIP4PEW": 109.0,
+      "SPC/E": 113.7,
+      "Schmid_reference": 113.8,
+      "Marcus_reference": 113.5
+     },
+     "first_shell_radius_A": {
+      "TIP3P": 1.97,
+      "TIP4PEW": 2.0,
+      "SPC/E": 1.97,
+      "Marcus_reference": 2.08
+     },
+     "single_water_Li_O_distance_C2v_A": {
+      "TIP3P": 1.91,
+      "TIP4PEW": 1.93,
+      "QM_reference": 1.86
+     },
+     "single_water_binding_energy_TIP3P_kcal_per_mol": {
+      "model": -34.07,
+      "QM_reference": -34.5
+     }
+    }
+   },
+   "source": "I. S. Joung, T. E. Cheatham III, J. Phys. Chem. B 112, 9020-9041 (2008)",
+   "doi": "10.1021/jp8001614",
+   "location": "Table 1 (p. 9021); Tables 6 (TIP3P) and 7 (TIP4PEW) (p. 9028); Table 9 (p. 9029); Table 10 (p. 9031); Table 13 (p. 9033). The column 'Smith-Dang-Garrett' takes Li+ from their ref. 98 = Dang 1992 (text, p. 9033); ion charges fixed to +1 or -1 (p. 9034)",
+   "version_read": "VoR (PDF in ../Lit), 2026-12-05",
+   "checked_vor": true,
+   "note": "Secondary for Dang 1992: Table 1 is Joung's classification, not Dang's text. Joung's main text does not print the Smith-Dang-Garrett Li+ sigma and epsilon (their SI not checked), so it is not confirmed that this set equals Wang & Wu's 1.506 A / 0.165 kcal/mol. The tests are Joung's own: Dang's Li+ at full charge in rigid non-polarizable water with PME, a transfer away from the polarizable water it was made for. In that transfer -dG_hyd stays within 0.1-4.8 kcal/mol of Schmid and the first shell is 0.08-0.11 A shorter than Marcus's value. Nothing here concerns organic solvents or scaled charges."
+  },
+  "wang2026_li_model_citation": {
+   "quantity": "where Wang & Wu attribute their Li+ parameters to Dang 1992, and what they say about them",
+   "value": {
+    "main_text_methods": "'Parameters for Li+ were taken from Dang' (ref. 61), section CFF-based MD simulations",
+    "main_text_K_LJ": "'LJ parameters involving Li+ were unscaled (K_LJ = 1) due to its negligible polarizability' (refs. 42, 61, 63, 64)",
+    "SI_Table_8": "reference atomic partial charges of the ions Li+, FSI-, TFSI-, PF6- cite SI refs. 49-52 together (52 = Dang 1992)",
+    "SI_Fig_2_caption": "LJ parameters 'adopted from OPLS-AA' (SI ref. 1); no citation of Dang at the LJ table"
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026)",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "main text p. 3 (K_LJ = 1) and p. 14 (Methods), ref. 61; SI p. S23 (Supplementary Table 8 caption) and p. S16 (Supplementary Fig. 2 caption), SI ref. 52",
+   "version_read": "VoR, main text and SI (PDFs in ../Lit), 2026-12-05",
+   "checked_vor": true,
+   "note": "Corrects the reading that 'the SI cites Dang for the Li+ model': the attribution of the Li+ parameters to Dang is in the main text (ref. 61). The SI cites Dang only at the ion charge table, and its LJ table credits OPLS-AA. That the Li+ row of SI Fig. 2 (sigma 1.506 A, epsilon 0.165 kcal/mol) is Dang's is Wang & Wu's statement, not checked against Dang (dang1992_li_model_basis)."
   }
  }
 }

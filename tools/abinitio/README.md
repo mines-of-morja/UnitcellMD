@@ -1,0 +1,43 @@
+# tools/abinitio — the QM-derived force field (route R1)
+
+Validation and research tooling for the ab initio route
+([docs/research/ab-initio-direction.md](../../docs/research/ab-initio-direction.md), design
+[docs/design/AI-2-qm-derived-force-field.md](../../docs/design/AI-2-qm-derived-force-field.md)). Nothing in the components
+imports it. It uses `tools/oracle` (system builder) and the OpenMM images. No model parameter lives here yet.
+
+## `s0_cost.py`: what the pair form and Drude particles cost on the GPU (AI-2 step S0)
+
+Five variants on the same 1 M LiPF₆ EC:EMC box (7036 atoms; cutoff 1.4 nm, PME 1e-5, 1 fs, mixed precision):
+- `lj`: the oracle's system, as in production;
+- `lj2`: the LJ kernel split into two half-strength kernels, with the same physics. It measures what one extra custom
+  kernel costs.
+- `lj+saptff`: plus the pair form of AI-2 §2 (Eq. 19 of Van Vleet, Misquitta, Schmidt 2018: four P·exp terms, C6–C12
+  with Tang–Toennies damping) as an extra kernel with all prefactors zero. It costs the full evaluation and exerts no
+  force.
+- `lj+drude`: one Drude particle per heavy atom (3661 particles; DrudeLangevinIntegrator; placeholder α = 1 Å³).
+- `lj+saptff+drude`: both.
+
+`derived` estimates the cost of the real model, in which the SAPT-FF kernel replaces the LJ kernel, as
+(t(lj+saptff[+drude]) − [t(lj2) − t(lj)]) / t(lj).
+
+**Timing only:** the dynamics are those of the LJ model, and no number here is a model parameter. A first attempt with
+placeholder P·exp values collapsed Li⁺ onto a carbonyl O on the CPU (NaN). That is the short-range catastrophe of a bounded
+exponential wall with point charges, and **AI-2 must guard against it with fitted ion terms** (a test on the Li⁺ binding
+curves at short range). OpenMM's numerical long-range correction does not converge for the expression; the real model
+needs an analytic C_2n tail.
+
+**CPU smoke test** (60 steps, 2026-12-05, a CPU shared with Psi4, so the ratios are only indicative): all finite.
+SAPT-FF 2.0×, SAPT-FF + Drude 4.3×, LJ + Drude 1.9× the LJ cost.
+
+```sh
+python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-mixed -- bash tools/abinitio/run_gpu.sh \
+    tools/abinitio/s0_cost.py studies/2026-11-28_box-size-1M-nvt1x/packages/m1_1x_s1.ucsys \
+    --steps 3000 --out tools/abinitio/results/s0_cost_hip.json
+```
+
+**Decision rule (AI-2 §6, fixed before the GPU run):**
+- The SAPT-FF form is kept if `derived.saptff+drude_cost_vs_lj` is at most 4, which leaves about 14 ns/day, so a 100 ns state point
+  takes about a week.
+- Otherwise the design falls back to LJ + Drude, if `lj+drude_cost_vs_lj` stays at or below 4. A cheaper evaluation
+  (interaction groups that leave Drude particles out of the pair kernel) is tried first.
+- If both exceed 4×, the throughput question goes to the author.
