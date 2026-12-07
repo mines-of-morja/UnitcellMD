@@ -153,3 +153,21 @@ def test_implementation_and_thermostat_checks_apply_the_readme_bounds() -> None:
     assert a.thermostat_check(nvt, nve)["consistent"]  # 0.25 <= 2 * 0.141
     nve["green_kubo"]["L_pp"] = stat(1.3, 0.1)
     assert not a.thermostat_check(nvt, nve)["consistent"]
+
+
+def test_long_segment_applies_c2_c3_c6_with_the_fixed_window_and_skips_c1(tmp_path: Path, monkeypatch) -> None:
+    """README section 8: frames every 10 fs, the same window, lag and blocks; C1 is not applied."""
+    dt = 0.01
+    frames = int((a.SKIP_PS + 5 * 4 * a.MAX_LAG_PS) / dt) + 50  # 20 ps skipped, then 5 blocks of 4x the lag
+    times, x, v = ou_trajectory(frames, dt, seed=8)
+    out = tmp_path / "runs" / "nvt-long" / "out"
+    out.mkdir(parents=True)
+    write_h5md(out / "trajectory.h5", doc(), times, x, v)
+    monkeypatch.setattr(a, "HERE", tmp_path)
+    res = a.long_segment("nvt-long")
+    assert "C1_label_check" not in res
+    assert res["time_ps"][0] == pytest.approx(a.SKIP_PS)
+    assert set(res["C3_plateau"]) >= {"L_pp", "L_mm"}
+    assert res["C3_verdict"] in ("plateau resolved within 10 ps", "plateau not resolved within 10 ps")
+    assert {"1", "2", "4"} <= {str(k) for k in res["C6_stride_study"]["L_pp"]}
+    assert "pass" in res["C2_implementation"]

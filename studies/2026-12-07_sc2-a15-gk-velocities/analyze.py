@@ -1,6 +1,7 @@
 """SC-2 / A1.5 Q2: the HIP label check and the Green–Kubo table of the two velocity segments.
 
     ucmd-analysis/.venv/bin/python ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/analyze.py OUT.json
+    ... analyze.py --segment nvt-long OUT.json     # the C3 follow-up (README section 8): C2, C3 and C6 only
 
 Run from the workspace root (or anywhere: the segment folders are found next to this file) after both segments are
 done. The criteria are those of README section 4, fixed before the runs; this script only applies them.
@@ -168,10 +169,38 @@ def segment(name: str) -> tuple[Trajectory, dict]:
     return traj, gk
 
 
+def long_segment(name: str) -> dict:
+    """README section 8: the longer NVT segment that C3 called for. Same window, lag and blocks as section 4.
+
+    Frames are 10 fs apart, so C1 (its bound was derived for 5 fs) is not applied; it passed on both 5 fs segments.
+    """
+    traj, gk = segment(name)
+    flat = {k: gk["plateau"][k]["flat"] for k in ("L_pp", "L_mm")}
+    return {
+        "criteria": "README section 8 (fixed before the run): section 4's C2, C3 and C6 on one longer NVT segment",
+        "frames": len(traj),
+        "time_ps": [float(traj.times_ps[0]), float(traj.times_ps[-1])],
+        "C2_implementation": implementation_check(gk),
+        "C3_plateau": gk["plateau"],
+        "C3_verdict": "plateau resolved within 10 ps" if all(flat.values()) else "plateau not resolved within 10 ps",
+        "C6_stride_study": gk["stride_study"],
+        "onsager": {k: gk[k] for k in ("green_kubo", "einstein", "einstein_same_window", "difference")},
+        "running": gk["running"],
+        "provenance": traj.provenance,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("out", type=Path)
+    ap.add_argument("--segment", choices=["nvt-long"], help="analyse only this follow-up segment (README section 8)")
     args = ap.parse_args(argv)
+    if args.segment:
+        res = long_segment(args.segment)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(res, indent=1) + "\n")
+        print(f"C2: {'pass' if res['C2_implementation']['pass'] else 'FAIL'}; C3: {res['C3_verdict']}")
+        return 0
     result: dict = {"criteria": "README section 4 (fixed before the runs)", "segments": {}}
     gks = {}
     for name in ("nvt", "nve"):

@@ -1,7 +1,8 @@
 # SC-2 / A1.5 Q2 — velocities from the GPU bridge: HIP label check and the Green–Kubo table
 
-- **Status:** planned 2026-12-07, criteria fixed before any run (section 4). Decided under the author's delegation
-  (`docs/decisions/delegated-2026-12-07-board.md`, D2). Nothing has run on the GPU yet.
+- **Status:** done 2026-12-08 (section 7): C1 and C2 pass; C3's longer NVT segment follows (section 8).
+  Planned 2026-12-07, criteria fixed before any run (section 4). Decided under the author's delegation
+  (`docs/decisions/delegated-2026-12-07-board.md`, D2).
 - **Tasks:**
   - **SC-2**, its last acceptance item: the label check of the bridge's velocities on HIP.
   - **A1.5 Q2**, the short run with velocities that the Green–Kubo design asks for:
@@ -134,11 +135,84 @@ python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 1 --afte
 
 - **Precision:** the tag `gpu-hip-mixed` only routes a job to the GPU worker. The precision of each segment is set
   by the machine profile that `run.sh` writes into the run folder.
-  - The worker's `gpu-hip-double` tag is not used: its profile points to the removed worktree
-    `ucmd-engine-constraints`.
+  - The worker's `gpu-hip-double` tag was not used: its profile pointed to the removed worktree
+    `ucmd-engine-constraints` (repointed to `ucmd-engine-scan` on 2026-12-08).
 - **Tests:** `ucmd-analysis/.venv/bin/python -m pytest ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities`
   passes (4 tests).
 
-## 7. Result
+## 7. Result (2026-12-08; `result/sc2_a15.json`, analysis job 0dfa)
 
-Not yet run.
+- **Runs:** jobs 41ed (NVT, HIP mixed, 2537 s, 7.7 ns/day) and 856d (NVE, HIP double, 1987 s, 9.8 ns/day), engine
+  d4aefdc, OpenMM 8.5 on the Radeon VII. Writing a frame every 5 fs sets the speed: V-2 ran this box at about
+  110 ns/day. 7.2 GB per segment under `runs/`. Conformance against the CPU engine: energy 5.8·10⁻⁷ (mixed) and
+  2.8·10⁻⁸ (double) relative.
+- **Analysed:** 20–225 ps, 41 001 frames per segment.
+
+**C1 — SC-2 label check on HIP: pass, both segments.**
+
+| species | RMS r (NVT / NVE) | max r | longest streak r > 1 |
+|---|---|---|---|
+| Li⁺ | 0.029 / 0.029 | 0.24 | 0 |
+| PF₆⁻ | 0.0033 / 0.0033 | 0.045 | 0 |
+| EC | 0.0046 / 0.0045 | 0.07 | 0 |
+| EMC | 0.0055 / 0.0055 | 0.075 | 0 |
+
+- Li⁺ sits at the estimate of the integrator's own error (0.027) and the CPU smoke run (0.027). No molecule had a
+  residual above one thermal speed in any frame, so no position and velocity belong to different molecules.
+
+**C2 — A1.5, Green–Kubo against Einstein over the same window: pass, both segments.** Every difference is within
+1.9 SEM, inside 3 SEM + 2 %:
+
+| | NVT: GK − Einstein (bound) | NVE: GK − Einstein (bound) |
+|---|---|---|
+| L₊₊ (10³⁶ (J m s)⁻¹) | −2.0 ± 1.4 (4.3) | −0.0 ± 2.2 (6.8) |
+| L₋₋ (10³⁶ (J m s)⁻¹) | −1.1 ± 1.6 (5.1) | −5.7 ± 3.1 (9.6) |
+| κ (S/m) | −0.04 ± 0.09 (0.29) | −0.09 ± 0.16 (0.49) |
+| t₊^COM | −0.11 ± 0.09 (0.30) | −0.49 ± 0.53 (1.62) |
+
+**C3 — plateau in 5–10 ps: not resolved in NVT; flat in NVE.**
+- NVT: the drift mean(7.5–10) − mean(5–7.5) is −7.3 ± 2.9 for L₊₊ and +16.2 ± 6.5 for L₋₋ (10³⁶ (J m s)⁻¹), each
+  2.5 SEM, beyond the 2 SEM of the test. L₊₋ is flat.
+- NVE: all three flat (L₊₊ −0.2 ± 3.2, L₋₋ +3.6 ± 5.0).
+- The two drifts have opposite signs and NVE shows none, so noise of 5 blocks is the likely reading. By the rule
+  fixed in section 4 the result is still "plateau not resolved within 10 ps", and the longer NVT segment of
+  section 8 follows. The window is not moved.
+
+**C4 — thermostat (risk 4): consistent.** GK L₊₊ 9.1 ± 2.8 (NVT) against 7.7 ± 2.2 (NVE), L₋₋ 14.3 ± 4.4 against
+11.6 ± 3.3 (10³⁶ (J m s)⁻¹): 0.4 and 0.5 combined SEM.
+
+**C5 — L₊₋:** consistent with zero in both, Green–Kubo −0.4 ± 2.7 (NVT) and +0.02 ± 1.8 (NVE). Not resolved, as
+expected (risk 3).
+
+**C6 — stride:** at 10 fs L₊₊ and L₋₋ move by ≤ 1.1 % against 5 fs in both segments; at 20 fs L₋₋ moves ≤ 0.2 %, L₊₊
++2 % (NVT) and +9 % (NVE), well inside one SEM (25–30 %). A 10 fs frame interval is enough for these quantities.
+
+**Values, for the record only (205 ps; section 4: not results about the electrolyte).** κ by Green–Kubo 0.62 ± 0.27
+(NVT) and 0.50 ± 0.08 S/m (NVE); t₊^COM 0.53 ± 0.12 and 0.40 ± 0.10.
+
+**What it decides.**
+- **SC-2:** its last acceptance item, the label check on HIP, passes. SC-2 is done.
+- **A1.5 Q2:** the Green–Kubo code agrees with Einstein on a real trajectory of the 1 M box, with and without the
+  thermostat. Whether 10 ps holds the plateau of L₊₊ and L₋₋ is open until section 8.
+
+## 8. Follow-up: one longer NVT segment (planned 2026-12-08, after section 7 and before its run)
+
+The rule of section 4, C3, and of the design (`A1.5-green-kubo.md` §7 Q2): L₊₊ and L₋₋ were not flat in 5–10 ps, so
+one longer NVT segment follows. Fixed here before it runs:
+
+- **Same as `nvt`:** start package, seed, velocities, thermostat (Nosé–Hoover chain, τ 0.1 ps, 293.15 K), HIP mixed,
+  engine pin, the first 20 ps skipped, `plateau_ps = (5, 10)`, `max_lag_ps = 10`, `n_blocks = 5`, the C2 bounds and
+  the C3 test.
+- **Changed:**
+  - **Length:** 1020 ps, so 1000 ps are analysed. That is 4.9× as long, which shrinks the SEM by about 2.2×. A real
+    drift of the size measured would then stand at about 5 SEM; noise would fall inside 2 SEM.
+  - **Frame interval 10 fs** (`every = 10`): C6 above shows 10 fs changes L₊₊ and L₋₋ by ≤ 1.1 %. It halves the
+    output, which sets the cost: about 8.6 GB per array.
+- **Not applied:** C1, whose bound was derived for 5 fs and which passed on both 5 fs segments; C4 (no NVE partner).
+- **Verdict, by the same test:** if L₊₊ and L₋₋ are flat, "the plateau is resolved within 10 ps" and A1.5 Q2 is
+  closed. If not, "not resolved within 10 ps" is the result: the design then keeps the Einstein form for production
+  (option A), and Green–Kubo stays a check. No window is moved and no third segment follows without the author.
+- **Cost:** GPU time about 2 h (padded; output-bound), as two queue jobs so the 115 min limit cannot stop it half
+  way; the second continues from the checkpoint or reports "already done". Analysis: one CPU job.
+- **How it runs (from the workspace root):** `run.sh nvt-long` twice, the second `--after` the first, then
+  `analyze.py --segment nvt-long result/sc2_a15_long.json`. Priority 0, behind the other queued GPU work.
