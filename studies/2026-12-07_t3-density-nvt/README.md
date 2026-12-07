@@ -36,5 +36,5 @@ All three runs are done: queue job `j20261207-081826-c5a9`, `ucmd` 2ea7e82. Anal
 - **Trial verdict:** rule 2. The density error matters for transport and is fixed on the fit side (M2, SC-7).
   Production stays at the model's own density. These numbers are a sensitivity bound.
 - The full reading, with what was reported but not used, is in the
-  [trial's Result section](../../docs/research/trials/T3-density-protocol.md). It awaits the author's confirmation
-  (#8).
+  [trial's Result section](../../docs/research/trials/T3-density-protocol.md). The author confirmed it on
+  2026-12-07 (#8).
