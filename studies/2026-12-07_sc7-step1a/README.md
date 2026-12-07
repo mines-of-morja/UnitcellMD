@@ -75,6 +75,28 @@ ucmd-analysis/.venv/bin/python -m pytest studies/2026-12-07_sc7-step1a/test_anal
 A stop submits nothing. The reason is written to `result/place_1b.json`. The placement chooses no parameter: the solve
 (design §4 item 3) uses steps 1a and 1b together, and its result goes through the three-seed confirmation (§4 item 4).
 
+## Solve (rule fixed 2026-12-07, before any liquid result)
+
+On a go, `chain_1b.sh` also queues `chain_solve.sh` (CPU, p3, `--after` both step-1b jobs). It runs `solve.py` (5 tests
+in `test_solve.py`, plus one of `analyze_point`) and writes `result/solve.json`. It starts no run.
+
+1. **Local linear model** at the base point (s_ε of step 1b, s_σ = 1.00). Its ρ and ΔH_vap and their s_ε derivatives come
+   from the step-1a segment that contains step 1b's s_ε. This is the same piecewise-linear interpolation that placed
+   step 1b. The s_σ derivatives are the finite difference between step 1b and the base point.
+2. **Solve** the 2 × 2 system for both targets: ρ from the ledger and ΔH_vap = 40.5 kJ/mol. The result is rounded to three
+   decimals, as step 1b was.
+3. **Candidate or next map point:**
+   - **Candidate:** the solution lies inside the map, s_ε within 0.70–1.00 and s_σ within 0.98–1.00.
+   - **Next map point:** the solution lies outside the map (design §4 item 3). It is not a candidate.
+   - **Stop:** the Jacobian is singular.
+4. **Uncertainty:** a Monte Carlo over the standard errors of the three points used. The draws are independent normals with
+   4000 samples and the fixed seed 20261274. The correlation of ρ and U_liq within one run is ignored.
+
+**Not automated, the author's step:** the three-seed confirmation of the candidate (design §4 item 4, liquid and gas).
+It is accepted if ρ is within 0.3 % of the target and |ΔH_vap − 40.5| ≤ 1.0. Then come the held-out checks of §7 Q6,
+in this order: ρ(T), DMC with the same factors, the 3:7 solvent at c → 0, and η against Logan 2018. The linear model
+cannot see curvature in s_σ (only one s_σ point exists); the confirmation is the test of it.
+
 ## Result
 
 **Gas phase (done 2026-12-07, 13:13–13:59Z, 9 runs, exit 0).** Mean ⟨U_gas⟩ over three seeds, 0.5–10 ns, kJ/mol:
@@ -86,4 +108,4 @@ A stop submits nothing. The reason is written to `result/place_1b.json`. The pla
 The corner s_ε = 1.00 at γ = 1 ps⁻¹ agrees with step 0's three γ = 5 ps⁻¹ runs (−21.81, −21.91, −21.81). That supports
 the stated deviation: the friction does not move the average.
 
-**Liquids:** queued (job `fc9a`) behind the T3 and SC-2 runs; expected about 20:30 CET on 2026-12-07.
+**Liquids:** job `fc9a`, started about 19:55 CET after T3; at 44 ps/min, the three are done about 21:35 CET on 2026-12-07.

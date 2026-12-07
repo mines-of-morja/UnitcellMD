@@ -107,37 +107,48 @@ def quadratic_crossing(xs: list[float], ys: list[float], target: float) -> float
     return min(inside, key=lambda r: abs(r - statistics.fmean(xs))) if inside else None
 
 
-def main(out_path: str) -> None:
-    rho_target = json.loads(LEDGER.read_text())["entries"][RHO_KEY]["value"]["rho_g_cm3"]
-    points = {}
-    for tag, s_eps in TAGS.items():
-        mass, n = package_mass_and_count(HERE / "packages" / f"emc_{tag}.ucsys")
-        cols = ("potential_kjmol", "volume_nm3")
-        liq = read_thermo(
-            HERE / f"runs/emc_{tag}/T25C/out/thermo.tsv", LIQ_SKIP_PS, LIQ_END_PS, cols
+def rho_target_from_ledger() -> float:
+    return json.loads(LEDGER.read_text())["entries"][RHO_KEY]["value"]["rho_g_cm3"]
+
+
+def analyze_point(
+    tag: str, s_eps: float, s_sigma: float, liquid_dir: Path, gas_dir: Path, rho_target: float
+) -> dict:
+    """rho and dH_vap of one map point: liquid emc_TAG in liquid_dir, gas gas_TAG_s1..s3 in gas_dir."""
+    mass, n = package_mass_and_count(liquid_dir / "packages" / f"emc_{tag}.ucsys")
+    cols = ("potential_kjmol", "volume_nm3")
+    liq = read_thermo(
+        liquid_dir / f"runs/emc_{tag}/T25C/out/thermo.tsv", LIQ_SKIP_PS, LIQ_END_PS, cols
+    )
+    rho_series = [mass * AMU_IN_G / (v * CM3_PER_NM3) for v in liq["volume_nm3"]]
+    rho, rho_se = block_mean_se(rho_series)
+    u_liq, u_liq_se = block_mean_se([u / n for u in liq["potential_kjmol"]])
+    gas_files = [gas_dir / f"runs/gas_{tag}_s{s}/T25C/out/thermo.tsv" for s in SEEDS]
+    gas = [
+        statistics.fmean(
+            read_thermo(f, GAS_SKIP_PS, GAS_END_PS, ("potential_kjmol",))["potential_kjmol"]
         )
-        rho_series = [mass * AMU_IN_G / (v * CM3_PER_NM3) for v in liq["volume_nm3"]]
-        rho, rho_se = block_mean_se(rho_series)
-        u_liq, u_liq_se = block_mean_se([u / n for u in liq["potential_kjmol"]])
-        gas_files = [GAS / f"runs/gas_{tag}_s{s}/T25C/out/thermo.tsv" for s in SEEDS]
-        gas = [
-            statistics.fmean(
-                read_thermo(f, GAS_SKIP_PS, GAS_END_PS, ("potential_kjmol",))["potential_kjmol"]
-            )
-            for f in gas_files
-        ]
-        u_gas, u_gas_se = statistics.fmean(gas), statistics.stdev(gas) / math.sqrt(len(gas))
-        points[tag] = {
-            "s_eps": s_eps,
-            "s_sigma": 1.0,
-            "rho_g_cm3": rho,
-            "rho_se_g_cm3": rho_se,
-            "rho_rel_to_target": rho / rho_target - 1,
-            "u_liq_per_molecule_kjmol": u_liq,
-            "u_gas_kjmol": gas,
-            "dh_vap_kjmol": dh_vap(u_gas, u_liq, T_K),
-            "dh_vap_se_kjmol": math.hypot(u_liq_se, u_gas_se),
-        }
+        for f in gas_files
+    ]
+    u_gas, u_gas_se = statistics.fmean(gas), statistics.stdev(gas) / math.sqrt(len(gas))
+    return {
+        "s_eps": s_eps,
+        "s_sigma": s_sigma,
+        "rho_g_cm3": rho,
+        "rho_se_g_cm3": rho_se,
+        "rho_rel_to_target": rho / rho_target - 1,
+        "u_liq_per_molecule_kjmol": u_liq,
+        "u_gas_kjmol": gas,
+        "dh_vap_kjmol": dh_vap(u_gas, u_liq, T_K),
+        "dh_vap_se_kjmol": math.hypot(u_liq_se, u_gas_se),
+    }
+
+
+def main(out_path: str) -> None:
+    rho_target = rho_target_from_ledger()
+    points = {
+        tag: analyze_point(tag, s_eps, 1.0, HERE, GAS, rho_target) for tag, s_eps in TAGS.items()
+    }
     xs = [p["s_eps"] for p in points.values()]
     dh = [p["dh_vap_kjmol"] for p in points.values()]
     rho = [p["rho_g_cm3"] for p in points.values()]
