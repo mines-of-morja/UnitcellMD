@@ -58,6 +58,11 @@ Each case has a report with the numbers, the commands and the versions used.
 | D (10⁻⁵ cm²/s) | 2.342 | 2.566 (Rahman 1964: 2.43) |
 | energy drift (kT/ns/DOF) | −9.8 × 10⁻⁵ | −1.4 × 10⁻⁴ |
 
+![Radial distribution function g(r) of liquid argon from ucmd and from OpenMM: the curves overlap; the difference stays below 0.06 and is statistical noise.](docs/img/argon-gr.png)
+
+The two g(r) curves overlap; the difference (lower panel) is statistical noise (max |Δg| = 0.053).
+The figure is made by [docs/img/argon_gr.py](docs/img/argon_gr.py) from the runs of the report.
+
 **1 M LiPF₆ in EC:EMC 3:7** (7036 atoms, OPLS-AA with PME;
 [ucmd-engine/validation/m2a/REPORT.md](https://github.com/mines-of-morja/ucmd-engine/blob/main/validation/m2a/REPORT.md)):
 single-point energies agree with OpenMM to 1.6 × 10⁻¹³ relative, forces to 10⁻¹³; a restart
