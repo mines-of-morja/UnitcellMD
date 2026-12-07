@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-06.
+Last update: 2026-12-07.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -28,6 +28,22 @@ Last update: 2026-12-06.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-07 — trials T3–T6 (issues #8–#11; author: "try to resolve the trials 3-6 and merge them").** Author's
+  answers: T4 confirmed; T3 with Jo's saving; T5 and T6 keep their order.
+  - **T4 decided (#9 closed):** cause (a), the solvent is too viscous (V-1: η ×2.8 pure EMC, ×4.2 1 M, both
+    outside the 25 % margin at 2 SD); next M2 (SC-7), then V-1 again. Result section in `trials/T4-slow-ions.md`.
+  - **T3, Amendment 2, before any arm (b) run:**
+    - V-2's three 1x NVT runs are arm (a);
+    - arm (b) is the same packings at 1.1817 g/cm³, protocol unchanged (Nosé–Hoover at T₀ in both arms, so ADR
+      0020's +3.4 K cancels);
+    - rule 2 fires if any species' D moves by more than 2 combined SE.
+    - Study `studies/2026-12-07_t3-density-nvt` (3 GPU runs, about 6.5 h); analysis `trials/T3/t3_analyze.py`
+      (3 tests); `tools/study/package_from_run.py --density-g-cm3` (2 tests).
+  - **T5, T6:** not run; status comments on #10 and #11.
+    - T5 needs a model that passes T4, so M2 comes first.
+    - T6's ωB97M-V single points stay off until the author decides (sensitivity scan: side result).
+  - **Next:** T3 arm (b) runs, then `t3_analyze.py` and the author's confirmation on #8.
 
 - **2026-12-06 — task issues #22, #23, #24 worked (author: "go through the issues and add solutions to resolve them").**
   Each on its own branch from `main`, as one pull request; none merged. #26 and #27 were left to the sessions that hold
