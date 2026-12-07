@@ -88,7 +88,13 @@ only arm (b) runs. Proposed by Jo in #8 (2026-12-05).
   averaging over time origins. V-2's check window (lags 1–4 ns) is reported in `t3_result.json`.
 - **Cost:** about 2.1 h per run on the MI50 (V-2's 1x runs took 2 h 08 min), about 6.5 GPU-h in total.
 
-## Result (2026-12-07): rule 2, the density error matters for transport. **Awaits the author's confirmation (#8).**
+## Result (2026-12-07): rule 2, the density error matters for transport. **Decided; the author confirmed it.**
+
+**Author's confirmation:** "go ahead", 2026-12-07, after reading the Result below. The proposal and the open question
+listed under "What follows" were settled the same way, in [SC-7 design §8](../../design/SC-7-emc-refit.md):
+- the 1 M held-out density check is added;
+- SC-7's 1.5 % criterion stays;
+- every transport result of a refit model carries a D range of 21 × |Δρ/ρ|.
 
 - **Runs:**
   - Arm (a) is V-2's 1x runs.
@@ -123,10 +129,10 @@ all four to stay within 2 combined SE.
   - pure LigParGen EMC is 2.8 % too dense at 25 °C, and the electrolyte +2.8 % near zero salt (SC-4);
   - near 1 M that offset partly cancels against the ions' too-flat slope.
   - So the refit moves the 1 M density, but where it lands is not known in advance. It could land below the reference.
-- **Proposed, for the author:** after SC-7, report the NPT density of the 1 M M1 box with the refit EMC at 20 °C
+- **Proposed, for the author (accepted, SC-7 §8):** after SC-7, report the NPT density of the 1 M M1 box with the refit EMC at 20 °C
   against 1.1817 g/cm³ (±0.6 %) as a held-out check. It is reporting only and chooses no parameter. It is the check
   that would catch an overshoot.
-- **Open question, for the author (not changed here):** SC-7's held-out solvent-density check allows 1.5 % (design §4.5).
+- **Open question, for the author (decided in SC-7 §8: the 1.5 % stays, and transport carries a D range instead):** SC-7's held-out solvent-density check allows 1.5 % (design §4.5).
   At the sensitivity below, a 1.5 % density error is worth about 30 % in D. Its fit criterion, 0.3 % on pure EMC,
   maps to about 6–7 %.
 

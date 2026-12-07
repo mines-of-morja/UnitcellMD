@@ -29,7 +29,7 @@ Last update: 2026-12-07.
 
 ## Current
 
-- **2026-12-07 — trial T3 analysed: rule 2; awaits the author's confirmation on #8.** Result section in
+- **2026-12-07 — trial T3 decided: rule 2 (author: "go ahead"; #8 closed).** Result section in
   [trials/T3-density-protocol.md](research/trials/T3-density-protocol.md), numbers in `trials/T3/t3_result.json`.
   - **Arm (b)** (3 NVT runs at 1.1817 g/cm³) against **arm (a)** (V-2 1x, 1.1941 g/cm³):
     - D up: Li⁺ +25.6 % (4.0σ), EC +23.4 % (7.3σ), EMC +25.0 % (5.1σ). PF₆⁻ +6.3 % (1.1σ, not resolved).
@@ -39,9 +39,10 @@ Last update: 2026-12-07.
   - **Rule 2:** the density error is a force-field defect for transport. It is fixed on the fit side by M2, i.e. SC-7,
     which is already next after T4, so no new task. Production stays at the model's own density.
   - **Sensitivity:** d ln D / d ln ρ ≈ −21. The reference's ±0.6 % is worth about ±13 % in D.
-  - **For the author:**
-    - proposed: the refit model's 1 M NPT density against 1.1817 as a held-out check;
-    - open: SC-7's 1.5 % held-out solvent criterion is worth about 30 % in D.
+  - **Settled with the confirmation** ([SC-7 design §8](design/SC-7-emc-refit.md)):
+    - the refit model's 1 M NPT density against 1.1817 becomes a fifth held-out check;
+    - SC-7's 1.5 % solvent criterion stays, because the mixture also carries EC's own error;
+    - transport results of a refit model carry a D range of 21 × |Δρ/ρ|, never a correction.
 
 - **2026-12-07 — the S6 / T5 charge-scaling plan approved and fixed; runs not submitted (they wait for M2).**
   - Reading of the approval: the plan (arms ζ_ECC = 0.721 and ζ = 0.75; 3 replicas × 30 ns; pass criteria κ ±15 %
