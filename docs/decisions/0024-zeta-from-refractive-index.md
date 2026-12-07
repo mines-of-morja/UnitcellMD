@@ -1,7 +1,6 @@
 # 0024 — How the ECC charge scaling is derived from refractive indices (convention)
 
-- **Status:** proposed 2026-12-07 by the agent, for the author's review. Not in effect until the author accepts it.
-  It fixes how ζ is derived. It does not choose ζ for any run.
+- **Status:** accepted 2026-12-07 by the author ("accept and merge"). It fixes how ζ is derived. It does not choose ζ for any run.
 - **Context:**
   - Lehnert 2025 fitted ζ = 0.75 to conductivity (SI Table S3). ECC (Leontyev & Stuchebrukhov 2011; Kirby & Jungwirth
     2019) gives ζ = 1/√ε_el with ε_el = n² of the solvent, which would make κ(c, T) a prediction (strategy M3).

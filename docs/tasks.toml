@@ -342,6 +342,6 @@ priority = 3
 needs = "literature"
 author = true
 goal = "Replace the conductivity-fitted zeta = 0.75 (Lehnert 2025, SI Table S3) by a value from the solvent's refractive index, zeta = 1/sqrt(eps_el) with eps_el = n_D^2 (ECC, strategy M3), so that kappa(c, T) becomes a prediction."
-deliverable = "Literature and design note docs/research/zeta-ecc.md, script and tests docs/research/zeta-ecc/, convention ADR 0024 (proposed)."
+deliverable = "Literature and design note docs/research/zeta-ecc.md, script and tests docs/research/zeta-ecc/, convention ADR 0024 (accepted 2026-12-07)."
 acceptance = "Every number cites a source in the ledger; the note says which claims were checked against a primary paper. No protocol, run.toml or library change and no simulation."
 result = "PR #34 merged 2026-12-07 (closes #27). zeta_ECC = 0.721 at 25 C for EC:EMC 3:7 w:w and EC:DMC:EMC 30:35:35 vol % (Lorentz-Lorenz; linear n^2 agrees within 0.0001). EC index at 25 C is an estimate (supercooled; 45 C ledger value plus DMC slope). Open: primary EC n_D at 25 C; NIST EC points not readable from the static page; dispersion check. The S6 kappa run is not approved."

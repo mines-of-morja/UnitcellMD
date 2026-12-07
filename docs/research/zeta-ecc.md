@@ -62,7 +62,7 @@ that makes the 0.75 choice testable?
    docs follow-up, not left as an uncommitted change.
 7. **Push and PR:** done at the author's request on 2026-12-07 (PR #34, merged; closes #27). The
    merge does not approve the S6 sensitivity run (next steps, item 2).
-8. **Convention:** recorded as ADR 0024 (proposed). It fixes how ζ is derived, not which ζ any run uses.
+8. **Convention:** recorded as ADR 0024 (accepted 2026-12-07). It fixes how ζ is derived, not which ζ any run uses.
 
 ## Sources
 
