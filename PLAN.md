@@ -23,6 +23,11 @@ thermostat, conductivity κ and transference number t⁺ from Onsager coefficien
 centre-of-mass frame. The simulation parameters are in the paper's supplementary information
 (`../Lit/…_SI.pdf`), summarized in [docs/lehnert2025-si-notes.md](docs/lehnert2025-si-notes.md).
 
+**Overall goal (author, 2026-12-05): ab initio prediction.** The project is meant to predict what an
+experiment will give before it is done, and why, from quantum-chemistry-derived models. Experiment
+is the test, not the fit target. Reproducing Lehnert is a step toward that goal. What this changes:
+[docs/research/ab-initio-direction.md](docs/research/ab-initio-direction.md) (proposal).
+
 **Not in v1** (the design must not block them): matching GROMACS/OpenMM speed for classical MD;
 GPU kernels inside the engine; MPI/distributed runs; general automatic atom typing; slab/interface
 electrostatics; enhanced sampling and free-energy methods.

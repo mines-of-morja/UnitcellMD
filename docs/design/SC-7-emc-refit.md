@@ -11,6 +11,9 @@
     entries committed, and Goldberg 2026 read (Q4). On the GPU they queue behind the V tasks, the author's priority of
     2026-11-28.
   - Step 0 (the current model's ΔH_vap, no new parameter) is done: `studies/2026-11-27_emc-dhvap-baseline`.
+  - **Step 1a started 2026-12-07** (after T4's verdict made M2 next): `studies/2026-12-07_sc7-step1a` and `…-gas`. The
+    conditions of Q1 hold (the script is committed; Goldberg 2026 is read; 40.35 kJ/mol lies inside 40.5 ± 1.0). One
+    stated deviation: gas γ = 1 ps⁻¹ (statics scheme) instead of step 0's 5 ps⁻¹. Plan and analysis in that README.
   - **Protocol note (2026-11-29, ADR 0020):** the fit's runs, liquid and gas, use the statics scheme of ADR 0020 (Langevin
     BAOAB, γ = 1 ps⁻¹, MonteCarloBarostat, 1 fs; Q3 "at 1 fs" stands). Step 0 mixed BAOAB gas with a Nosé–Hoover liquid and
     is about 1.4 kJ/mol low: 54.56 ± 0.05 at Δt → 0, against 53.17 (step 0 README, Addendum). The step-1 map's

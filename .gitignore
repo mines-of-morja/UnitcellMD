@@ -11,6 +11,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+*.zip
 
 # Study data (studies/README.md): the plans are committed, the runs stay local
 /studies/*/systems/
@@ -41,3 +42,22 @@ __pycache__/
 /studies/2026-11-28_box-size-1M-nvt8x/packages/
 /studies/2026-11-28_v1-viscosity-gk/packages/
 /studies/2026-12-07_t3-density-nvt/packages/
+
+# Psi4 output files of tools/qm (the JSON results in tools/qm/results are committed)
+/tools/qm/out/
+/psi.*.clean
+/timer.dat
+studies.zip
+
+# Run outputs anywhere in a study, also in chain/ run folders, and analysis outputs that carry machine paths
+# (2026-12-07: trajectories of chain/dt and chain/tcom* had been committed on a local branch by accident)
+/studies/**/out/
+/studies/**/*.h5
+/studies/**/*.ucchk
+/studies/*/chain/*/
+/studies/*/packages/
+/studies/*/result/*.err
+/studies/2026-12-03_gruber-vc-nvt-25C/result/
+/studies/2026-12-04_gruber-vc-nvt-25C-b/result/
+/studies/2026-12-03_gruber-novc-nvt-25C/result/
+/docs/research/summary_260412/out*/

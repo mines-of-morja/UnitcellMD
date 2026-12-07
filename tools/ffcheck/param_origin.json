@@ -1,0 +1,47 @@
+{
+ "about": "Origin of force-field parameters, per parameter source and energy term (AI-0, docs/research/ab-initio-direction.md). Classes: qm (derived from quantum chemistry by a stated method), experiment (fitted to measured data), mixed (QM and empirical parts), transport-fitted (fitted to the transport property the model is meant to predict), formal (not a fitted value, e.g. an integer ion charge), open (origin not yet read). 'checked' is true only if the claim was read in the cited source or in a repo note that transcribed it; everything else must be checked before it is quoted.",
+ "terms": ["charges", "lj", "bonded"],
+ "sources": [
+  {
+   "match": "library:opls-aa-carbonates/Li@",
+   "label": "Li+ (Jensen & Jorgensen 2006, JJ06)",
+   "charges": {"class": "formal", "basis": "integer ion charge +1 before any transform", "citation": "", "checked": true},
+   "lj": {"class": "experiment", "basis": "fitted with TIP4P water to aqueous ion data (package source note: 'fitted with TIP4P water'); targets assumed hydration data, not yet read", "citation": "K. P. Jensen, W. L. Jorgensen, J. Chem. Theory Comput. 2, 1499 (2006)", "checked": false},
+   "bonded": null
+  },
+  {
+   "match": "library:opls-aa-carbonates/PF6@",
+   "label": "PF6- (CL&P il.ff)",
+   "charges": {"class": "open", "basis": "il.ff cites Kaminski & Jorgensen 1999 for PF6-; how the charges were derived is not yet read", "citation": "CL&P il.ff (github.com/paduagroup/clandp); G. A. Kaminski, W. L. Jorgensen, J. Chem. Soc., Perkin Trans. 2, 2365 (1999)", "checked": false},
+   "lj": {"class": "experiment", "basis": "OPLS-AA-type P and F Lennard-Jones values; OPLS-AA non-bonded values are fitted to liquid properties (assumed to hold for these types, not read)", "citation": "CL&P il.ff; W. L. Jorgensen, D. S. Maxwell, J. Tirado-Rives, J. Am. Chem. Soc. 118, 11225 (1996)", "checked": false},
+   "bonded": {"class": "open", "basis": "P-F bond and F-P-F angle constants of il.ff; origin not yet read", "citation": "CL&P il.ff", "checked": false}
+  },
+  {
+   "match": "gromacs-top:ec-oplsaa-explicit.itp#EC",
+   "label": "EC (OPLS-AA types opls_771-777, Caleman 2012 set, ADR 0014)",
+   "charges": {"class": "experiment", "basis": "OPLS-AA charges, parameterized together with the LJ against liquid properties; the primary citation of these EC types is still open (ADR 0014)", "citation": "C. Caleman et al., J. Chem. Theory Comput. 8, 61 (2012); OPLS-AA: Jorgensen, Maxwell, Tirado-Rives 1996", "checked": false},
+   "lj": {"class": "experiment", "basis": "OPLS-AA non-bonded values are fitted to liquid densities and heats of vaporization", "citation": "W. L. Jorgensen, D. S. Maxwell, J. Tirado-Rives, J. Am. Chem. Soc. 118, 11225 (1996)", "checked": false},
+   "bonded": {"class": "mixed", "basis": "OPLS-AA bonded types (largely from AMBER, torsions fitted to QM scans)", "citation": "Jorgensen, Maxwell, Tirado-Rives 1996", "checked": false}
+  },
+  {
+   "match": "library:opls-aa-carbonates/EMC@",
+   "label": "EMC (LigParGen 3.0.1, 1.14*CM1A-LBCC)",
+   "charges": {"class": "mixed", "basis": "CM1A semi-empirical charges with bond-charge corrections (LBCC) and a 1.14 scale fitted against condensed-phase data", "citation": "L. S. Dodda et al., J. Phys. Chem. B 121, 3864 (2017)", "checked": false},
+   "lj": {"class": "experiment", "basis": "OPLS-AA atom types via BOSS; OPLS-AA non-bonded values are fitted to liquid properties", "citation": "Jorgensen, Maxwell, Tirado-Rives 1996; L. S. Dodda et al., Nucleic Acids Res. 45, W331 (2017)", "checked": false},
+   "bonded": {"class": "mixed", "basis": "OPLS-AA bonded types assigned by BOSS", "citation": "Dodda et al. 2017", "checked": false}
+  }
+ ],
+ "transforms": [
+  {
+   "kind": "charge_scale",
+   "factor": 0.75,
+   "components": ["Li", "PF6"],
+   "label": "ion charge scale zeta = 0.75 (Lehnert 2025)",
+   "term": "charges",
+   "class": "transport-fitted",
+   "basis": "zeta fitted to the experimental conductivity at 1.0 M (Lehnert 2025 SI, S1.4, Table S3)",
+   "citation": "Lehnert et al., J. Electrochem. Soc. 172, 050523 (2025), SI; transcribed in docs/lehnert2025-si-notes.md",
+   "checked": true
+  }
+ ]
+}
