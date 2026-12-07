@@ -99,4 +99,20 @@ of the project in mind and keeping the documentation properly up to date". Decid
   - Any `gpu-hip-double` job would fail at start-up. D2 avoids the tag: its run script sets the precision itself.
   - **Suggestion:** point that profile to `ucmd-engine/bridge/…` (engine main, which contains e25-constraints).
 - **The NaCl resubmission `j20261207-131606-cba7` (N8)** is `cancelled`. This session did not cancel it.
-- **GPU telemetry** in the dashboard is about 214 h old: the collector is not running.
+- **The GPU telemetry and hang guard is not running.** `~/.cache/ucmd-overnight/gpu-telemetry.sh` stopped after
+  2026-11-28 14:46Z, and nothing records that it was stopped on purpose.
+  - Besides the dashboard's telemetry, it ends a GPU container that hangs in `kfd_wait_on_events` after 3 min. It
+    did so five times in November.
+  - Without it, a hang costs the study driver's 10 min, or a command job's whole time limit (115 min for D2's
+    runs).
+  - Restarting it (the start line is in its header) was refused to this session as an action on the author's
+    machine. **Recommendation:** restart it.
+
+## Follow-up (same day)
+
+- **PR #39**, stacked on #37 (which brings the AI-* task entries to main):
+  - AI-0 marked done after its acceptance was checked;
+  - SC-7 made `claimed` (step 1a is queued; it had said `blocked`);
+  - AI-1's `waits_for` corrected (D5).
+- **#38's STATUS entry** sits below the trials entry, so #36, #37 and #38 merge in any order without a conflict
+  (tested with `git merge-tree`).
