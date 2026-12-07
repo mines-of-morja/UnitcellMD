@@ -17,8 +17,8 @@ papers were put into `../Lit` the same day.
     17 500 000.
   - Measured speed of that segment: 9.44·10⁶ steps (18.9 ns) in 11.4 h, about 40 ns/day. That is below the estimate
     under "Cost". Whether the GPU was shared at the time was not checked.
-  - The queue's record of the job (`j20261127-103254-9aef`) can no longer be read (file-system damage from the same
-    crash), so the queue does not know the job any more.
+  - The queue's record of the job (`j20261127-103254-9aef`) was damaged by the same crash (unreadable on 2026-12-05,
+    gone after the remount on 2026-12-07), so the queue does not know the job any more.
   - `status.json` was set from `running` to `stopped` on 2026-12-07, with the driver's own `summarize`, so that the
     dashboard no longer shows the run as orphaned. A stopped run is resumable, so a new study job would continue
     it from the checkpoint.

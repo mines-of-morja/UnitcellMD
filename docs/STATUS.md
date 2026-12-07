@@ -193,11 +193,15 @@ Last update: 2026-12-07.
     Nothing was moved or rewritten; how to bring them to `main` is the author's call.
 - **2026-12-07 — A1.7 target 2 (NaCl) on hold (author: "continue with the suggestions").**
   - The machine crash of 2026-12-03 (~14:30Z) killed `nacl_m3_w4000/T25C` at 35.3 of 42 ns. Data and checkpoint are
-    intact, but the queue record `j20261127-103254-9aef.json` is unreadable (NTFS damage). The same damage hit
-    `j20261204-183151-90ec.json`.
+    intact, but the queue record `j20261127-103254-9aef.json` was damaged (NTFS). The same damage hit
+    `j20261204-183151-90ec.json` (Gruber batch b, taken before the 2026-12-04 reboot; the study ran again as jobs
+    `214e` and `5d92`, so no work is lost). Both entries are gone since the remount of 2026-12-07.
   - The run's temperature reads 280.6 K against 298.15 K, which is unexplained, and its protocol predates ADR 0020.
   - So it is not resumed. `status.json` is set to `stopped`, and the reasons are in the study README, "Status".
-  - Open: repair the data disk (`fix_data_disks.sh`, or `chkdsk` in Windows) at a moment with no jobs.
+  - Disk check (2026-12-07, read-only): `fix_data_disks.sh status` says both disks are OK (ntfs3, rw); a `stat` of every
+    entry finds no damage (3.06 M on Volume2, 0.29 M on Volume1), only Wine `dosdevices/c:` links in the Steam
+    library, which NTFS cannot hold (from October, unrelated). No repair needed; `chkdsk /f` in Windows stays
+    optional.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this
