@@ -87,3 +87,78 @@ only arm (b) runs. Proposed by Jo in #8 (2026-12-05).
 - **Run length (trials rule 6):** 10 ns as V-2 decision 3. Fit lags up to 2.5 ns need about four times that for
   averaging over time origins. V-2's check window (lags 1–4 ns) is reported in `t3_result.json`.
 - **Cost:** about 2.1 h per run on the MI50 (V-2's 1x runs took 2 h 08 min), about 6.5 GPU-h in total.
+
+## Result (2026-12-07): rule 2, the density error matters for transport. **Awaits the author's confirmation (#8).**
+
+- **Runs:**
+  - Arm (a) is V-2's 1x runs.
+  - Arm (b) is `studies/2026-12-07_t3-density-nvt`, run by queue job `j20261207-081826-c5a9` with `ucmd` 2ea7e82, all
+    three runs done.
+- **Analysis:** queue job `j20261207-124825-f6ac`, `T3/t3_analyze.py` as committed in Amendment 2. Every number below
+  is a field of [`T3/t3_result.json`](T3/t3_result.json).
+- **Units and errors:** D in 10⁻¹¹ m²/s. Mean ± SE over three runs per arm. σ is the difference divided by the combined
+  SE.
+
+| species | arm (a), 1.1941 g/cm³ | arm (b), 1.1817 g/cm³ | ΔD | ΔD/D(a) | σ | > 2σ |
+|---|---|---|---|---|---|---|
+| Li⁺ | 4.54 ± 0.13 | 5.71 ± 0.26 | +1.16 ± 0.29 | +25.6 % | 4.0 | **yes** |
+| PF₆⁻ | 8.52 ± 0.09 | 9.06 ± 0.46 | +0.54 ± 0.47 | +6.3 % | 1.1 | no |
+| EC | 14.49 ± 0.46 | 17.87 ± 0.07 | +3.39 ± 0.47 | +23.4 % | 7.3 | **yes** |
+| EMC | 9.05 ± 0.16 | 11.31 ± 0.41 | +2.26 ± 0.44 | +25.0 % | 5.1 | **yes** |
+
+**Rule 2 applies.** Three of four species change by more than 2 combined SE, Li⁺, EC and EMC by 4–7. Rule 1 would need
+all four to stay within 2 combined SE.
+
+- **The density error is a force-field defect for transport.** It is fixed on the fit side by strategy M2, an LJ refit to
+  ρ and ΔH_vap.
+- **Production stays at the model's own density:** NPT, or NVT at the NPT volume as in V-2 and Lehnert. NVT at an
+  imposed density is not adopted.
+- **The arm (b) numbers are a sensitivity bound, not a result.**
+
+**What follows, and why no new task:**
+- M2 for the solvent is SC-7, the EMC refit to ρ and ΔH_vap. It is already the next step after T4. T3 gives it a
+  second, independent reason: T4 showed the solvent is too viscous, T3 that its density error alone moves D by about a
+  quarter.
+- The 1 M box's +1.1 % is not the solvent's defect alone (SC-7 design §1):
+  - pure LigParGen EMC is 2.8 % too dense at 25 °C, and the electrolyte +2.8 % near zero salt (SC-4);
+  - near 1 M that offset partly cancels against the ions' too-flat slope.
+  - So the refit moves the 1 M density, but where it lands is not known in advance. It could land below the reference.
+- **Proposed, for the author:** after SC-7, report the NPT density of the 1 M M1 box with the refit EMC at 20 °C
+  against 1.1817 g/cm³ (±0.6 %) as a held-out check. It is reporting only and chooses no parameter. It is the check
+  that would catch an overshoot.
+- **Open question, for the author (not changed here):** SC-7's held-out solvent-density check allows 1.5 % (design §4.5).
+  At the sensitivity below, a 1.5 % density error is worth about 30 % in D. Its fit criterion, 0.3 % on pure EMC,
+  maps to about 6–7 %.
+
+**Reported, not used (trials rule 2):**
+- **Sensitivity:**
+  - −1.04 % in ln ρ moved ln D by +0.21 to +0.23 for Li⁺, EC and EMC. That is d ln D / d ln ρ ≈ −20 to −22.
+  - For PF₆⁻ it was about −6, not resolved. Its arm (b) runs scatter 8.14–9.54.
+  - The reference's own ±0.6 % (SC-8) is therefore worth about ±13 % in D. This bounds how well any density-matched
+    model can predict D from this reference.
+- **Check window, lags 1–4 ns (V-2's):**
+  - Li⁺ +15.0 % (2.6σ), EC +20.1 % (3.8σ), EMC +21.8 % (4.6σ), PF₆⁻ −0.5 % (−0.1σ).
+  - The same three species resolve, so the verdict does not hang on the fit window.
+- **Pressure:**
+  - Arm (a): −1 ± 10 bar. Arm (b): −227 ± 4 bar.
+  - The prediction on record was "below arm (a)'s, of order −100 bar". The sign held; the size is 2.3 times larger.
+  - Δp / (ΔV/V) = 226 bar / 1.05 % gives an effective bulk modulus of about 2.2 GPa, against the 1 GPa assumed.
+- **D higher in arm (b):**
+  - This held. The predicted 20–30 % (Jo's linear extrapolation) holds for Li⁺, EC and EMC.
+  - PF₆⁻ rose 6 %, not resolved.
+- **First shell of Li⁺ within 0.28 nm:** unchanged.
+  - EC carbonyl O: 0.879 ± 0.010 → 0.880 ± 0.015.
+  - EMC carbonyl O: 3.398 ± 0.012 → 3.380 ± 0.008.
+  - PF₆⁻ P: 0.0006 → 0.0004.
+  - The faster transport at lower density does not come from a different first shell.
+- **κ_NE:**
+  - 0.496 ± 0.002 → 0.554 ± 0.009 S/m, +11.8 %.
+  - That is the larger D_Li + D_PF₆ less 1.05 % in ion density.
+- **Temperature:** 293.13 (a) and 293.16 K (b). Both arms carry ADR 0020's warm slow modes equally.
+- **Against T4:** a density-matched solvent alone would raise D by about a quarter. T4 found η 4.2 times too high at 1 M.
+  So the density defect is a small part of the slow-ion gap.
+
+**Deviations:** none from Amendment 2.
+- The analysis job read the run data from the main checkout, through `UCMD_WORKSPACE`; it reads arm (a) from V-2's study
+  and arm (b) from this study.
+- `t3_analyze.py` was changed only in that path handling, after Amendment 2 and before the analysis ran.
