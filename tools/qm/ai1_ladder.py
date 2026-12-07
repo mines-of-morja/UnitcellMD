@@ -69,6 +69,11 @@ SAPT_LEVELS = {
 SAPT_DFT_RUNS = {"saptdft-adz": "aug-cc-pvdz", "saptdft-atz": "aug-cc-pvtz"}
 IP_BASIS = "aug-cc-pvtz"
 IP_BASIS_LI = "aug-cc-pwcvtz"
+# The IP feeds only the GRAC shift, which needs ~1e-4 hartree (README, AI-1b: 0.004 hartree moves
+# E_int by ~0.02 kcal/mol). UHF DF-CCSD of open-shell cations stalls near 1e-7 hartree and never
+# meets the 1e-10 of BASE_OPTIONS (jobs j20261205-235040-2826, -a46b), so the CC step uses the
+# occ module's own defaults; the SCF density stays at 1e-8.
+IP_CONVERGENCE = {"e_convergence": 1e-6, "r_convergence": 1e-5, "cc_maxiter": 100}
 
 
 # options common to every calculation; each block starts from Psi4's defaults plus these
@@ -219,7 +224,7 @@ def vertical_ip(frag: psi4.core.Molecule) -> dict:
         psi4.core.clean_variables()
         m = psi4.geometry(monomer_string(frag, q, mult))
         set_opts({"basis": IP_BASIS, "reference": ref, "scf_type": "df", "qc_module": "occ",
-                  "cc_type": "df", "freeze_core": fc})  # fmt: skip
+                  "cc_type": "df", "freeze_core": fc} | IP_CONVERGENCE)  # fmt: skip
         if 3 in zs:  # the Li 1s pair needs core-correlating functions (README, AI-1c)
             psi4.basis_helper(f"assign {IP_BASIS}\nassign Li {IP_BASIS_LI}", name="ip_li_cv")
         e[label] = float(psi4.energy("scf" if sum(zs) - q == 1 else "ccsd(t)", molecule=m))

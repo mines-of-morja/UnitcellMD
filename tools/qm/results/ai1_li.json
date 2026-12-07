@@ -255,7 +255,26 @@
    }
   },
   "psi4": "1.9.1",
-  "freeze_core": true
+  "freeze_core": true,
+  "grac": {
+   "A": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -2.366812497174771
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.4070701803426626
+    },
+    "ip": {
+     "ip_hartree": 2.7738826775174337,
+     "method": "DF-CCSD(T)/aug-cc-pvtz (Li aug-cc-pwcvtz), RHF/UHF, frozen core False",
+     "e_hartree": {
+      "neutral": -7.273804124542969,
+      "cation": -4.499921447025535
+     },
+     "wall_s": 2.5
+    }
+   }
+  }
  },
  {
   "system": "Li-DMC",

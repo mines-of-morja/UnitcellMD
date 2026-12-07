@@ -213,8 +213,10 @@ Last update: 2026-12-07.
     [decisions/delegated-2026-12-05.md](decisions/delegated-2026-12-05.md).
     - No experimental number in a parameter; a declared method calibration on disjoint systems only.
     - R1 is the main route.
-    - SC-7 and M3 are on hold (SC-7 `blocked` in tasks.toml); M1 is the frozen empirical baseline.
-    - A0.1 and A0.2 may start; A0.3 is on hold.
+    - SC-7 and M3 were put on hold and M1 frozen as the baseline. **Amended 2026-12-07:** the hold is lifted (M3 merged
+      by the author; SC-7 resumed as T4's next step, N7). M1 stays the frozen baseline; SC-7's EMC is a separate
+      candidate (D4 in `delegated-2026-12-07-board.md`).
+    - A0.1 and A0.2 may start; A0.3 stays on hold until SC-7 has delivered its EMC (D4).
     - The software paper is unchanged.
   - **AI-0 done:** `tools/ffcheck/param_origin.py` (tests pass). The M1 baseline has a QM share of **0 % of 11 component
     terms**: 5 experiment, 3 mixed, 2 transport-fitted (ζ), 1 open; 9 claims not yet checked
@@ -234,8 +236,25 @@ Last update: 2026-12-07.
       - New reference `cbs-cv`: Li in aug-cc-pwCVXZ with the 1s correlated. Protocol and rule are in the README, written
         before any `cbs-cv` number; the as-run outcome stays on record.
       - Smoke test on Li⁺–water: 0.79 kcal/mol deeper.
-      - Queued as `j20261206-052910-6c23`, after the AI-1b Li⁺ job.
       - The Li⁺ IP for the GRAC shift now also uses aug-cc-pwCVTZ on Li: 75.48 against 74.85 eV.
+    - **2026-12-07: the two AI-1b jobs failed** (`…-2826`, `…-a46b`) in the UHF DF-CCSD of the first open-shell cations
+      (N-methylacetamide⁺, EC⁺). The energy settles to about 1e-7 hartree but never meets the ladder's global 1e-10.
+      - The IP only needs about 1e-4 hartree, so the IP step now uses the `occ` module's own CC convergence (1e-6
+        energy, 1e-5 residual). Interaction energies keep 1e-10.
+      - S66-1 at both SAPT(DFT) levels finished before the failure: −4.29 (aDZ) and −4.67 (aTZ) against `cbs` −4.92.
+      - The `cbs-cv` job (`…-6c23`) was stuck behind the failed job and has been cancelled.
+      - **Resubmitted:** `j20261207-142537-f011` (`cbs-cv`, running), `…-ee8a` (AI-1b S66), and `…-7779` (AI-1b Li⁺,
+        after `cbs-cv`, which writes the same file).
+  - **AI-2 S0 on the GPU (2026-12-06):** SAPT-FF + Drude costs **4.76×** the LJ model, above the 4× of the rule; LJ + Drude
+    costs 2.0×.
+    - In every Drude variant the pair kernels also ran over the 3661 zero-parameter Drude particles. As the rule asks, the
+      cheaper evaluation (interaction groups) is tried first: job `j20261207-142253-e732`, minutes of GPU time, queued
+      behind SC-7.
+    - Then SAPT-FF stays or the design falls back to LJ + Drude (`tools/abinitio/README.md`).
+  - **Q-AI.3 amended 2026-12-07:** the SC-7/M3 hold is lifted; M1 stays the frozen baseline (D4).
+  - **Commit note:** the S0 follow-up, the Q-AI.3 amendment, the IP convergence fix and the partial AI-1b results were
+    first swept into a local commit of the shared tree (`cedafce`, "Add study configuration for Trial T3 …", not on main).
+    They reach main on their own branch, `claude/26-ai1b-s0-followup`, without that commit's run outputs.
     - **AI-1b** (SAPT(DFT), protocol and rule written before the runs in the same README): queued after it as
       `j20261205-235040-2826` (S66) and `…-a46b` (Li⁺). Smoke test: GRAC IPs by ΔCCSD(T); the shift sensitivity is
       0.054 kcal/mol per 0.01 hartree.
