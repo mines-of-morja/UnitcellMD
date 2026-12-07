@@ -32,11 +32,12 @@ result = "studies/2026-11-25_timestep-1M-0p5fs (README, Result): density at 0.5 
 [[task]]
 id = "SC-2"
 title = "Bridge: write velocities to the trajectory"
-state = "open"
+state = "claimed"
+claimed_by = "unitcellmd-48"
 priority = 2
 needs = "gpu"
 author = false
-waits_for = "the HIP label check, run with the A1.5-GK short run (A1.5-green-kubo.md section 7 Q2); needs the GPU worker on engine main (delegated-2026-11-28.md, step G). As of 2026-12-07 the Q2 study folder (README with criterion and plateau_ps, run.toml pinned to engine main) has not been written, so nothing is queued; about 30 min of GPU once it is"
+waits_for = "queue jobs j20261207-141734-41ed (NVT, HIP mixed) and j20261207-141735-856d (NVE, HIP double), p4, then j20261207-141739-0dfa (analysis, CPU): study studies/2026-12-07_sc2-a15-gk-velocities (criteria C1-C6 fixed 2026-12-07 before the runs; C1 is this task's HIP label check, C2-C6 are A1.5 Q2). Decided under delegation: docs/decisions/delegated-2026-12-07-board.md D2"
 goal = "run.toml allows [output.trajectory] velocities = true (spec/run-config.md); no code in the OpenMM bridge handles it, so the temperature of molecule centres cannot be measured on the GPU. Check first whether the option is silently ignored: that would break invariant 7 (errors propagate)."
 deliverable = "Branch from e25-constraints in its own worktree (not ucmd-engine-scan): velocities in canonical order after identity correction, full-step; same for `forces` or a clear refusal."
 acceptance = "Test first: CPU and bridge velocities agree for an identical short NVE run; the option is never silently ignored. No merge before the scan ends."
@@ -218,7 +219,8 @@ acceptance = "Every point of Jo's sections 1-5 answered: corrected, or kept with
 id = "SC-9"
 issue = "UnitcellMD#22"
 title = "Vinylene carbonate (VC): neat-liquid check before VC enters a result"
-state = "open"
+state = "blocked"
+on_hold = "2026-12-07: the supplier density (1.355 g/mL at 25 C) is not accepted as the criterion: the acceptance asks for a measured value and SC-5 holds the other solvents to sourced measurements. Until then VC results stay marked unvalidated (decision 2026-12-04). docs/decisions/delegated-2026-12-07-board.md D3"
 claimed_by = ""
 priority = 3
 needs = "literature, then gpu"
@@ -227,7 +229,7 @@ goal = "VC (1.5 wt % in the Gruber electrolyte) is a LigParGen model with no nea
 deliverable = "Ledger entries for the density of VC against temperature and for its heat of vaporization (sources read, not quoted from memory); one neat NPT run of the VC model at the same protocol as the other solvents; a short README with the criterion first."
 acceptance = "Density within 2 % of the measured value at the run temperature, as for the other solvents (solvent-densities README); heat of vaporization reported with the source's uncertainty."
 progress = "Literature 2026-12-06 (issue #22): dHvap in the ledger as a secondary entry, nist_webbook_vc_dhvap: 41.3 +- 2.1 kJ/mol from vapor pressures at 308-400 K (Choi and Joncich 1971, J. Chem. Eng. Data 16, 87, doi 10.1021/je60048a026) and 46.9 at 323 K (Stephenson and Malanowski 1987), both read in the NIST WebBook; the 1971 paper itself not read (ACS refuses automated access, not in ../Lit). No value at 298 K. Density: no peer-reviewed or evaluated measurement of neat VC found (WebBook none; ThermoML by web search none; ECHA dossier and DETHERM not readable); only supplier values 1.355 g/mL at 25 C and 1.36 at 20 C, not entered. Details and the closest sources: docs/research/vc-neat-liquid.md."
-waits_for = "a measured density with a citable source (the 1971 heat-of-vaporization paper to be read); then GPU behind the p0 reruns"
+waits_for = "a measured density of neat VC with a citable source. Next step, the author's: the full text of Choi and Joncich 1971 (J. Chem. Eng. Data 16, 87, doi 10.1021/je60048a026; ACS refuses automated access), which may print liquid densities beside its vapour pressures (not known). The neat NPT run (about 1 GPU h) is queued only once the 2 % criterion has a measured value"
 
 [[task]]
 id = "M4-0"
