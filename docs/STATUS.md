@@ -45,6 +45,25 @@ Last update: 2026-12-07.
     - T6's ωB97M-V single points stay off until the author decides (sensitivity scan: side result).
   - **Next:** T3 arm (b) runs, then `t3_analyze.py` and the author's confirmation on #8.
 
+- **2026-12-07 — task board sorted, five decisions under delegation** (author: "1 to 5 make the decisions with the
+  scope of the project in mind"). Record: [delegated-2026-12-07-board.md](decisions/delegated-2026-12-07-board.md).
+  It builds on the same day's `delegated-2026-12-07.md` (N1–N10, another session, not yet committed) and reverses
+  none of it.
+  - **D1:** #35 merged. V-1 and V-2 are done (results merged in #29), and V-6 is released.
+  - **D2:** SC-2's HIP label check and the A1.5 Q2 Green–Kubo table are now one study,
+    `studies/2026-12-07_sc2-a15-gk-velocities`.
+    - Two 225 ps segments: NVT in mixed precision, NVE in double.
+    - The engine is pinned to engine main.
+    - Criteria C1–C6 were fixed before the runs; 4 tests pass.
+    - Queued at p4, directly after T3: about 1 GPU h, then the analysis on the CPU.
+  - **D3:** SC-9 is blocked. The supplier density is not accepted as its criterion; the next step is the full text
+    of Choi & Joncich 1971 (the author's library access). No GPU run until then.
+  - **D4:** SC-7 stays resumed (N7, step 1a queued at p3). IM-A0 A0.3 stays on hold until SC-7 has its EMC.
+  - **D5:** the stuck AI-1c job `…-6c23` is cancelled: its predecessor had failed on DF-CCSD convergence. The fix
+    and the resubmission belong to AI-1's owner.
+  - **Found:** the queue's `gpu-hip-double` profile points to a removed worktree; GPU telemetry is stale. Both are
+    machine settings for the author.
+
 - **2026-12-06 — task issues #22, #23, #24 worked (author: "go through the issues and add solutions to resolve them").**
   Each on its own branch from `main`, as one pull request; none merged. #26 and #27 were left to the sessions that hold
   them (unpushed work on `claude/26-dang-li-original` and `claude/27-m3-zeta-literature`); the trial issues #8–#11 are
