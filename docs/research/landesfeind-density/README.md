@@ -32,3 +32,9 @@ gravimetric, 10 ml flask, in a glovebox.
 
 Uncertain: marker positions ±1 px (±0.002 g/cm³), five markers are partly covered by others, and the axis ticks
 were read by hand.
+
+## Markers as data (added 2026-12-07, V-6)
+
+`digitize_fig_s1.py IMAGE fig_s1_points.json` also writes the 16 markers to [`fig_s1_points.json`](fig_s1_points.json)
+(c, T, ρ read from the figure, Eq. S1). The successor of the 26 November summary (`../summary_261207/`) compares the
+model's salt-free and 3 M densities with the 20 °C markers at 0 and 3 M (Jo's feedback §3b). There is no marker at 0.1 M.
