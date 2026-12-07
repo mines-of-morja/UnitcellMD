@@ -17,6 +17,24 @@
     HDF5_USE_FILE_LOCKING=FALSE ucmd-analysis/.venv/bin/python docs/research/trials/T3/t3_analyze.py \
         docs/research/trials/T3/t3_result.json
 
-## Result
+## Result (2026-12-07)
 
-None yet.
+All three runs are done: queue job `j20261207-081826-c5a9`, `ucmd` 2ea7e82. Analysis: job `j20261207-124825-f6ac`,
+[`t3_result.json`](../../docs/research/trials/T3/t3_result.json).
+
+- **Density and pressure:** 1.1817 g/cm³ in all three runs (L 4.2979 nm). The mean pressure is −227 ± 4 bar, against
+  −1 ± 10 bar in arm (a).
+- **D against arm (a)**, mean ± SE over three runs, in 10⁻¹¹ m²/s:
+
+| species | arm (b) | change | combined SE |
+|---|---|---|---|
+| Li⁺ | 5.71 ± 0.26 | +25.6 % | 4.0σ |
+| PF₆⁻ | 9.06 ± 0.46 | +6.3 % | 1.1σ |
+| EC | 17.87 ± 0.07 | +23.4 % | 7.3σ |
+| EMC | 11.31 ± 0.41 | +25.0 % | 5.1σ |
+
+- **Trial verdict:** rule 2. The density error matters for transport and is fixed on the fit side (M2, SC-7).
+  Production stays at the model's own density. These numbers are a sensitivity bound.
+- The full reading, with what was reported but not used, is in the
+  [trial's Result section](../../docs/research/trials/T3-density-protocol.md). The author confirmed it on
+  2026-12-07 (#8).

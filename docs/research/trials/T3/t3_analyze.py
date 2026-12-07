@@ -1,6 +1,7 @@
 """Trial T3 (docs/research/trials/T3-density-protocol.md): analysis and the pre-registered decision.
 
-Run from the workspace root with the ucmd-analysis venv, after the three arm (b) runs are done:
+Run from the workspace root with the ucmd-analysis venv, after the three arm (b) runs are done (from another
+checkout, set UCMD_WORKSPACE to the workspace that holds the runs):
 
     HDF5_USE_FILE_LOCKING=FALSE ucmd-analysis/.venv/bin/python \\
         docs/research/trials/T3/t3_analyze.py docs/research/trials/T3/t3_result.json
@@ -25,6 +26,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+import os
 import statistics as st
 import subprocess
 import sys
@@ -32,7 +34,9 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[4]
+CODE = Path(__file__).resolve().parents[4]  # this checkout: tools/study
+# the workspace with the run data and ucmd-analysis (a worktree has neither): UCMD_WORKSPACE, default this checkout
+ROOT = Path(os.environ.get("UCMD_WORKSPACE", CODE)).resolve()
 STUDIES = ROOT / "studies"
 ARMS = {
     "a": ("2026-11-28_box-size-1M-nvt1x", ("m1_1x_s1", "m1_1x_s2", "m1_1x_s3")),
@@ -100,7 +104,7 @@ def shell(traj: Path) -> dict:
 def density(traj: Path, volume_nm3: float) -> float:
     import h5py
 
-    sys.path.insert(0, str(STUDIES / "../tools/study"))
+    sys.path.insert(0, str(CODE / "tools/study"))
     from package_from_run import total_mass_amu, volume_at_density_nm3
 
     with h5py.File(traj, "r") as fh:
