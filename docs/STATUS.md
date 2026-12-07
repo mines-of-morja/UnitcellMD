@@ -29,6 +29,21 @@ Last update: 2026-12-07.
 
 ## Current
 
+- **2026-12-07 — the S6 / T5 charge-scaling plan approved and fixed; runs not submitted (they wait for M2).**
+  - Reading of the approval: the plan (arms ζ_ECC = 0.721 and ζ = 0.75; 3 replicas × 30 ns; pass criteria κ ±15 %
+    of 0.84 S/m and κ maximum ±0.2 M), written in [trials/T5](research/trials/T5-charge-scaling.md) and the S6 row of
+    [forcefield-strategy.md](research/forcefield-strategy.md).
+  - **Why not submitted:** T4 decided M2 (SC-7) comes first; the strategy's S5/S6 order and principle 2 say the ζ test
+    is a last resort on the chosen model. Release: when SC-7 has a passing refit and V-1 has been run again on it.
+  - ADR 0024 stays **proposed** until the author accepts it.
+
+- **2026-12-07 — M3-zeta (issue #27) merged and documented (author: "push and merge into main"; "make good decisions … keeping the documentation up to date").**
+  - **Result:** ζ_ECC = 0.721 at 25 °C for EC:EMC 3:7 w:w and EC:DMC:EMC 30:35:35 vol % (Lorentz–Lorenz; linear n² within 0.0001), against Lehnert's fitted 0.75. Note [research/zeta-ecc.md](research/zeta-ecc.md); script and 9 tests in `research/zeta-ecc/`; PR #34 merged; task `M3-zeta` done in [tasks.toml](tasks.toml).
+  - **Decisions:** index n_D at 589 nm; Lorentz–Lorenz mixing with linear as check; EC at 25 °C is supercooled (melts near 36 °C), so its index is an estimate (1.4258 from the 45 °C ledger value and the DMC slope). Written as [ADR 0024](decisions/0024-zeta-from-refractive-index.md), **proposed**, for the author to accept.
+  - **Not decided:** the ζ value of any run; the 1 M κ sensitivity run (strategy S6, about 40 GPU h, needs the author's approval and the queue).
+  - **Open:** primary EC n_D at 25 °C (not found in four searches); the two NIST EC points at 313–323 K are listed on the static page but not readable there; a dispersion-based index (Sellmeier over the visible) is not done.
+  - **Strategy:** [forcefield-strategy.md](research/forcefield-strategy.md) M3 row and §8 step 1 now point to the result.
+
 - **2026-12-07 — the Gruber chain finished; SC-7 step 1a started; local work integrated (author: "make the decisions with
   the scope of the project in mind and keep the documentation up to date").** Decisions N1–N11:
   [decisions/delegated-2026-12-07.md](decisions/delegated-2026-12-07.md).
@@ -42,7 +57,8 @@ Last update: 2026-12-07.
     - Step 1b follows automatically by a rule fixed before the result (N12; job `9bc9`): s_σ 0.98 at the ΔH_vap
       crossing, or a stop if the crossing is outside the map or the map is non-linear.
     - The solve and the three-seed confirmation are not automated; they go to the author.
-  - **#27 merged** (PR #34): ζ_ECC = 0.721 ± 0.001 against the fitted 0.75; the S6 sensitivity run is not approved.
+  - **#27 merged** (PR #34): ζ_ECC = 0.721 ± 0.001 against the fitted 0.75. The S6 / T5 plan was approved later the
+    same day; its runs wait for M2 (entry above).
   - **#26 done:** Q-A0.4 was answered "yes" on 2026-12-05; the Dang 1992 reading arrives with the integration (N11).
   - **Integration (N11):** 14 unpushed commits of 12-03…07 are replayed onto main without about 2 GB of run outputs. New
     `.gitignore` rules keep such outputs out. Sessions on `claude/26-dang-li-original` should continue from `main`.
