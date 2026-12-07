@@ -102,7 +102,7 @@ research extension for high concentrations, not a prerequisite.
 | S3 | A5 (ΔH_vap) and A7 (ε) for EC and EMC on M0 and M1; tools exist | CPU | S1 sources |
 | S4 | A6, viscosity of pure EMC and of 1 M on M0: tests the mobility hypothesis | about 9 h GPU | pressure tensor: spec 0.1.1 and `ucmd-analyze viscosity` exist (E2.9); engine branch `e29-pressure-tensor` |
 | S5 | Decision point: M1 + LigParGen EMC good enough, or M2 | — | author |
-| S6 | M3: 1 M EC:EMC with ζ_ECC, 3 × 30 ns; κ as a prediction | about 40 h GPU | S1, S5 |
+| S6 | M3: 1 M EC:EMC with ζ_ECC (0.721) and with ζ = 0.75, 3 replicas × 30 ns each; κ as a prediction. Plan fixed in [trials/T5](trials/T5-charge-scaling.md) | about 40 GPU h per arm, about 80 for both (estimate) | S1, S5, and M2 (SC-7) done per T4 |
 | S7 | Only if S6 fails at high c: M4 | — | design doc and ADR |
 
 ## 7. What would be new, if it holds

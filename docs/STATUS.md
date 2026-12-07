@@ -29,6 +29,14 @@ Last update: 2026-12-07.
 
 ## Current
 
+- **2026-12-07 — the S6 / T5 charge-scaling plan approved and fixed; runs not submitted (they wait for M2).**
+  - Reading of the approval: the plan (arms ζ_ECC = 0.721 and ζ = 0.75; 3 replicas × 30 ns; pass criteria κ ±15 %
+    of 0.84 S/m and κ maximum ±0.2 M), written in [trials/T5](research/trials/T5-charge-scaling.md) and the S6 row of
+    [forcefield-strategy.md](research/forcefield-strategy.md).
+  - **Why not submitted:** T4 decided M2 (SC-7) comes first; the strategy's S5/S6 order and principle 2 say the ζ test
+    is a last resort on the chosen model. Release: when SC-7 has a passing refit and V-1 has been run again on it.
+  - ADR 0024 stays **proposed** until the author accepts it.
+
 - **2026-12-07 — M3-zeta (issue #27) merged and documented (author: "push and merge into main"; "make good decisions … keeping the documentation up to date").**
   - **Result:** ζ_ECC = 0.721 at 25 °C for EC:EMC 3:7 w:w and EC:DMC:EMC 30:35:35 vol % (Lorentz–Lorenz; linear n² within 0.0001), against Lehnert's fitted 0.75. Note [research/zeta-ecc.md](research/zeta-ecc.md); script and 9 tests in `research/zeta-ecc/`; PR #34 merged; task `M3-zeta` done in [tasks.toml](tasks.toml).
   - **Decisions:** index n_D at 589 nm; Lorentz–Lorenz mixing with linear as check; EC at 25 °C is supercooled (melts near 36 °C), so its index is an estimate (1.4258 from the 45 °C ledger value and the DMC slope). Written as [ADR 0024](decisions/0024-zeta-from-refractive-index.md), **proposed**, for the author to accept.
