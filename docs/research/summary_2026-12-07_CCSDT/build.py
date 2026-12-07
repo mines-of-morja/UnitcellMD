@@ -1,6 +1,7 @@
 """Build summary_2026-12-07_CCSDT.md from the AI-1 result files (no Psi4; standard library only).
 
     python3 docs/research/summary_2026-12-07_CCSDT/build.py
+    ucmd-builder/.venv/bin/python docs/research/summary_2026-12-07_CCSDT/build.py --pdf   # also out/*.pdf (chromium)
 
 Every number in the summary is read or computed here from tools/qm/results/ai1_s66.json, ai1_li.json,
 li_binding_mp2_aug-cc-pvtz.json and tools/ffcheck/results/li_binding_2026-11-20.json; the gates are tools/qm/ai1_common.py's.
@@ -318,6 +319,44 @@ def build() -> str:
     return "\n".join(L) + "\n"
 
 
+CSS = """
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; line-height: 1.4; color: #222; }
+h1 { font-size: 16pt; margin: 0 0 6pt; } h2 { font-size: 12pt; margin: 14pt 0 4pt; border-bottom: 1px solid #bbb; }
+table { border-collapse: collapse; margin: 6pt 0; font-size: 8.5pt; }
+th, td { border: 1px solid #ccc; padding: 2pt 6pt; text-align: right; } th { background: #f0f0f0; }
+td:first-child, th:first-child { text-align: left; }
+code { font-size: 8.5pt; background: #f4f4f4; padding: 0 2pt; } em { color: #555; }
+"""
+
+
+def write_pdf(md: str) -> Path:
+    """HTML from the Markdown, printed to out/summary_2026-12-07_CCSDT.pdf by headless chromium (as summary_261126)."""
+    import shutil
+    import subprocess
+
+    from markdown_it import MarkdownIt
+
+    out = HERE / "out"
+    out.mkdir(exist_ok=True)
+    body = MarkdownIt("commonmark").enable("table").render(md)
+    html = out / "summary_2026-12-07_CCSDT.html"
+    html.write_text(
+        f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}</body></html>'
+    )
+    pdf = out / "summary_2026-12-07_CCSDT.pdf"
+    chrome = shutil.which("chromium") or sys.exit("no chromium; the HTML is written")
+    subprocess.run(
+        [chrome, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", html.as_uri()],
+        check=True,
+        capture_output=True,
+    )
+    return pdf
+
+
 if __name__ == "__main__":
-    OUT.write_text(build())
+    text = build()
+    OUT.write_text(text)
     print(OUT.relative_to(ROOT))
+    if "--pdf" in sys.argv[1:]:
+        print(write_pdf(text).relative_to(ROOT))
