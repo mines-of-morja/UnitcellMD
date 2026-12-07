@@ -37,8 +37,11 @@ Last update: 2026-12-07.
     - The summary `research/summary_260412/build.py` states the Yeh–Hummer correction as an upper bound, given V-1's η ×4.2.
     - A viscosity run of this mix is deferred until after SC-7 (N9).
   - **SC-7 step 1a running** (M2, next after T4): `studies/2026-12-07_sc7-step1a` (3 liquids, GPU) and `…-gas` (9 runs,
-    CPU), s_ε 1.00/0.85/0.70 at s_σ 1.00. These are map points, not parameters. Next: step 1b, the solve, the three-seed
-    confirmation.
+    CPU), s_ε 1.00/0.85/0.70 at s_σ 1.00. These are map points, not parameters. The gas runs are done; the liquids run
+    about 20:30.
+    - Step 1b follows automatically by a rule fixed before the result (N12; job `9bc9`): s_σ 0.98 at the ΔH_vap
+      crossing, or a stop if the crossing is outside the map or the map is non-linear.
+    - The solve and the three-seed confirmation are not automated; they go to the author.
   - **#27 merged** (PR #34): ζ_ECC = 0.721 ± 0.001 against the fitted 0.75; the S6 sensitivity run is not approved.
   - **#26 done:** Q-A0.4 was answered "yes" on 2026-12-05; the Dang 1992 reading arrives with the integration (N11).
   - **Integration (N11):** 14 unpushed commits of 12-03…07 are replayed onto main without about 2 GB of run outputs. New

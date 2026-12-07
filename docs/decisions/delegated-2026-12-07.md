@@ -141,3 +141,20 @@ was 14 commits behind the project's real state.
 
 **What would change it:** the author wanting those outputs versioned (then Git LFS or a data repository, not this repo),
 or wanting this work unpublished for now (then the pull request is reverted).
+
+## N12 — SC-7 step 1b follows step 1a automatically, by a rule fixed before the result
+
+- **Why automate:** the step-1a liquids finish at about 20:30. Without a chain the GPU would sit idle overnight, and step 1b
+  is the next step in the approved order (design §6 item 1, §7).
+- **How:** `studies/2026-12-07_sc7-step1a/chain_1b.sh` (queue job `9bc9`, `--after` the liquids) analyses step 1a, then
+  places step 1b with `place_1b.py` and submits it. The rule is in that README, "Step 1b placement", written before any
+  liquid result.
+- **The rule:** s_σ = 0.98 at the linear ΔH_vap crossing.
+  - It stops instead (submits nothing) if the crossing lies outside the map, or if linear and quadratic disagree by more
+    than 0.02 in s_ε.
+  - The 0.02 is procedural, not a physical parameter or an acceptance criterion: at about 40 kJ/mol per unit of s_ε, it
+    is about 0.8 kJ/mol, inside Q1's ±1.0.
+- **Where the chain ends:** at step 1b. **The solve and the three-seed confirmation are not automated.** They produce the
+  candidate EMC model, which is reported to the author against the targets fixed in the design before any further use.
+- **What would change it:** step 1a's liquids failing (the chain then never starts, because a failed predecessor never
+  releases it), or the author preferring to look at step 1a first (`ucmd_queue.py cancel 9bc9`).

@@ -37,7 +37,9 @@ N_BLOCKS = 5
 CM3_PER_NM3 = (NM_IN_M * 1e2) ** 3
 
 
-def read_thermo(path: Path, skip_ps: float, end_ps: float, columns: tuple[str, ...]) -> dict[str, list[float]]:
+def read_thermo(
+    path: Path, skip_ps: float, end_ps: float, columns: tuple[str, ...]
+) -> dict[str, list[float]]:
     """Columns of a thermo table inside (skip_ps, end_ps]; a restarted run may repeat rows (the last one wins)."""
     rows: dict[int, list[float]] = {}
     with path.open() as fh:
@@ -111,13 +113,17 @@ def main(out_path: str) -> None:
     for tag, s_eps in TAGS.items():
         mass, n = package_mass_and_count(HERE / "packages" / f"emc_{tag}.ucsys")
         cols = ("potential_kjmol", "volume_nm3")
-        liq = read_thermo(HERE / f"runs/emc_{tag}/T25C/out/thermo.tsv", LIQ_SKIP_PS, LIQ_END_PS, cols)
+        liq = read_thermo(
+            HERE / f"runs/emc_{tag}/T25C/out/thermo.tsv", LIQ_SKIP_PS, LIQ_END_PS, cols
+        )
         rho_series = [mass * AMU_IN_G / (v * CM3_PER_NM3) for v in liq["volume_nm3"]]
         rho, rho_se = block_mean_se(rho_series)
         u_liq, u_liq_se = block_mean_se([u / n for u in liq["potential_kjmol"]])
         gas_files = [GAS / f"runs/gas_{tag}_s{s}/T25C/out/thermo.tsv" for s in SEEDS]
         gas = [
-            statistics.fmean(read_thermo(f, GAS_SKIP_PS, GAS_END_PS, ("potential_kjmol",))["potential_kjmol"])
+            statistics.fmean(
+                read_thermo(f, GAS_SKIP_PS, GAS_END_PS, ("potential_kjmol",))["potential_kjmol"]
+            )
             for f in gas_files
         ]
         u_gas, u_gas_se = statistics.fmean(gas), statistics.stdev(gas) / math.sqrt(len(gas))
@@ -136,7 +142,12 @@ def main(out_path: str) -> None:
     dh = [p["dh_vap_kjmol"] for p in points.values()]
     rho = [p["rho_g_cm3"] for p in points.values()]
     out = {
-        "targets": {"rho_g_cm3": rho_target, "rho_source": RHO_KEY, "dh_vap_kjmol": DH_TARGET, "dh_vap_tol": DH_TOL},
+        "targets": {
+            "rho_g_cm3": rho_target,
+            "rho_source": RHO_KEY,
+            "dh_vap_kjmol": DH_TARGET,
+            "dh_vap_tol": DH_TOL,
+        },
         "points": points,
         "s_eps_at_dh_target": {
             "linear": crossing(xs, dh, DH_TARGET),

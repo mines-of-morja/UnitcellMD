@@ -50,11 +50,40 @@ ucmd-analysis/.venv/bin/python -m pytest studies/2026-12-07_sc7-step1a/test_anal
 - ΔH_vap = ⟨U_gas⟩ − ⟨U_liq⟩/N + RT, as step 0. ρ is the package mass over ⟨V⟩.
 - Errors: the liquid from 5 blocks of its window, the gas over its three seeds.
 - The script reports s_ε at the ΔH_vap target (linear and quadratic through the three points) and the s_ε at which
-  σ × 1.00 would meet the density target. The two interpolations disagreeing beyond the errors is the "visibly
-  non-linear" case of design §4 item 3: then one more map point is added before step 1b.
+  σ × 1.00 would meet the density target. When the two interpolations count as "visibly non-linear" (design §4
+  item 3) is fixed below, under "Step 1b placement".
 
-**Cost:** 3 liquids of about 32 min on the GPU, and 9 gas runs of about 17 min each on the CPU.
+**Cost:** 3 liquids of about 32 min on the GPU, and 9 gas runs on the CPU (they took 46 min in all).
+
+## Step 1b placement (rule fixed 2026-12-07, before any liquid result)
+
+`chain_1b.sh` runs as a queue CPU job after the liquids (job `9bc9`, `--after fc9a`). It runs `analyze.py`, then
+`place_1b.py` (5 tests), and then either submits step 1b or stops:
+
+1. **Go:** step 1b is one point at s_σ = 0.98 (design §6 item 1). Its s_ε is where the linear interpolation of
+   ΔH_vap(s_ε) through step 1a's points meets 40.5 kJ/mol, rounded to three decimals. Its packages are made by
+   `make_packages.py --tag 1b …` into `studies/2026-12-07_sc7-step1b` (liquid, GPU, p3) and `…-gas` (CPU, p3), with the
+   same protocol as step 1a.
+2. **Stop, outside the map:** ΔH_vap does not reach 40.5 between s_ε 0.70 and 1.00. One more map point comes first
+   (design §4 item 3).
+3. **Stop, visibly non-linear:** the linear and quadratic crossings differ by more than 0.02 in s_ε. The design's "one
+   more map point" comes first.
+   - **Why 0.02:** step 0 and the ε × 0.7 estimate of §6 put the slope near 40 kJ/mol per unit of s_ε. So 0.02 in s_ε is
+     about 0.8 kJ/mol in ΔH_vap, just inside the ±1.0 kJ/mol tolerance of Q1.
+   - A larger disagreement means the straight line cannot place step 1b inside the target band.
+
+A stop submits nothing. The reason is written to `result/place_1b.json`. The placement chooses no parameter: the solve
+(design §4 item 3) uses steps 1a and 1b together, and its result goes through the three-seed confirmation (§4 item 4).
 
 ## Result
 
-(empty until the runs are done)
+**Gas phase (done 2026-12-07, 13:13–13:59Z, 9 runs, exit 0).** Mean ⟨U_gas⟩ over three seeds, 0.5–10 ns, kJ/mol:
+
+| s_ε | 1.00 | 0.85 | 0.70 |
+|---|---|---|---|
+| ⟨U_gas⟩ | −21.88 ± 0.04 | −23.68 ± 0.04 | −25.51 ± 0.09 |
+
+The corner s_ε = 1.00 at γ = 1 ps⁻¹ agrees with step 0's three γ = 5 ps⁻¹ runs (−21.81, −21.91, −21.81). That supports
+the stated deviation: the friction does not move the average.
+
+**Liquids:** queued (job `fc9a`) behind the T3 and SC-2 runs; expected about 20:30 CET on 2026-12-07.
