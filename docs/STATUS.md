@@ -47,6 +47,14 @@ Last update: 2026-12-08.
   - SAPT2+(3)δMP2/aTZ passes gate 2 against `cbs-cv`; provisional until AI-1b (SAPT(DFT), jobs `ee8a`, `7779`) is in.
     AI-1 stays with session `unitcellmd-ai`; the summary decides nothing.
 
+- **2026-12-08 — the roadmap to the first paper is public: [docs/publication/](publication/README.md)** (author: "summarize
+  this … so other agents can also read the road map or work on it in smaller steps").
+  - Steps PUB-0.1 … PUB-5 with gates G0–G4, the G0 options (A diagnosis, B error map, C fixed model), the inventory and the
+    novelty check.
+  - Open for agents now: `PUB-0.2b` (novelty, full texts) and `PUB-1.4` (ledger). Author: `PUB-0.3` (coordination before
+    anything is published), then G0.
+  - The Landesfeind 2019 scope (κ, t₊, TDF, D±, ρ, η over c and T) stays (PLAN.md A2).
+
 - **2026-12-07 — trial T3 decided: rule 2 (author: "go ahead"; #8 closed).** Result section in
   [trials/T3-density-protocol.md](research/trials/T3-density-protocol.md), numbers in `trials/T3/t3_result.json`.
   - **Arm (b)** (3 NVT runs at 1.1817 g/cm³) against **arm (a)** (V-2 1x, 1.1941 g/cm³):
