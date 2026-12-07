@@ -345,3 +345,55 @@ goal = "Replace the conductivity-fitted zeta = 0.75 (Lehnert 2025, SI Table S3) 
 deliverable = "Literature and design note docs/research/zeta-ecc.md, script and tests docs/research/zeta-ecc/, convention ADR 0024 (accepted 2026-12-07)."
 acceptance = "Every number cites a source in the ledger; the note says which claims were checked against a primary paper. No protocol, run.toml or library change and no simulation."
 result = "PR #34 merged 2026-12-07 (closes #27). zeta_ECC = 0.721 at 25 C for EC:EMC 3:7 w:w and EC:DMC:EMC 30:35:35 vol % (Lorentz-Lorenz; linear n^2 agrees within 0.0001). EC index at 25 C is an estimate (supercooled; 45 C ledger value plus DMC slope). Open: primary EC n_D at 25 C; NIST EC points not readable from the static page; dispersion check. The S6 kappa run is not approved."
+
+# First paper (docs/publication/roadmap.md, 2026-12-08). Gates and author steps are listed so that agents see where to stop.
+
+[[task]]
+id = "PUB-0.2b"
+title = "Novelty check, full texts: read the four papers listed in docs/publication/novelty.md"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+goal = "Confirm or change each verdict of the first-pass novelty check (web abstracts only) before the author chooses the paper (G0)."
+deliverable = "docs/publication/novelty.md updated: per question the verdict with ledger-style citations (value, table or page, version read); new numbers entered in docs/research/summary/literature.json."
+acceptance = "Every verdict cites a full text that was read, or says why it could not be read. No verdict is changed without a citation."
+
+[[task]]
+id = "PUB-1.4"
+title = "Ledger complete for every experimental number paper 1 compares with"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+goal = "Publication rule 3: each literature number used in a comparison has a ledger entry with the version read and a checked flag."
+deliverable = "Entries in docs/research/summary/literature.json for the gaps in docs/publication/inventory.md section 6 point 5 (DMC dH_vap, the EMC working range, the Gruber 2026 data) and any other comparison value in the inventory without a key; the inventory points to the keys."
+acceptance = "No comparison value in inventory.md without a ledger key; unchecked entries are marked as such, never set to checked without reading the version of record."
+
+[[task]]
+id = "PUB-0.3"
+title = "Coordination with a collaborator before anything is published (author)"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = true
+goal = "The author settles timing, data use and roles with a collaborator whose work shares the Landesfeind 2019 scope. Details are private and not in this repo."
+deliverable = "The author reports the outcome; roadmap.md log updated."
+acceptance = "Author's step. Agents do not contact anyone and do not prepare a preprint, upload or release before it is done."
+
+[[task]]
+id = "PUB-G0"
+title = "Gate G0: choose paper 1 (option A, B or C), claim, title, journal, figures"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = true
+after = ["PUB-0.2b", "PUB-0.3"]
+goal = "The author approves what paper 1 claims; everything after it (production READMEs, software freeze, runs) waits for this."
+deliverable = "docs/publication/roadmap.md section G0 marked approved, with the chosen option."
+acceptance = "Author's decision."
+
