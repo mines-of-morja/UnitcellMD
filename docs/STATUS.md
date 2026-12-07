@@ -45,8 +45,12 @@ Last update: 2026-12-07.
     `.gitignore` rules keep such outputs out. Sessions on `claude/26-dang-li-original` should continue from `main`.
   - **Withdrawn:** a resubmission of the NaCl run (N8). The author had put it on hold the same day; it was cancelled
     before it ran.
-  - **Open for others:** Psi4 jobs 2826 and a46b failed (DF-CCSD not converged in 50 iterations), and 6c23 waits on a46b
-    forever (session `unitcellmd-ai`). Also the Raman design (parked until SC-7) and the queue token (rotate).
+  - **Open for others:** Psi4 jobs 2826 and a46b failed (DF-CCSD not converged in 50 iterations). 6c23, which waited
+    on a46b, was cancelled later that day ([board decisions](decisions/delegated-2026-12-07-board.md) D5). Fixing the
+    convergence and resubmitting all three is left to session `unitcellmd-ai` (AI-1). Also open: the Raman design
+    (parked until SC-7) and the queue token (rotate).
+  - **Task file made consistent (follow-up):** AI-0 done (acceptance checked: 6 tests, generated table). SC-7
+    `claimed`, no longer `blocked`, since step 1a is queued. AI-1's `waits_for` names the failed and cancelled jobs.
 
 - **2026-12-07 — trials T3–T6 (issues #8–#11; author: "try to resolve the trials 3-6 and merge them").** Author's
   answers: T4 confirmed; T3 with Jo's saving; T5 and T6 keep their order.
