@@ -29,6 +29,20 @@ Last update: 2026-12-07.
 
 ## Current
 
+- **2026-12-07 — trial T3 analysed: rule 2; awaits the author's confirmation on #8.** Result section in
+  [trials/T3-density-protocol.md](research/trials/T3-density-protocol.md), numbers in `trials/T3/t3_result.json`.
+  - **Arm (b)** (3 NVT runs at 1.1817 g/cm³) against **arm (a)** (V-2 1x, 1.1941 g/cm³):
+    - D up: Li⁺ +25.6 % (4.0σ), EC +23.4 % (7.3σ), EMC +25.0 % (5.1σ). PF₆⁻ +6.3 % (1.1σ, not resolved).
+    - V-2's check window gives the same three.
+    - Pressure −227 ± 4 bar, against −1 ± 10 (predicted "of order −100").
+    - Li⁺ first shell unchanged.
+  - **Rule 2:** the density error is a force-field defect for transport. It is fixed on the fit side by M2, i.e. SC-7,
+    which is already next after T4, so no new task. Production stays at the model's own density.
+  - **Sensitivity:** d ln D / d ln ρ ≈ −21. The reference's ±0.6 % is worth about ±13 % in D.
+  - **For the author:**
+    - proposed: the refit model's 1 M NPT density against 1.1817 as a held-out check;
+    - open: SC-7's 1.5 % held-out solvent criterion is worth about 30 % in D.
+
 - **2026-12-07 — the S6 / T5 charge-scaling plan approved and fixed; runs not submitted (they wait for M2).**
   - Reading of the approval: the plan (arms ζ_ECC = 0.721 and ζ = 0.75; 3 replicas × 30 ns; pass criteria κ ±15 %
     of 0.84 S/m and κ maximum ±0.2 M), written in [trials/T5](research/trials/T5-charge-scaling.md) and the S6 row of
@@ -86,7 +100,7 @@ Last update: 2026-12-07.
   - **T5, T6:** not run; status comments on #10 and #11.
     - T5 needs a model that passes T4, so M2 comes first.
     - T6's ωB97M-V single points stay off until the author decides (sensitivity scan: side result).
-  - **Next:** T3 arm (b) runs, then `t3_analyze.py` and the author's confirmation on #8.
+  - **Next:** T3 arm (b) runs, then `t3_analyze.py` and the author's confirmation on #8 (analysed: entry above).
 
 - **2026-12-07 — task board sorted, five decisions under delegation** (author: "1 to 5 make the decisions with the
   scope of the project in mind"). Record: [delegated-2026-12-07-board.md](decisions/delegated-2026-12-07-board.md).
