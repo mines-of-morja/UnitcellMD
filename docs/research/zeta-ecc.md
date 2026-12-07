@@ -3,7 +3,8 @@
 - **Task:** M3-zeta, GitHub issue #27 (`task`, `needs-design`, `literature`). Literature and design
   only. No protocol, run.toml, force-field library or simulation changes; the 1 M run (strategy S6)
   needs the author's approval.
-- **Status:** draft, 2026-12-05, for the author's review. Not pushed.
+- **Status:** written 2026-12-05; merged into `main` on 2026-12-07 at the author's request ("push and
+  merge into main"). The proposed sensitivity run (next steps, item 2) is not approved by this merge.
 - **Reproduce:** `python3 docs/research/zeta-ecc/zeta_ecc.py` (stdlib only; every input is read from
   [summary/literature.json](summary/literature.json) by key). Tests:
   `python3 -m unittest docs/research/zeta-ecc/test_zeta_ecc.py` (9 tests, all pass).

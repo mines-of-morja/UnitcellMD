@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import math
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # so the documented command works from the repo root
 
 from zeta_ecc import (
     LEDGER,
