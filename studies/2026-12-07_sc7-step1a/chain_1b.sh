@@ -21,8 +21,12 @@ fi
 ucmd-builder/.venv/bin/python "$A/make_packages.py" --tag 1b --s-eps "$s_eps" --s-sigma "$s_sigma" \
   --liquid-dir "$B" --gas-dir "$BG" \
   --note "SC-7 step 1b sigma point (design §6 item 1, placed by README rule): a probe value, not a model parameter"
-python3 tools/queue/ucmd_queue.py submit study 2026-12-07_sc7-step1b --needs gpu-hip-mixed --priority 3 --as claude-gruber \
-  --title "SC-7 step 1b liquid (s_eps $s_eps, s_sigma $s_sigma)"
-python3 tools/queue/ucmd_queue.py submit study 2026-12-07_sc7-step1b-gas --needs cpu --priority 3 --as claude-gruber \
-  --title "SC-7 step 1b gas (s_eps $s_eps, s_sigma $s_sigma)"
-echo "step 1b placed at s_eps $s_eps, s_sigma $s_sigma and submitted"
+liq=$(python3 tools/queue/ucmd_queue.py submit study 2026-12-07_sc7-step1b --needs gpu-hip-mixed --priority 3 \
+  --as claude-gruber --title "SC-7 step 1b liquid (s_eps $s_eps, s_sigma $s_sigma)")
+gas=$(python3 tools/queue/ucmd_queue.py submit study 2026-12-07_sc7-step1b-gas --needs cpu --priority 3 \
+  --as claude-gruber --title "SC-7 step 1b gas (s_eps $s_eps, s_sigma $s_sigma)")
+echo "$liq"; echo "$gas"
+python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 3 --as claude-gruber \
+  --after "${liq%% *}" "${gas%% *}" --title "SC-7 solve (README rule; starts no run)" \
+  -- bash studies/2026-12-07_sc7-step1a/chain_solve.sh
+echo "step 1b placed at s_eps $s_eps, s_sigma $s_sigma and submitted, the solve after it"

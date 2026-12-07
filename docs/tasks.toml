@@ -117,7 +117,7 @@ waits_for = "design approved by the author 2026-11-28 (recommendations; SC-7-emc
 goal = "LigParGen EMC is 2.8 % too dense at 25 C (SC-5), and no measured dH_vap of EMC was found and takes part in the too-slow ions. Strategy step M2. The scan's epsEMC runs are a map only: no parameter is picked from them."
 deliverable = "Proposal: targets, fitted parameters, sources, held-out checks; design doc before any run."
 acceptance = "Every parameter has a source; targets fixed before fitting; kappa, t+ and D never used."
-progress = "2026-12-07: Q1 conditions hold (Goldberg 2026 read, 40.35 kJ/mol inside 40.5 +- 1.0). Step 1a running: studies/2026-12-07_sc7-step1a (3 liquids, GPU) and -gas (9 runs, CPU), s_eps 1.00/0.85/0.70 at s_sigma 1.00, ADR 0020 statics. Next: step 1b (s_sigma 0.98 at the interpolated s_eps), the solve, three-seed confirmation, held-out checks."
+progress = "2026-12-07: Q1 conditions hold (Goldberg 2026 read, 40.35 kJ/mol inside 40.5 +- 1.0). Step 1a running: studies/2026-12-07_sc7-step1a (3 liquids, GPU) and -gas (9 runs, CPU), s_eps 1.00/0.85/0.70 at s_sigma 1.00, ADR 0020 statics. Step 1b chained (place_1b.py, README rule, queue job 9bc9), and after it the solve (solve.py, README rule, N13; computes only). Next: the author's three-seed confirmation of the candidate, then the held-out checks."
 
 [[task]]
 id = "SC-8"
