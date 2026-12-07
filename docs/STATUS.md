@@ -42,6 +42,7 @@ Last update: 2026-12-07.
   - **Decisions:** index n_D at 589 nm; Lorentz–Lorenz mixing with linear as check; EC at 25 °C is supercooled (melts near 36 °C), so its index is an estimate (1.4258 from the 45 °C ledger value and the DMC slope). Written as [ADR 0024](decisions/0024-zeta-from-refractive-index.md), **proposed**, for the author to accept.
   - **Not decided:** the ζ value of any run; the 1 M κ sensitivity run (strategy S6, about 40 GPU h, needs the author's approval and the queue).
   - **Open:** primary EC n_D at 25 °C (not found in four searches); the two NIST EC points at 313–323 K are listed on the static page but not readable there; a dispersion-based index (Sellmeier over the visible) is not done.
+  - **Cross-check (2026-12-07):** Leontyev & Stuchebrukhov 2011, read in `../Lit`, give ε_el = n² and 1.7–2.2 for organic materials; the mixture's 1.92 is inside it (ledger `leontyev2011_eps_el_organic_range`).
   - **Strategy:** [forcefield-strategy.md](research/forcefield-strategy.md) M3 row and §8 step 1 now point to the result.
 
 - **2026-12-07 — the Gruber chain finished; SC-7 step 1a started; local work integrated (author: "make the decisions with
