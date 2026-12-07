@@ -36,7 +36,7 @@ that makes the 0.75 choice testable?
 - Kirby & Jungwirth quote ε = 1.78 and ζ = 0.75. That ε is a water-like index (n = 1.334), not a
   carbonate's. For these mixes n² ≈ 1.92 and ζ ≈ 0.72.
 
-## Decisions taken (under the project's rules; the author may overrule)
+## Decisions taken (2026-12-05 and 2026-12-07, under the project's rules; the author may overrule)
 
 1. **Index: n_D at 589 nm, not a dispersion-based index.** n_D is the only refractive index in the
    ledger for these solvents, and `forcefield-strategy.md` §8 step 1 specifies "ζ_ECC from n_D of
@@ -56,11 +56,11 @@ that makes the 0.75 choice testable?
    on VC's index, it needs a primary source first.
 5. **No new ledger entries.** The only new evidence is the search for EC n_D at 25 °C (below). Nothing
    from web catalogues or supplier pages enters the ledger.
-6. **`docs/tasks.toml` is not changed on this branch.** The `M3-zeta` entry is in the main checkout as
-   an uncommitted change next to other sessions' edits. The author records it.
-7. **Not pushed, no draft PR yet.** CLAUDE.md allows a push only when the author asks or after an approved
-   gate, and the push attempt was refused by the auto-mode classifier. The branch is committed
-   locally; the draft PR (`Closes #27`) waits for the author's go.
+6. **`docs/tasks.toml`:** the `M3-zeta` entry (state `done`, issue UnitcellMD#27) is recorded on `main` by the
+   docs follow-up, not left as an uncommitted change.
+7. **Push and PR:** done at the author's request on 2026-12-07 (PR #34, merged; closes #27). The
+   merge does not approve the S6 sensitivity run (next steps, item 2).
+8. **Convention:** recorded as ADR 0024 (proposed). It fixes how ζ is derived, not which ζ any run uses.
 
 ## Sources
 

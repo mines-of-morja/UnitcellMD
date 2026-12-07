@@ -29,6 +29,13 @@ Last update: 2026-12-07.
 
 ## Current
 
+- **2026-12-07 — M3-zeta (issue #27) merged and documented (author: "push and merge into main"; "make good decisions … keeping the documentation up to date").**
+  - **Result:** ζ_ECC = 0.721 at 25 °C for EC:EMC 3:7 w:w and EC:DMC:EMC 30:35:35 vol % (Lorentz–Lorenz; linear n² within 0.0001), against Lehnert's fitted 0.75. Note [research/zeta-ecc.md](research/zeta-ecc.md); script and 9 tests in `research/zeta-ecc/`; PR #34 merged; task `M3-zeta` done in [tasks.toml](tasks.toml).
+  - **Decisions:** index n_D at 589 nm; Lorentz–Lorenz mixing with linear as check; EC at 25 °C is supercooled (melts near 36 °C), so its index is an estimate (1.4258 from the 45 °C ledger value and the DMC slope). Written as [ADR 0024](decisions/0024-zeta-from-refractive-index.md), **proposed**, for the author to accept.
+  - **Not decided:** the ζ value of any run; the 1 M κ sensitivity run (strategy S6, about 40 GPU h, needs the author's approval and the queue).
+  - **Open:** primary EC n_D at 25 °C (not found in four searches); the two NIST EC points at 313–323 K are listed on the static page but not readable there; a dispersion-based index (Sellmeier over the visible) is not done.
+  - **Strategy:** [forcefield-strategy.md](research/forcefield-strategy.md) M3 row and §8 step 1 now point to the result.
+
 - **2026-12-07 — trials T3–T6 (issues #8–#11; author: "try to resolve the trials 3-6 and merge them").** Author's
   answers: T4 confirmed; T3 with Jo's saving; T5 and T6 keep their order.
   - **T4 decided (#9 closed):** cause (a), the solvent is too viscous (V-1: η ×2.8 pure EMC, ×4.2 1 M, both

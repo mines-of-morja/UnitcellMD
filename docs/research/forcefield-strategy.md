@@ -74,7 +74,7 @@ passes.
 | **M0** | nothing (LigParGen solvents, ADR 0009) | baseline | done | — |
 | **M1** | EC (and PC) from the published OPLS-AA types (Caleman 2012; survey set 2) | tests the carbonyl-charge hypothesis with a published set; EC density is published to 0.05 % | A1 + A4, about 3 h of GPU | linear carbonates stay LigParGen (EMC +2.9 %); primary citation of the types still open |
 | **M2** | charges for all solvents from one QM method (RESP), plus a small refit of a few LJ types (carbonyl O, ester O, CH₃/CH₂) against ρ(T) and ΔH_vap of all five solvents at once | one consistent method instead of per-molecule fits; repairs EMC and EC together; about 6–10 parameters against about 20 targets | psi4 container (decision open); fit loop about 1–2 GPU days | needs an approved QC method; the fitting tool is new |
-| **M3** | ζ from physics instead of κ: ECC, ζ = 1/√ε_el with ε_el ≈ n_D² of the solvent; optionally the Li⁺ σ adjusted to the QM Li–O distance (ECC-R) | makes κ(c,T) a **prediction**; carbonates have n_D ≈ 1.38–1.42, so ζ ≈ 0.70–0.73, close to Lehnert's fitted 0.75 (n_D values to be sourced) | almost free: one 1 M run per candidate | ECC's standard justification is for ions in polar solvents; it needs its sources checked |
+| **M3** | ζ from physics instead of κ: ECC, ζ = 1/√ε_el with ε_el ≈ n_D² of the solvent; optionally the Li⁺ σ adjusted to the QM Li–O distance (ECC-R) | makes κ(c,T) a **prediction**; n_D is sourced in the ledger and gives **ζ_ECC = 0.721** for EC:EMC 3:7 and EC:DMC:EMC 30:35:35 (EC index at 25 °C estimated, supercooled), 0.03 below Lehnert's fitted 0.75 ([zeta-ecc.md](zeta-ecc.md)) | almost free: one 1 M run per candidate | ECC's standard justification is for ions in polar solvents; it needs its sources checked |
 | **M4** | explicit electronic polarization (Drude), through OpenMM's Drude support in the bridge (ADR 0008 §7), or a published polarizable carbonate set (APPLE&P, Borodin & Smith 2006, if its parameters are available) | concentration-dependent screening; a constant ζ already fails at 3 M in Lehnert's work | about 2–4× compute per ns; bridge work; dual thermostat | only worth it if M3 fails in a specific, measured way |
 
 **Expected path:** M1 → (M2 if EMC stays outside 2 %) → M3 → C-stage production. M4 is the
@@ -220,7 +220,7 @@ where that happens:
 
 **Approximations, in order:** each step either passes or names the next one.
 
-1. **ζ_ECC from n_D of the solvent mixture** (bulk mean field).
+1. **ζ_ECC from n_D of the solvent mixture** (bulk mean field). Result: 0.721 ([zeta-ecc.md](zeta-ecc.md)); the S6 run is not approved.
 2. **Sensitivity:** κ at ζ_ECC ± 0.03. If κ moves much more than the n_D uncertainty would
    explain, ζ is not a robust prediction, and we say so.
 3. **First-shell correction from quantum chemistry on clusters:** Li⁺–EC and Li⁺–EMC binding
