@@ -191,6 +191,13 @@ Last update: 2026-12-07.
   - **Branch:** these commits are on `claude/26-dang-li-original`, not on `main`. Another session had checked that branch
     out in the shared working tree at 12:38 for issue #26 (commit `37b1acf`), and the AI commits followed on top of it.
     Nothing was moved or rewritten; how to bring them to `main` is the author's call.
+- **2026-12-07 — A1.7 target 2 (NaCl) on hold (author: "continue with the suggestions").**
+  - The machine crash of 2026-12-03 (~14:30Z) killed `nacl_m3_w4000/T25C` at 35.3 of 42 ns. Data and checkpoint are
+    intact, but the queue record `j20261127-103254-9aef.json` is unreadable (NTFS damage). The same damage hit
+    `j20261204-183151-90ec.json`.
+  - The run's temperature reads 280.6 K against 298.15 K, which is unexplained, and its protocol predates ADR 0020.
+  - So it is not resumed. `status.json` is set to `stopped`, and the reasons are in the study README, "Status".
+  - Open: repair the data disk (`fix_data_disks.sh`, or `chkdsk` in Windows) at a moment with no jobs.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
   - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this
