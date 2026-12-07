@@ -44,6 +44,21 @@ Last update: 2026-12-07.
     - SC-7's 1.5 % solvent criterion stays, because the mixture also carries EC's own error;
     - transport results of a refit model carry a D range of 21 × |Δρ/ρ|, never a correction.
 
+- **2026-12-08 — SC-2 done: the bridge's velocities pass the label check on HIP; A1.5 Q2's Green–Kubo agrees with
+  Einstein** ([study README §7](../studies/2026-12-07_sc2-a15-gk-velocities/README.md), `result/sc2_a15.json`;
+  criteria fixed 2026-12-07 before the runs).
+  - **C1 (SC-2):** stored centre-of-mass velocities against the central difference of positions, every molecule and
+    frame: RMS residual Li⁺ 0.029 (the integrator's own error), others 0.003–0.006; none above one thermal speed. Pass
+    in NVT (HIP mixed) and NVE (HIP double).
+  - **C2 (A1.5):** GK − Einstein over the same window within 1.9 SEM for L₊₊, L₋₋, κ, t₊ (pass). **C4:** NVT and NVE
+    agree (thermostat does not change the current correlation at τ 0.1 ps).
+  - **C3:** the fixed 5–10 ps window is flat in NVE but not in NVT (L₊₊, L₋₋ at 2.5 SEM, opposite signs). By the
+    pre-set rule a longer NVT segment follows: 1 ns, frames every 10 fs (C6: ≤ 1.1 % effect), same window, planned
+    in README §8 before it runs; two GPU jobs at p0 behind the queued work, then the analysis.
+  - Output, not the GPU, sets the speed at a frame every 5 fs: 7.7–9.8 ns/day against about 110.
+  - The `gpu-hip-double` worker profile pointed to the removed `ucmd-engine-constraints`; it now uses the scan's bridge
+    (machine config, outside git; backup kept).
+
 - **2026-12-07 — the S6 / T5 charge-scaling plan approved and fixed; runs not submitted (they wait for M2).**
   - Reading of the approval: the plan (arms ζ_ECC = 0.721 and ζ = 0.75; 3 replicas × 30 ns; pass criteria κ ±15 %
     of 0.84 S/m and κ maximum ±0.2 M), written in [trials/T5](research/trials/T5-charge-scaling.md) and the S6 row of

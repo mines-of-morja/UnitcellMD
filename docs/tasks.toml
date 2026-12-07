@@ -32,17 +32,16 @@ result = "studies/2026-11-25_timestep-1M-0p5fs (README, Result): density at 0.5 
 [[task]]
 id = "SC-2"
 title = "Bridge: write velocities to the trajectory"
-state = "claimed"
+state = "done"
 claimed_by = "unitcellmd-48"
 priority = 2
 needs = "gpu"
 author = false
-waits_for = "queue jobs j20261207-141734-41ed (NVT, HIP mixed) and j20261207-141735-856d (NVE, HIP double), p4, then j20261207-141739-0dfa (analysis, CPU): study studies/2026-12-07_sc2-a15-gk-velocities (criteria C1-C6 fixed 2026-12-07 before the runs; C1 is this task's HIP label check, C2-C6 are A1.5 Q2). Decided under delegation: docs/decisions/delegated-2026-12-07-board.md D2"
 goal = "run.toml allows [output.trajectory] velocities = true (spec/run-config.md); no code in the OpenMM bridge handles it, so the temperature of molecule centres cannot be measured on the GPU. Check first whether the option is silently ignored: that would break invariant 7 (errors propagate)."
 deliverable = "Branch from e25-constraints in its own worktree (not ucmd-engine-scan): velocities in canonical order after identity correction, full-step; same for `forces` or a clear refusal."
 acceptance = "Test first: CPU and bridge velocities agree for an identical short NVE run; the option is never silently ignored. No merge before the scan ends."
 
-result = "Branch sc2-bridge-velocities of ucmd-engine (2a4cc49, not pushed): velocities and forces written; they were silently ignored before. XYZ output fixed. 41 bridge tests pass on CPU platforms."
+result = "Branch sc2-bridge-velocities of ucmd-engine (2a4cc49, not pushed): velocities and forces written; they were silently ignored before. XYZ output fixed. 41 bridge tests pass on CPU platforms. HIP label check (2026-12-08, studies/2026-12-07_sc2-a15-gk-velocities section 7, jobs 41ed/856d/0dfa): pass in NVT (mixed) and NVE (double); RMS residual Li+ 0.029, others 0.003-0.006, no frame above one thermal speed. Same run: A1.5 Q2 GK = Einstein within 1.9 SEM (pass); the 5-10 ps plateau of L++ and L-- not flat in NVT (2.5 SEM), flat in NVE, so the longer NVT segment of section 8 follows (A1.5, not this task)."
 
 [[task]]
 id = "SC-3"

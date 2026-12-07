@@ -2,20 +2,23 @@
 # SC-2 / A1.5 Q2: one segment of this study (README section 3) as a queue command job, from the workspace root:
 #     bash ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/run.sh nvt    # HIP mixed, Nose-Hoover chain
 #     bash ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/run.sh nve    # HIP double, no thermostat
+#     bash ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/run.sh nvt-long   # README section 8: 1.02 ns, frames every 10 fs
 # The engine and bridge are those of ucmd-engine (main, which has SC-2: velocities and forces written by the bridge).
 # The queue's study driver runs the scan's engine c2cc427, which predates SC-2 and does not write velocities, so this
 # study pins its engine like V-1 did. Restartable from the checkpoint; stops gracefully after LIMIT_S seconds.
 # SMOKE=1: 10 steps on OpenMM's CPU platform in runs/smoke-SEGMENT (plumbing only, no result).
 set -euo pipefail
-SEG=${1:?usage: run.sh nvt|nve}
+SEG=${1:?usage: run.sh nvt|nve|nvt-long}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENGINE="$PWD/ucmd-engine"
 LIMIT_S=${LIMIT_S:-6900}   # 115 min: the queue's 2 h per job
 STEPS=225000               # 225 ps at 1 fs; the first 20 ps are skipped (README section 3)
 SEED=20261207              # the same for both segments: the same start state
+every=5                    # trajectory frame every 5 steps (5 fs)
 case "$SEG" in
   nvt) precision=mixed ;;
   nve) precision=double ;;
+  nvt-long) precision=mixed; STEPS=1020000; every=10 ;;   # README section 8: only the length and the frame interval change
   *) echo "unknown segment $SEG" >&2; exit 2 ;;
 esac
 if [ ! -x "$ENGINE/target/release/ucmd" ]; then
@@ -40,8 +43,12 @@ steps=$STEPS
 [ -z "$SMOKE" ] || steps=10
 d="$HERE/runs/${SMOKE:+smoke-}$SEG"
 mkdir -p "$d"
+if [ -z "$SMOKE" ] && [ -f "$d/out/thermo.tsv" ] && [ "$(tail -1 "$d/out/thermo.tsv" | cut -f1)" -ge "$steps" ] 2>/dev/null; then
+  echo "$SEG: already done"
+  exit 0
+fi
 thermostat=""
-if [ "$SEG" = nvt ]; then
+if [ "$SEG" = nvt ] || [ "$SEG" = nvt-long ]; then
   # the production thermostat of V-2 1x and T3 (Nose-Hoover chain, tau 0.1 ps)
   thermostat=$'[thermostat]\nkind = "nose-hoover-chain"\ntau_ps = 0.1\nchain_length = 3\ntemperature_K = 293.15\n'
 fi
@@ -80,7 +87,7 @@ every = 100
 
 [output.trajectory]
 file = "trajectory.h5"
-every = 5
+every = $every
 precision = "float32"
 velocities = true
 
