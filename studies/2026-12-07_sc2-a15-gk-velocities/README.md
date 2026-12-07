@@ -216,3 +216,5 @@ one longer NVT segment follows. Fixed here before it runs:
   way; the second continues from the checkpoint or reports "already done". Analysis: one CPU job.
 - **How it runs (from the workspace root):** `run.sh nvt-long` twice, the second `--after` the first, then
   `analyze.py --segment nvt-long result/sc2_a15_long.json`. Priority 0, behind the other queued GPU work.
+- **Submitted 2026-12-08:** jobs `j20261207-233407-eb3b` and `…-c2e0` (GPU, the second after the first), then
+  `…-5e29` (analysis, CPU).
