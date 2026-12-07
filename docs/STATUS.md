@@ -45,6 +45,23 @@ Last update: 2026-12-07.
   - **Cross-check (2026-12-07):** Leontyev & Stuchebrukhov 2011, read in `../Lit`, give ε_el = n² and 1.7–2.2 for organic materials; the mixture's 1.92 is inside it (ledger `leontyev2011_eps_el_organic_range`).
   - **Strategy:** [forcefield-strategy.md](research/forcefield-strategy.md) M3 row and §8 step 1 now point to the result.
 
+- **2026-12-07 — V-6 done: the successor of the 26 November summary answers Jo's feedback** (author: "continue as far as
+  u can"). [research/summary_261207/](research/summary_261207/README.md); PDF built locally, not sent (decision 12).
+  - **All 15 points of Jo's sections 1–5 answered:** 14 corrected and 1 kept with a reason (t₊: no pass band tighter
+    than ±0.1). `build.py` checks each quoted old text verbatim against the 26 November page, which it renders from
+    its own template and the same sources. Every new number comes from V-1 to V-4, `check.json` or the SI's measured
+    points (`landesfeind-density/fig_s1_points.json`, new).
+  - **What changes in the picture:**
+    - M1 has a collective κ: 0.35 ± 0.05 S/m, 41 % of measured.
+    - The box (+6 to +17 %) and the 1 fs bias (−8 to −13 %) nearly cancel on κ_NE.
+    - κ/κ_NE = 0.66, so "the gap is in the mobilities" is withdrawn.
+    - At 3 M the model is −1.7 % against the SI's measured point, not −2.0 % against the line.
+    - ζ* at 1 M is 0.92.
+  - **For the author:**
+    - ADR 0020 item 5 gives "D +6 to +9 %" for the +3.4 K. That range follows from Jo's 2.55 K; +3.4 K gives +8 to
+      +13 % (E_a 16–25 kJ/mol). The summary uses +8 to +13 %; the ADR is unchanged.
+    - The Logan 2018 η transcription behind V-1's ratio is still not checked against the paper (V-5).
+
 - **2026-12-07 — the Gruber chain finished; SC-7 step 1a started; local work integrated (author: "make the decisions with
   the scope of the project in mind and keep the documentation up to date").** Decisions N1–N11:
   [decisions/delegated-2026-12-07.md](decisions/delegated-2026-12-07.md).
