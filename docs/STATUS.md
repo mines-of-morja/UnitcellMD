@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-07.
+Last update: 2026-12-08.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -28,6 +28,15 @@ Last update: 2026-12-07.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-08 — V-6's two findings fixed (author: "make informed decisions to fix the issues"; decisions D1–D2 in
+  [decisions/delegated-2026-12-08.md](decisions/delegated-2026-12-08.md)).** On the PR #41 branch.
+  - **ADR 0020 item 5 corrected in place:** the 1 fs D bias for +3.4 K is +8 to +13 % (Ea 16–25 kJ/mol), not +6 to
+    +9 % (that is the factor for 2.55 K). Copies corrected in the V-3 README, trial T3 and `tasks.toml`. No decision
+    changes.
+  - **Logan 2018 (A21) η checked against the paper:** all nine ledger values match Tables I–V as printed (2 %
+    uncertainty). `checked_vor: true`. V-1's η ×4.2 stands. Lehnert's fit is 5–8 % above the tables, and the cause is
+    on their side (they fit A3350's figures).
 
 - **2026-12-07 — trial T3 decided: rule 2 (author: "go ahead"; #8 closed).** Result section in
   [trials/T3-density-protocol.md](research/trials/T3-density-protocol.md), numbers in `trials/T3/t3_result.json`.
@@ -73,9 +82,9 @@ Last update: 2026-12-07.
     - At 3 M the model is −1.7 % against the SI's measured point, not −2.0 % against the line.
     - ζ* at 1 M is 0.92.
   - **For the author:**
-    - ADR 0020 item 5 gives "D +6 to +9 %" for the +3.4 K. That range follows from Jo's 2.55 K; +3.4 K gives +8 to
-      +13 % (E_a 16–25 kJ/mol). The summary uses +8 to +13 %; the ADR is unchanged.
-    - The Logan 2018 η transcription behind V-1's ratio is still not checked against the paper (V-5).
+    - ADR 0020 item 5 gave "D +6 to +9 %" for the +3.4 K. That range follows from Jo's 2.55 K; +3.4 K gives +8 to
+      +13 % (E_a 16–25 kJ/mol). Corrected 2026-12-08 (entry above).
+    - The Logan 2018 η transcription behind V-1's ratio: checked 2026-12-08, it matches (entry above).
 
 - **2026-12-07 — the Gruber chain finished; SC-7 step 1a started; local work integrated (author: "make the decisions with
   the scope of the project in mind and keep the documentation up to date").** Decisions N1–N11:

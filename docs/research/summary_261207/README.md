@@ -56,7 +56,7 @@ No number is typed into the text.
 Section 5 of the summary also lists two corrections of our own:
 
 - **ADR 0020's "D +6 to +9 %" does not follow from its +3.4 K.** The same Arrhenius arithmetic gives +8 to +13 %;
-  6–9 % belongs to Jo's 2.55 K. The ADR's number is for the author to correct.
+  6–9 % belongs to Jo's 2.55 K. The ADR was corrected on 2026-12-08.
 - **The pilot's κ/κ_NE:** 0.88 from its transport file, not 0.90.
 
 Jo's section 6 (the group's measurements) enters only through the ledger entry `gruber2026_si1_eta_rho_ec_dmc_emc_vc`.

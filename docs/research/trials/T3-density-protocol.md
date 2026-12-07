@@ -54,7 +54,7 @@ only arm (b) runs. Proposed by Jo in #8 (2026-12-05).
   - ADR 0020 (2026-11-28) would set transport runs to T₀ − (2/3)ΔT_half. V-2 predates it.
   - Both arms therefore carry the same +3.4 K on the slow modes, which cancels in the difference. Switching arm (b)
     alone would mix a temperature change into the density change (trials rule 3).
-  - The absolute D of both arms carry ADR 0020's band (+6 to +9 %).
+  - The absolute D of both arms carry ADR 0020's band (+8 to +13 %; first written +6 to +9 %, corrected 2026-12-08).
 - **The reference's own uncertainty:**
   - At 1.1817 g/cm³ the box's 47 ion pairs are 0.983 mol/L.
   - Eq. S1 evaluated self-consistently at that composition gives 1.1800 g/cm³ (−0.14 %), well inside the
