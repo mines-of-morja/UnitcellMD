@@ -29,6 +29,25 @@ Last update: 2026-12-07.
 
 ## Current
 
+- **2026-12-07 — the Gruber chain finished; SC-7 step 1a started; local work integrated (author: "make the decisions with
+  the scope of the project in mind and keep the documentation up to date").** Decisions N1–N11:
+  [decisions/delegated-2026-12-07.md](decisions/delegated-2026-12-07.md).
+  - **Gruber EC:DMC:EMC + VC, 1 M, 25 °C: complete** ([study README §7](../studies/2026-12-03_gruber-ecdmcemc-vc-25C/README.md)).
+    - ρ +0.05 %; κ 0.545 ± 0.071 S/m, −51 %, over six 20 ns segments; the Stefan–Maxwell 1/Đ are not resolved.
+    - The summary `research/summary_260412/build.py` states the Yeh–Hummer correction as an upper bound, given V-1's η ×4.2.
+    - A viscosity run of this mix is deferred until after SC-7 (N9).
+  - **SC-7 step 1a running** (M2, next after T4): `studies/2026-12-07_sc7-step1a` (3 liquids, GPU) and `…-gas` (9 runs,
+    CPU), s_ε 1.00/0.85/0.70 at s_σ 1.00. These are map points, not parameters. Next: step 1b, the solve, the three-seed
+    confirmation.
+  - **#27 merged** (PR #34): ζ_ECC = 0.721 ± 0.001 against the fitted 0.75; the S6 sensitivity run is not approved.
+  - **#26 done:** Q-A0.4 was answered "yes" on 2026-12-05; the Dang 1992 reading arrives with the integration (N11).
+  - **Integration (N11):** 14 unpushed commits of 12-03…07 are replayed onto main without about 2 GB of run outputs. New
+    `.gitignore` rules keep such outputs out. Sessions on `claude/26-dang-li-original` should continue from `main`.
+  - **Withdrawn:** a resubmission of the NaCl run (N8). The author had put it on hold the same day; it was cancelled
+    before it ran.
+  - **Open for others:** Psi4 jobs 2826 and a46b failed (DF-CCSD not converged in 50 iterations), and 6c23 waits on a46b
+    forever (session `unitcellmd-ai`). Also the Raman design (parked until SC-7) and the queue token (rotate).
+
 - **2026-12-07 — trials T3–T6 (issues #8–#11; author: "try to resolve the trials 3-6 and merge them").** Author's
   answers: T4 confirmed; T3 with Jo's saving; T5 and T6 keep their order.
   - **T4 decided (#9 closed):** cause (a), the solvent is too viscous (V-1: η ×2.8 pure EMC, ×4.2 1 M, both

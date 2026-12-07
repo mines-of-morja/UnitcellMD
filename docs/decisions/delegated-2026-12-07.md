@@ -72,7 +72,13 @@ repo root, and updated the note's status line. The merge does **not** approve th
 - **What would change it:** the author preferring another use of the GPU. `ucmd_queue.py cancel` stops it at no cost to
   anything else.
 
-## N8 — A1.7 NaCl run resumed
+## N8 — A1.7 NaCl run resumed — WITHDRAWN the same hour
+
+**Withdrawn 2026-12-07 ~14:40:** the author had put the study on hold at 13:49 that day (commit "A1.7 NaCl study on hold
+after the 2026-12-03 crash", the study README's "Status": a temperature of 280.6 K against 298.15 K is unexplained, and the
+protocol predates ADR 0020). That commit sat on a local branch this agent had not read. Job `cba7` was cancelled while still
+queued, before it ran: the run's data and `status.json` are unchanged. The text below is kept as the record of the mistake.
+
 
 `nacl_m3_w4000` (the author's approved A1.7 study) was orphaned on 2026-12-03, when the power loss damaged its job file.
 It stopped at 35.3 of 42 ns, with a checkpoint. It is resubmitted at p2, behind SC-7, to continue from that checkpoint:
@@ -85,7 +91,13 @@ possibly DMC's. A 28 GPU-h η of the Gruber mix on today's model would describe 
 deferred to after SC-7, where it becomes part of "V-1 again". The Gruber summary already states its Yeh–Hummer
 correction as an upper bound.
 
-## N10 — Q-A0.4 (#26): recommended "yes"; posting is left to the author
+## N10 — Q-A0.4 (#26): already answered "yes" by the author on 2026-12-05
+
+**Corrected:** `docs/tasks.toml` (IM-A0, progress) records that the author answered Q-A0.4 "yes" on 2026-12-05. A0.2's
+reading (Dang 1992: original not accessible; abstract and secondary sources, ledger entries, design §2 paragraph) is in the
+integration of N11. So #26 is done, and its `blocked` label is stale. The pull request of N11 closes it. The text below was
+written before that was seen.
+
 
 A0.1 has already run and been merged (PR #28), so the default "yes, CPU and literature only, chooses nothing" is in effect
 already. The issue asks for the author's answer *by a comment*, and a comment under the author's account is theirs to
@@ -98,3 +110,34 @@ post. Nothing was posted.
 - Rotating the queue token: an action on the author's machine and account.
 - The failed Psi4 jobs 2826 and a46b, and the stuck 6c23 (`--after` a failed job). They belong to the session
   `unitcellmd-ai`; the tolerance is not ours to change.
+
+## N11 — the local work of 2026-12-03…07 goes to main, without the run outputs
+
+**Situation.** The main checkout's branch `claude/26-dang-li-original` was never pushed. It held 14 commits from several
+sessions: the ab initio route (AI-0 to AI-4), AI-1 (QM), the #26 reading, the NaCl hold, the data-disk check, and the Gruber
+configs. It also held about 2 GB of run outputs from this agent's chain layout (`chain/dt/*`, `chain/tcom*/`:
+trajectories, checkpoints), packages, Psi4 scratch files and result files carrying machine paths. GitHub refuses files over
+100 MB, and the project's rules forbid large outputs and absolute paths, so the branch could not be pushed as it stood. Main
+was 14 commits behind the project's real state.
+
+**Decision.**
+- **Replay.** The 14 commits are replayed in order onto `origin/main` (branch `claude/integrate-local-2026-12-07`), each
+  keeping its author and message. Left out of every commit:
+  - the chain run folders, `studies/*/packages/` and `*.err`;
+  - the Gruber NVT `result/` files (machine paths; they stay local, where `summary_260412/build.py` reads them);
+  - the generated summary PDFs (`summary_260412/out*`; rebuilt by `build.py`);
+  - `psi.7.clean` and `timer.dat`.
+- **Conflicts, resolved as unions:**
+  - the literature ledger: 3 Dang entries next to main's VC entry, checked as an exact union of both sides;
+  - `.gitignore`;
+  - `tools/ffcheck/README.md`: both new sections;
+  - `docs/tasks.toml`: the more specific `waits_for` together with main's `progress`.
+- **New `.gitignore` rules** keep the chain run folders and these outputs out from now on.
+- **Untouched:** the original branch and the main checkout's working tree. The queue runs from that working tree, and
+  other sessions work in it.
+- **After the merge:** the sessions that commit to `claude/26-dang-li-original` should continue from `main`. Their next
+  rebase skips the replayed commits only where the patches are identical, so the commits that changed have to be dropped
+  by hand. Nothing is lost: the branch stays as it is.
+
+**What would change it:** the author wanting those outputs versioned (then Git LFS or a data repository, not this repo),
+or wanting this work unpublished for now (then the pull request is reverted).

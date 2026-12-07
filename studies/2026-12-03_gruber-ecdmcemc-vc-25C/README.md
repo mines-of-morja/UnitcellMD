@@ -45,3 +45,26 @@ presented as polarization effects there is ζ.
 ## 6. Layout to fill when the runs finish
 `systems/`, `runs/<system>/T25C/`, `result/` (transport.json, density.json, raman.npz) — local, per studies/README.
 Summary: `docs/research/summary_260412/` (skeleton; built by the author's later call).
+
+## 7. Result (2026-12-07)
+
+The study is complete: NPT density (3 replicas), ΔT_half, the T_com check of all three packings, and six 20 ns NVT segments
+(`2026-12-03_gruber-vc-nvt-25C` and `2026-12-04_gruber-vc-nvt-25C-b`). The analysis is `chain/analyze_prelim.sh` and
+`chain/analyze_final.sh` (queue CPU jobs), and the summary is `docs/research/summary_260412/build.py`. The result files stay
+local, because they carry machine paths. Formal charges, mean ± s.e. over the six segments:
+
+| | model (M1 + VC, ζ = 0.75) | measured (Gruber 2026 SI1, 25 °C, 1 M) |
+|---|---|---|
+| ρ (NPT) | 1.2298 ± 0.0003 g/cm³ | 1.22916 (+0.05 %) |
+| κ, Onsager | 0.545 ± 0.071 S/m (batch a 0.597, b 0.493) | 1.109 (−51 %) |
+| κ, Nernst–Einstein | 0.673 ± 0.015 S/m | |
+| D(Li⁺), D(PF₆⁻) | 0.673 ± 0.017, 1.068 ± 0.024 × 10⁻¹⁰ m²/s | |
+| t₊ (COM frame) | 0.56 ± 0.19 (segment b3: 1.45, an outlier) | |
+| Stefan–Maxwell 1/Đ (pseudo-ternary) | all three pairs within 2 s.e. of zero | |
+
+- **Reading.** The density is right and κ is about half the measured value. The same force field's viscosity in EC:EMC is
+  4.2× too high (V-1; T4: "the solvent is too viscous"), so the Yeh–Hummer correction with the measured η is an upper
+  bound. The next step is SC-7, not more sampling of this model.
+- **No-VC probe** (`2026-12-03_gruber-novc-nvt-25C`, 10 ns, thermostat at 298.15 K, from before ADR 0020): D(Li⁺) 0.85 ± 0.06,
+  κ 0.56 ± 0.14 S/m. The two effects (no VC, a warmer temperature) cannot be separated.
+- Run log and decisions: `LOG.md`, `docs/decisions/delegated-2026-12-0{3,4,7}.md`.
