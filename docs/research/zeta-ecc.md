@@ -87,9 +87,11 @@ Four web searches (ThermoML, J. Chem. Eng. Data, NIST Web Thermo Tables) found n
   density 1.321 g/mL at 25 °C, which is for a supercooled liquid. None are traceable to a primary
   paper, so none are used.
 
-**Still open:** the two NIST evaluated points (313–323 K) would let us check the EC slope directly and
-replace decision 3's assumption. They are a candidate ledger entry for the next session, with the
-values read from the NIST page, not from memory.
+**NIST page, read 2026-12-07 (static HTML, web-fetch):** the page lists the refractive-index entry for
+liquid EC (313–323 K, 2 experimental points), but not the points, their values, or their sources. The
+page is not a plain JavaScript app, and no data-export URL is visible. So the two points are **not
+readable** this way. They would need the live page in a browser, or a NIST export. Until then decision 3's
+slope assumption stands. Nothing has been added to the ledger.
 
 ## Other gaps
 
@@ -113,8 +115,9 @@ values read from the NIST page, not from memory.
 
 ## Proposed next steps (not run)
 
-1. Read the NIST Web Thermo Tables EC refractive-index points (313–323 K) and record them in the ledger
-   with their read status. They give the EC slope directly and replace decision 3's assumption.
+1. Get the two NIST EC refractive-index points (313–323 K) from the live page in a browser, or a NIST export,
+   and record them in the ledger with their read status. They give the EC slope directly and would replace
+   decision 3's assumption. Not done: the static page does not contain them.
 2. Sensitivity run: κ at ζ = 0.721 and 0.75 for 1 M EC:EMC, as in strategy S6 (pass criteria already
    fixed there: κ within ±15 % of 0.84 S/m; κ maximum within ±0.2 M). About 40 GPU-hours. It goes
    through the queue and needs the author's approval.
