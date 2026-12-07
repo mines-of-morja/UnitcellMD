@@ -30,6 +30,8 @@ are appended below a line. It holds:
 - **The model:**
   - the package hash and its parameter sources with versions;
   - the param_origin table (AI-0), which must show no experimental class in a parameter (the Q-AI.1 rule);
+  - the empirical baseline it is compared with (§5, rule 3), by package hash: M1, frozen (Q-AI.3, D4 of
+    2026-12-07);
   - engine, bridge and builder tags; container digests; the study and its `run.toml`.
 - **The why:** the mechanism behind the number, each statement backed by a counterfactual run with one term changed. The
   standard set:

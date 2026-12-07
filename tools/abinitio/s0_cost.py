@@ -11,7 +11,8 @@ Timing only. No parameter here is a model parameter:
   Drude mass 0.4 amu, hard wall 0.02 nm) only make the cost of the extra particles, the Drude
   force and the dual thermostat visible.
 
-Variants: lj (the oracle's system), lj2, lj+saptff, lj+drude, lj+saptff+drude. Same package, cutoff 1.4 nm,
+Variants: lj (the oracle's system), lj2, lj+saptff, lj+drude, lj+saptff+drude; "-ig" restricts the
+custom pair kernels of a Drude variant to the real atoms (interaction groups). Same package, cutoff 1.4 nm,
 PME tolerance 1e-5, 1 fs, 293.15 K, Langevin 1/ps (Drude: DrudeLangevinIntegrator, 1 K, 20/ps).
 Prints and writes ns/day per variant and whether the energies stayed finite.
 """
@@ -172,7 +173,14 @@ def time_variant(name: str, pkg: Path, platform: str, steps: int) -> dict:
         add_saptff_zero(system, top)
     n_drude = 0
     if "drude" in name:
+        n_real = system.getNumParticles()
         positions, n_drude = add_drude(system, top, positions)
+        if name.endswith("-ig"):  # pair kernels over the real atoms only (Drude params are zero)
+            real = range(n_real)
+            for k in range(system.getNumForces()):
+                f = system.getForce(k)
+                if isinstance(f, mm.CustomNonbondedForce):
+                    f.addInteractionGroup(real, real)
         integ = mm.DrudeLangevinIntegrator(T_K, 1.0, 1.0, 20.0, DT_PS)
         integ.setMaxDrudeDistance(0.02)
     else:
@@ -214,11 +222,12 @@ def main() -> None:
     if {"lj", "lj2"} <= t.keys():
         kernel = t["lj2"] - t["lj"]  # one LJ custom kernel
         derived["lj_kernel_share"] = round(kernel / t["lj"], 3)
-        for v in ("lj+saptff", "lj+saptff+drude"):
+        for v in ("lj+saptff", "lj+saptff+drude", "lj+saptff+drude-ig"):
             if v in t:  # the SAPT-FF kernel replaces the LJ kernel in the real model
                 derived[v.replace("lj+", "") + "_cost_vs_lj"] = round((t[v] - kernel) / t["lj"], 3)
-        if "lj+drude" in t:
-            derived["lj+drude_cost_vs_lj"] = round(t["lj+drude"] / t["lj"], 3)
+        for v in ("lj+drude", "lj+drude-ig"):
+            if v in t:
+                derived[v + "_cost_vs_lj"] = round(t[v] / t["lj"], 3)
     print(json.dumps(derived), flush=True)
     meta = {"package": str(args.package), "platform": args.platform, "openmm": mm.__version__}
     args.out.write_text(
