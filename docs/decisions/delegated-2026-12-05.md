@@ -66,6 +66,23 @@ No force-field parameter is chosen here.
 **Why.** An empirical fit improves the baseline, not the predictive model. GPU and CPU time goes to the route that serves the
 goal. The baseline stays reproducible, because it is the comparison that shows what fitting hid.
 
+**Amended 2026-12-07 (agent unitcellmd-ai, under the author's delegation; open to overrule).** The hold on SC-7 and M3 is
+lifted. Two things happened since 2026-12-05:
+- The author merged M3 (#27, PR #34, merge 954c8e2), with ζ_ECC = 0.721 ± 0.001 against Lehnert's fitted 0.75.
+- SC-7 restarted on the GPU under another session's delegation (N7 in `delegated-2026-12-07.md`). T4 is decided
+  ("solvent too viscous"), and its next step is M2, which is SC-7.
+
+Revised:
+- **SC-7 goes on.** The empirical model is what each prediction is compared with (`research/predictions.md` §5, rule 3).
+  A solvent 4× too viscous would make the comparison flatter R1.
+  - The hold was also meant to free compute for R1. R1 needs CPU now (the QM in AI-1, AI-1b and AI-1c) and only minutes
+    of GPU (S0), so the two tracks do not compete.
+- **M3 is a result of the empirical track.** In R1, explicit polarization still replaces ζ, and the model's own n_D is a
+  test.
+- **The baseline stays M1, frozen** (D4 in `delegated-2026-12-07-board.md`). SC-7's EMC is a separate candidate and does
+  not change M1 silently. Each prediction record names the baseline by its package hash.
+- **Q-A0.3:** A0.3 stays on hold until SC-7 has delivered its EMC (D4). The run then needs its own decision.
+
 ## Q-AI.4 — Publications
 
 **Decision.**

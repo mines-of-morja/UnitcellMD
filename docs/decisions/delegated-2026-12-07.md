@@ -154,7 +154,26 @@ or wanting this work unpublished for now (then the pull request is reverted).
     than 0.02 in s_ε.
   - The 0.02 is procedural, not a physical parameter or an acceptance criterion: at about 40 kJ/mol per unit of s_ε, it
     is about 0.8 kJ/mol, inside Q1's ±1.0.
-- **Where the chain ends:** at step 1b. **The solve and the three-seed confirmation are not automated.** They produce the
+- **Where the chain ends:** at step 1b (amended by N13: the solve now runs too; it computes and starts nothing).
+  **The solve and the three-seed confirmation are not automated.** They produce the
   candidate EMC model, which is reported to the author against the targets fixed in the design before any further use.
 - **What would change it:** step 1a's liquids failing (the chain then never starts, because a failed predecessor never
   releases it), or the author preferring to look at step 1a first (`ucmd_queue.py cancel 9bc9`).
+
+## N13 — the SC-7 solve is computed automatically after step 1b; the confirmation is not
+
+- **Author's request (evening of 2026-12-07):** "what must be solved? If nothing, continue with the project
+  implementation." Nothing was blocking on the author: #36 merged, the remaining open PR (#41) belongs to another
+  session. SC-7 is the critical path (T4: the solvent is too viscous; next M2 = SC-7, then V-1 again).
+- **What:** `solve.py` (design §4 item 3, the "2 × 2 solve with a test" of the design's code list) and `chain_solve.sh`.
+  `chain_1b.sh` queues the solve job `--after` both step-1b jobs. The rule is in the study README, "Solve", written
+  before any step-1a liquid result was read.
+- **Why this is not a parameter choice:** the solve only evaluates a rule that the approved design fixes ("Nothing is
+  tuned by hand"); its output is either a *candidate* inside the map or the *next map point*. It writes
+  `result/solve.json` and submits nothing.
+- **Still the author's:** the three-seed confirmation (design §4 item 4), and any use of the candidate. N12's line on this
+  stands.
+- **Procedural choices made here:** rounding to three decimals (as step 1b); "inside the map" means s_ε 0.70–1.00 and
+  s_σ 0.98–1.00, with no margin; Monte Carlo with 4000 independent normal draws, seed 20261274.
+- **What would change it:** the author preferring to see step 1b before the solve (cancel the solve job), or a different
+  rule for points just outside the map.

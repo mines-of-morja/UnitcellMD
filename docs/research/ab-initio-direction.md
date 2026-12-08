@@ -140,8 +140,9 @@ about one run.
    - The uncalibrated result is always reported next to a calibrated one.
 2. **Q-AI.2, the route.** Recommended: R1 as the main route, R2 later as a condensed-phase reference, R3 not planned.
 3. **Q-AI.3, the empirical track.** Recommended:
-   - hold SC-7 and M3;
-   - keep M1, with Lehnert's model, as the empirical baseline;
+   - hold SC-7 and M3 (lifted 2026-12-07: M3 merged by the author, SC-7 resumed; see the amendment to Q-AI.3);
+   - keep M1, with Lehnert's model, as the empirical baseline (confirmed 2026-12-07, D4: SC-7's EMC is a separate
+     candidate);
    - continue IM-A0 A0.1 and A0.2 as QM-side diagnostics.
 4. **Q-AI.4, publications.**
    - Recommended: the software paper (JCIM) stays as decided; the predictive work becomes the second paper.

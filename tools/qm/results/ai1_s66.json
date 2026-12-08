@@ -252,10 +252,114 @@
     "exch_kcalmol": 7.5745,
     "ind_kcalmol": -2.3656,
     "disp_kcalmol": -2.3236
+   },
+   "saptdft-adz": {
+    "basis": "aug-cc-pvdz",
+    "grac_shift_hartree": {
+     "A": 0.13265226487409804,
+     "B": 0.1327412330300528
+    },
+    "exch_disp_fixed_scale": 0.77,
+    "variables_kcalmol": {
+     "DISP20": -2.3477,
+     "DISP20,FDDS (UNC)": -3.1034,
+     "DISP20,U": -3.1018,
+     "EXCH-DISP20,R": 0.4346,
+     "EXCH-DISP20,U": 0.5644,
+     "SAPT ALPHA": 0.0,
+     "SAPT DISP ENERGY": -1.9131,
+     "SAPT ELST ENERGY": -7.7489,
+     "SAPT ENERGY": 0.0,
+     "SAPT EXCH ENERGY": 7.4751,
+     "SAPT IND ENERGY": -2.1008,
+     "SAPT TOTAL ENERGY": -4.2876,
+     "SAPT(DFT) DELTA HF": -0.8386,
+     "SAPT(DFT) TOTAL ENERGY": -4.2876
+    },
+    "wall_s": 12.8,
+    "e_int_kcalmol": -4.2876,
+    "disp_scheme_e_int_kcalmol": -4.295,
+    "elst_kcalmol": -7.7489,
+    "exch_kcalmol": 7.4751,
+    "ind_kcalmol": -2.1008,
+    "disp_kcalmol": -1.9131,
+    "disp_scheme_disp_kcalmol": -1.9205
+   },
+   "saptdft-atz": {
+    "basis": "aug-cc-pvtz",
+    "grac_shift_hartree": {
+     "A": 0.13200049591097462,
+     "B": 0.1320894120676544
+    },
+    "exch_disp_fixed_scale": 0.77,
+    "variables_kcalmol": {
+     "DISP20": -2.7446,
+     "DISP20,FDDS (UNC)": -3.5173,
+     "DISP20,U": -3.5145,
+     "EXCH-DISP20,R": 0.4946,
+     "EXCH-DISP20,U": 0.6424,
+     "SAPT ALPHA": 0.0,
+     "SAPT DISP ENERGY": -2.25,
+     "SAPT ELST ENERGY": -7.7557,
+     "SAPT ENERGY": 0.0,
+     "SAPT EXCH ENERGY": 7.4808,
+     "SAPT IND ENERGY": -2.146,
+     "SAPT TOTAL ENERGY": -4.6709,
+     "SAPT(DFT) DELTA HF": -0.8529,
+     "SAPT(DFT) TOTAL ENERGY": -4.6709
+    },
+    "wall_s": 36.8,
+    "e_int_kcalmol": -4.6709,
+    "disp_scheme_e_int_kcalmol": -4.6639,
+    "elst_kcalmol": -7.7557,
+    "exch_kcalmol": 7.4808,
+    "ind_kcalmol": -2.146,
+    "disp_kcalmol": -2.25,
+    "disp_scheme_disp_kcalmol": -2.243
    }
   },
   "psi4": "1.9.1",
-  "freeze_core": true
+  "freeze_core": true,
+  "grac": {
+   "A": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -0.33310511305380247,
+     "aug-cc-pvtz": -0.3337568820169259
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.13265226487409804,
+     "aug-cc-pvtz": 0.13200049591097462
+    },
+    "ip": {
+     "ip_hartree": 0.4657573779279005,
+     "method": "DF-CCSD(T)/aug-cc-pvtz, RHF/UHF, frozen core True",
+     "e_hartree": {
+      "neutral": -76.34243533048532,
+      "cation": -75.87667795255742
+     },
+     "wall_s": 50.7
+    }
+   },
+   "B": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -0.3331921759091121,
+     "aug-cc-pvtz": -0.3338439968715105
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.1327412330300528,
+     "aug-cc-pvtz": 0.1320894120676544
+    },
+    "ip": {
+     "ip_hartree": 0.4659334089391649,
+     "method": "DF-CCSD(T)/aug-cc-pvtz, RHF/UHF, frozen core True",
+     "e_hartree": {
+      "neutral": -76.34245424499099,
+      "cation": -75.87652083605182
+     },
+     "wall_s": 47.7
+    }
+   }
+  }
  },
  {
   "system": "S66-4",
@@ -513,7 +617,26 @@
    }
   },
   "psi4": "1.9.1",
-  "freeze_core": true
+  "freeze_core": true,
+  "grac": {
+   "A": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -0.3328540568323746
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.13247197124840676
+    },
+    "ip": {
+     "ip_hartree": 0.4653260280807814,
+     "method": "DF-CCSD(T)/aug-cc-pvtz, RHF/UHF, frozen core True",
+     "e_hartree": {
+      "neutral": -76.34238234334141,
+      "cation": -75.87705631526063
+     },
+     "wall_s": 49.2
+    }
+   }
+  }
  },
  {
   "system": "S66-20",

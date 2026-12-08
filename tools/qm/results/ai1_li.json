@@ -252,10 +252,51 @@
     "exch_kcalmol": 13.7314,
     "ind_kcalmol": -21.3415,
     "disp_kcalmol": -0.7301
+   },
+   "cbs-cv": {
+    "e_int_kcalmol": -52.6427,
+    "e_int_kjmol": -220.2573,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": 4.5737,
+     "hf_aug-cc-pvqz": -56.5779,
+     "corl_mp2_aug-cc-pvtz": 4.8034,
+     "delta_ccsdt_aug-cc-pvdz": -0.4708,
+     "corl_mp2_cbs": 4.406
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 190.8,
+     "aug-cc-pvtz": 44.5,
+     "aug-cc-pvdz ccsd(t)": 1354.7
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 6,
+     "A": 0,
+     "B": 6
+    }
    }
   },
   "psi4": "1.9.1",
-  "freeze_core": true
+  "freeze_core": true,
+  "grac": {
+   "A": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -2.366812497174771
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.4070701803426626
+    },
+    "ip": {
+     "ip_hartree": 2.7738826775174337,
+     "method": "DF-CCSD(T)/aug-cc-pvtz (Li aug-cc-pwcvtz), RHF/UHF, frozen core False",
+     "e_hartree": {
+      "neutral": -7.273804124542969,
+      "cation": -4.499921447025535
+     },
+     "wall_s": 2.5
+    }
+   }
+  }
  },
  {
   "system": "Li-DMC",
@@ -510,6 +551,28 @@
     "exch_kcalmol": 14.3788,
     "ind_kcalmol": -21.8457,
     "disp_kcalmol": -0.7692
+   },
+   "cbs-cv": {
+    "e_int_kcalmol": -45.5214,
+    "e_int_kjmol": -190.4617,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": 2.8118,
+     "hf_aug-cc-pvqz": -47.6717,
+     "corl_mp2_aug-cc-pvtz": 3.0325,
+     "delta_ccsdt_aug-cc-pvdz": -0.5004,
+     "corl_mp2_cbs": 2.6507
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 226.1,
+     "aug-cc-pvtz": 51.9,
+     "aug-cc-pvdz ccsd(t)": 2213.4
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 6,
+     "A": 0,
+     "B": 6
+    }
    }
   },
   "psi4": "1.9.1",
@@ -768,6 +831,28 @@
     "exch_kcalmol": 14.7275,
     "ind_kcalmol": -22.7438,
     "disp_kcalmol": -0.7937
+   },
+   "cbs-cv": {
+    "e_int_kcalmol": -46.3489,
+    "e_int_kjmol": -193.9238,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": 2.7439,
+     "hf_aug-cc-pvqz": -48.4109,
+     "corl_mp2_aug-cc-pvtz": 2.9726,
+     "delta_ccsdt_aug-cc-pvdz": -0.515,
+     "corl_mp2_cbs": 2.577
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 408.3,
+     "aug-cc-pvtz": 84.6,
+     "aug-cc-pvdz ccsd(t)": 8513.8
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 7,
+     "A": 0,
+     "B": 7
+    }
    }
   },
   "psi4": "1.9.1",
@@ -1026,6 +1111,28 @@
     "exch_kcalmol": 14.0134,
     "ind_kcalmol": -21.9328,
     "disp_kcalmol": -0.7449
+   },
+   "cbs-cv": {
+    "e_int_kcalmol": -53.9251,
+    "e_int_kjmol": -225.6226,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": 4.6283,
+     "hf_aug-cc-pvqz": -57.9189,
+     "corl_mp2_aug-cc-pvtz": 4.8699,
+     "delta_ccsdt_aug-cc-pvdz": -0.458,
+     "corl_mp2_cbs": 4.4519
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 373.4,
+     "aug-cc-pvtz": 79.8,
+     "aug-cc-pvdz ccsd(t)": 5367.3
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 7,
+     "A": 0,
+     "B": 7
+    }
    }
   },
   "psi4": "1.9.1",
