@@ -92,10 +92,28 @@ in `test_solve.py`, plus one of `analyze_point`) and writes `result/solve.json`.
 4. **Uncertainty:** a Monte Carlo over the standard errors of the three points used. The draws are independent normals with
    4000 samples and the fixed seed 20261274. The correlation of ρ and U_liq within one run is ignored.
 
-**Not automated, the author's step:** the three-seed confirmation of the candidate (design §4 item 4, liquid and gas).
-It is accepted if ρ is within 0.3 % of the target and |ΔH_vap − 40.5| ≤ 1.0. Then come the held-out checks of §7 Q6,
-in this order: ρ(T), DMC with the same factors, the 3:7 solvent at c → 0, and η against Logan 2018. The linear model
-cannot see curvature in s_σ (only one s_σ point exists); the confirmation is the test of it.
+**The three-seed confirmation** of the candidate (design §4 item 4, liquid and gas) was the author's step. The author
+asked for it on 2026-12-08 ("run the EMC refit again"), so it is chained now; rule in "Confirmation" below. Then come the
+held-out checks of §7 Q6, in this order: ρ(T), DMC with the same factors, the 3:7 solvent at c → 0, and η against Logan
+2018. The linear model cannot see curvature in s_σ (only one s_σ point exists); the confirmation is the test of it.
+
+## Confirmation (rule fixed 2026-12-08, before the solve had a result)
+
+`chain_confirm.sh` runs as a queue CPU job after the solve. It runs `confirm.py make` (tests in `test_confirm.py`):
+
+1. **No candidate** (`solve.json` says outside the map, or a singular Jacobian): nothing is submitted, and the reason is
+   written to `result/confirm.json`. The next map point is then a new decision, not automated.
+2. **Candidate:** three identical liquids `emc_c_s1..s3` (different names, so the study driver gives each its own seed)
+   in `studies/2026-12-08_sc7-confirm` (GPU, p3) and three gas copies `gas_c_s1..s3` in `…-confirm-gas` (CPU, p3), with
+   `make_packages.make_point` and the protocol of steps 1a and 1b. Then `confirm.py analyze` as a CPU job after both.
+3. **Analysis:** per liquid seed ρ and U_liq/N over 0.5–2 ns; U_gas the mean of the three gas seeds over 0.5–10 ns;
+   ΔH_vap per liquid seed. The judged values are the means over the three liquid seeds (standard error over the seeds,
+   gas SE in quadrature). Per-seed values are reported, not judged.
+4. **Accepted if** |ρ/ρ_target − 1| ≤ 0.3 % **and** |ΔH_vap − 40.5| ≤ 1.0 kJ/mol (design §4 item 4, Q1), on the means.
+   Accepted, (s_ε, s_σ) becomes the EMC model of the empirical track (SC-7's M2) and goes to the held-out checks; not
+   accepted, it is reported with its numbers and the next step is the author's.
+
+**Cost:** 3 liquids of about 32 min on the GPU (one study job) and 3 gas runs on the CPU.
 
 ## Result
 
