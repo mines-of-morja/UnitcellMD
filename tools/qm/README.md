@@ -365,6 +365,27 @@ bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/
     --solvents EC DMC EMC PC --levels cbs-cv --out tools/qm/results/ai1_li.json
 ```
 
+**Result (2026-12-07, job `j20261207-142537-f011`, finished 19:41Z; 16 threads, Psi4 1.9.1):**
+
+| system | `cbs` (Li 1s frozen) | `cbs-cv` | `cbs-cv` − `cbs` | wall (h) |
+|---|---|---|---|---|
+| Li-EC | −51.44 | −52.64 | −1.21 | 0.44 |
+| Li-DMC | −44.26 | −45.52 | −1.26 | 0.69 |
+| Li-EMC | −45.07 | −46.35 | −1.28 | 2.50 |
+| Li-PC | −52.70 | −53.93 | −1.22 | 1.62 |
+
+kcal/mol. The log has no warning; each row records its frozen orbitals.
+- **The correction is uniform:** −1.21 to −1.28 kcal/mol, so it shifts EC − DMC by only 0.05.
+- **Gate 2 with `cbs-cv` (rule 1 above):** SAPT2+(3)δMP2/aug-cc-pVTZ **passes**: largest deviation −0.46 kcal/mol
+  (Li-PC, band 1.08), EC − DMC −0.37 (limit 0.5); its S66 rows are unchanged. SAPT0 and sSAPT0 still fail (−2.85,
+  −2.72; EC − DMC −2.3). SAPT2+ now fails by more, +2.15 (Li-PC), as the caveat expected.
+- **Not yet the fitting level:** by the AI-1b rule, the cheapest passing SAPT(DFT) variant replaces it if cheaper. The
+  report says "pending" until both SAPT(DFT) runs exist for every system (`gate2b`, `ai1b_complete`).
+  - Before 2026-12-08 the report named AI-1's level as soon as `cbs-cv` existed, even with AI-1b only partly run.
+    That was a bug in `ai1_report.py`, fixed with a test.
+  - The fitting level so far is SAPT2+(3)δMP2/aTZ. Its measured cost: 16 799 s over the eight systems.
+- *(2026-12-09: AI-1b is decided, no SAPT(DFT) variant passes, and the fitting level stays
+  SAPT2+(3)δMP2/aTZ; see "Outcome" in the AI-1b section.)*
 
 ## POL-R1: the QM inputs of the recalibrated polarizable model (POL-D6)
 

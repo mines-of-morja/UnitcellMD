@@ -175,6 +175,20 @@ def test_gate2b_chooses_saptdft_when_ai1_chose_none():
     assert g["ai1_chosen"] is None and g["chosen"] == "saptdft-adz-disp"
 
 
+def test_partial_saptdft_withholds_the_choice():
+    # AI-1b started but one system has no aTZ run yet: the rule cannot be applied, even though
+    # AI-1's own level passes (found 2026-12-08: the report named AI-1's level as chosen)
+    r = rows_b()
+    del r[2]["levels"]["saptdft-atz"]
+    g = c.gate2b(r)
+    assert g["ai1b_started"] and not g["ai1b_complete"] and g["chosen"] is None
+    assert g["ai1_chosen"] == "sapt2+"
+    full = c.gate2b(rows_b())
+    assert full["ai1b_started"] and full["ai1b_complete"]
+    none = c.gate2b(rows())
+    assert not none["ai1b_started"] and none["chosen"] == "sapt2+"
+
+
 def test_grac_shift_and_all_electron_rule():
     assert c.grac_shift(0.4637, -0.3277) == pytest.approx(0.1360)  # water-like numbers
     with pytest.raises(ValueError):
@@ -197,6 +211,9 @@ def test_report_has_an_ai1b_section_only_with_saptdft_runs():
     text = ai1_report.report(r, ["synthetic"])
     assert "AI-1 as run (frozen-core reference): sapt2+" in text
     assert "Fitting level for AI-2: saptdft-adz-disp" in text
+    del r[0]["levels"]["saptdft-atz"]
+    text = ai1_report.report(r, ["synthetic"])
+    assert "Fitting level for AI-2: pending (AI-1b" in text and "so far: sapt2+" in text
 
 
 def test_merge_rows_combines_inputs_and_rejects_duplicates():

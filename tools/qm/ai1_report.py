@@ -118,6 +118,9 @@ def report(rows: list[dict], sources: list[str]) -> str:
         final = "none (gate 1 not passed, so no level is chosen)"
     elif not g["complete"]:
         final = "pending (the AI-1c reference cbs-cv is missing for a Li⁺ system)"
+    elif g["ai1b_started"] and not g["ai1b_complete"]:
+        so_far = g["ai1_chosen"] or "none"
+        final = f"pending (AI-1b SAPT(DFT) runs not complete; AI-1's level against the same reference so far: {so_far})"
     else:
         final = g["chosen"] or "none (README, AI-1: rule if no level passes)"
     lines += [f"**Fitting level for AI-2: {final}.**", ""]
