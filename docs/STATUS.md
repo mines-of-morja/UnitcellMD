@@ -15,19 +15,37 @@ Last update: 2026-12-08.
     Nosé–Hoover chains; single points match OpenMM to 10⁻¹³ (`validation/m2a/REPORT.md`).
   - [ADR 0010](decisions/0010-swappable-hardware.md): bitwise identical on every machine and
     for any thread count.
-- **B2a, the GUI preview, is complete and awaits its gate** ([gates/gate-b2a.md](gates/gate-b2a.md)):
-  branches `b2a` of ucmd-builder (from `b1`), ucmd-engine (graceful stop) and this repo.
+- **Gate B2a is approved** (2026-11-28, after the hands-on tests; closed formally 2026-12-08,
+  [gates/gate-b2a.md §7](gates/gate-b2a.md)). The `b2a` branches are merged into `main` and gone. The spec
+  question of its §6 Q3 is task SPEC-B2a.
   - `ucmd-build gui`: build a box, look at it, run it with the engine, watch T and E live,
     play the trajectory. Hands-on: [testing.md](testing.md) §9.
 - **After B2a** (PLAN.md §3): the barostat E2.7, then OpenMM on the GPU (E3.7), A1, and the
   first state point.
-- **B1a is complete and awaits Gate B1a** ([gates/gate-b1a.md](gates/gate-b1a.md)).
+- **Gate B1a is approved** (2026-11-28; closed formally 2026-12-08, [gates/gate-b1a.md §6](gates/gate-b1a.md)).
   - The builder makes Lehnert's 1 M LiPF₆ EC:EMC box (7036 atoms) from a recipe; OpenMM runs
     it.
   - EC and EMC agree with OpenMM's reading of the LigParGen originals to 10⁻¹².
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-08 — S0 decided, NaCl cancelled, SC-7 confirmation chained, Gates B1a/B2a closed (author: "cancel the NaCl
+  runs, make the decisions to integrate S0 into the project. Run the EMC refit again and finish 4").** Decisions in
+  [decisions/delegated-2026-12-08-s0.md](decisions/delegated-2026-12-08-s0.md), open to overrule.
+  - **S0:** the interaction-group run (`e732`) puts SAPT-FF + Drude at 5.24× LJ (groups 6.97×), above the 4× rule.
+    AI-2's model is therefore **LJ + Drude** (2.31×, about 99 ns/day for the 1 M box), with C6 and C12 fitted to
+    separate SAPT components, QM-fitted Li⁺ pair overrides and the Li⁺–Drude damping term
+    ([design/AI-2](design/AI-2-qm-derived-force-field.md) §2.1). The complete model is timed again before S3 (≤ 4×). The
+    spec extension shrinks to Drude sites. QM level: pending AI-1b.
+  - **NaCl (A1.7 target 2) cancelled:** nothing was queued; the stopped run is marked `failed` locally (reason: cancelled)
+    so that the study driver never continues it. Data kept.
+  - **SC-7:** step 1b runs (`39e3` GPU, `245d` CPU), the solve is chained (`8cb2`), and the three-seed confirmation is
+    now chained after it (`j20261208-092006-471d`, `chain_confirm.sh`, rule in the step-1a README "Confirmation", fixed
+    before the solve). It submits runs only on a candidate.
+  - **Gates B1a and B2a closed formally;** the leftover spec question is task SPEC-B2a (author).
+  - Branch `claude/s0-decision-gates-nacl`, not pushed. The confirmation scripts and study plans are also copied into
+    the root tree as untracked files, because the queued jobs run from there.
 
 - **2026-12-08 — open branches integrated (author: "a good point to commit and merge open branches").**
   - Merged into `main` with `--no-ff`: `claude/26-ai1b-s0-followup` (AI-1b IP fix, S0 follow-up; was only on the
@@ -374,14 +392,13 @@ Last update: 2026-12-08.
     optional.
 - **Repos:** all four are public in the organization `mines-of-morja`, with CI green.
   - `main` holds what the author has seen or decided.
-  - Review branches: `b1` (ucmd-builder, Gate B1a); `b2a` (ucmd-builder, ucmd-engine and this
-    repo, Gate B2a).
+  - No review branches remain: `b1`, `b1a` and `b2a` are merged and deleted (checked 2026-12-08).
 - **Engine CI** tests every branch against the umbrella at a pinned commit (`UMBRELLA_REF` in
   its workflow, now `da27ef7`, which holds the oracle references). New references move this
   pin in the same coordinated update.
 - **Waiting for the author:**
-  1. Hands-on tests of the GUI ([testing.md](testing.md) §9), then Gates B2a and B1a together
-     (`b2a` contains `b1`). E2 hands-on: §8, §8a.
+  1. ~~Hands-on tests of the GUI, then Gates B2a and B1a.~~ **Done:** approved 2026-11-28, closed formally
+     2026-12-08 (gate reports §6/§7).
   2. ~~The SI of Landesfeind 2019 in `../Lit`.~~ **Done 2026-11-25:** the second reading agrees with the
      ledger entry of Jo's agent (`landesfeind2019_density_fit_ec_emc_3_7`); the reference is good
      to about ±0.6 % (`research/landesfeind-density/README.md`). It is the density reference
@@ -511,11 +528,10 @@ Last update: 2026-12-08.
 
 ## Open questions for the author
 
-1. Gates B2a and B1a, after the hands-on tests ([testing.md](testing.md) §9 and §7), and
-   [gate-b2a.md §5](gates/gate-b2a.md): spec v0.1.1 for the new engine behaviour, live frames.
-2. The Landesfeind 2019 SI for the densities (values entered from Jo's copy, 2026-11-21; the PDF
-   itself is still wanted for a second reading).
-3. The validator packaging fix (gate-b1a.md §4.1).
+1. ~~Gates B2a and B1a.~~ Closed 2026-12-08. What remains of gate-b2a §6 (spec v0.1.4 for the engine
+   behaviour since B2a; live frames) is task SPEC-B2a in `docs/tasks.toml`.
+2. ~~The Landesfeind 2019 SI.~~ Done 2026-11-25 (second reading agrees).
+3. ~~The validator packaging fix.~~ Done 2026-11-21 (validator 0.1.1).
 4. PLAN.md §10:
    - item 5: benchmark 1 M LiPF₆ in EC:EMC 3:7 at 20 °C;
    - item 8: agent setup.

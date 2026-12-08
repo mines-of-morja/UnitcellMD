@@ -143,3 +143,20 @@ The author asked to start dynamics from the builder and to look at them afterwar
    packaging fix (gate-b1a.md §4.1)?
 4. **Live frames during a run:** they need either an append-only trajectory format in the spec or
    HDF5's single-writer/multiple-reader mode. Later, after the barostat and the GPU backend?
+
+## 7. Decision
+
+**Approved by the author on 2026-11-28, after the hands-on tests ("sind getestet und passt").** No change was requested.
+Recorded in STATUS by PR #21 (`54d0ec9`); this section was written on 2026-12-08, when the gate was closed formally.
+
+1. **Gate B2a** is approved together with Gate B1a (§6 question 2). `b2a` is in `main` of ucmd-builder, the graceful
+   stop in `main` of ucmd-engine (`966a06b`). The review branches no longer exist in any repo.
+2. **§4 deviations and the three hands-on rounds of §5** stay as built (gate-b2a §6 Q1).
+3. **§6 question 3, spec v0.1.4 for the engine behaviour** (graceful-stop exit codes 130/143, the
+   `/parameters/ucmd/restarts` record, the extended-XYZ trajectory): still undocumented in `spec/` (checked 2026-12-08).
+   It is a spec change, so it is not decided here. It moves out of the gate into task **SPEC-B2a** of `docs/tasks.toml`
+   (`author = true`). The validator packaging part was done on 2026-11-21.
+4. **§6 question 4, live frames:** deferred as proposed. The GUI follows extended-XYZ frames, and H5MD only after a run.
+   An append-only format or HDF5 SWMR is a design question for after E2.7 and E3.7; it is recorded in the same task.
+
+Gate B2a is closed. What stays open is task SPEC-B2a, not the gate.
