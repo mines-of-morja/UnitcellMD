@@ -29,6 +29,15 @@ Last update: 2026-12-08.
 
 ## Current
 
+- **2026-12-08 — AI-1b: focal-point IPs instead of days of CCSD(T)/aTZ (author: "find smarter solutions … results in
+  hours").** [tools/qm/README.md](../tools/qm/README.md), AI-1b, "Faster IPs".
+  - The IPs for the GRAC shift, not SAPT(DFT), set the cost: 10.8 h for N-methylacetamide, about 8 days for pentane, a
+    week more for the Li⁺ solvents. The result needs them to about 0.1 eV.
+  - New IPs: CCSD(T)/aDZ + MP2 basis increment to aTZ. Gated by `ip-check` against every direct IP (≤ 0.004 hartree,
+    fixed before the check). Smoke test, water: +0.00016 hartree in 6 s.
+  - Queued at p2: check `0e9d` → S66 `62bd` → Li⁺ `d8e5`, a few hours in all. **The author cancels `ee8a` and `7779`**
+    (the agent's cancel was refused by the permission check); then SC-7's `9bc9` runs first and the GPU gets step 1b.
+
 - **2026-12-08 — open branches integrated (author: "a good point to commit and merge open branches").**
   - Merged into `main` with `--no-ff`: `claude/26-ai1b-s0-followup` (AI-1b IP fix, S0 follow-up; was only on the
     local `main`), `claude/sc7-solve` (SC-7 solve, chained after step 1b), `claude/ccsdt-summary-2026-12-07`,

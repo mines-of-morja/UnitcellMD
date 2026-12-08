@@ -256,6 +256,8 @@ bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/
 
 They replace queue jobs `ee8a` (S66, direct IPs, running since 2026-12-07 20:45) and `7779` (Li⁺, direct IPs).
 `ai1_s66.json` here is ee8a's file as of 2026-12-08 ~10:30, with the direct IP of S66-20 A.
+Submitted 2026-12-08 at p2: `j20261208-090358-0e9d` (check), `…-62bd` (S66), `…-d8e5` (Li⁺), each after the one before.
+They run when the CPU slot is free: `ee8a` and `7779` are to be cancelled by the author.
 
 ## AI-1c: a core-consistent reference for the Li⁺ systems
 
