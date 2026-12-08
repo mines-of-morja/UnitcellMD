@@ -1,8 +1,11 @@
 # AI-2 — A force field from quantum chemistry (route R1): design draft
 
-- **Status:** draft, 2026-12-05.
+- **Status:** draft, 2026-12-05; §2 changed 2026-12-08 after step S0.
   - Decisions marked *(delegated)* were taken under the author's delegation of 2026-12-05
     ([delegated-2026-12-05.md](../decisions/delegated-2026-12-05.md)) and are open to overrule.
+  - **S0 decided the form (2026-12-08):** SAPT-FF + Drude costs 5.24× the LJ model on the GPU, above the 4× rule. The
+    model is **LJ + Drude**, with each LJ coefficient fitted to its own SAPT component (§2.1). Decisions in
+    [delegated-2026-12-08-s0.md](../decisions/delegated-2026-12-08-s0.md).
   - §7 lists what stays with the author: the spec extension and the CPU budget.
   - Nothing is implemented. No parameter exists yet.
 - **Context:** [ab-initio-direction.md](../research/ab-initio-direction.md) (goal, route R1), AI-1 in
@@ -24,6 +27,45 @@
    Drude induction, on the GPU through the bridge.
 
 ## 2. Functional form *(delegated)*
+
+### 2.1 The form after S0 *(delegated 2026-12-08)*
+
+S0 (`tools/abinitio/README.md`) put the pair form of §2.2 plus Drude at 5.24× the LJ model, and the interaction-group
+variant at 6.97×. The rule, fixed before the run, sends the design to its fallback: **12-6 LJ + Drude**, evaluated
+plainly (2.31×, about 99 ns/day for the 7036-atom box). For atoms i, j of different molecules:
+
+    V = q_i q_j / (4π ε0 r)                       point charges            (ESP fit, §3)
+      + V_Drude                                   induction                (α_i from probe ESP; Thole, a as in §2.2)
+      + C12,ij / r¹²                              exchange-repulsion and the short-range rest
+      − C6,ij  / r⁶                               dispersion
+    C12,ij = √(C12,i C12,j),   C6,ij = √(C6,i C6,j)   (geometric rule, equivalent to geometric σ and ε)
+
+**How requirement 2 survives (one term per effect).** The LJ is not fitted as one 12-6 curve to the total energy:
+- C6_i is fitted to the SAPT dispersion (E⁽²⁾_disp + E⁽²⁾_exch-disp) on the dimer scans, alone;
+- C12_i is fitted to the SAPT exchange E⁽¹⁾_exch plus the short-range rest (SAPT electrostatics minus the point-charge
+  energy, and δHF), with charges, α and C6 fixed;
+- charges and α come from monomers (§3), as before; the SAPT induction is a **test** of the Drude model, not a fit target.
+
+So a counterfactual run can still switch or scale q, α, C6 or C12 separately. What is lost against §2.2: exchange is an
+r⁻¹² wall, not an overlap exponential, and dispersion is undamped. Both are stated as limits of the model.
+
+**Li⁺** (no Drude particle):
+- Li⁺–X type pairs use **pair overrides** (ADR 0015, spec 0.1.2), each σ, ε fitted to the Li⁺ dimer SAPT components in
+  the same way. This answers the steepness problem of a shared 12-6 at the Li⁺–carbonyl contact as far as LJ can; the
+  `cbs-cv` Li⁺ binding curves of AI-1c are the test (§4).
+- **Li⁺–Drude damping is kept** (M4-0: without the Tang–Toennies term the model collapses). It is a sparse term over Li⁺ ×
+  Drude pairs only; its range parameter is fitted to the SAPT induction of the Li⁺ dimers.
+- If the Li⁺–O contact cannot be fitted within the bands of the implementation design, that is reported with numbers.
+  Re-introducing an exponential repulsion for Li⁺ pairs only is then a question for the author (it is a new pair form
+  in the spec).
+
+**Cost rule for the complete model:** the full model (LJ + Drude + the Li⁺ damping term) is timed with `s0_cost.py`
+before S3 and must stay at or below 4× the LJ model, the same limit as S0.
+
+**When §2.2 comes back:** only if the GPU budget changes (other hardware, a faster OpenMM kernel measured below 4×, or
+the author raising the limit). The S0 numbers stay on record.
+
+### 2.2 The pair form considered first (not used after S0)
 
 **The isotropic model of Van Vleet, Misquitta & Schmidt** ("Iso-Iso FF"; J. Chem. Theory Comput. 14, 739 (2018),
 doi 10.1021/acs.jctc.7b00851; arXiv:1807.07096 v1, Eqs. 18, 19, 21–23 read 2026-12-05). It is the descendant of McDaniel &
@@ -66,11 +108,14 @@ Schmidt, J. Phys. Chem. A 117, 2053 (2013). For atoms i, j of different molecule
 - **Their own caveat:** the authors found errors in the induction model limiting accuracy for "extremely polar
   molecules (notably water)". Carbonates are strongly polar, so induction is the term to watch.
 
-**Why not 12-6 LJ with Drude** (the CL&Pol and OPLS&Pol form):
+**Why 12-6 LJ with Drude was first ruled out** (the CL&Pol and OPLS&Pol form), as written on 2026-12-05:
 - r⁻¹² mixes exchange with dispersion, so the "why" is lost;
 - it is too steep for the Li⁺–carbonyl contact, which M4-0 showed decides the binding.
 
-LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (step S0, rule in `tools/abinitio/README.md`).
+LJ + Drude was the **fallback** if the pair form is too costly on the GPU. S0 found it too costly, so the fallback is
+now the model. §2.1 answers both objections as far as the form allows: C12 and C6 are fitted to separate SAPT
+components, and Li⁺ gets pair overrides fitted to QM. Unlike CL&Pol and OPLS&Pol, no LJ value comes from a fixed-charge
+force field or from experiment.
 
 **Pair overrides** (ADR 0015) are allowed only for ion–solvent pairs, and only fitted to QM.
 
@@ -81,8 +126,9 @@ LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (ste
 | monomer geometry and conformers | minima, MP2/aug-cc-pVTZ (as in `li_binding_qm.py`) | conformers of DMC and EMC (cis-cis, cis-trans) kept separately |
 | charges q_i | electrostatic potential on a grid around the monomer, at the density matching the fitting level (HF for SAPT0 or sSAPT0, MP2 for the SAPT2+ family) | restrained ESP fit (RESP-type hyperbolic restraint; Bayly et al. 1993, to be read); gas-phase charges, because polarization is explicit |
 | polarizabilities α_i, Thole a | change of the ESP under external point-charge probes (Psi4 external potentials), same level | fit α_i to the induced potential. **Rule 4:** the molecular total is checked against the polarizabilities printed by Wang & Wu 2026 (SI Tables 7–10, transcribed in `docs/research/opls-pol/`; their QM level is to be read first); experiment is a test only |
-| exchange A_i, B_i (+ short-range electrostatics and δHF) | SAPT exchange, plus (SAPT electrostatics − point charges) and δHF, on dimer scans | nonlinear least squares (Levenberg–Marquardt in NumPy; no SciPy, so no new dependency) |
-| dispersion C6,i, C8,i | SAPT dispersion (+ exchange-dispersion) on the same scans | linear in C_n once B is fixed |
+| dispersion C6,i (§2.1) | SAPT dispersion (+ exchange-dispersion) on dimer scans | fitted first, alone; nonlinear in the per-type C6,i through the geometric rule (Levenberg–Marquardt in NumPy; no SciPy, so no new dependency) |
+| repulsion C12,i (§2.1) | SAPT exchange, plus (SAPT electrostatics − point charges) and δHF, on the same scans | fitted with q, α and C6 fixed; same method |
+| Li⁺ pair overrides σ, ε and the Li⁺–Drude damping range (§2.1) | the same SAPT components on the Li⁺ dimer scans; the damping range on SAPT induction | per Li⁺–type pair; tested against the `cbs-cv` binding curves of AI-1c |
 | bonded terms | stage a: the OPLS-AA bonded terms, labelled `mixed` in AI-0; stage b: bonds and angles from the QM Hessian, torsions from QM scans | stage a isolates the non-bonded model; stage b removes the last empirical input |
 
 **Dimer sets:**
@@ -110,6 +156,8 @@ LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (ste
     energies, with SAPT only splitting them into terms.
   - That would need a cheaper `cbs`-like level for the bulk points and is a decision for this design once AI-1b is
     known.
+- **Level, 2026-12-08:** pending AI-1b. AI-1's level so far is SAPT2+(3)δMP2/aTZ (it passes gate 2 against the
+  `cbs-cv` reference of AI-1c). S0 does not change the QM side: the LJ + Drude fit needs the same SAPT components.
 
 ## 4. Tests (the QM side, before any liquid)
 
@@ -121,7 +169,7 @@ LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (ste
 - **Code checks:**
   - finite-difference forces;
   - a NumPy reference implementation against the OpenMM one, to 10⁻⁶ relative (as M4-0 did);
-  - an analytic two-particle case of the damped dispersion.
+  - an analytic two-particle case of the Li⁺–Drude damping term.
 
 ## 5. Where it lives *(delegated)*
 
@@ -137,10 +185,10 @@ LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (ste
 
 | step | content | compute | output |
 |---|---|---|---|
-| S0 | GPU cost of the custom pair form plus Drude against plain LJ on the 1 M box size (OpenMM, a few ps each) | GPU, < 1 h | decides form or fallback (rule fixed in `tools/abinitio/README.md`: SAPT-FF + Drude at most 4× LJ) |
+| S0 | GPU cost of the custom pair form plus Drude against plain LJ on the 1 M box size (OpenMM, a few ps each) | GPU, < 1 h | **done 2026-12-08:** SAPT-FF + Drude 5.24× (> 4), so LJ + Drude (2.31×) is the model (§2.1) |
 | S1 | DMC monomer: conformers, ESP charges, probe polarizabilities, rule-4 check against Wang & Wu | CPU, hours | `tools/abinitio/sets/dmc-pilot/` |
 | S2 | DMC–DMC dimer set at the AI-1 level; fit; held-out test | CPU, about a day | fit report |
-| S3 | AI-3: neat DMC liquid, predicted ρ, ΔH_vap, ε, η; criteria fixed in the study README first | GPU, hours | first method error |
+| S3 | AI-3 (after the complete model is timed at ≤ 4× LJ, §2.1): neat DMC liquid, predicted ρ, ΔH_vap, ε, η; criteria fixed in the study README first | GPU, hours | first method error |
 | S4 | EC, then EMC (held out), then ions; spec extension and parameter source | weeks | the 1 M electrolyte, a retrospective prediction |
 
 ## 7. For the author
@@ -148,7 +196,9 @@ LJ + Drude stays the **fallback** if the pair form is too costly on the GPU (ste
 1. **Spec extension (needed before production, not before the pilot).**
    - Drude particles in the system package: auxiliary sites per atom, their charge, k_D or α, mass and Thole a; how they
      relate to canonical atom order (invariant 4); excluded from trajectories or written separately.
-   - A pair form beside LJ: per-type A, B, C6, C8, with combination rules.
+   - The Li⁺–Drude damping term (type pairs and range).
+   - **No new pair form** since S0: LJ with the geometric rule and pair overrides is already in spec 0.1.2. A pair form
+     beside LJ comes back only with §2.2 or a Li⁺-only exponential repulsion (§2.1).
    - **Proposal:** spec v0.2 with an ADR, written after S2, when the form has been tested. Nothing under `spec/` changes
      before the author's approval.
 2. **CPU budget:** about 1–2 weeks of the workstation's CPU for the full dimer sets, spread over the queue at low priority
