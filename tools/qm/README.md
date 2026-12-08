@@ -257,7 +257,23 @@ bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/
 They replace queue jobs `ee8a` (S66, direct IPs, running since 2026-12-07 20:45) and `7779` (Li⁺, direct IPs).
 `ai1_s66.json` here is ee8a's file as of 2026-12-08 ~10:30, with the direct IP of S66-20 A.
 Submitted 2026-12-08 at p2: `j20261208-090358-0e9d` (check), `…-62bd` (S66), `…-d8e5` (Li⁺), each after the one before.
-They run when the CPU slot is free: `ee8a` and `7779` are to be cancelled by the author.
+`ee8a` and `7779` were cancelled at 2026-12-08 09:09Z.
+
+**Check result (`results/ai1b_ip_check.json`, job 0e9d): pass.** Largest |IP_fp − IP_direct| 0.00092 hartree
+(N-methylacetamide; the waters 0.00016, acetic acid 0.00015). Wall time 40 min against 10.8 h (N-methylacetamide) and
+8 min against 1.9 h (acetic acid).
+
+**Second variant, `fp-vdz` (planned after that result, before its own check).** The fp timings follow o³v⁴ of the
+CCSD(T) step (acetic acid → N-methylacetamide predicted 4.1×, measured 5.0×). For the Li⁺ solvents that still gives
+about 19 h (EMC about 9 h). `fp-vdz` runs the CCSD(T) step in cc-pVDZ and takes the diffuse functions and the basis
+increment from MP2: E = E_CCSD(T)/cc-pVDZ + [E_MP2/aug-cc-pVTZ − E_MP2/cc-pVDZ]. Expected about 2 h for the four
+solvents.
+- **Same check, same bound** (0.004 hartree against every direct IP), run as its own job;
+  `--ip fp-vdz` refuses a check file of another variant.
+- Smoke test, water (not the evidence): +0.00080 hartree.
+- **If it passes**, the Li⁺ part runs with `fp-vdz`. Job d8e5 (Li⁺ with `fp`) then finds every level done and ends at
+  once. **If it fails**, the `fp-vdz` Li⁺ job never starts (its prerequisite is not done) and d8e5 runs as planned.
+- S66 stays with `fp` (job 62bd was running when this was written).
 
 ## AI-1c: a core-consistent reference for the Li⁺ systems
 

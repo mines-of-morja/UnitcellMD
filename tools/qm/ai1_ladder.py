@@ -76,9 +76,12 @@ SAPT_LEVELS = {
 SAPT_DFT_RUNS = {"saptdft-adz": "aug-cc-pvdz", "saptdft-atz": "aug-cc-pvtz"}
 IP_BASIS = "aug-cc-pvtz"
 IP_BASIS_LI = "aug-cc-pwcvtz"
-# focal-point IP (amendment 2026-12-08): CCSD(T) in the first basis, the MP2 increment to the second
-IP_FP_BASES = ("aug-cc-pvdz", "aug-cc-pvtz")
-IP_FP_BASES_LI = ("aug-cc-pwcvdz", "aug-cc-pwcvtz")
+# focal-point IPs (amendment 2026-12-08): CCSD(T) in the first basis, the MP2 increment to the second;
+# per variant: (bases, bases for Li). "fp-vdz" drops the diffuse functions from the CCSD(T) step.
+IP_FP = {
+    "fp": (("aug-cc-pvdz", "aug-cc-pvtz"), ("aug-cc-pwcvdz", "aug-cc-pwcvtz")),
+    "fp-vdz": (("cc-pvdz", "aug-cc-pvtz"), ("cc-pwcvdz", "aug-cc-pwcvtz")),
+}
 # The IP feeds only the GRAC shift, which needs ~1e-4 hartree (README, AI-1b: 0.004 hartree moves
 # E_int by ~0.02 kcal/mol). UHF DF-CCSD of open-shell cations stalls near 1e-7 hartree and never
 # meets the 1e-10 of BASE_OPTIONS (jobs j20261205-235040-2826, -a46b), so the CC step uses the
@@ -261,14 +264,14 @@ def _state_energy(frag: psi4.core.Molecule, q: int, mult: int, ref: str, zs: lis
     return float(psi4.energy("scf" if sum(zs) - q == 1 else method, molecule=m))
 
 
-def vertical_ip_fp(frag: psi4.core.Molecule) -> dict:
+def vertical_ip_fp(frag: psi4.core.Molecule, variant: str = "fp") -> dict:
     """Vertical IP (hartree) as a focal point: E = CCSD(T)/aDZ + [MP2/aTZ − MP2/aDZ] for the RHF
     neutral and the UHF cation (Li in aug-cc-pwCVXZ). Bare Li⁺, whose cation has no valence
     electron, keeps the direct DF-CCSD(T)/aug-cc-pwCVTZ IP of `vertical_ip` (two electrons)."""
     zs, charge = real_z_and_charge(frag)
     if ip_all_electron(zs, charge):
         return vertical_ip(frag)
-    (dz, tz), (dz_li, tz_li) = IP_FP_BASES, IP_FP_BASES_LI
+    (dz, tz), (dz_li, tz_li) = IP_FP[variant]
     t0 = time.time()
     parts = {}
     for label, q, mult, ref in (("neutral", charge, 1, "rhf"), ("cation", charge + 1, 2, "uhf")):
@@ -281,6 +284,7 @@ def vertical_ip_fp(frag: psi4.core.Molecule) -> dict:
     li = f" (Li {dz_li}/{tz_li})" if 3 in zs else ""
     return {
         "ip_hartree": e["cation"] - e["neutral"],
+        "variant": variant,
         "method": f"focal point: DF-CCSD(T)/{dz} + [DF-MP2/{tz} - DF-MP2/{dz}]{li}, RHF/UHF, "
         "frozen core True",
         "e_hartree": e,
@@ -387,7 +391,7 @@ def li_dimers(mp2_json: Path, solvents: list[str]) -> list[tuple[str, str, dict]
     return out
 
 
-def run_ip_check(refs: list[Path], out: Path) -> int:
+def run_ip_check(refs: list[Path], out: Path, variant: str = "fp") -> int:
     """README AI-1b, "Faster IPs": the focal-point IP of every fragment that already has a direct
     DF-CCSD(T)/aug-cc-pVTZ IP in `refs`, against that IP. Exit code 1 unless all lie within
     IP_CHECK_TOL_HARTREE. Bare Li⁺ is skipped: it keeps the direct IP."""
@@ -402,7 +406,7 @@ def run_ip_check(refs: list[Path], out: Path) -> int:
                 frag = psi4.geometry(row["geometry"], name=tag).extract_subsets(i)
                 if ip_all_electron(*real_z_and_charge(frag)):
                     continue
-                fp = vertical_ip_fp(frag)
+                fp = vertical_ip_fp(frag, variant)
                 pairs.append({"name": f"{row['system']} {name}", "fp": fp["ip_hartree"],
                               "ref": ip["ip_hartree"], "fp_wall_s": fp["wall_s"],
                               "ref_wall_s": ip.get("wall_s"),
@@ -411,6 +415,7 @@ def run_ip_check(refs: list[Path], out: Path) -> int:
                 print(pairs[-1]["name"], f"{d:+.5f} hartree", f"{fp['wall_s']} s", flush=True)
     res = ip_check(pairs, IP_CHECK_TOL_HARTREE)
     res["criterion"] = "README AI-1b, Faster IPs (fixed 2026-12-08, before the check ran)"
+    res["variant"] = variant
     out.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
     print("ip-check", "pass" if res["pass"] else "FAIL", res["max_abs_diff_hartree"], flush=True)
     return 0 if res["pass"] else 1
@@ -425,7 +430,7 @@ def main() -> None:
     ap.add_argument("--levels", nargs="+", default=["cbs", *SAPT_LEVELS],
                     choices=["cbs", "cbs-cv", *SAPT_LEVELS, *SAPT_DFT_RUNS])  # fmt: skip
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--ip", choices=["direct", "fp"], default="direct",
+    ap.add_argument("--ip", choices=["direct", *IP_FP], default="direct",
                     help="new IPs: direct DF-CCSD(T)/aug-cc-pVTZ or the focal point (README AI-1b)")  # fmt: skip
     ap.add_argument("--ip-check-json", type=Path, help="with --ip fp: a passing ip-check result")
     ap.add_argument("--ref", nargs="+", type=Path, default=[],
@@ -436,10 +441,10 @@ def main() -> None:
         "--log-dir", type=Path, default=Path("tools/qm/out"), help="Psi4 output (ignored)"
     )
     args = ap.parse_args()
-    if args.ip == "fp" and args.set != "ip-check":
+    if args.ip in IP_FP and args.set != "ip-check":
         check = json.loads(args.ip_check_json.read_text()) if args.ip_check_json else {}
-        if not check.get("pass"):
-            ap.error("--ip fp needs --ip-check-json of a passing ip-check (README AI-1b)")
+        if not check.get("pass") or check.get("variant", "fp") != args.ip:
+            ap.error(f"--ip {args.ip} needs --ip-check-json of a passing ip-check of that variant")
     args.ref = [r.resolve() for r in args.ref]
     args.out = args.out.resolve()
     args.mp2_json = args.mp2_json.resolve() if args.mp2_json else None
@@ -453,7 +458,7 @@ def main() -> None:
     os.chdir(args.log_dir)
     psi4.core.set_output_file(str(args.log_dir / f"{args.out.stem}.out"), True)
     if args.set == "ip-check":
-        sys.exit(run_ip_check(args.ref, args.out))
+        sys.exit(run_ip_check(args.ref, args.out, "fp" if args.ip == "direct" else args.ip))
     if args.set == "s66":
         systems = s66_dimers(args.ids)
     else:
@@ -481,7 +486,7 @@ def main() -> None:
             if level in ("cbs", "cbs-cv"):
                 row["levels"][level] = cbs(dimer, cv=level == "cbs-cv")
             elif level in SAPT_DFT_RUNS:
-                ip_fn = vertical_ip_fp if args.ip == "fp" else vertical_ip
+                ip_fn = (lambda f: vertical_ip_fp(f, args.ip)) if args.ip in IP_FP else vertical_ip
                 shifts = grac_shifts(row, dimer, SAPT_DFT_RUNS[level], ip_cache, save, ip_fn)
                 row["levels"][level] = saptdft(dimer, level, *shifts)
             else:
