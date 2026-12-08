@@ -22,6 +22,10 @@ Every system is a dimer of two fragments at a fixed geometry. Per system:
   DF-CCSD(T)/aug-cc-pVTZ, Li aug-cc-pwCVTZ (RHF neutral, UHF cation), the HOMO from PBE0 in the
   SAPT basis. Both
   exchange-dispersion variants are stored: Psi4's fixed 0.770 and Disp20/Disp20,u.
+  Amendment 2026-12-08 (README "AI-1b", "Faster IPs"): with `--ip fp` new IPs are focal-point
+  values, DF-CCSD(T)/aug-cc-pVDZ + [DF-MP2/aug-cc-pVTZ − DF-MP2/aug-cc-pVDZ], used only after
+  `ip-check` has shown them within 0.004 hartree of every IP computed directly. Bare Li⁺ keeps
+  the direct IP (two electrons, seconds).
 
 Frozen core throughout. A fragment without active electrons (bare Li⁺) gets its SCF energy in every
 correlated method, as in li_binding_qm.py: Psi4 would otherwise correlate the Li⁺ 1s alone while it
@@ -45,13 +49,16 @@ import psi4
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ai1_common import (
     CORE_EPS,
+    IP_CHECK_TOL_HARTREE,
     KCAL_IN_KJ,
     KJMOL_PER_HARTREE,
     active_electrons,
+    focal_point,
     frozen_cores_except_li,
     grac_shift,
     helgaker_corl,
     ip_all_electron,
+    ip_check,
     li_dimer_geometry,
 )
 
@@ -69,6 +76,9 @@ SAPT_LEVELS = {
 SAPT_DFT_RUNS = {"saptdft-adz": "aug-cc-pvdz", "saptdft-atz": "aug-cc-pvtz"}
 IP_BASIS = "aug-cc-pvtz"
 IP_BASIS_LI = "aug-cc-pwcvtz"
+# focal-point IP (amendment 2026-12-08): CCSD(T) in the first basis, the MP2 increment to the second
+IP_FP_BASES = ("aug-cc-pvdz", "aug-cc-pvtz")
+IP_FP_BASES_LI = ("aug-cc-pwcvdz", "aug-cc-pwcvtz")
 # The IP feeds only the GRAC shift, which needs ~1e-4 hartree (README, AI-1b: 0.004 hartree moves
 # E_int by ~0.02 kcal/mol). UHF DF-CCSD of open-shell cations stalls near 1e-7 hartree and never
 # meets the 1e-10 of BASE_OPTIONS (jobs j20261205-235040-2826, -a46b), so the CC step uses the
@@ -237,6 +247,48 @@ def vertical_ip(frag: psi4.core.Molecule) -> dict:
     }
 
 
+def _state_energy(frag: psi4.core.Molecule, q: int, mult: int, ref: str, zs: list[int],
+                  basis: str, basis_li: str, method: str) -> float:  # fmt: skip
+    """Total energy (hartree) of one charge state of a fragment, frozen core; SCF if one electron
+    is left."""
+    psi4.core.clean()
+    psi4.core.clean_variables()
+    m = psi4.geometry(monomer_string(frag, q, mult))
+    set_opts({"basis": basis, "reference": ref, "scf_type": "df", "qc_module": "occ",
+              "cc_type": "df", "mp2_type": "df", "freeze_core": True} | IP_CONVERGENCE)  # fmt: skip
+    if 3 in zs:
+        psi4.basis_helper(f"assign {basis}\nassign Li {basis_li}", name=f"ip_li_{basis_li}")
+    return float(psi4.energy("scf" if sum(zs) - q == 1 else method, molecule=m))
+
+
+def vertical_ip_fp(frag: psi4.core.Molecule) -> dict:
+    """Vertical IP (hartree) as a focal point: E = CCSD(T)/aDZ + [MP2/aTZ − MP2/aDZ] for the RHF
+    neutral and the UHF cation (Li in aug-cc-pwCVXZ). Bare Li⁺, whose cation has no valence
+    electron, keeps the direct DF-CCSD(T)/aug-cc-pwCVTZ IP of `vertical_ip` (two electrons)."""
+    zs, charge = real_z_and_charge(frag)
+    if ip_all_electron(zs, charge):
+        return vertical_ip(frag)
+    (dz, tz), (dz_li, tz_li) = IP_FP_BASES, IP_FP_BASES_LI
+    t0 = time.time()
+    parts = {}
+    for label, q, mult, ref in (("neutral", charge, 1, "rhf"), ("cation", charge + 1, 2, "uhf")):
+        parts[label] = {
+            "ccsd(t)_small": _state_energy(frag, q, mult, ref, zs, dz, dz_li, "ccsd(t)"),
+            "mp2_small": _state_energy(frag, q, mult, ref, zs, dz, dz_li, "mp2"),
+            "mp2_large": _state_energy(frag, q, mult, ref, zs, tz, tz_li, "mp2"),
+        }
+    e = {k: focal_point(v["ccsd(t)_small"], v["mp2_small"], v["mp2_large"]) for k, v in parts.items()}
+    li = f" (Li {dz_li}/{tz_li})" if 3 in zs else ""
+    return {
+        "ip_hartree": e["cation"] - e["neutral"],
+        "method": f"focal point: DF-CCSD(T)/{dz} + [DF-MP2/{tz} - DF-MP2/{dz}]{li}, RHF/UHF, "
+        "frozen core True",
+        "e_hartree": e,
+        "parts_hartree": parts,
+        "wall_s": round(time.time() - t0, 1),
+    }
+
+
 def pbe0_homo(frag: psi4.core.Molecule, basis: str) -> float:
     """HOMO energy (hartree) of PBE0 without asymptotic correction, fragment in its own basis."""
     psi4.core.clean()
@@ -246,7 +298,8 @@ def pbe0_homo(frag: psi4.core.Molecule, basis: str) -> float:
     return float(wfn.epsilon_a().np[wfn.nalpha() - 1])
 
 
-def grac_shifts(row: dict, dimer: psi4.core.Molecule, basis: str, ip_cache: dict, save) -> list:
+def grac_shifts(row: dict, dimer: psi4.core.Molecule, basis: str, ip_cache: dict, save,
+                ip_fn=None) -> list:  # fmt: skip
     """GRAC shifts (hartree) of fragments A and B for `basis`, stored in row["grac"]. IPs are
     computed once per fragment geometry (ip_cache) and saved at once: they are the costly part."""
     out = []
@@ -255,7 +308,7 @@ def grac_shifts(row: dict, dimer: psi4.core.Molecule, basis: str, ip_cache: dict
         g = row.setdefault("grac", {}).setdefault(name, {"homo_hartree": {}, "shift_hartree": {}})
         key = monomer_string(frag, frag.molecular_charge(), 1)
         if "ip" not in g:
-            g["ip"] = ip_cache.get(key) or vertical_ip(frag)
+            g["ip"] = ip_cache.get(key) or (ip_fn or vertical_ip)(frag)
             save()
         ip_cache[key] = g["ip"]
         if basis not in g["shift_hartree"]:
@@ -334,21 +387,60 @@ def li_dimers(mp2_json: Path, solvents: list[str]) -> list[tuple[str, str, dict]
     return out
 
 
+def run_ip_check(refs: list[Path], out: Path) -> int:
+    """README AI-1b, "Faster IPs": the focal-point IP of every fragment that already has a direct
+    DF-CCSD(T)/aug-cc-pVTZ IP in `refs`, against that IP. Exit code 1 unless all lie within
+    IP_CHECK_TOL_HARTREE. Bare Li⁺ is skipped: it keeps the direct IP."""
+    pairs = []
+    for ref in refs:
+        for row in json.loads(ref.read_text()):
+            for i, name in ((1, "A"), (2, "B")):
+                ip = row.get("grac", {}).get(name, {}).get("ip")
+                if not ip or not ip["method"].startswith("DF-CCSD(T)/aug-cc-pvtz"):
+                    continue
+                tag = row["system"].replace("-", "_").replace("+", "p")
+                frag = psi4.geometry(row["geometry"], name=tag).extract_subsets(i)
+                if ip_all_electron(*real_z_and_charge(frag)):
+                    continue
+                fp = vertical_ip_fp(frag)
+                pairs.append({"name": f"{row['system']} {name}", "fp": fp["ip_hartree"],
+                              "ref": ip["ip_hartree"], "fp_wall_s": fp["wall_s"],
+                              "ref_wall_s": ip.get("wall_s"),
+                              "fp_method": fp["method"]})  # fmt: skip
+                d = pairs[-1]["fp"] - pairs[-1]["ref"]
+                print(pairs[-1]["name"], f"{d:+.5f} hartree", f"{fp['wall_s']} s", flush=True)
+    res = ip_check(pairs, IP_CHECK_TOL_HARTREE)
+    res["criterion"] = "README AI-1b, Faster IPs (fixed 2026-12-08, before the check ran)"
+    out.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
+    print("ip-check", "pass" if res["pass"] else "FAIL", res["max_abs_diff_hartree"], flush=True)
+    return 0 if res["pass"] else 1
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("set", choices=["s66", "li"])
+    ap.add_argument("set", choices=["s66", "li", "ip-check"])
     ap.add_argument("--ids", nargs="+", default=["1", "4", "20", "44"], help="S66 entries")
     ap.add_argument("--mp2-json", type=Path, help="li_binding_qm.py result with complex_xyz")
     ap.add_argument("--solvents", nargs="+", default=["EC", "DMC"])
     ap.add_argument("--levels", nargs="+", default=["cbs", *SAPT_LEVELS],
                     choices=["cbs", "cbs-cv", *SAPT_LEVELS, *SAPT_DFT_RUNS])  # fmt: skip
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--ip", choices=["direct", "fp"], default="direct",
+                    help="new IPs: direct DF-CCSD(T)/aug-cc-pVTZ or the focal point (README AI-1b)")  # fmt: skip
+    ap.add_argument("--ip-check-json", type=Path, help="with --ip fp: a passing ip-check result")
+    ap.add_argument("--ref", nargs="+", type=Path, default=[],
+                    help="ip-check: result files that hold direct IPs")  # fmt: skip
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--memory", default="20 GB")
     ap.add_argument(
         "--log-dir", type=Path, default=Path("tools/qm/out"), help="Psi4 output (ignored)"
     )
     args = ap.parse_args()
+    if args.ip == "fp" and args.set != "ip-check":
+        check = json.loads(args.ip_check_json.read_text()) if args.ip_check_json else {}
+        if not check.get("pass"):
+            ap.error("--ip fp needs --ip-check-json of a passing ip-check (README AI-1b)")
+    args.ref = [r.resolve() for r in args.ref]
     args.out = args.out.resolve()
     args.mp2_json = args.mp2_json.resolve() if args.mp2_json else None
     args.log_dir = args.log_dir.resolve()
@@ -360,6 +452,8 @@ def main() -> None:
     # ignored log directory, not in the repository root.
     os.chdir(args.log_dir)
     psi4.core.set_output_file(str(args.log_dir / f"{args.out.stem}.out"), True)
+    if args.set == "ip-check":
+        sys.exit(run_ip_check(args.ref, args.out))
     if args.set == "s66":
         systems = s66_dimers(args.ids)
     else:
@@ -387,7 +481,8 @@ def main() -> None:
             if level in ("cbs", "cbs-cv"):
                 row["levels"][level] = cbs(dimer, cv=level == "cbs-cv")
             elif level in SAPT_DFT_RUNS:
-                shifts = grac_shifts(row, dimer, SAPT_DFT_RUNS[level], ip_cache, save)
+                ip_fn = vertical_ip_fp if args.ip == "fp" else vertical_ip
+                shifts = grac_shifts(row, dimer, SAPT_DFT_RUNS[level], ip_cache, save, ip_fn)
                 row["levels"][level] = saptdft(dimer, level, *shifts)
             else:
                 row["levels"][level] = sapt(dimer, level)

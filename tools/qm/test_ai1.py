@@ -242,3 +242,16 @@ def test_frozen_cores_except_li():
     assert c.frozen_cores_except_li([3, *ec]) == 6
     assert c.frozen_cores_except_li([3]) == 0
     assert c.frozen_cores_except_li([8, 1, 1]) == 1
+
+
+def test_focal_point_adds_the_mp2_basis_increment_to_the_small_basis_cc_energy():
+    assert c.focal_point(-76.30, -76.25, -76.33) == pytest.approx(-76.38, abs=1e-12)
+    assert c.focal_point(-4.4999, -4.4999, -4.5000) == pytest.approx(-4.5000)  # one-electron: SCF in all three
+
+
+def test_ip_check_bound_and_empty_input():
+    ok = c.ip_check([{"name": "w", "fp": 0.4660, "ref": 0.4658}, {"name": "n", "fp": 0.3530, "ref": 0.3557}])
+    assert ok["pass"] and ok["max_abs_diff_hartree"] == pytest.approx(0.0027)
+    bad = c.ip_check([{"name": "n", "fp": 0.3500, "ref": 0.3557}])
+    assert not bad["pass"]  # 0.0057 > 0.004
+    assert not c.ip_check([])["pass"]
