@@ -6,7 +6,22 @@ binary Lennard-Jones mixture, passed, but its non-ideal part is close to zero
 written and committed before any run.** Approved by the author on 2026-11-27 ("yes, add it to the queue"); the
 papers were put into `../Lit` the same day.
 
-## Status: on hold (author, 2026-12-07)
+## Status: cancelled (author, 2026-12-08)
+
+**Cancelled: "cancel the NaCl runs" (author, 2026-12-08).** No run is done; nothing here is a result, and nothing is
+resubmitted or continued from this study.
+
+- No NaCl job was queued or running on 2026-12-08: the last queue entry, `j20261207-131606-cba7`, was already cancelled.
+- The stopped run `nacl_m3_w4000/T25C` has its local `status.json` set to `failed`, with the cancellation as its reason.
+  The study driver skips failed runs, while it would continue a `stopped` one and start an unknown state afresh. The
+  other three systems were never run (`pending`); a `run` of this study must not be submitted.
+- The data (1.1 GB, trajectory to 35.3 ns, checkpoint at 35.0 ns) stay on disk for the temperature question below.
+- If target 2 is needed again, it is a **new** study with the ADR 0020 protocol on the current engine, after the
+  280.6 K question is answered. Plan, reference and criterion below can be reused.
+
+What follows is the hold of 2026-12-07, kept as the record of why.
+
+### On hold (author, 2026-12-07)
 
 **Not resubmitted, and no GPU time until it is revisited.** No run is done; nothing here is a result.
 
