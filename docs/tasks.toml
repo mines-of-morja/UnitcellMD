@@ -410,3 +410,93 @@ author = true
 goal = "Document in spec/ what the engine already does since B2a (gate-b2a.md section 6 Q3), and decide how a run's frames can be read while it runs (Q4)."
 deliverable = "A proposal (spec CHANGELOG entry and the changed spec text on a branch) for the author; a short design note on live frames (append-only trajectory or HDF5 SWMR)."
 acceptance = "Nothing under spec/ is merged before the author approves it. Live frames wait until E2.7 and E3.7 are done (gate-b2a.md section 7)."
+
+[[task]]
+id = "POL-D0"
+title = "Iteration 2 plan: polarizable model against the measurable set (approve, answer Q1-Q8)"
+state = "done"
+claimed_by = "author"
+priority = 5
+needs = "none"
+author = true
+goal = "The author approves docs/design/polarizability.md and answers its Q1-Q8 (order R0 then R1, bands, spec form, calibration rule, reference engine, R2, M3, VC)."
+deliverable = "docs/design/polarizability.md marked approved, with the answers."
+acceptance = "Author's decision. Nothing below starts before it."
+
+[[task]]
+id = "POL-D1"
+title = "Spec v0.2.0 proposal: Drude sites, screened pairs, Li+ damping, K_LJ"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "none"
+author = true
+after = ["POL-D0"]
+goal = "Write the spec extension of design/polarizability.md section 5 with an ADR, JSON Schema, validator and fixtures, on a branch."
+deliverable = "Spec text, ADR and validator changes on a branch; nothing under spec/ merged before approval."
+acceptance = "Author approves the spec change. Existing packages stay valid (additive, optional section)."
+
+[[task]]
+id = "POL-D2"
+title = "Builder parameter source opls-pol (R0) with Drude sites"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D1"]
+goal = "Builder source from the transcribed OPLS&Pol tables (docs/research/opls-pol/), Drude-site generation, K_LJ; packages for C0 and C1."
+deliverable = "ucmd-builder source and tests; packages pass the validator."
+acceptance = "Charges neutral to 5e-4 e per species; totals of alpha reproduce Table 7-10; tests first."
+
+[[task]]
+id = "POL-D3"
+title = "Bridge Drude backend and reference-engine Drude forces"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D1"]
+goal = "OpenMM DrudeForce, Thole over all Drude pairs, Li+ Tang-Toennies, dual Nose-Hoover; Rust single-point forces for conformance; timing of the complete model."
+deliverable = "Bridge and engine code with the test list of design section 5; a timing JSON (complete model vs LJ)."
+acceptance = "FD forces, two-particle closed form, OpenMM vs NumPy 1e-6, Reference vs HIP, energy conservation with thermostats off. Complete model at most 4x LJ, else back to the author."
+
+[[task]]
+id = "POL-D4"
+title = "C0: neat EC, EMC, DMC with OPLS&Pol (R0) - reproduction gate"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["POL-D2", "POL-D3"]
+goal = "Reproduce OPLS&Pol's neat densities (SI Table 12) and self-diffusion (SI Table 13); T7, T8 against experiment."
+deliverable = "Study README (criteria first) and result."
+acceptance = "Within the paper's scatter; else stop and report with numbers."
+
+[[task]]
+id = "POL-D5"
+title = "C1: 1 M LiPF6 EC:EMC 3:7, 20 C, R0 and the M1 control"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["POL-D4"]
+goal = "Three replicas: density, viscosity, Onsager conductivity with ions at +-1, self-diffusion, Li+ shell."
+deliverable = "Study README and the comparison table against T1-T3, T6."
+acceptance = "Bands of design section 2, fixed before the run."
+
+[[task]]
+id = "POL-D6"
+title = "R1: recalibrate from our QM (RESP, alpha, K_LJ, Li+ pair overrides; VC, PC)"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "cpu"
+author = true
+after = ["POL-D0"]
+goal = "QM inputs through the queue (tools/qm), the qm-pol builder source; the author reviews R1 before it runs in C1."
+deliverable = "tools/qm results with provenance; builder source; a short report."
+acceptance = "Every input is QM; Li+ curves against AI-1c cbs-cv; no experimental number enters (Q-AI.1) unless Q4 allows it."

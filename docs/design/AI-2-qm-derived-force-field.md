@@ -8,6 +8,10 @@
     [delegated-2026-12-08-s0.md](../decisions/delegated-2026-12-08-s0.md).
   - §7 lists what stays with the author: the spec extension and the CPU budget.
   - Nothing is implemented. No parameter exists yet.
+  - **2026-12-09, iteration 2** ([polarizability.md](polarizability.md)): the author asked for a polarizable model
+    now. It builds this form (LJ + Drude, Li⁺ damping, pair overrides) with published OPLS&Pol parameters first (R0),
+    then recalibrated from our own monomer and Li⁺ QM (R1). This design becomes its stage R2. AI-1b decided the
+    fitting level the same day: SAPT2+(3)δMP2/aTZ, too costly for the full dimer sets (§3); see polarizability.md Q6.
 - **Context:** [ab-initio-direction.md](../research/ab-initio-direction.md) (goal, route R1), AI-1 in
   [tools/qm/README.md](../../tools/qm/README.md) (which QM level supplies the data), M4-0
   ([M4-drude-diagnostic.md](M4-drude-diagnostic.md): Drude, Thole and Tang–Toennies on our packages, checked against a
