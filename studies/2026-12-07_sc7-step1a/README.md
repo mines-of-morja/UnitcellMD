@@ -127,3 +127,23 @@ The corner s_ε = 1.00 at γ = 1 ps⁻¹ agrees with step 0's three γ = 5 ps⁻
 the stated deviation: the friction does not move the average.
 
 **Liquids:** job `fc9a`, started about 19:55 CET after T3; at 44 ps/min, the three are done about 21:35 CET on 2026-12-07.
+
+**Step 1a map (`result/step1a.json`), s_σ = 1.00.** Targets ρ 1.00688 g/cm³ (Oh 2018), ΔH_vap 40.5 kJ/mol:
+
+| s_ε | ρ (g/cm³) | ρ vs target | ΔH_vap (kJ/mol) |
+|---|---|---|---|
+| 1.00 | 1.0389 | +3.2 % | 54.59 |
+| 0.85 | 0.9983 | −0.85 % | 46.02 |
+| 0.70 | 0.9412 | −6.5 % | 37.65 |
+
+ΔH_vap meets its target at s_ε = 0.751 (linear; quadratic 0.752), and ρ meets its target at s_ε ≈ 0.88. One s_ε cannot
+meet both. Hence the go for step 1b at (0.751, 0.98) (`result/place_1b.json`).
+
+**Step 1b (jobs 39e3 liquid, 245d gas) at s_ε 0.751, s_σ 0.98:** ρ 0.9899 ± 0.0006 g/cm³ (−1.7 %), ΔH_vap
+39.91 ± 0.06 kJ/mol.
+
+**Solve (job 8cb2, `result/solve.json`): no candidate.** The 2 × 2 solution is s_ε 0.766 ± 0.001, s_σ 0.972 ± 0.001.
+s_σ lies below the map (0.98–1.00), so by rule 3 it is the next map point, not a candidate.
+- The confirmation chain (job 471d) submitted nothing (`result/confirm.json`), as fixed before the solve.
+- Whether to map further is a new decision for the author. Nothing is queued.
+- Recorded 2026-12-09 from the result files, by another session than the one that ran SC-7.
