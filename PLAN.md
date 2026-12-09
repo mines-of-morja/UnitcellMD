@@ -28,6 +28,14 @@ experiment will give before it is done, and why, from quantum-chemistry-derived 
 is the test, not the fit target. Reproducing Lehnert is a step toward that goal. What this changes:
 [docs/research/ab-initio-direction.md](docs/research/ab-initio-direction.md) (proposal).
 
+**Iteration 2 (author, 2026-12-09): a polarizable model that reproduces the measurable set.** The
+fixed-charge models miss viscosity (×4.2), conductivity (about half) and, for EMC, density and
+ΔH_vap together. The next iteration adds Drude polarization to the force field, first with
+published parameters (OPLS&Pol, as the reproduction step), then recalibrated from our own QM, and
+re-runs the dynamics against density, viscosity, conductivity, t⁺, the thermodynamic factor and
+self-diffusion over concentration and temperature. Plan, targets, steps and open questions:
+[docs/design/polarizability.md](docs/design/polarizability.md).
+
 **Not in v1** (the design must not block them): matching GROMACS/OpenMM speed for classical MD;
 GPU kernels inside the engine; MPI/distributed runs; general automatic atom typing; slab/interface
 electrostatics; enhanced sampling and free-energy methods.
@@ -270,6 +278,7 @@ never on any `ucmd-providers-*` crate. Only `ucmd-cli` knows the concrete provid
 | A1 | analysis | RDF, MSD, Onsager L_ij, κ, t⁺, error bars | synthetic tests + OpenMM-trajectory cross-checks | P0 (B1 for real systems) |
 | E3 | engine | i-PI providers, ported NeNePo adapters, ML providers | one package runs with three provider kinds; thesis Ag₄ regression | E1 |
 | A2 | analysis | Lehnert 2025 reproduction | κ and t⁺ within uncertainty of the paper | E2, A1, B1 |
+| POL | all | iteration 2: Drude polarization (spec v0.2.0, builder source, bridge, reference forces), parameters R0 → R1, campaign C0–C4 | the measurable-set report against the bands of design/polarizability.md §2 | A2's pipeline, S0 |
 
 **Milestones.**
 

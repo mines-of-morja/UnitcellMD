@@ -30,6 +30,24 @@ Last update: 2026-12-08.
 
 ## Current
 
+- **2026-12-09 — Iteration 2 planned: a polarizable model against the measurable set (author: "add polarizability to
+  the force field, recalibrate the force field and re-run the dynamics … reproduce … the measurable quantities").**
+  Plan for approval: [design/polarizability.md](design/polarizability.md). Nothing implemented, no job queued.
+  - **Why:** M1 misses η ×4.2 and κ at 41 % (with ζ = 0.75), and SC-7's solve found no EMC LJ scaling for ρ and ΔH_vap
+    together (s_σ 0.972, outside the map).
+  - **Model:** OPLS&Pol's form, which is also AI-2 §2.1: LJ with pair scaling, Drude on heavy atoms, Thole, Li⁺
+    damping, ions at ±1, dual Nosé–Hoover.
+  - **Parameters:** R0 published OPLS&Pol (the reproduction step) → R1 recalibrated from our own monomer and Li⁺ QM
+    (covers VC, PC) → R2 AI-2. The M1 model stays as the control arm.
+  - **Targets T1–T8** with proposed bands: ρ, η, κ (Onsager, ions at ±1), t₊, TDF, D, neat ρ/ΔH_vap/η, ε, over c and T.
+  - **Steps:** D0 approval → D1 spec v0.2.0 → D2 builder `opls-pol` and D3 bridge + reference forces → D4 neat reproduction
+    gate → D5 1 M box → D6 R1 → D7 campaign. Tasks POL-D0…D6 in [tasks.toml](tasks.toml).
+  - **Open for the author:** Q1–Q8 in the plan.
+  - The earlier α-for-Raman plan is kept as [design/polarizability-property.md](design/polarizability-property.md) (Part B).
+  - **Also today:**
+    - all open PRs were merged (#48–#54; #53 and #54 brought the S0 decision and the SC-7 results from local branches);
+    - the workers were not restarted (author).
+
 - **2026-12-09 — AI-1b decided: no SAPT(DFT) variant passes gate 2; the fitting level for AI-2 is
   SAPT2+(3)δMP2/aTZ, no longer provisional.** [tools/qm/README.md](../tools/qm/README.md), AI-1b, "Outcome".
   - At aTZ, S66-20 is +1.20 to +1.41 kcal/mol off (band 0.50) and Li⁺ EC +1.13 to +1.18 (band 1.05); aDZ fails

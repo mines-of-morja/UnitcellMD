@@ -1,124 +1,197 @@
-# Polarizability in the engine: plan (design; nothing implemented)
+# Iteration 2: a polarizable model that reproduces the measurable set (plan; nothing implemented)
 
-- **Status:** proposal, 2026-12-08. Drafted by an agent at the author's request ("add it … get this from first principle
-  methods … create a plan and post it on GitHub"). Nothing here is approved for implementation (CLAUDE.md: design
-  first, then approval, then test-first code).
-- **Reads with:** [raman.md](raman.md) (routes A–C), [A8-spectra-and-stefan-maxwell.md](A8-spectra-and-stefan-maxwell.md),
-  [AI-2-qm-derived-force-field.md](AI-2-qm-derived-force-field.md) (route R1, Drude), decision D1 in
-  [delegated-2026-12-03.md](../decisions/delegated-2026-12-03.md).
-- **Why it is needed:** the engine has no polarizability (no per-atom α, no induced dipole, no polarizability output).
-  Raman needs α(t), the polarizability tensor of the system along the trajectory. The fixed-charge model gives no α.
+- **Status:** proposal, 2026-12-09, for the author's approval. Nothing is implemented, no parameter is chosen, no job is
+  queued. CLAUDE.md applies: design first, then approval, then test-first code.
+- **The author, 2026-12-09:** "We did a lot of dynamics and computations and the results we got did not fit the
+  experiment well enough. Rather we now go into the next iteration: add polarizability to the force field, recalibrate
+  the force field and re-run the dynamics. What we want at the end is being able to reproduce the electrochemical
+  transport parameters, density, thermodynamic factors, conductivity, viscosity, temperature, basically the measurable
+  quantities by the model … Extend the project with the scope in mind."
+- **What this replaces:** the plan of 2026-12-08 in this file built α only as a property, for Raman, and kept explicit
+  polarization behind a later gate (its Q1). The author's direction answers Q1: **explicit polarization in the force
+  field comes now.** That plan is kept unchanged as
+  [polarizability-property.md](polarizability-property.md) (Part B below); Raman follows the model.
+- **Reads with:** [AI-2](AI-2-qm-derived-force-field.md) (route R1; §2.1 fixes LJ + Drude after S0),
+  [M4-drude-diagnostic.md](M4-drude-diagnostic.md) (OPLS&Pol assembled in OpenMM, gas phase),
+  [polarizable-sources.md](../research/polarizable-sources.md) (sources, licences, OpenMM Drude),
+  [forcefield-strategy.md](../research/forcefield-strategy.md) (ladder M0–M4; this is M4),
+  [ab-initio-direction.md](../research/ab-initio-direction.md) (the overall goal), `tools/qm/README.md` (AI-1, AI-1b).
 
-## 1. Two things called "polarizability"
+## 1. Why: what the fixed-charge model misses
 
-| | (a) α as a property | (b) α as a dynamical degree of freedom |
-|---|---|---|
-| What | α(t) is computed from positions, and changes no force | induced dipoles or Drude particles change the forces |
-| Needs | the molecular α data in the system package; an evaluation | spec extension (Drude particles, Thole pairs, a non-LJ pair form), a dual thermostat, bridge support, ADR |
-| Serves | Raman (D1), dielectric-type analysis | route R1 / C of the ion model (Q7 trigger) |
-| Engine change | a passthrough of data and its provenance | a new force provider |
-
-**Proposal:** build (a) now, because Raman needs only α(t). Keep (b) as a separate gate, to be decided after the
-Li⁺ binding and viscosity results (Q7). Nothing in (a) changes the trajectory, so it cannot disturb the transport work.
-
-## 2. First-principles source
-
-All α values are computed, not taken from the literature. The method follows decision D1:
-
-- **Method:** ωB97X-D / aug-cc-pVDZ, static dipole polarizability by coupled-perturbed Kohn–Sham (CPKS), and its
-  Cartesian derivatives ∂α/∂x_i by central differences (as in `tools/qm/raman_alpha.py`, h = 0.005 Å).
-- **Convergence check (D1):** EC with aug-cc-pVTZ; the derivative must change by less than 5 %, else TZ is used for every molecule.
-- **Species:** EC, DMC, EMC, VC, PF₆⁻ (its A₁g band is in the Raman window), Li⁺ (computed with the same method,
-  not assumed zero; the OPLS paper's "negligible polarizability" is a statement, not a value we use).
-- **Reference geometry:** the optimized geometry, stored in the template's atom order (invariant 4).
-- **Units:** Psi4 gives atomic units (e²a₀²/E_h). Conversion happens at the importer, to nm³, with the constants from
-  the one physical-constants module (invariant 3). No rounded literal in code.
-- **What is stored per molecule type:** α₀ (3×3), ∂α/∂x (3N×3×3), reference coordinates, level, basis, Psi4 version,
-  and a hash of the inputs. Provenance rule: a changed level is a changed package.
-- **Literature:** used only as a check, never as input. Experimental or literature molecular polarizabilities
-  (cited, in the ledger) are compared with the QM α₀ and reported.
-
-**Limit to state with every result:** the QM α are gas-phase, one molecule each. The liquid's local field changes the
-molecular α by an amount not yet measured here. Its size is part of step P5 below.
-
-## 3. How α(t) of the box is obtained
-
-Decision D1 already fixes the first-order expansion (route B): α(t) = Σ_mol R_mol α_mol(x(t)), with
-α_mol(x) ≈ α₀ + Σ_i ∂α/∂x_i · Δx_i. The question is whether that is accurate in a liquid, where molecules are far from
-their reference geometry.
-
-| Model | What | Limit |
-|---|---|---|
-| **M-lin** (D1) | α_mol linear in the displacement from the reference, rotated by the molecule's orientation | valid near equilibrium; the test in P4 decides |
-| **M-fit** | an atom-centred anisotropic model fitted to QM α at geometries sampled from the MD, with rotational covariance built in | needs a fitting set (CPKS per sampled geometry) and a held-out test |
-| **M-bond** (route A) | bond polarizabilities α‖, α⊥ (Wolkenstein) | literature bond parameters must be cited; crude |
-
-**Proposal:** start with M-lin. Compare it with M-fit on held-out QM geometries taken from the MD of the 1 M box.
-Switch to M-fit only if M-lin fails the criterion fixed here: **held-out relative RMS error of α_mol ≤ 5 %** (proposed
-threshold; the author sets it). M-bond is a cross-check only.
-
-**Intermolecular terms:** both M-lin and M-fit are molecular. Li⁺-induced changes of α enter only through the molecular
-geometry changes that Li⁺ causes. A cross-molecule term is what route (b) would add. This limit is the same as in
-raman.md and is reported with every spectrum.
-
-## 4. Engine and spec
-
-- **Spec (author's approval needed; spec-v0.1.3 is tagged, CLAUDE.md asks before changing it).** One additive section
-  in the system package: `polarizability` per molecule type and per ion, with the fields of §2. The change is additive:
-  an optional section, so existing packages stay valid. Version: 0.1.4 or 0.2.0, the author's choice. JSON Schema,
-  validator and fixtures are updated with it.
-- **Engine.** The engine reads the section, checks shapes and finiteness (invariant 6, applied to data), and records its
-  hash in provenance (invariant 9). It does **not** use α in any force. It does not evaluate α(t) in this plan.
-- **Where α(t) is computed. Option X (recommended):** `ucmd-analysis`, a module that reads the trajectory's positions
-  and the package's α data. Dynamics is untouched, the engine needs no new output, and the analysis owns the
-  interpretation (the architecture rule). **Option Y:** an engine output observer writing α(t) during the run. Only
-  needed for on-the-fly use; it adds a dependency on the spec data inside the run loop. Author's decision (Q3).
-- **Storage:** a 100 ps segment every 2 fs is about 8 GB at 12.9k atoms (raman.md). Option X keeps this out of the
-  engine's outputs; the segment is a separate run, as D1 requires.
-
-## 5. Steps and gates
-
-| Step | What | Where | Gate |
+| quantity (1 M LiPF₆ EC:EMC 3:7, 20 °C unless stated) | model | experiment | source |
 |---|---|---|---|
-| **P0** | Benchmark: CPKS time per molecule and geometry at ωB97X-D/aug-cc-pVDZ (EC, EMC, PF₆⁻), 16 threads, one geometry each | CPU, Docker (`tools/qm`) | sets the cost of P1 and P3; no parameter chosen |
-| **P1** | Static α₀ and ∂α/∂x per species on the reference geometries; aug-cc-pVTZ check on EC; QM artifacts with provenance | CPU (queue, `--needs cpu`) | author approves the level and the check (Q5) |
-| **P2** | Spec section (additive), ADR, validator and fixtures; engine passthrough and provenance tests | repos `spec`, `ucmd-engine` | author approves the spec change (Q4) |
-| **P3** | M-lin implementation in `ucmd-analysis`; M-fit only if P4 fails. Fitting set from existing trajectories (e.g. V-2 1x) | `ucmd-analysis` | author approves the criterion (Q2) |
-| **P4** | Tests (§6), including the held-out M-lin vs M-fit comparison | `ucmd-analysis` | the criterion of §3 decides M-lin vs M-fit |
-| **P5** | Validation: liquid α(t) against QM α on the same frames; the local-field size; gas-phase Raman activities vs Psi4 | CPU/GPU via queue | author reviews the report |
-| **P6** | Raman spectrum (A8 / raman.md / D1), after P5 | `ucmd-analysis` | separate plan |
+| viscosity η | 12.8 ± 1.7 mPa s | 3.05 (×4.2) | V-1; Logan 2018 |
+| η of neat EMC, 25 °C | 1.80 ± 0.13 mPa s | 0.65 (×2.8) | V-1 |
+| conductivity κ (collective; ion charges ×0.75 in the model, formal charges in κ) | 0.35 ± 0.05 S/m (41 %) | 0.84 | V-2, V-6 summary; Landesfeind 2019 Eq. 15 |
+| κ of the Gruber mix EC:DMC:EMC + VC, 25 °C | 0.545 ± 0.071 S/m (−51 %) | Gruber 2026 | Gruber study §7 |
+| density ρ | +0.2 % (M0) to +1.1 % (M1) | Landesfeind fit | V-4, SC-4 |
+| EMC: ρ and ΔH_vap together | no LJ scaling meets both: the SC-7 solve leaves the map (s_σ 0.972 < 0.98) | Oh 2018; SC-5 ledger | SC-7 step 1a, 2026-12-08 |
 
-Drude / route (b) is not in this plan. It is a separate gate with its own ADR, after the Q7 test.
+- The model binds the solvent too strongly: η is too high and the mobilities too low. κ stays at about half of
+  experiment even with Lehnert's ion charge scaling ζ = 0.75, which was itself fitted to κ.
+- **SC-7's result is the typical sign of missing polarization:** a fixed-charge model that reproduces the gas-to-liquid
+  energy (ΔH_vap) needs a different cohesion than one that reproduces the packing (ρ). Induced dipoles supply the
+  missing, environment-dependent part.
+- **Published evidence that Drude polarization repairs this class of error:** OPLS&Pol (Wang & Wu 2026: neat densities
+  MAE 0.007 g/cm³, neat self-diffusion "quantitatively improved", Nernst–Einstein σ of LiPF₆ carbonate electrolytes in
+  "quantitative agreement"); APPLE&P (Borodin 2009; Maiti 2023: κ "in excellent agreement", OPLS-AA an order of
+  magnitude low at high salt). Read and limited in [polarizable-sources.md](../research/polarizable-sources.md) §1a:
+  neither tested an Onsager κ, a viscosity or a 1 M LiPF₆ density. **Those are the tests this iteration adds.**
+- **Why not the QM-only route alone (AI-2) now:** AI-1b decided on 2026-12-09 that only SAPT2+(3)δMP2/aTZ passes gate 2.
+  It takes hours per dimer point, so AI-2's full dimer sets need about a CPU-year here (AI-2 §3). AI-2 stays the
+  destination (§4, stage R2). The model form and the engine work of this iteration are the same, so nothing is
+  built twice.
 
-## 6. Tests and acceptance (fixed before the code)
+## 2. The target: the measurable set
 
-- **Finite differences:** ∂α/∂x from the package equals a numerical derivative of the QM α at displaced geometries
-  (within the CPKS noise, stated).
-- **Rotational covariance:** rotating a molecule rotates α as R α Rᵀ, to machine precision (double).
-- **Translation invariance:** α(t) of the box is unchanged under a rigid translation of all atoms.
-- **Symmetry:** α is symmetric; the isotropic and anisotropic invariants are reproduced.
-- **Additivity:** α(t) of the box equals the sum over molecules, with no cross terms, in the M-lin model.
-- **Input checks:** wrong shapes, NaN, a missing species, or a hash mismatch are errors (invariant 7), not zeros.
-- **Validation (P5):** α(t) from the liquid frames against QM α at the same geometries; gas-phase Raman activities against
-  Psi4 harmonic values.
-- **No tolerance is loosened.** A failed check is reported with its numbers.
+The model is judged on quantities that are measured, at the states where they were measured. **Experiment is the test,
+never a fit target**, unless the author declares a calibration (Q4). The bands below are **proposals** (Q2). The
+author fixes them before the first production run, and they are not moved afterwards.
 
-## 7. Cost
+| # | quantity | reference (ledger) | states | proposed band |
+|---|---|---|---|---|
+| T1 | density ρ | Landesfeind 2019 fit (`landesfeind2019_density_fit_ec_emc_3_7`) | 0.5–2 M; 10–40 °C | ±1 % |
+| T2 | viscosity η | Logan 2018 (`logan2018a21_eta_ec_emc_3_7`), Landesfeind 2019 | 1 M, 20–40 °C, then c | ±20 % |
+| T3 | conductivity κ (full Onsager, ions at ±1) | Landesfeind 2019 Eq. 15 (`landesfeind2019_kappa_eq15_ec_emc`) | 0.5–2 M; 10–40 °C | ±15 % |
+| T4 | transference number t₊ (Newman, solvent frame) | Landesfeind 2019 Eq. 20 | 1 M, 20 °C first | ±0.1 |
+| T5 | thermodynamic factor TDF | Landesfeind 2019 (to be entered in the ledger) | 0.5–2 M, 20 °C | ±25 % |
+| T6 | self-diffusion D₊, D₋ (and solvents) | Landesfeind 2019; neat solvents: OPLS&Pol SI Table 13 | 1 M, 20 °C; neat 25 °C | ±20 % |
+| T7 | neat solvents: ρ(T), ΔH_vap, η | SC-5 ledger (Oh 2018 and others) | EC (40 °C, liquid), EMC, DMC | ρ ±1 %, ΔH_vap ±1 kJ/mol, η ±20 % |
+| T8 | static dielectric constant ε of the neat solvents | to be entered (ledger) | 25 °C (EC 40 °C) | ±15 % |
 
-Not estimated yet. P0 measures it: the CPKS time per molecule and geometry decides the number of QM points for M-fit.
-The only timing so far is a smoke test (PF₆⁻, STO-3G, no optimization, shared CPU, 473 s). That is not representative of
-aug-cc-pVDZ and is not used for estimates.
+- **What a fixed-charge model cannot give and this one must:** κ and t₊ with full ion charges, no ζ. ζ = 1 is what a
+  polarizable model means. If κ only comes out right with a scaled charge, the iteration has failed at that point, and
+  this is reported.
+- **"Temperature"** in the author's list is read as the temperature dependence of T1–T3 (activation energies).
+  T3 over 10–40 °C covers it.
+- **Order of the tests:** T7 (neat) → T1, T2, T3, T6 at 1 M, 20 °C → T4 → T1–T3 over c and T → T5. Each step only
+  after the previous one is reported.
+
+## 3. The model
+
+One functional form serves every parameter stage (§4). It is OPLS&Pol's form, which is also AI-2 §2.1's LJ + Drude:
+
+    V = V_bonded (OPLS-AA)
+      + Σ q_i q_j / (4π ε0 r)              cores and Drude particles; permanent charges q' plus the Drude pair (q_D, −q_D)
+      + Σ k_D/2 · d²                       Drude springs, d the core–Drude separation; k_D = 500 kcal mol⁻¹ Å⁻² (OPLS&Pol)
+      + Thole screening of all Drude dipole pairs within 1.2 nm (a = 2.6)
+      + Tang–Toennies damping of the Li⁺ core with Drude sites (b = 4.5, c = 1.0)
+      + Σ 4 ε_ij K_LJ,ij [(σ_ij/r)¹² − (σ_ij/r)⁶]   LJ, with the pair-specific scaling K_LJ
+
+- **Drude particles** on every non-hydrogen atom; hydrogens' α folded into their heavy atom. Li⁺ has none in OPLS&Pol
+  (α = 0.019 Å³ enters only through the damping).
+- **Ions at ±1.** No charge scaling.
+- **Dynamics:** extended Lagrangian with a dual thermostat: cores at T, Drude relative motion at 1 K. A hard-wall limit
+  on the Drude separation is counted, never silent (invariant 7: a wall event is logged with its count). Time step 1 fs,
+  as in OPLS&Pol and our protocol (ADR 0017).
+- **Cost:** LJ + Drude ran at 99 ns/day for the 7036-atom box on the MI50 (S0), before Thole over all pairs and the Li⁺
+  term. The complete model is timed before production (AI-2 §2.1, ≤ 4× LJ). Its cost decides the campaign size (§6).
+
+## 4. Parameters: three stages, each a plug-in source
+
+Each stage is a parameter source of the builder (ADR 0008), so they can be compared on identical systems.
+
+| stage | what | where the numbers come from | experiment | cost |
+|---|---|---|---|---|
+| **R0 published** | OPLS&Pol as printed | Wang & Wu 2026, SI Tables 7–10 (transcribed and checked, `docs/research/opls-pol/`); OPLS-AA bonded and LJ from our packages (same family); Li⁺ Dang; PF₆⁻ our CL&P | none fitted by us | days (code) |
+| **R1 recalibrated** | the same workflow from our own QM: RESP charges, atomic α, K_LJ by their Eq. 14 from our descriptors; Li⁺–X pair overrides fitted to our Li⁺ binding curves (AI-1c `cbs-cv`, MP2/aTZ minima); VC and PC added | Psi4 (`tools/qm`), monomers and Li⁺ complexes only | none | about a week of CPU (estimate, measured in step D5) |
+| **R2 QM-derived** | AI-2: C6 and C12 from SAPT components | AI-2 §3 | none | a CPU-year at the passing level; needs Q6 |
+
+- **R0 first, because of the publication rule** (publication.md rule 4): reproduce a published number before trusting
+  our own. R0's gate is OPLS&Pol's own neat densities (SI Table 12) and neat D (SI Table 13) on our implementation.
+- **Known limits of R0, stated with every result:**
+  - our OPLS-AA topology for EC (Caleman) may differ from theirs, because their SI figures are images (M4-0 §3);
+  - the LJ table of their SI Fig. 2 was read by eye;
+  - VC is not covered, so the Gruber electrolyte waits for R1;
+  - M4-0 found Li⁺–EC binding 8.5 kcal/mol too strong in the gas phase, against our MP2.
+- **R1 is the recalibration the author asked for.** It keeps the form and changes only where numbers come from. Every
+  input is QM. The Li⁺ pair overrides are the one place where R1 deliberately differs from OPLS&Pol: M4-0 showed the gas
+  phase gap sits in the Li⁺ LJ and the charges, not in the Drude part.
+- **If R1 still misses a band:** the candidates for a declared calibration (Q4) are named before any fit:
+  1. neat-solvent ρ and ΔH_vap (as SC-7 did, now with polarization);
+  2. never κ, η or t₊ of the electrolyte: those stay tests.
+- **The fixed-charge M1 model stays as the control arm** in every comparison table, so that the effect of polarization is
+  measured, not assumed.
+
+## 5. Software work (the infrastructure, test-first)
+
+| piece | change | invariant or ADR touched |
+|---|---|---|
+| **spec** | v0.2.0: Drude sites per atom (k_D, q_D or α, Drude mass taken from the core, Thole a), screened-pair rule, Li⁺ damping pairs (b, c), K_LJ through pair overrides (ADR 0015) or a per-species ε scale. JSON Schema, validator, fixtures | spec change, **author's approval** (Q3); invariant 5: the package carries the Drude masses, the engine guesses none |
+| **builder** | parameter source `opls-pol` (R0), later `qm-pol` (R1); Drude-site generation and the K_LJ table; recipes unchanged | ADR 0008 plug-in |
+| **bridge (OpenMM)** | `DrudeForce`; Thole over all Drude pairs and the Li⁺ damping as custom forces; `DrudeNoseHooverIntegrator` (or Langevin, Q5); Drude temperature and wall events in the log | ADR 0010; invariant 10 holds in the reference engine |
+| **engine (Rust reference)** | energies and forces of the Drude terms for single-point conformance (as the bridge's conformance check does now); dual-thermostat dynamics later, as an operator | ADR 0010 requires the reference; **proposal: forces now, dynamics later** (Q5) |
+| **outputs** | cores only, in canonical order (invariant 4); Drude positions not in the trajectory unless asked, induced dipoles as an optional dataset | spec |
+| **analysis** | no change for T1–T6; T8 (ε) needs the total dipole incl. induced dipoles; TDF by the A1.7 method | — |
+
+**Tests before code** (each named in its task, none loosened):
+- finite-difference forces of every new term;
+- a two-particle Drude–Thole case against its closed form;
+- OpenMM against a NumPy reference to 10⁻⁶ relative: M4-0's `li_binding_drude.py` already assembles OPLS&Pol in OpenMM's
+  Reference platform and serves as the starting oracle;
+- Reference against HIP, mixed and double;
+- energy conservation of the extended Lagrangian with the thermostats off;
+- the Drude temperature staying near 1 K in a production-length run, and wall events counted.
+
+## 6. Dynamics campaign (after the software gates)
+
+| run | system | what it answers | estimate |
+|---|---|---|---|
+| C0 | neat EC (40 °C), EMC, DMC, OPLS&Pol's states and ours | R0 reproduction gate (SI Tables 12–13); T7, T8 | small boxes, hours each |
+| C1 | 1 M LiPF₆ EC:EMC 3:7, 20 °C, the 7036-atom box, 3 replicas × 30 ns NVT after NPT | T1, T2, T3, T6; Li⁺ shell | about 1–2 GPU days at 50–100 ns/day |
+| C2 | t₊ and the frame conventions (ADR 0013) from C1, and a longer arm if C3 of A1.5 asks for it | T4 | analysis |
+| C3 | c = 0.5, 1.5, 2 M at 20 °C; T = 10, 30, 40 °C at 1 M | T1–T3 over c and T | about 1 GPU week |
+| C4 | TDF (A1.7 method) | T5 | per A1.7 |
+
+Each run gets a study README with question, protocol, analysis and pass criterion before its first step
+(publication.md). C1 goes to R1 parameters too, once R1 exists, as the same study with a second arm.
+
+## 7. Steps and gates
+
+| step | content | gate |
+|---|---|---|
+| **D0** | this plan | author approves; answers Q1–Q8 |
+| **D1** | spec v0.2.0 proposal + ADR (Drude sites, screened pairs, Li⁺ damping, K_LJ) | author approves the spec change |
+| **D2** | builder source `opls-pol` (R0), packages for C0 and C1; validator passes | tests |
+| **D3** | bridge Drude backend + Rust single-point conformance; the test list of §5 | tests; timing of the complete model (≤ 4× LJ) |
+| **D4** | C0: R0 neat liquids against OPLS&Pol's printed numbers | **reproduction gate**: within the paper's scatter, else stop and report |
+| **D5** | C1 with R0 (and the M1 control) | report against T1–T3, T6 |
+| **D6** | R1 inputs (QM jobs in the queue: RESP, α, Li⁺ curves, VC/PC), R1 source | QM checks; author reviews R1 before C1-R1 |
+| **D7** | C1 with R1; C2–C4 with the better of R0 and R1 | the measurable-set report (the next summary) |
+| **D8** | Raman (Part B), with α from the Drude model or the QM route | separate gate |
+
+D1–D3 are code and touch no physical parameter. D2 and D3 can run in parallel once D1 is approved. The GPU is free
+now, so C0 can follow D3 within days.
 
 ## 8. Open questions for the author
 
-- **Q1.** Build (a) now and keep (b) for the Q7 gate? *(Recommended: yes.)*
-- **Q2.** M-lin first, with M-fit only if the held-out criterion fails? And is 5 % RMS the right threshold? *(Recommended: yes, 5 %.)*
-- **Q3.** α(t) in `ucmd-analysis` (option X) or as an engine observer (option Y)? *(Recommended: X.)*
-- **Q4.** Spec version for the additive section: 0.1.4 or 0.2.0, and the ADR number?
-- **Q5.** Level of theory: ωB97X-D/aug-cc-pVDZ with the aug-cc-pVTZ check, as D1 says; confirm? And is Li⁺ computed (recommended) or fixed at zero?
-- **Q6.** Local-field correction: report the gas-phase α only, or also a continuum or cluster estimate in P5?
+- **Q1. Order:** R0 (published OPLS&Pol) first as the reproduction step, then R1 (our QM)? *(Recommended: yes.)*
+- **Q2. Bands** of §2, T1–T8: confirm or change before the first production run.
+- **Q3. Spec:** v0.2.0 with Drude sites as in §5, and K_LJ through pair overrides (many pairs) or a new per-species ε
+  scale (one field)? *(Recommended: per-species scale; fewer numbers, closer to the paper.)*
+- **Q4. Calibration:** if R1 misses, may neat-solvent ρ and ΔH_vap be declared calibration targets (never electrolyte
+  transport)? Or does a miss stay a reported miss?
+- **Q5. Reference engine:** Drude forces in the Rust engine now (single-point conformance), and its Drude dynamics
+  later as an engine task? And Nosé–Hoover (as OPLS&Pol) or Langevin for the Drude thermostat?
+  *(Recommended: forces now; Nosé–Hoover, as the paper and our production thermostat.)*
+- **Q6. R2 (AI-2):** keep it as the destination at the current cost? Or approve the cheaper scheme for its dimer sets?
+  That scheme is SAPT0 shapes with a SAPT2+(3)δMP2 correction at a few points per class; it needs its own gate test
+  against AI-1's references.
+- **Q7. Charge-scaling trial M3 (ζ_ECC = 0.721, approved, not run):** drop it in favour of this iteration, or run it as
+  a second fixed-charge control? *(Recommended: drop; M1 with ζ = 0.75 is already the control.)*
+- **Q8. The Gruber electrolyte (VC):** wait for R1, which covers VC? *(Recommended: yes.)*
 
 ## 9. Not decided here
 
-No code, no spec change, no parameter, no QM job. The first QM job is P0, and it waits for approval and the queue.
-The Drude route (b), Raman production and the choice of M-fit or M-lin are not decided here.
+- No parameter is chosen and no band is fixed; §2 and §4 propose.
+- No spec change, no code, no job. The first job is D3's timing of the complete model, after D1–D2.
+- Raman production (Part B), AI-2's dimer sets (R2) and SC-7's next map point are not decided here. SC-7's EMC refit is
+  superseded for the polarizable model, because R0 and R1 refit nothing to ρ or ΔH_vap. It stays on record for the
+  fixed-charge model.
+
+## Part B: α as a property (Raman)
+
+Unchanged from 2026-12-08 in [polarizability-property.md](polarizability-property.md). The polarizable model adds a
+third source for α(t): the Drude model's own response (sum of the induced dipoles' response to a uniform field). Which
+source Raman uses is decided at D8.

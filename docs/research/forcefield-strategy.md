@@ -80,6 +80,10 @@ passes.
 | **M3** | ζ from physics instead of κ: ECC, ζ = 1/√ε_el with ε_el ≈ n_D² of the solvent; optionally the Li⁺ σ adjusted to the QM Li–O distance (ECC-R) | makes κ(c,T) a **prediction**; n_D is sourced in the ledger and gives **ζ_ECC = 0.721** for EC:EMC 3:7 and EC:DMC:EMC 30:35:35 (EC index at 25 °C estimated, supercooled), 0.03 below Lehnert's fitted 0.75 ([zeta-ecc.md](zeta-ecc.md)) | almost free: one 1 M run per candidate | ECC's standard justification is for ions in polar solvents; it needs its sources checked |
 | **M4** | explicit electronic polarization (Drude), through OpenMM's Drude support in the bridge (ADR 0008 §7), or a published polarizable carbonate set (APPLE&P, Borodin & Smith 2006, if its parameters are available) | concentration-dependent screening; a constant ζ already fails at 3 M in Lehnert's work | about 2–4× compute per ns; bridge work; dual thermostat | only worth it if M3 fails in a specific, measured way |
 
+> **2026-12-09 (author):** M4 comes now, as iteration 2 ([../design/polarizability.md](../design/polarizability.md)).
+> The fixed-charge rungs missed η (×4.2) and κ (about half), and SC-7 found no LJ scaling of EMC that meets ρ and ΔH_vap
+> together. The text below is the plan as written before that decision.
+
 **Expected path:** M1 → (M2 if EMC stays outside 2 %) → M3 → C-stage production. M4 is the
 research extension for high concentrations, not a prerequisite.
 
