@@ -426,8 +426,8 @@ acceptance = "Author's decision. Nothing below starts before it."
 [[task]]
 id = "POL-D1"
 title = "Spec v0.2.0 proposal: Drude sites, screened pairs, Li+ damping, K_LJ"
-state = "open"
-claimed_by = ""
+state = "claimed"
+claimed_by = "agent pol-spec"
 priority = 4
 needs = "none"
 author = true
@@ -439,8 +439,8 @@ acceptance = "Author approves the spec change. Existing packages stay valid (add
 [[task]]
 id = "POL-D2"
 title = "Builder parameter source opls-pol (R0) with Drude sites"
-state = "open"
-claimed_by = ""
+state = "claimed"
+claimed_by = "agent pol-builder"
 priority = 4
 needs = "none"
 author = false
@@ -451,14 +451,14 @@ acceptance = "Charges neutral to 5e-4 e per species; totals of alpha reproduce T
 
 [[task]]
 id = "POL-D3"
-title = "Bridge Drude backend and reference-engine Drude forces"
-state = "open"
-claimed_by = ""
+title = "Bridge (OpenMM) Drude backend and the timing of the complete model"
+state = "claimed"
+claimed_by = "agent pol-bridge"
 priority = 4
 needs = "none"
 author = false
 after = ["POL-D1"]
-goal = "OpenMM DrudeForce, Thole over all Drude pairs, Li+ Tang-Toennies, dual Nose-Hoover; Rust single-point forces for conformance; timing of the complete model."
+goal = "OpenMM DrudeForce, Thole over all Drude pairs, Li+ Tang-Toennies, dual Nose-Hoover in the bridge; timing of the complete model."
 deliverable = "Bridge and engine code with the test list of design section 5; a timing JSON (complete model vs LJ)."
 acceptance = "FD forces, two-particle closed form, OpenMM vs NumPy 1e-6, Reference vs HIP, energy conservation with thermostats off. Complete model at most 4x LJ, else back to the author."
 
@@ -491,8 +491,8 @@ acceptance = "Bands of design section 2, fixed before the run."
 [[task]]
 id = "POL-D6"
 title = "R1: recalibrate from our QM (RESP, alpha, K_LJ, Li+ pair overrides; VC, PC)"
-state = "open"
-claimed_by = ""
+state = "claimed"
+claimed_by = "agent pol-qm"
 priority = 3
 needs = "cpu"
 author = true
@@ -500,3 +500,30 @@ after = ["POL-D0"]
 goal = "QM inputs through the queue (tools/qm), the qm-pol builder source; the author reviews R1 before it runs in C1."
 deliverable = "tools/qm results with provenance; builder source; a short report."
 acceptance = "Every input is QM; Li+ curves against AI-1c cbs-cv; no experimental number enters (Q-AI.1) unless Q4 allows it."
+
+[[task]]
+id = "POL-D3e"
+title = "Reference engine (Rust): Drude energies and forces for single-point conformance"
+state = "claimed"
+claimed_by = "agent pol-engine"
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D0"]
+goal = "Drude particles as auxiliary sites (not in canonical atom order), spring, Drude charges in Coulomb/PME, Thole screening over all Drude pairs, Li+ Tang-Toennies, per-species LJ epsilon scale; energies and forces only, dynamics later (Q5)."
+deliverable = "ucmd-engine code and tests on a branch; conformance against the bridge on the same package."
+acceptance = "FD forces; two-particle closed form; architecture invariants (ucmd-md never depends on a provider crate; outputs canonical); cargo fmt, clippy -D warnings, tests."
+
+[[task]]
+id = "POL-T"
+title = "Reference data for the measurable set T1-T8 into the ledger"
+state = "claimed"
+claimed_by = "agent pol-ledger"
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D0"]
+goal = "Every experimental number the bands of design/polarizability.md section 2 compare with, in docs/research/summary/literature.json, read from ../Lit with location and version: Landesfeind 2019 TDF, D+-, eta over c and T; neat EC, EMC, DMC eps, rho(T), dH_vap, eta; OPLS&Pol SI Tables 12-13."
+deliverable = "Ledger entries with verbatim checks, and targets.json (state point, value, uncertainty, ledger id) for the scorecard."
+acceptance = "Each value traceable to page and table; no value typed from memory; gaps listed as gaps."
+
