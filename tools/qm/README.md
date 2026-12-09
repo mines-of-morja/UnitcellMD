@@ -292,6 +292,31 @@ solvents.
 - **Rerun:** a new Li⁺ job with `fp-vdz` at priority 3. It skips the finished levels and the stored IPs. The
   fallback job d8e5 (`fp`, priority 2) then finds every level done.
 
+### Outcome (2026-12-09): no SAPT(DFT) variant passes; the fitting level stays SAPT2+(3)δMP2
+
+By the rule of 2026-12-06 (judged against `cbs-cv` for the Li⁺ systems, AI-1c). Deviations from the reference
+(kcal/mol), fixed 0.770 / `-disp` variant:
+
+| system | reference | band | aDZ | aTZ |
+|---|---|---|---|---|
+| S66-1 | −4.92 | 0.50 | +0.63 / +0.62 | +0.25 / +0.25 |
+| S66-4 | −8.11 | 0.50 | +1.10 / +1.03 | +0.47 / +0.42 |
+| S66-20 | −19.10 | 0.50 | **+2.83 / +2.57** | **+1.41 / +1.20** |
+| Li⁺ EC | −52.64 | 1.05 | **+2.08 / +2.06** | **+1.18 / +1.13** |
+| Li⁺ DMC | −45.52 | 0.91 | **+1.93 / +1.91** | (job 22c0) |
+
+- **Every variant fails on at least two systems** (bold), so the systems still running cannot change the verdict:
+  - S66-44 (job 62bd);
+  - Li⁺ DMC aTZ, EMC and PC (job 22c0).
+  They complete the table and nothing else.
+- **The IPs do not decide it.** The largest focal-point error found by the checks, 0.0022 hartree, moves a total by
+  about 0.01 kcal/mol; the smallest failing margin is 0.08 kcal/mol (Li⁺ EC, aTZ, `-disp`), the S66-20 margin 0.70.
+- **Pattern:** SAPT(DFT) underbinds every system. The deviation shrinks by about half from aDZ to aTZ, as an
+  incomplete basis would do it. A larger basis or a basis-set extrapolation of SAPT(DFT) is not in the rule. It
+  would be a new level with its own rule, and no longer cheaper than AI-1's (EC aTZ already took 5 min).
+- **Fitting level for AI-2: SAPT2+(3)δMP2/aug-cc-pVTZ**, AI-1's level against the same reference. It is no longer
+  provisional.
+
 ## AI-1c: a core-consistent reference for the Li⁺ systems
 
 Written 2026-12-06, after the Li⁺ part of AI-1 and before any `cbs-cv` number. Decided under the author's delegation.

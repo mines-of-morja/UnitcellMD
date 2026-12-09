@@ -246,12 +246,26 @@ def test_frozen_cores_except_li():
 
 def test_focal_point_adds_the_mp2_basis_increment_to_the_small_basis_cc_energy():
     assert c.focal_point(-76.30, -76.25, -76.33) == pytest.approx(-76.38, abs=1e-12)
-    assert c.focal_point(-4.4999, -4.4999, -4.5000) == pytest.approx(-4.5000)  # one-electron: SCF in all three
+    # one-electron: SCF in all three
+    assert c.focal_point(-4.4999, -4.4999, -4.5000) == pytest.approx(-4.5000)
 
 
 def test_ip_check_bound_and_empty_input():
-    ok = c.ip_check([{"name": "w", "fp": 0.4660, "ref": 0.4658}, {"name": "n", "fp": 0.3530, "ref": 0.3557}])
+    ok = c.ip_check(
+        [{"name": "w", "fp": 0.4660, "ref": 0.4658}, {"name": "n", "fp": 0.3530, "ref": 0.3557}]
+    )
     assert ok["pass"] and ok["max_abs_diff_hartree"] == pytest.approx(0.0027)
     bad = c.ip_check([{"name": "n", "fp": 0.3500, "ref": 0.3557}])
     assert not bad["pass"]  # 0.0057 > 0.004
     assert not c.ip_check([])["pass"]
+
+
+def test_the_report_names_each_ip_method():
+    direct = "DF-CCSD(T)/aug-cc-pvtz (Li aug-cc-pwcvtz), RHF/UHF, frozen core False"
+    fp = "focal point: DF-CCSD(T)/aug-cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/aug-cc-pvdz], RHF/UHF"
+    vdz = "focal point: DF-CCSD(T)/cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/cc-pvdz], RHF/UHF"
+    assert [ai1_report.ip_method({"method": m}) for m in (direct, fp, vdz)] == [
+        "direct",
+        "fp",
+        "fp-vdz",
+    ]
