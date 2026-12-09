@@ -280,7 +280,9 @@ def vertical_ip_fp(frag: psi4.core.Molecule, variant: str = "fp") -> dict:
             "mp2_small": _state_energy(frag, q, mult, ref, zs, dz, dz_li, "mp2"),
             "mp2_large": _state_energy(frag, q, mult, ref, zs, tz, tz_li, "mp2"),
         }
-    e = {k: focal_point(v["ccsd(t)_small"], v["mp2_small"], v["mp2_large"]) for k, v in parts.items()}
+    e = {
+        k: focal_point(v["ccsd(t)_small"], v["mp2_small"], v["mp2_large"]) for k, v in parts.items()
+    }
     li = f" (Li {dz_li}/{tz_li})" if 3 in zs else ""
     return {
         "ip_hartree": e["cation"] - e["neutral"],
@@ -351,6 +353,26 @@ def saptdft(dimer: psi4.core.Molecule, run: str, shift_a: float, shift_b: float)
         out[term.lower() + "_kcalmol"] = kcal(v[f"SAPT {term} ENERGY"])
     out["disp_scheme_disp_kcalmol"] = kcal(v["DISP20"] + exch_disp_ratio)
     return out
+
+
+def saptdft_retry(dimer: psi4.core.Molecule, run: str, shift_a: float, shift_b: float) -> dict:
+    """saptdft, run once more if it fails with numpy's "SVD did not converge".
+
+    With bare Li⁺ as monomer A, every SAPT(DFT) run prints "Intel MKL ERROR: Parameter 2 was
+    incorrect on entry to DORGQR" in the FDDS dispersion (np.linalg.pinv of R_A), and one run in
+    six (Li⁺ DMC, aug-cc-pVTZ, job a557, 2026-12-08) failed there. The same input, run again,
+    succeeded (2026-12-09). Psi4 and its numerics stay unchanged; a second failure propagates.
+    """
+    import numpy as np
+
+    try:
+        return saptdft(dimer, run, shift_a, shift_b)
+    except np.linalg.LinAlgError as exc:
+        print(f"{run}: {exc}; running it once more", flush=True)
+        out = saptdft(dimer, run, shift_a, shift_b)
+        out["attempts"] = 2
+        out["first_attempt_error"] = f"LinAlgError: {exc}"
+        return out
 
 
 def s66_dimers(ids: list[str]) -> list[tuple[str, str, dict]]:
@@ -488,7 +510,7 @@ def main() -> None:
             elif level in SAPT_DFT_RUNS:
                 ip_fn = (lambda f: vertical_ip_fp(f, args.ip)) if args.ip in IP_FP else vertical_ip
                 shifts = grac_shifts(row, dimer, SAPT_DFT_RUNS[level], ip_cache, save, ip_fn)
-                row["levels"][level] = saptdft(dimer, level, *shifts)
+                row["levels"][level] = saptdft_retry(dimer, level, *shifts)
             else:
                 row["levels"][level] = sapt(dimer, level)
             save()

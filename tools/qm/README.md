@@ -275,6 +275,21 @@ solvents.
   once. **If it fails**, the `fp-vdz` Li⁺ job never starts (its prerequisite is not done) and d8e5 runs as planned.
 - S66 stays with `fp` (job 62bd was running when this was written).
 
+**Check result (`results/ai1b_ip_check_vdz.json`, job 25d1): pass.** Largest |IP_fp-vdz − IP_direct| 0.0022 hartree
+(N-methylacetamide; the others 0.0008). N-methylacetamide in 6.5 min against 10.8 h.
+
+**Li⁺ job a557 (2026-12-08): stopped by an intermittent SVD failure, not by the IPs.**
+- Li⁺ EC (both levels) and Li⁺ DMC (aug-cc-pVDZ) finished. Li⁺ DMC at aug-cc-pVTZ failed inside Psi4's SAPT(DFT)
+  dispersion: `np.linalg.pinv` of monomer A's FDDS matrix raised "SVD did not converge".
+- With bare Li⁺ as monomer A, every SAPT(DFT) run prints "Intel MKL ERROR: Parameter 2 was incorrect on entry to
+  DORGQR" at that step; no S66 run does. Five of six Li⁺ runs succeeded anyway.
+- The same input, run again by hand with the stored GRAC shifts (2026-12-09, outside the queue, which was down),
+  succeeded: −45.03 kcal/mol in 7 min. That number is not recorded as a result; the queued job recomputes it.
+- **Change:** `saptdft_retry` runs a level once more after this one error and records `attempts: 2` and the first
+  error in the result. Psi4 and its numerics are unchanged; a second failure stops the job as before.
+- **Rerun:** a new Li⁺ job with `fp-vdz` at priority 3. It skips the finished levels and the stored IPs. The
+  fallback job d8e5 (`fp`, priority 2) then finds every level done.
+
 ## AI-1c: a core-consistent reference for the Li⁺ systems
 
 Written 2026-12-06, after the Li⁺ part of AI-1 and before any `cbs-cv` number. Decided under the author's delegation.
