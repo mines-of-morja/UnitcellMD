@@ -1,7 +1,7 @@
 # Iteration 2: a polarizable model that reproduces the measurable set (plan; nothing implemented)
 
-- **Status:** proposal, 2026-12-09, for the author's approval. Nothing is implemented, no parameter is chosen, no job is
-  queued. CLAUDE.md applies: design first, then approval, then test-first code.
+- **Status:** **approved 2026-12-09** (author: "I take your recommendations"); answers in §8. Implementation starts with
+  D1–D3 and D6 on branches. Spec changes are still merged only after the author approves the spec text (D1).
 - **The author, 2026-12-09:** "We did a lot of dynamics and computations and the results we got did not fit the
   experiment well enough. Rather we now go into the next iteration: add polarizability to the force field, recalibrate
   the force field and re-run the dynamics. What we want at the end is being able to reproduce the electrochemical
@@ -181,6 +181,19 @@ now, so C0 can follow D3 within days.
 - **Q7. Charge-scaling trial M3 (ζ_ECC = 0.721, approved, not run):** drop it in favour of this iteration, or run it as
   a second fixed-charge control? *(Recommended: drop; M1 with ζ = 0.75 is already the control.)*
 - **Q8. The Gruber electrolyte (VC):** wait for R1, which covers VC? *(Recommended: yes.)*
+
+**Answers (author, 2026-12-09: "I take your recommendations"):**
+
+| Q | answer |
+|---|---|
+| Q1 | yes: R0 first, then R1 |
+| Q2 | the bands of §2 as proposed (T1 ±1 %, T2 ±20 %, T3 ±15 %, T4 ±0.1, T5 ±25 %, T6 ±20 %, T7 ρ ±1 % / ΔH_vap ±1 kJ/mol / η ±20 %, T8 ±15 %) |
+| Q3 | a per-species ε scale (one field per species pair) |
+| Q4 | no recommendation was given; recorded as §4 proposes: neat-solvent ρ and ΔH_vap may become a declared calibration only after an R1 miss, declared in the study README before the fit; electrolyte κ, η, t₊ never. The author may overrule |
+| Q5 | Drude forces in the reference engine now (single-point conformance), Drude dynamics later; Nosé–Hoover for the Drude thermostat |
+| Q6 | no recommendation was given; recorded as deferred: R2 stays the destination, the cheaper scheme is decided after R1 |
+| Q7 | M3 (ζ_ECC trial) dropped; M1 with ζ = 0.75 is the control |
+| Q8 | yes: the Gruber electrolyte waits for R1 |
 
 ## 9. Not decided here
 

@@ -32,7 +32,8 @@ Last update: 2026-12-08.
 
 - **2026-12-09 — Iteration 2 planned: a polarizable model against the measurable set (author: "add polarizability to
   the force field, recalibrate the force field and re-run the dynamics … reproduce … the measurable quantities").**
-  Plan for approval: [design/polarizability.md](design/polarizability.md). Nothing implemented, no job queued.
+  Plan: [design/polarizability.md](design/polarizability.md), **approved the same day** ("I take your recommendations";
+  answers in its §8, Q4 and Q6 recorded as the plan proposes). Implementation starts with D1–D3 and D6.
   - **Why:** M1 misses η ×4.2 and κ at 41 % (with ζ = 0.75), and SC-7's solve found no EMC LJ scaling for ρ and ΔH_vap
     together (s_σ 0.972, outside the map).
   - **Model:** OPLS&Pol's form, which is also AI-2 §2.1: LJ with pair scaling, Drude on heavy atoms, Thole, Li⁺

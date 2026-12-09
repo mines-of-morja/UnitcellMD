@@ -414,7 +414,7 @@ acceptance = "Nothing under spec/ is merged before the author approves it. Live 
 [[task]]
 id = "POL-D0"
 title = "Iteration 2 plan: polarizable model against the measurable set (approve, answer Q1-Q8)"
-state = "claimed"
+state = "done"
 claimed_by = "author"
 priority = 5
 needs = "none"
