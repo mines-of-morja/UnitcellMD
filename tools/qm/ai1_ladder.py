@@ -359,8 +359,8 @@ def saptdft_retry(dimer: psi4.core.Molecule, run: str, shift_a: float, shift_b: 
     """saptdft, run once more if it fails with numpy's "SVD did not converge".
 
     With bare Li⁺ as monomer A, every SAPT(DFT) run prints "Intel MKL ERROR: Parameter 2 was
-    incorrect on entry to DORGQR" in the FDDS dispersion (np.linalg.pinv of R_A), and one run in
-    six (Li⁺ DMC, aug-cc-pVTZ, job a557, 2026-12-08) failed there. The same input, run again,
+    incorrect on entry to DORGQR", and one run in six (Li⁺ DMC, aug-cc-pVTZ, job a557, 2026-12-08)
+    failed in the FDDS dispersion (np.linalg.pinv of R_A). The same input, run again,
     succeeded (2026-12-09). Psi4 and its numerics stay unchanged; a second failure propagates.
     """
     import numpy as np

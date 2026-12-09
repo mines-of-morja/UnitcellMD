@@ -282,7 +282,9 @@ solvents.
 - Li⁺ EC (both levels) and Li⁺ DMC (aug-cc-pVDZ) finished. Li⁺ DMC at aug-cc-pVTZ failed inside Psi4's SAPT(DFT)
   dispersion: `np.linalg.pinv` of monomer A's FDDS matrix raised "SVD did not converge".
 - With bare Li⁺ as monomer A, every SAPT(DFT) run prints "Intel MKL ERROR: Parameter 2 was incorrect on entry to
-  DORGQR" at that step; no S66 run does. Five of six Li⁺ runs succeeded anyway.
+  DORGQR"; no S66 run does. The hand rerun below computed no IP and printed it too, so it comes from SAPT(DFT) itself,
+  not from the Li²⁺ UHF as the AI-1c smoke note supposed. That it comes from this `pinv` is likely, not shown. Five of
+  six Li⁺ runs succeeded anyway.
 - The same input, run again by hand with the stored GRAC shifts (2026-12-09, outside the queue, which was down),
   succeeded: −45.03 kcal/mol in 7 min. That number is not recorded as a result; the queued job recomputes it.
 - **Change:** `saptdft_retry` runs a level once more after this one error and records `attempts: 2` and the first
@@ -328,7 +330,8 @@ Written 2026-12-06, after the Li⁺ part of AI-1 and before any `cbs-cv` number.
   with a Li⁺ GRAC shift of 0.38 hartree.
 - The SAPT(DFT) path for bare Li⁺ ran through. MKL printed "Parameter 2 was incorrect on entry to DORGQR" once, which
   is probably the one-electron UHF of Li²⁺ (no β orbital). The energies were unaffected: Li²⁺ came out at −4.4999
-  hartree against the exact −4.5.
+  hartree against the exact −4.5. *(2026-12-09: not the UHF; it comes from SAPT(DFT) itself, see "Li⁺ job a557"
+  in the AI-1b amendment.)*
 
 **Run (queue, CPU; after the AI-1b Li⁺ job, which writes the same file):**
 
