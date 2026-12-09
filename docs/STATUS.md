@@ -30,6 +30,16 @@ Last update: 2026-12-08.
 
 ## Current
 
+- **2026-12-09 — AI-1b decided: no SAPT(DFT) variant passes gate 2; the fitting level for AI-2 is
+  SAPT2+(3)δMP2/aTZ, no longer provisional.** [tools/qm/README.md](../tools/qm/README.md), AI-1b, "Outcome".
+  - At aTZ, S66-20 is +1.20 to +1.41 kcal/mol off (band 0.50) and Li⁺ EC +1.13 to +1.18 (band 1.05); aDZ fails
+    more. SAPT(DFT) underbinds throughout, and the deviation halves from aDZ to aTZ.
+  - The verdict cannot change: jobs 62bd (S66-44) and 22c0 (Li⁺ DMC aTZ, EMC, PC) only complete the table.
+  - IPs: the focal-point variants passed their checks (fp 0.00092, fp-vdz 0.0022 hartree; bound 0.004). The
+    N-methylacetamide IP (S66-4) takes 6.5 min with fp-vdz instead of 10.8 h.
+  - Li⁺ job a557 hit an intermittent SVD failure in Psi4's SAPT(DFT) dispersion for bare Li⁺; the same input
+    succeeded on a rerun. A failed level is now run once more and the retry recorded.
+
 - **2026-12-08 — S0 decided, NaCl cancelled, SC-7 confirmation chained, Gates B1a/B2a closed (author: "cancel the NaCl
   runs, make the decisions to integrate S0 into the project. Run the EMC refit again and finish 4").** Decisions in
   [decisions/delegated-2026-12-08-s0.md](decisions/delegated-2026-12-08-s0.md), open to overrule.
@@ -37,15 +47,24 @@ Last update: 2026-12-08.
     AI-2's model is therefore **LJ + Drude** (2.31×, about 99 ns/day for the 1 M box), with C6 and C12 fitted to
     separate SAPT components, QM-fitted Li⁺ pair overrides and the Li⁺–Drude damping term
     ([design/AI-2](design/AI-2-qm-derived-force-field.md) §2.1). The complete model is timed again before S3 (≤ 4×). The
-    spec extension shrinks to Drude sites. QM level: pending AI-1b.
+    spec extension shrinks to Drude sites. QM level: SAPT2+(3)δMP2/aTZ (AI-1b decided 2026-12-09, above).
   - **NaCl (A1.7 target 2) cancelled:** nothing was queued; the stopped run is marked `failed` locally (reason: cancelled)
     so that the study driver never continues it. Data kept.
   - **SC-7:** step 1b runs (`39e3` GPU, `245d` CPU), the solve is chained (`8cb2`), and the three-seed confirmation is
     now chained after it (`j20261208-092006-471d`, `chain_confirm.sh`, rule in the step-1a README "Confirmation", fixed
     before the solve). It submits runs only on a candidate.
   - **Gates B1a and B2a closed formally;** the leftover spec question is task SPEC-B2a (author).
-  - Branch `claude/s0-decision-gates-nacl`, not pushed. The confirmation scripts and study plans are also copied into
+  - Branch `claude/s0-decision-gates-nacl`, merged 2026-12-09. The confirmation scripts and study plans are also copied into
     the root tree as untracked files, because the queued jobs run from there.
+
+- **2026-12-08 — AI-1b: focal-point IPs instead of days of CCSD(T)/aTZ (author: "find smarter solutions … results in
+  hours").** [tools/qm/README.md](../tools/qm/README.md), AI-1b, "Faster IPs".
+  - The IPs for the GRAC shift, not SAPT(DFT), set the cost: 10.8 h for N-methylacetamide, about 8 days for pentane, a
+    week more for the Li⁺ solvents. The result needs them to about 0.1 eV.
+  - New IPs: CCSD(T)/aDZ + MP2 basis increment to aTZ. Gated by `ip-check` against every direct IP (≤ 0.004 hartree,
+    fixed before the check). Smoke test, water: +0.00016 hartree in 6 s.
+  - Queued at p2: check `0e9d` → S66 `62bd` → Li⁺ `d8e5`, a few hours in all. **The author cancels `ee8a` and `7779`**
+    (the agent's cancel was refused by the permission check); then SC-7's `9bc9` runs first and the GPU gets step 1b.
 
 - **2026-12-08 — open branches integrated (author: "a good point to commit and merge open branches").**
   - Merged into `main` with `--no-ff`: `claude/26-ai1b-s0-followup` (AI-1b IP fix, S0 follow-up; was only on the
@@ -101,6 +120,17 @@ Last update: 2026-12-08.
     - the refit model's 1 M NPT density against 1.1817 becomes a fifth held-out check;
     - SC-7's 1.5 % solvent criterion stays, because the mixture also carries EC's own error;
     - transport results of a refit model carry a D range of 21 × |Δρ/ρ|, never a correction.
+
+- **2026-12-09 — A1.5 Q2 closed: the Green–Kubo window 5–10 ps holds in a 1 ns NVT run**
+  ([study README §9](../studies/2026-12-07_sc2-a15-gk-velocities/README.md), `result/sc2_a15_long.json`; rule fixed
+  in §8 before the run).
+  - **C3:** drifts in the window are inside 2 SEM: L₊₊ −3.1 ± 1.6, L₋₋ +0.8 ± 3.8, L₊₋ −2.0 ± 1.1 (10³⁶ (J m s)⁻¹).
+    The 205 ps segment's L₋₋ drift was noise.
+  - **C2: pass,** but GK − Einstein for L₊₊ is −1.33 ± 0.36 (9 %, 3.7 SEM), admitted by the bound's 2 % term. The same
+    sign showed in the 205 ps NVT segment. **Open for the author:** a 1 ns NVE segment (about 70 min GPU) would show
+    whether the thermostat causes it. It matters only if Green–Kubo becomes a production estimator.
+  - **C6:** a 40 fs frame interval inflates L₊₊ 7.2-fold; 10 fs (−2.8 % at 20 fs) stays.
+  - Run: 1 ns in 67 min (21.9 ns/day at a frame every 10 fs), 17 GB.
 
 - **2026-12-08 — SC-2 done: the bridge's velocities pass the label check on HIP; A1.5 Q2's Green–Kubo agrees with
   Einstein** ([study README §7](../studies/2026-12-07_sc2-a15-gk-velocities/README.md), `result/sc2_a15.json`;

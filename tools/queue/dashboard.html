@@ -124,6 +124,60 @@ function next(list) {
     "</table>";
 }
 
+// Jobs of the job queue (tools/queue/qjobs.py) on the overview: a command job has no study run with a
+// status.json, so before 2026-12-08 the overview said "nothing is running" while such jobs ran.
+const since = (iso) => { const t = Date.parse(iso || ""); return isNaN(t) ? null : (Date.now() - t) / 1000; };
+const short = (id) => String(id || "").slice(-4);
+
+function runningJobs(list, runs) {
+  const shown = new Set((runs || []).map((r) => r.study));  // a study job's run is already a card
+  return (list || []).filter((j) => ["running", "claimed"].includes(j.state) && !(j.study && shown.has(j.study)))
+    .map((j) => {
+      const p = j.progress;
+      const pct = p && p.step && p.steps ? Math.round(1000 * p.step / p.steps) / 10 : null;
+      const what = j.study ? j.study + (j.runs ? " · " + j.runs.join(", ") : "") : (j.argv || []).join(" ");
+      const info = [`job ${short(j.id)}`, `p${j.priority}`, j.needs, `on ${j.claimed_by || "?"}`,
+                    `running ${dur(since(j.claimed_at))}`];
+      return `<div class="card"><div class="row"><b>${esc(j.title || what)}</b>
+        ${tag(j.cancel_requested || j.hold_requested ? "stopping" : "running")}
+        <span class="grow"></span><span class="num">${pct == null ? "" : pct + " %"}</span></div>
+        ${pct == null ? "" : `<div class="bar"><i style="width:${pct}%"></i></div>`}
+        <div class="sub mono">${esc(what.slice(0, 140))}</div>
+        <div class="sub">${esc(info.join(" · "))}</div></div>`;
+    }).join("");
+}
+
+function nextJobs(list) {
+  const all = list || [];
+  const stateOf = Object.fromEntries(all.map((j) => [j.id, j.state]));
+  const queued = all.filter((j) => j.state === "queued")
+    .sort((a, b) => (b.priority - a.priority) || (a.submitted_ts - b.submitted_ts));  // the workers' order
+  if (!queued.length) return "";
+  return `<table><tr><th class="num">#</th><th>job</th><th class="num">prio</th><th>needs</th><th>why it waits</th></tr>` +
+    queued.map((j, i) => {
+      const open = (j.after || []).filter((a) => a in stateOf && stateOf[a] !== "done");
+      const why = j.held ? "stopped (Continue on the Queue tab)"
+        : open.length ? "after " + open.map((a) => `${short(a)} (${stateOf[a]})`).join(", ")
+        : `ready: next free ${j.needs} worker`;
+      return `<tr><td class="num">${i + 1}</td><td><b>${esc(j.title || (j.argv || []).join(" ").slice(0, 80))}</b>
+        <div class="sub mono">${esc(short(j.id))} · ${esc(j.submitted_by || "")}</div></td>
+        <td class="num">${j.priority}</td><td>${esc(j.needs)}</td><td>${esc(why)}</td></tr>`;
+    }).join("") + "</table>";
+}
+
+function runningNow(d) {
+  const html = ((d.running || []).length ? running(d.running) : "") + runningJobs(d.jobs, d.running);
+  return html || '<div class="empty">nothing is running</div>';
+}
+
+function nextUp(d) {
+  const jobsHtml = nextJobs(d.jobs);
+  const runsHtml = (d.next || []).length ? next(d.next) : "";
+  if (!jobsHtml && !runsHtml) return '<div class="empty">nothing is queued</div>';
+  return (jobsHtml ? `<div class="sub">queue jobs, in the order the workers take them</div>${jobsHtml}` : "") +
+    (runsHtml ? `<div class="sub">study runs not yet started</div>${runsHtml}` : "");
+}
+
 function queues(list) {
   if (!list || !list.length) return '<div class="empty">no queue script is alive</div>';
   return list.map((q) => `<div class="card"><div class="row"><b>${esc(q.name)}</b> ${tag(q.state)}
@@ -274,8 +328,8 @@ function node(d, local) {
     ${local ? "" : `<h1>${esc(d.node)}</h1>`}
     <div class="sub">${local ? esc(d.node) + " · " : ""}state of ${esc(d.time)}</div>${errs}
     <h2>Resources</h2>${resources(d.resources)}
-    <h2>Running now</h2>${running(d.running)}
-    <h2>Next</h2>${next(d.next)}
+    <h2>Running now</h2>${runningNow(d)}
+    <h2>Next</h2>${nextUp(d)}
     <h2>Tasks (docs/tasks.toml)</h2>${tasks(d.tasks)}
     <h2>Queue scripts</h2>${queues(d.queues)}
     <h2>Studies</h2>${studies(d.studies)}

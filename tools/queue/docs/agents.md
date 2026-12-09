@@ -61,6 +61,16 @@ queued again (`requeued` counts) and continues from the last checkpoint. A stopp
 job starts again from its beginning (only study jobs continue from checkpoints). A job is released back to
 the queue when the machine is needed otherwise (the game pause).
 
+A stop (stop, cancel, free, a new thread count) reaches everything the job started: the worker runs
+each job in a session of its own and waits until no process of that session is left. This includes
+what moved to a process group of its own, like a command under coreutils `timeout`. A process that
+started a new session (`setsid`, like the container reaper of `ucmd-openmm-docker.sh`) has left the
+job on purpose and is not signalled.
+
+**Restarting the server** (a new `dashboard.html`, a changed config): stop it and start it again in one
+go, `kill PID; python3 tools/queue/ucmd_queue.py serve`. The workers keep their jobs if the server is
+back within two minutes. Do not free the workers for it: that stops their jobs.
+
 ## From another computer
 
 On a machine that is not the server, put this in `~/.config/ucmd/queue.toml` and use the same
