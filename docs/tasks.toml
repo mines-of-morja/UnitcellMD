@@ -307,6 +307,7 @@ after = ["AI-1"]
 goal = "Functional form, QM data per term, fitting procedure, the spec extension it needs and the ADR for QM-derived parameter sources."
 deliverable = "docs/design/AI-2-qm-derived-force-field.md"
 acceptance = "Design only. The spec extension is proposed, not applied (author). Every term maps to a QM quantity; no experimental number enters a parameter (Q-AI.1)."
+waits_for = "AI-1b (the QM fitting level). S0 done 2026-12-08: SAPT-FF + Drude 5.24x LJ on the GPU (> 4x), so the form is LJ + Drude with C6 and C12 fitted to separate SAPT components and QM-fitted Li+ pair overrides (design section 2.1; docs/decisions/delegated-2026-12-08-s0.md). The complete model is timed again before S3 (limit 4x)."
 
 [[task]]
 id = "AI-3"
@@ -398,3 +399,14 @@ goal = "The author approves what paper 1 claims; everything after it (production
 deliverable = "docs/publication/roadmap.md section G0 marked approved, with the chosen option."
 acceptance = "Author's decision."
 
+[[task]]
+id = "SPEC-B2a"
+title = "Spec v0.1.4 proposal: graceful-stop exit codes, the restarts record, the extended-XYZ trajectory; live frames"
+state = "open"
+claimed_by = ""
+priority = 1
+needs = "none"
+author = true
+goal = "Document in spec/ what the engine already does since B2a (gate-b2a.md section 6 Q3), and decide how a run's frames can be read while it runs (Q4)."
+deliverable = "A proposal (spec CHANGELOG entry and the changed spec text on a branch) for the author; a short design note on live frames (append-only trajectory or HDF5 SWMR)."
+acceptance = "Nothing under spec/ is merged before the author approves it. Live frames wait until E2.7 and E3.7 are done (gate-b2a.md section 7)."

@@ -76,3 +76,30 @@ python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-mixed -- bash t
     --variants lj lj2 lj+drude lj+drude-ig lj+saptff+drude lj+saptff+drude-ig \
     --out tools/abinitio/results/s0_cost_hip_ig.json
 ```
+
+**GPU result of the follow-up, 2026-12-07** (`results/s0_cost_hip_ig.json`, job `j20261207-142253-e732`; MI50, HIP,
+OpenMM 8.5, 3000 steps per variant, all six variants in one job):
+
+| variant | ns/day | cost vs `lj` |
+|---|---|---|
+| `lj` | 228 | 1.00 |
+| `lj2` | 201 | 1.13 |
+| `lj+drude` | 99 | 2.31 |
+| `lj+drude-ig` | 76 | 2.99 |
+| `lj+saptff+drude` | 42 | 5.37 |
+| `lj+saptff+drude-ig` | 32 | 7.11 |
+
+- `derived.saptff+drude_cost_vs_lj` = **5.24**, `derived.saptff+drude-ig_cost_vs_lj` = **6.97**. The smaller one is
+  above 4.
+- Interaction groups are **slower** on the GPU as well, not only on the CPU: restricting the pair kernels to the real
+  atoms costs more than running them over the zero-parameter Drude particles.
+- The plain `saptff+drude` value went from 4.76 (first run) to 5.24, so the timing-noise clause does not apply.
+
+**Decision, applied 2026-12-08** (the rule above, unchanged; recorded in
+[docs/decisions/delegated-2026-12-08-s0.md](../../docs/decisions/delegated-2026-12-08-s0.md)):
+- **SAPT-FF + Drude is not kept.** AI-2 falls back to **LJ + Drude with the plain evaluation** (2.31× the LJ model,
+  about 99 ns/day for the 7036-atom box, so a 100 ns state point takes about a day).
+- What the fallback means for the form, the fit and the spec extension is in
+  [docs/design/AI-2-qm-derived-force-field.md](../../docs/design/AI-2-qm-derived-force-field.md) §2 and §7.
+- S0 is done. The complete model (with the Li⁺ damping term of AI-2 §2) is timed again before S3, under the same 4×
+  limit (`s0_cost.py` gets that variant when the term exists).
