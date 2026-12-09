@@ -103,6 +103,17 @@ Last update: 2026-12-08.
     - SC-7's 1.5 % solvent criterion stays, because the mixture also carries EC's own error;
     - transport results of a refit model carry a D range of 21 × |Δρ/ρ|, never a correction.
 
+- **2026-12-09 — A1.5 Q2 closed: the Green–Kubo window 5–10 ps holds in a 1 ns NVT run**
+  ([study README §9](../studies/2026-12-07_sc2-a15-gk-velocities/README.md), `result/sc2_a15_long.json`; rule fixed
+  in §8 before the run).
+  - **C3:** drifts in the window are inside 2 SEM: L₊₊ −3.1 ± 1.6, L₋₋ +0.8 ± 3.8, L₊₋ −2.0 ± 1.1 (10³⁶ (J m s)⁻¹).
+    The 205 ps segment's L₋₋ drift was noise.
+  - **C2: pass,** but GK − Einstein for L₊₊ is −1.33 ± 0.36 (9 %, 3.7 SEM), admitted by the bound's 2 % term. The same
+    sign showed in the 205 ps NVT segment. **Open for the author:** a 1 ns NVE segment (about 70 min GPU) would show
+    whether the thermostat causes it. It matters only if Green–Kubo becomes a production estimator.
+  - **C6:** a 40 fs frame interval inflates L₊₊ 7.2-fold; 10 fs (−2.8 % at 20 fs) stays.
+  - Run: 1 ns in 67 min (21.9 ns/day at a frame every 10 fs), 17 GB.
+
 - **2026-12-08 — SC-2 done: the bridge's velocities pass the label check on HIP; A1.5 Q2's Green–Kubo agrees with
   Einstein** ([study README §7](../studies/2026-12-07_sc2-a15-gk-velocities/README.md), `result/sc2_a15.json`;
   criteria fixed 2026-12-07 before the runs).

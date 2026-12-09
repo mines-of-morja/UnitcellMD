@@ -218,3 +218,54 @@ one longer NVT segment follows. Fixed here before it runs:
   `analyze.py --segment nvt-long result/sc2_a15_long.json`. Priority 0, behind the other queued GPU work.
 - **Submitted 2026-12-08:** jobs `j20261207-233407-eb3b` and `…-c2e0` (GPU, the second after the first), then
   `…-5e29` (analysis, CPU).
+
+## 9. Result of section 8 (2026-12-09; `result/sc2_a15_long.json`, analysis job 5e29)
+
+- **Run:** job eb3b, HIP mixed, engine d4aefdc. 1 020 000 steps in one piece, 4018 s (21.9 ns/day); 17 GB under
+  `runs/nvt-long/`. Job c2e0 found it "already done". The engine ran on, unseen by the queue, after the workers
+  were freed on 2026-12-08 (a queue fault, PR #50). The run itself was not interrupted.
+- **Analysed:** 20–1020 ps, 100 001 frames, 5 blocks of 200 ps. Same window, bounds and tests as section 7.
+- Units of L: 10³⁶ (J m s)⁻¹.
+
+**C3 — plateau: resolved within 10 ps, by the rule of section 8.** Drift mean(7.5–10) − mean(5–7.5):
+
+| | 205 ps (section 7) | 1000 ps |
+|---|---|---|
+| L₊₊ | −7.3 ± 2.9 (2.5 SEM) | −3.1 ± 1.6 (1.9 SEM) |
+| L₋₋ | +16.2 ± 6.5 (2.5 SEM) | +0.8 ± 3.8 (0.2 SEM) |
+| L₊₋ | flat | −2.0 ± 1.1 (1.9 SEM) |
+
+- L₋₋'s drift was noise.
+- L₊₊ kept the sign of its drift, and it and L₊₋ stand just inside the 2 SEM line. A slow decline of L₊₊ by about
+  2 % over the window is not excluded.
+
+**C2 — Green–Kubo against Einstein over the same window: pass. One difference stands outside its SEM.**
+
+| | GK − Einstein (bound) | in SEM |
+|---|---|---|
+| L₊₊ | −1.33 ± 0.36 (1.36) | 3.7 |
+| L₋₋ | −0.80 ± 0.71 (2.40) | 1.1 |
+| κ (S/m) | −0.014 ± 0.050 (0.163) | 0.3 |
+| t₊^COM | −0.013 ± 0.009 (0.038) | 1.4 |
+
+- **L₊₊ passes only through the bound's 2 % term.** Green–Kubo lies 9 % below Einstein, at 3.7 SEM. The 205 ps NVT
+  segment had the same sign (−2.0 ± 1.4); NVE had none (−0.0 ± 2.2, too wide to say).
+- **The frame interval does not explain it.** 10 fs against 5 fs moved L₊₊ by ≤ 1.1 % (section 7, C6).
+- **Not tested:** the thermostat acting on the Li⁺ current (an NVE segment of the same length would tell). This is
+  a question for the author (section 8: no further segment without the author), not a failed criterion.
+
+**C6 — stride.** At 20 fs against 10 fs: L₊₊ −2.8 %, L₋₋ +0.05 %. At 40 fs L₊₊ comes out 7.2 times too large
+(9.4 against 1.30 × 10³⁷) while L₋₋ moves −0.4 %. 40 fs is far too coarse for the Li⁺ current, whose cage
+oscillation it cannot resolve (the likely reason; not tested). 10 fs stays the interval.
+
+**Values, for the record only (section 4: not results about the electrolyte).** Green–Kubo L₊₊ 13.0 ± 1.5,
+L₋₋ 13.4 ± 1.3, L₊₋ 0.00 ± 0.92; κ 0.68 ± 0.05 S/m, t₊^COM 0.49 ± 0.03. Einstein over the same window: κ
+0.69 ± 0.06 S/m, t₊^COM 0.50 ± 0.04.
+
+**What it decides.**
+- **A1.5 Q2 is closed:** the 5–10 ps window holds the plateau of L₊₊ and L₋₋ in a 1 ns NVT run.
+- **Open for the author:** the L₊₊ gap of 9 % at 3.7 SEM between Green–Kubo and Einstein in NVT. It is inside the
+  criterion fixed before the run. It matters only if Green–Kubo becomes a production estimator: today it is a
+  check, and the design keeps Einstein for production either way. A 1 ns NVE segment (about 70 min GPU at this
+  speed, 17 GB) would show whether the thermostat causes it.
+
