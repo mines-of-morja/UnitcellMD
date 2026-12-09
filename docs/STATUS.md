@@ -29,6 +29,25 @@ Last update: 2026-12-08.
 
 ## Current
 
+- **2026-12-09 — AI-1b decided: no SAPT(DFT) variant passes gate 2; the fitting level for AI-2 is
+  SAPT2+(3)δMP2/aTZ, no longer provisional.** [tools/qm/README.md](../tools/qm/README.md), AI-1b, "Outcome".
+  - At aTZ, S66-20 is +1.20 to +1.41 kcal/mol off (band 0.50) and Li⁺ EC +1.13 to +1.18 (band 1.05); aDZ fails
+    more. SAPT(DFT) underbinds throughout, and the deviation halves from aDZ to aTZ.
+  - The verdict cannot change: jobs 62bd (S66-44) and 22c0 (Li⁺ DMC aTZ, EMC, PC) only complete the table.
+  - IPs: the focal-point variants passed their checks (fp 0.00092, fp-vdz 0.0022 hartree; bound 0.004). The
+    N-methylacetamide IP (S66-4) takes 6.5 min with fp-vdz instead of 10.8 h.
+  - Li⁺ job a557 hit an intermittent SVD failure in Psi4's SAPT(DFT) dispersion for bare Li⁺; the same input
+    succeeded on a rerun. A failed level is now run once more and the retry recorded.
+
+- **2026-12-08 — AI-1b: focal-point IPs instead of days of CCSD(T)/aTZ (author: "find smarter solutions … results in
+  hours").** [tools/qm/README.md](../tools/qm/README.md), AI-1b, "Faster IPs".
+  - The IPs for the GRAC shift, not SAPT(DFT), set the cost: 10.8 h for N-methylacetamide, about 8 days for pentane, a
+    week more for the Li⁺ solvents. The result needs them to about 0.1 eV.
+  - New IPs: CCSD(T)/aDZ + MP2 basis increment to aTZ. Gated by `ip-check` against every direct IP (≤ 0.004 hartree,
+    fixed before the check). Smoke test, water: +0.00016 hartree in 6 s.
+  - Queued at p2: check `0e9d` → S66 `62bd` → Li⁺ `d8e5`, a few hours in all. **The author cancels `ee8a` and `7779`**
+    (the agent's cancel was refused by the permission check); then SC-7's `9bc9` runs first and the GPU gets step 1b.
+
 - **2026-12-08 — open branches integrated (author: "a good point to commit and merge open branches").**
   - Merged into `main` with `--no-ff`: `claude/26-ai1b-s0-followup` (AI-1b IP fix, S0 follow-up; was only on the
     local `main`), `claude/sc7-solve` (SC-7 solve, chained after step 1b), `claude/ccsdt-summary-2026-12-07`,

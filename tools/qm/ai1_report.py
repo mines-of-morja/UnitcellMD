@@ -151,14 +151,23 @@ def ai1c_section(rows: list[dict], li: list[dict]) -> list[str]:
     ]
 
 
+def ip_method(ip: dict) -> str:
+    """Short name of an IP's method: `direct` (CCSD(T)/aug-cc-pVTZ) or the focal-point variant."""
+    m = ip.get("method", "")
+    if m.startswith("focal point"):
+        return "fp-vdz" if "/cc-pvdz +" in m else "fp"
+    return "direct"
+
+
 def ai1b_section(rows: list[dict], scheme: str) -> list[str]:
     lines = [
         "## AI-1b: SAPT(DFT) (README, AI-1b; same bands as gate 2)",
         "",
-        "GRAC shifts (hartree) = vertical IP (DF-CCSD(T)/aug-cc-pVTZ) + PBE0 HOMO:",
+        "GRAC shifts (hartree) = vertical IP + PBE0 HOMO; the IP's method per row (README, AI-1b,",
+        "Faster IPs):",
         "",
-        "| system | fragment | IP (eV) | shift aDZ | shift aTZ |",
-        "|---|---|---|---|---|",
+        "| system | fragment | IP (eV) | IP method | shift aDZ | shift aTZ |",
+        "|---|---|---|---|---|---|",
     ]
     ev = 27.211386245988  # CODATA 2018 hartree in eV (display only)
     for r in rows:
@@ -166,7 +175,7 @@ def ai1b_section(rows: list[dict], scheme: str) -> list[str]:
             sh = g["shift_hartree"]
             lines.append(
                 f"| {r['system']} | {frag} | {g['ip']['ip_hartree'] * ev:.3f} | "
-                f"{fmt(sh.get('aug-cc-pvdz'), 4)} | {fmt(sh.get('aug-cc-pvtz'), 4)} |"
+                f"{ip_method(g['ip'])} | {fmt(sh.get('aug-cc-pvdz'), 4)} | {fmt(sh.get('aug-cc-pvtz'), 4)} |"
             )
     lines += ["", "| system | level | elst | exch | ind | disp | total | wall (s) |",
               "|---|---|---|---|---|---|---|---|"]  # fmt: skip

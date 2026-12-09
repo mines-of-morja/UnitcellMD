@@ -126,6 +126,31 @@ def grac_shift(ip_hartree: float, homo_hartree: float) -> float:
     return shift
 
 
+# AI-1b amendment 2026-12-08 (README): a focal-point IP may replace DF-CCSD(T)/aug-cc-pVTZ if it
+# matches every IP already computed that way within this bound. The README's measured sensitivity:
+# 0.004 hartree (0.1 eV) moves E_int by about 0.02 kcal/mol, against gate bands of 0.5 kcal/mol or 2 %.
+IP_CHECK_TOL_HARTREE = 0.004
+
+
+def focal_point(cc_small: float, mp2_small: float, mp2_large: float) -> float:
+    """Total energy (hartree) estimated as E_CCSD(T)(small basis) + [E_MP2(large) − E_MP2(small)]:
+    the coupled-cluster correction from the small basis, the basis-set increment from MP2."""
+    return cc_small + (mp2_large - mp2_small)
+
+
+def ip_check(pairs: list[dict], tol: float = IP_CHECK_TOL_HARTREE) -> dict:
+    """Compare focal-point IPs with directly computed ones. `pairs`: dicts with `name`, `fp` and
+    `ref` (hartree). Passes if every |fp − ref| ≤ tol; with no pair there is nothing to pass."""
+    rows = [{**p, "diff_hartree": p["fp"] - p["ref"]} for p in pairs]
+    worst = max((abs(r["diff_hartree"]) for r in rows), default=None)
+    return {
+        "tolerance_hartree": tol,
+        "rows": rows,
+        "max_abs_diff_hartree": worst,
+        "pass": bool(rows) and worst <= tol,
+    }
+
+
 def ip_all_electron(zs: list[int], charge: int) -> bool:
     """True if a vertical IP of this monomer must be computed without frozen core: the cation
     would have no active electron left (bare Li⁺ → Li²⁺)."""

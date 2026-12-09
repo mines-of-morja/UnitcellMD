@@ -216,6 +216,107 @@ bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/
 
 The report (`ai1_report.py`, same command as AI-1) gets an AI-1b section once SAPT(DFT) results exist.
 
+### Faster IPs: amendment of 2026-12-08 (author: "find smarter solutions … results in hours, not days")
+
+**Why.** The IPs, not SAPT(DFT), set the cost of AI-1b. DF-CCSD(T)/aug-cc-pVTZ took 50 s for water, 1.9 h for acetic
+acid and 10.8 h for N-methylacetamide: about (basis size)^7.7. Pentane would take about 8 days and the four Li⁺
+solvents about a week more. The SAPT(DFT) calculations themselves took 2–9 min (S66-4). The IP needs nowhere near that
+precision: 0.004 hartree (0.1 eV) moves E_int by about 0.02 kcal/mol (sensitivity above), against bands of 0.5 kcal/mol
+or 2 %.
+
+**Change.** New IPs are focal-point values. For the RHF neutral and the UHF cation, E = E_CCSD(T)/aug-cc-pVDZ +
+[E_MP2/aug-cc-pVTZ − E_MP2/aug-cc-pVDZ], all DF, frozen core, Li in aug-cc-pwCVXZ. The CCSD(T) step runs in the small
+basis and the basis-set increment comes from MP2, a standard composite. Expected cost: minutes per molecule, up to
+about half an hour for pentane. Bare Li⁺ keeps the direct IP, which is two electrons and seconds. No experimental number
+enters (Q-AI.1 unchanged).
+
+**Check, fixed before it ran** (`ai1_common.IP_CHECK_TOL_HARTREE`, `ai1_ladder.py ip-check`):
+- every fragment that already has a direct DF-CCSD(T)/aug-cc-pVTZ IP is recomputed as a focal point: S66-1 A and B
+  (water), S66-4 A (water) and B (N-methylacetamide), S66-20 A (acetic acid);
+- **pass if every |IP_fp − IP_direct| ≤ 0.004 hartree**. The production runs (`--ip fp`) refuse to start without a
+  passing check file;
+- **if it fails:** the direct IPs stay, and the cost question goes back to the author.
+- Seen before the check: a smoke test of S66-1 only (2 threads; not the evidence): +0.00016 hartree for both waters,
+  6 s each.
+
+**What is kept.** IPs already computed directly stay in the result files; the method string of each IP says which
+kind it is. Mixing them is covered by the check: by construction the two kinds agree within the bound.
+
+**Run (queue, CPU, one job after the other; from the workspace root, in this repository's worktree):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py ip-check --ref tools/qm/results/ai1_s66.json \
+    --out tools/qm/results/ai1b_ip_check.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py s66 --ids 1 4 20 44 --levels saptdft-adz saptdft-atz \
+    --ip fp --ip-check-json tools/qm/results/ai1b_ip_check.json --out tools/qm/results/ai1_s66.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --levels saptdft-adz saptdft-atz \
+    --ip fp --ip-check-json tools/qm/results/ai1b_ip_check.json --out tools/qm/results/ai1_li.json
+```
+
+They replace queue jobs `ee8a` (S66, direct IPs, running since 2026-12-07 20:45) and `7779` (Li⁺, direct IPs).
+`ai1_s66.json` here is ee8a's file as of 2026-12-08 ~10:30, with the direct IP of S66-20 A.
+Submitted 2026-12-08 at p2: `j20261208-090358-0e9d` (check), `…-62bd` (S66), `…-d8e5` (Li⁺), each after the one before.
+`ee8a` and `7779` were cancelled at 2026-12-08 09:09Z.
+
+**Check result (`results/ai1b_ip_check.json`, job 0e9d): pass.** Largest |IP_fp − IP_direct| 0.00092 hartree
+(N-methylacetamide; the waters 0.00016, acetic acid 0.00015). Wall time 40 min against 10.8 h (N-methylacetamide) and
+8 min against 1.9 h (acetic acid).
+
+**Second variant, `fp-vdz` (planned after that result, before its own check).** The fp timings follow o³v⁴ of the
+CCSD(T) step (acetic acid → N-methylacetamide predicted 4.1×, measured 5.0×). For the Li⁺ solvents that still gives
+about 19 h (EMC about 9 h). `fp-vdz` runs the CCSD(T) step in cc-pVDZ and takes the diffuse functions and the basis
+increment from MP2: E = E_CCSD(T)/cc-pVDZ + [E_MP2/aug-cc-pVTZ − E_MP2/cc-pVDZ]. Expected about 2 h for the four
+solvents.
+- **Same check, same bound** (0.004 hartree against every direct IP), run as its own job;
+  `--ip fp-vdz` refuses a check file of another variant.
+- Smoke test, water (not the evidence): +0.00080 hartree.
+- **If it passes**, the Li⁺ part runs with `fp-vdz`. Job d8e5 (Li⁺ with `fp`) then finds every level done and ends at
+  once. **If it fails**, the `fp-vdz` Li⁺ job never starts (its prerequisite is not done) and d8e5 runs as planned.
+- S66 stays with `fp` (job 62bd was running when this was written).
+
+**Check result (`results/ai1b_ip_check_vdz.json`, job 25d1): pass.** Largest |IP_fp-vdz − IP_direct| 0.0022 hartree
+(N-methylacetamide; the others 0.0008). N-methylacetamide in 6.5 min against 10.8 h.
+
+**Li⁺ job a557 (2026-12-08): stopped by an intermittent SVD failure, not by the IPs.**
+- Li⁺ EC (both levels) and Li⁺ DMC (aug-cc-pVDZ) finished. Li⁺ DMC at aug-cc-pVTZ failed inside Psi4's SAPT(DFT)
+  dispersion: `np.linalg.pinv` of monomer A's FDDS matrix raised "SVD did not converge".
+- With bare Li⁺ as monomer A, every SAPT(DFT) run prints "Intel MKL ERROR: Parameter 2 was incorrect on entry to
+  DORGQR"; no S66 run does. The hand rerun below computed no IP and printed it too, so it comes from SAPT(DFT) itself,
+  not from the Li²⁺ UHF as the AI-1c smoke note supposed. That it comes from this `pinv` is likely, not shown. Five of
+  six Li⁺ runs succeeded anyway.
+- The same input, run again by hand with the stored GRAC shifts (2026-12-09, outside the queue, which was down),
+  succeeded: −45.03 kcal/mol in 7 min. That number is not recorded as a result; the queued job recomputes it.
+- **Change:** `saptdft_retry` runs a level once more after this one error and records `attempts: 2` and the first
+  error in the result. Psi4 and its numerics are unchanged; a second failure stops the job as before.
+- **Rerun:** a new Li⁺ job with `fp-vdz` at priority 3. It skips the finished levels and the stored IPs. The
+  fallback job d8e5 (`fp`, priority 2) then finds every level done.
+
+### Outcome (2026-12-09): no SAPT(DFT) variant passes; the fitting level stays SAPT2+(3)δMP2
+
+By the rule of 2026-12-06 (judged against `cbs-cv` for the Li⁺ systems, AI-1c). Deviations from the reference
+(kcal/mol), fixed 0.770 / `-disp` variant:
+
+| system | reference | band | aDZ | aTZ |
+|---|---|---|---|---|
+| S66-1 | −4.92 | 0.50 | +0.63 / +0.62 | +0.25 / +0.25 |
+| S66-4 | −8.11 | 0.50 | +1.10 / +1.03 | +0.47 / +0.42 |
+| S66-20 | −19.10 | 0.50 | **+2.83 / +2.57** | **+1.41 / +1.20** |
+| Li⁺ EC | −52.64 | 1.05 | **+2.08 / +2.06** | **+1.18 / +1.13** |
+| Li⁺ DMC | −45.52 | 0.91 | **+1.93 / +1.91** | (job 22c0) |
+
+- **Every variant fails on at least two systems** (bold), so the systems still running cannot change the verdict:
+  - S66-44 (job 62bd);
+  - Li⁺ DMC aTZ, EMC and PC (job 22c0).
+  They complete the table and nothing else.
+- **The IPs do not decide it.** The largest focal-point error found by the checks, 0.0022 hartree, moves a total by
+  about 0.01 kcal/mol; the smallest failing margin is 0.08 kcal/mol (Li⁺ EC, aTZ, `-disp`), the S66-20 margin 0.70.
+- **Pattern:** SAPT(DFT) underbinds every system. The deviation shrinks by about half from aDZ to aTZ, as an
+  incomplete basis would do it. A larger basis or a basis-set extrapolation of SAPT(DFT) is not in the rule. It
+  would be a new level with its own rule, and no longer cheaper than AI-1's (EC aTZ already took 5 min).
+- **Fitting level for AI-2: SAPT2+(3)δMP2/aug-cc-pVTZ**, AI-1's level against the same reference. It is no longer
+  provisional.
+
 ## AI-1c: a core-consistent reference for the Li⁺ systems
 
 Written 2026-12-06, after the Li⁺ part of AI-1 and before any `cbs-cv` number. Decided under the author's delegation.
@@ -254,7 +355,8 @@ Written 2026-12-06, after the Li⁺ part of AI-1 and before any `cbs-cv` number.
   with a Li⁺ GRAC shift of 0.38 hartree.
 - The SAPT(DFT) path for bare Li⁺ ran through. MKL printed "Parameter 2 was incorrect on entry to DORGQR" once, which
   is probably the one-electron UHF of Li²⁺ (no β orbital). The energies were unaffected: Li²⁺ came out at −4.4999
-  hartree against the exact −4.5.
+  hartree against the exact −4.5. *(2026-12-09: not the UHF; it comes from SAPT(DFT) itself, see "Li⁺ job a557"
+  in the AI-1b amendment.)*
 
 **Run (queue, CPU; after the AI-1b Li⁺ job, which writes the same file):**
 
