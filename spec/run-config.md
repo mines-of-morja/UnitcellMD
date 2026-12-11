@@ -154,7 +154,7 @@ max_distance_nm = 0.02       # optional hard wall; absent = no wall
   - **Every such event is counted:** one event per Drude particle and step.
   - The count goes to the thermo table (`drude_wall_events`) and the run log, and the checkpoint
     keeps it.
-  - The wall removes energy, so `conserved_energy` is not conserved across wall events.
+  - The wall changes the energy, so `conserved_energy` is not conserved across wall events.
   - A backend that cannot count wall events refuses a run with `max_distance_nm`
     (`E_UNSUPPORTED`). A wall that acts silently is not allowed (invariant 7).
 - **Start state.** Without a checkpoint, every Drude particle starts at its core's position

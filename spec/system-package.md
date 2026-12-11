@@ -189,8 +189,8 @@ the choices.
 **Per atom.** An atom of a parameterized package may carry a `drude` block:
 
 ```json
-{"name": "O1", "element": "O", "mass_amu": 15.9994, "charge_e": -0.6461, "type": "ec_o1",
- "drude": {"charge_e": -1.4172, "k_kjmol_nm2": 418400.0, "mass_amu": 0.4, "thole_a": 2.6}}
+{"name": "O1", "element": "O", "mass_amu": 15.9994, "charge_e": -0.6, "type": "ec_o1",
+ "drude": {"charge_e": -1.4, "k_kjmol_nm2": 418400.0, "mass_amu": 0.4, "thole_a": 2.6}}
 ```
 
 (The numbers are placeholders for the format.)
@@ -208,8 +208,13 @@ the choices.
   q_DC = q' + q_D and q_DP = −q_D, so q_D = −q_DP.)
 - **Masses.** The atom's `mass_amu` stays its **total mass** M. The core moves with M − m_D, the
   Drude particle with m_D. The package carries m_D, so the engine guesses no mass (invariant 5).
+- **Spring.** The spring energy is **½ k |d|²**, OpenMM's convention and that of every
+  harmonic form in §5.3. OPLS&Pol prints **K_D d²** without the ½ (SI Eq. 9), so a producer
+  converts **k = 2 K_D**: K_D = 500 kcal mol⁻¹ Å⁻² becomes k = 1000 kcal mol⁻¹ Å⁻² =
+  418 400 kJ mol⁻¹ nm⁻². Taking k = K_D would double every polarizability.
 - **Polarizability.** The isotropic polarizability volume follows from the block:
-  α = k_e q_DP² / k (nm³; units.md §5). The package does not store α, so the two can never
+  α = k_e q_DP² / k (nm³; units.md §5). For OPLS&Pol this is SI Eq. 13, q_D = √(α · 2K_D) =
+  √(α k), with k_e written out. The package does not store α, so the two can never
   disagree.
 - **Positions.** The Drude particle sits at r_i + d_i, where r_i is the core position (the atom's
   position) and d_i the displacement. The package holds no Drude positions (§6); the run's start
@@ -331,7 +336,7 @@ above is SI Eqs. 19–24 with three readings made explicit:
 3. **The damping carries w** (Eqs. 20 and 24 as printed). For Li⁺, a single atom, w = 1 always.
 
 **OPLS&Pol values** (SI Note 2, Eq. 17), for producers:
-- k = 2 K_D with K_D = 500 kcal mol⁻¹ Å⁻², so k = 418 400 kJ mol⁻¹ nm⁻²;
+- k = 2 K_D = 418 400 kJ mol⁻¹ nm⁻² (the conversion above);
 - m_D = 0.4 amu;
 - a = 2.6 on every polarizable atom;
 - `thole_cutoff_nm` = 1.2;

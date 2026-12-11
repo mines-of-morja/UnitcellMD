@@ -1,8 +1,9 @@
 # UnitcellMD specification
 
-Version **0.1.3** (2026-11-25; 0.1.0 approved at Gate 0 on 2026-11-12, git tag `spec-v0.1.0`;
-see [CHANGELOG.md](CHANGELOG.md)). Changes need the
-author's approval and a new version. This is the contract between
+Version **0.2.0, proposed and not yet approved** (Drude polarization,
+[ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md)); the latest approved
+version is **0.1.3** (2026-11-25, git tag `spec-v0.1.3`). See [CHANGELOG.md](CHANGELOG.md).
+Changes need the author's approval and a new version. This is the contract between
 `ucmd-builder`, `ucmd-engine`, `ucmd-analysis` and every force provider: the components share
 these files and protocols, and nothing else.
 
@@ -19,7 +20,7 @@ these files and protocols, and nothing else.
 | [validator/](validator/) | Python reference validator `ucmd-spec` |
 | [CHANGELOG.md](CHANGELOG.md) | version history |
 
-The design decisions behind this version are collected in
+The design decisions behind version 0.1 are collected in
 [ADR 0003](../docs/decisions/0003-spec-v0.1-formats.md).
 
 ## Validating
