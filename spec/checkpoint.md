@@ -15,10 +15,14 @@ engine: only `ucmd` reads and writes it. Its required content is fixed here.
 3. **Time:** step (u64) and time (ps).
 4. **State:** positions, velocities and cell, as f64 in canonical order. An emergency
    checkpoint stores the last *completed* step.
+   With Drude particles (since 0.2.0) the positions and velocities of every particle, in the
+   extended order of system-package.md §4: the atoms (cores), then the Drude particles.
 5. **Dynamics state:**
    - every operator's internal variables (thermostat chain positions and momenta, barostat
      state, the accumulated bath energy);
    - the RNG state of every random stream.
+   - since 0.2.0: the Drude thermostat's state and the cumulative count of wall events
+     (run-config.md `[drude]`).
 6. **Provider state** (from E3.4): an opaque blob per provider, e.g. the path and hash of an SCF
    wavefunction file.
 7. **Output bookkeeping:** for every output, the last step written. On restart, outputs are

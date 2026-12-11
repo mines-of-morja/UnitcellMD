@@ -1,4 +1,4 @@
-"""Generate the spec v0.1 fixtures deterministically.
+"""Generate the spec fixtures deterministically.
 
     python spec/fixtures/_generators/generate.py
 
@@ -10,6 +10,9 @@ Parameter sources (pre-approved for fixtures, CLAUDE.md):
   point 94.4 K at 1.374 g/cm^3.
 - water: SPC/Fw, Y. Wu, H. L. Tepper, G. A. Voth, J. Chem. Phys. 124, 024503 (2006), Table I.
   Their bond and angle terms are written as (k/2)(x - x0)^2, i.e. the spec's 1/2 k form.
+- Li+ and the Drude constants (spec 0.2.0): OPLS&Pol, C. Wang, Q. Wu, npj Comput. Mater. 12, 248
+  (2026), SI; transcription in docs/research/opls-pol/. The polarizability on SPC/Fw's oxygen and
+  the epsilon scale are placeholders for the format, and the package says so.
 """
 
 from __future__ import annotations
@@ -39,6 +42,7 @@ UNITS = {
 # CODATA 2018 / exact SI values (spec/units.md §2)
 N_A = 6.02214076e23
 K_B_KJMOL = 0.00831446261815324
+K_E = 138.93545764438196  # kJ mol-1 nm e-2, from the CODATA 2018 values of units.md §2
 KCAL_KJ = 4.184
 ANGSTROM_NM = 0.1
 
@@ -461,6 +465,94 @@ def kob_andersen_500() -> tuple[dict[str, Any], np.ndarray]:
     return doc, positions
 
 
+def drude_block(alpha_A3: float) -> dict[str, float]:
+    """A Drude block with the OPLS&Pol constants (SI Note 2) for a polarizability in Å^3."""
+    k = round(2.0 * 500.0 * KCAL_KJ / ANGSTROM_NM**2, 6)  # U = K_D d^2 = 1/2 (2 K_D) d^2
+    alpha_nm3 = alpha_A3 * 1e-3
+    return {
+        "charge_e": round(-math.sqrt(alpha_nm3 * k / K_E), 12),  # alpha = k_e q^2 / k
+        "k_kjmol_nm2": k,
+        "mass_amu": 0.4,
+        "thole_a": 2.6,
+    }
+
+
+def drude_li_water() -> tuple[dict[str, Any], np.ndarray]:
+    """Two SPC/Fw waters with a Drude particle on O, and Li+ (spec 0.2.0): a format example."""
+    _, water_positions = water_2()
+    water, atom_types = spcfw_type()
+    water["description"] = "SPC/Fw geometry and charges with a placeholder Drude particle on O"
+    water["atoms"][0]["drude"] = drude_block(1.0)  # placeholder
+    lithium = {
+        "formal_charge_e": 1,
+        "atoms": [
+            {
+                "name": "Li",
+                "element": "Li",
+                "mass_amu": 6.941,
+                "charge_e": 1.0,
+                "type": "Li",
+                "drude": drude_block(0.019),  # SI Table 9
+            }
+        ],
+        "bonds": [],
+    }
+    atom_types["Li"] = {
+        "sigma_nm": round(1.506 * ANGSTROM_NM, 9),
+        "epsilon_kjmol": round(0.165 * KCAL_KJ, 10),
+    }
+    forcefield = {
+        "name": "format example, not a model (see provenance)",
+        "combination_rule": "geometric",
+        "scale_14_lj": 0.5,
+        "scale_14_coulomb": 0.5,
+        "atom_types": atom_types,
+        "drude": {
+            "thole_screening": "all-drude-pairs",
+            "thole_cutoff_nm": 1.2,
+            "damping": [
+                {
+                    "form": "tang-toennies",
+                    "core_types": ["Li"],
+                    "b_per_nm": round(4.5 / ANGSTROM_NM, 9),
+                    "c": 1.0,
+                    "order": 4,
+                }
+            ],
+        },
+        "lj_species_scale": [{"molecule_types": ["SPCFw", "SPCFw"], "epsilon_scale": 0.5}],
+    }
+    doc = system_doc(
+        "drude-li-water",
+        "Format example of spec 0.2.0 (Drude particles, Tang-Toennies damping, species epsilon "
+        "scale): two waters and one Li+ in vacuum. Not a physical model.",
+        [False, False, False],
+        None,
+        {"SPCFw": water, "Li+": lithium},
+        [{"molecule_type": "SPCFw", "count": 2}, {"molecule_type": "Li+", "count": 1}],
+        forcefield,
+        sources=[
+            {
+                "what": "water charges, LJ, bonded terms",
+                "citation": "Y. Wu, H. L. Tepper, G. A. Voth, J. Chem. Phys. 124, 024503 (2006)",
+                "doi": "10.1063/1.2136877",
+            },
+            {
+                "what": "Li+: charge (SI Table 8), polarizability 0.019 A^3 (SI Table 9), "
+                "sigma 1.506 A and epsilon 0.165 kcal/mol (SI Fig. 2); K_D = 500 kcal/mol/A^2, "
+                "Drude mass 0.4, Thole a = 2.6, Tang-Toennies b = 4.5 1/A, c = 1, N = 4, "
+                "cutoff 1.2 nm (SI Note 2)",
+                "citation": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026)",
+                "doi": "10.1038/s41524-026-02118-6",
+            },
+        ],
+        notes="PLACEHOLDERS for the format, not parameters: the polarizability of 1 A^3 on the "
+        "water oxygen, the epsilon scale of 0.5, and the combination rule for SPC/Fw.",
+    )
+    doc["spec_version"] = "0.2.0"
+    return doc, f8(np.vstack([water_positions, [[0.0, -0.2, 0.0]]]))
+
+
 # --------------------------------------------------------------------------- invalid packages
 
 
@@ -472,6 +564,7 @@ def invalid_packages(root: Path, valid: dict[str, tuple[dict[str, Any], np.ndarr
     water_doc, water_pos = valid["water-2"]
     nacl_doc, nacl_pos = valid["nacl-crystal"]
     ka_doc, ka_pos = valid["kob-andersen-500"]
+    drude_doc, drude_pos = valid["drude-li-water"]
 
     def mutate(doc: dict[str, Any], change: Any) -> dict[str, Any]:
         new = copy.deepcopy(doc)
@@ -608,6 +701,57 @@ def invalid_packages(root: Path, valid: dict[str, tuple[dict[str, Any], np.ndarr
         ("positions-wrong-shape", "E_ARRAY_FORMAT", argon_doc, argon_pos[:-1]),
         ("positions-float32", "E_ARRAY_FORMAT", argon_doc, argon_pos.astype("<f4")),
     ]
+
+    def drude_case(name: str, code: str, change: Any) -> None:
+        cases.append((name, code, mutate(drude_doc, change), drude_pos))
+
+    def drude_section(d: dict[str, Any]) -> dict[str, Any]:
+        return d["forcefield"]["drude"]
+
+    def li_drude(d: dict[str, Any]) -> dict[str, Any]:
+        return d["molecule_types"]["Li+"]["atoms"][0]["drude"]
+
+    def no_drude_atoms(d: dict[str, Any]) -> None:
+        drude_section(d).pop("damping")
+        for mtype in d["molecule_types"].values():
+            for atom in mtype["atoms"]:
+                atom.pop("drude", None)
+
+    def add_damping(d: dict[str, Any], **changes: Any) -> None:
+        damping = drude_section(d)["damping"]
+        damping.append(damping[0] | changes)
+
+    def scale(d: dict[str, Any], *entries: tuple[str, str]) -> None:
+        d["forcefield"]["lj_species_scale"] = [
+            {"molecule_types": list(pair), "epsilon_scale": 0.5} for pair in entries
+        ]
+
+    drude_case("drude-section-missing", "E_DRUDE", lambda d: d["forcefield"].pop("drude"))
+    drude_case("drude-section-without-atoms", "E_DRUDE", no_drude_atoms)
+    drude_case("drude-mass-not-below-atom", "E_DRUDE", lambda d: li_drude(d).update(mass_amu=6.941))
+    drude_case("drude-damping-type-twice", "E_DRUDE", add_damping)
+    drude_case(
+        "drude-damping-mixed", "E_DRUDE", lambda d: add_damping(d, core_types=["OW"], b_per_nm=40.0)
+    )
+    drude_case(
+        "drude-damping-not-polarizable",
+        "E_DRUDE",
+        lambda d: drude_section(d)["damping"][0]["core_types"].append("HW"),
+    )
+    drude_case(
+        "drude-damping-unknown-type",
+        "E_REFERENCE",
+        lambda d: drude_section(d)["damping"][0].update(core_types=["Na"]),
+    )
+    drude_case("drude-zero-charge", "E_SCHEMA", lambda d: li_drude(d).update(charge_e=0.0))
+    drude_case("drude-in-spec-0.1", "E_SCHEMA", lambda d: d.update(spec_version="0.1.3"))
+    drude_case(
+        "species-scale-duplicate",
+        "E_SPECIES_SCALE",
+        lambda d: scale(d, ("SPCFw", "Li+"), ("Li+", "SPCFw")),
+    )
+    drude_case("species-scale-unknown-type", "E_REFERENCE", lambda d: scale(d, ("SPCFw", "Na+")))
+
     for name, code, doc, positions in cases:
         write_package(out / name, doc, positions, expected=code)
 
@@ -713,8 +857,55 @@ RUNS["argon-pressure-molecular.toml"] = (
     )
 )
 assert "pressure_molecular = true" in RUNS["argon-pressure-molecular.toml"]
+# 0.2.0: the Drude thermostat and the hard wall (run-config.md §2). The numbers show the format.
+RUNS["drude-nvt.toml"] = """\
+spec_version = "0.2.0"
+system = "../valid/drude-li-water"
+title = "Format example of the [drude] table: dual Nose-Hoover thermostat and hard wall"
+
+[run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 1000
+seed = 20261209
+
+[velocities]
+generate = "maxwell-boltzmann"
+temperature_K = 300.0
+
+[thermostat]
+kind = "nose-hoover-chain"
+temperature_K = 300.0
+tau_ps = 0.2
+
+[drude]
+temperature_K = 1.0
+tau_ps = 0.05
+max_distance_nm = 0.02
+
+[[providers]]
+kind = "force-field"
+coulomb = "direct"
+"""
+
+_DRUDE = RUNS["drude-nvt.toml"]
+_DRUDE_KEYS = "temperature_K = 1.0\ntau_ps = 0.05\n"
+_THERMOSTAT = '[thermostat]\nkind = "nose-hoover-chain"\ntemperature_K = 300.0\ntau_ps = 0.2\n'
+assert _DRUDE.count(_DRUDE_KEYS) == 1 and _DRUDE.count(_THERMOSTAT) == 1
 
 INVALID_RUNS = {
+    "drude-with-csvr.toml": ("E_INCOMPATIBLE", _DRUDE.replace("nose-hoover-chain", "csvr")),
+    "drude-without-keys.toml": ("E_INCOMPATIBLE", _DRUDE.replace(_DRUDE_KEYS, "")),
+    "drude-thermostat-in-nve.toml": ("E_INCOMPATIBLE", _DRUDE.replace(_THERMOSTAT, "")),
+    "drude-friction-with-nhc.toml": (
+        "E_INCOMPATIBLE",
+        _DRUDE.replace("tau_ps = 0.05", "friction_per_ps = 20.0"),
+    ),
+    "drude-zero-wall.toml": (
+        "E_SCHEMA",
+        _DRUDE.replace("max_distance_nm = 0.02", "max_distance_nm = 0.0"),
+    ),
+    "drude-in-spec-0.1.toml": ("E_SCHEMA", _DRUDE.replace('"0.2.0"', '"0.1.3"')),
     "not-toml.toml": ("E_TOML", 'spec_version = "0.1.0"\nsystem = \n'),
     "bad-version.toml": (
         "E_VERSION",
@@ -779,6 +970,7 @@ def generate(root: Path) -> None:
         ("water-2", water_2),
         ("nacl-crystal", nacl_crystal),
         ("kob-andersen-500", kob_andersen_500),
+        ("drude-li-water", drude_li_water),
     ):
         doc, pos = builder()
         write_package(valid_dir / name, doc, pos)
