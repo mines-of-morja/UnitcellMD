@@ -157,11 +157,14 @@ max_distance_nm = 0.02       # optional hard wall; absent = no wall
   - The wall changes the energy, so `conserved_energy` is not conserved across wall events.
   - A backend that cannot count wall events refuses a run with `max_distance_nm`
     (`E_UNSUPPORTED`). A wall that acts silently is not allowed (invariant 7).
-- **Start state.** Without a checkpoint, every Drude particle starts at its core's position
-  with its core's velocity. Generated velocities (`[velocities]`) are drawn for the atoms with
-  their total mass.
-  - A backend that cannot start at zero separation uses a fixed, deterministic offset of at most
-    10⁻³ nm and records it in the run log.
+- **Start state.** Without a checkpoint, the Drude particles start relaxed: at the minimum of
+  the potential energy with respect to their positions, all atoms held fixed, and with their
+  core's velocity. Generated velocities (`[velocities]`) are drawn for the atoms with their total
+  mass.
+  - The relaxation is deterministic and starts from the cores' positions. It moves no atom. The
+    run log names its convergence criterion and the largest core–Drude distance it leaves.
+  - A start at zero separation is not allowed: the particles fall into the local field and the
+    cold Drude thermostat can diverge (ADR 0026, choice 8).
   - With a checkpoint, the Drude positions and velocities come from the checkpoint.
 - **Momentum removal** removes the centre-of-mass momentum of all particles.
 

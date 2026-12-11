@@ -1,7 +1,7 @@
 # 0026 — Drude polarization in the spec (0.2.0)
 
-- **Status:** proposed 2026-12-11, for the author's approval (task POL-D1). Nothing here is in
-  force before that. The plan behind it, [polarizability.md](../design/polarizability.md), was
+- **Status:** **approved by the author 2026-12-11** (task POL-D1), with choice 8 changed from the
+  proposal: the Drude particles start relaxed, not on their cores. The plan behind it, [polarizability.md](../design/polarizability.md), was
   approved on 2026-12-09.
 - **Context:**
   - Iteration 2 needs a polarizable model of the OPLS&Pol form (Wang & Wu, npj Comput. Mater. 12,
@@ -22,7 +22,7 @@
      are counted.
   5. The version is 0.2.0. A 0.2 reader also accepts 0.1.x files; a 0.1 reader refuses 0.2 files.
 
-## Choices for the author to confirm
+## Choices (confirmed by the author 2026-12-11)
 
 | # | Question | Choice | Alternative, and why not |
 |---|---|---|---|
@@ -33,7 +33,7 @@
 | 5 | Keys for the Drude thermostat | a `[drude]` table | Flat keys `drude_temperature_K`, … in `[run]`: prefixes instead of the file's tables |
 | 6 | Drude with the `csvr` thermostat | refused | Needs a definition of its own; production uses Nosé–Hoover (Q5) |
 | 7 | Induced dipoles in the trajectory | not in 0.2.0 | Target T8 (ε) needs the total dipole. A provider observable (`/observables/provider/<name>`) can carry it without a spec change |
-| 8 | Where do Drude particles start? | on their cores | Relaxed by SCF first. The paper starts at about 0.1 Å |
+| 8 | Where do Drude particles start? | relaxed: at their energy minimum, atoms fixed | On their cores (the proposal). The 7036-atom box then goes NaN at step 22, because the 1 K Nosé–Hoover chain diverges (ucmd-engine `validation/pol-d3-drude/REPORT.md` §4). The paper starts at about 0.1 Å |
 
 ## Alternatives considered
 
@@ -61,7 +61,7 @@
 - **Not covered:** how the barostat scales core–Drude distances; massless (SCF) Drude dynamics;
   anisotropic polarizability; a temperature group for molecular centres of mass, which the
   paper's LAMMPS thermostat has; Drude over the i-PI socket.
-- **Two corrections to the plan** (polarizability.md §3), found while writing this:
+- **Two corrections to the plan** (polarizability.md §3), found while writing this and made there:
   - its spring term k_D/2 · d² with k_D = 500 kcal mol⁻¹ Å⁻² is too weak by a factor 2;
   - it says Li⁺ has no Drude particle. The paper counts Li among the Drude cores (SI Note 2) and
     its LAMMPS input gives the Li type one (SI Note 11, `fix drude`).

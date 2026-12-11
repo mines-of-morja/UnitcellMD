@@ -197,6 +197,14 @@ now, so C0 can follow D3 within days.
 | Q7 | M3 (ζ_ECC trial) dropped; M1 with ζ = 0.75 is the control |
 | Q8 | yes: the Gruber electrolyte waits for R1 |
 
+**Further answers (author, 2026-12-11):**
+
+| question | answer |
+|---|---|
+| spec 0.2.0 (ADR 0026) | approved, with choice 8 changed: Drude particles start relaxed |
+| K_LJ of PF₆⁻–PF₆⁻ in R0, which the paper does not print | "use a reasonable scaling": **1.0**, i.e. OPLS-AA's own ε, unscaled. Our assumption, not OPLS&Pol's number; every R0 result with LiPF₆ says so, and C1 tests how sensitive it is |
+| temperature of the neat EC run (C0) | 20 °C. EC melts near 36 °C, so this is a supercooled liquid: it has no measured density or D to compare with, and the paper does not print the temperature of its own EC numbers |
+
 ## 9. Not decided here
 
 - No parameter is chosen and no band is fixed; §2 and §4 propose.

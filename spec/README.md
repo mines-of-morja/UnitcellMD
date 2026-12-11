@@ -1,8 +1,8 @@
 # UnitcellMD specification
 
-Version **0.2.0, proposed and not yet approved** (Drude polarization,
-[ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md)); the latest approved
-version is **0.1.3** (2026-11-25, git tag `spec-v0.1.3`). See [CHANGELOG.md](CHANGELOG.md).
+Version **0.2.0**, approved 2026-12-11 (Drude polarization,
+[ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md)), git tag `spec-v0.2.0`.
+See [CHANGELOG.md](CHANGELOG.md).
 Changes need the author's approval and a new version. This is the contract between
 `ucmd-builder`, `ucmd-engine`, `ucmd-analysis` and every force provider: the components share
 these files and protocols, and nothing else.

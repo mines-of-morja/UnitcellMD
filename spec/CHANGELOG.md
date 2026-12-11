@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — proposed 2026-12-11, not approved ([ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md))
+## 0.2.0 — 2026-12-11 (approved by the author; tag `spec-v0.2.0`) ([ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md))
 
 Drude polarization of the OPLS&Pol form. Why 0.2.0 and not 0.1.4: this is new physics in the
 package. A reader that missed it would compute another model, so every 0.1 reader must refuse
@@ -14,6 +14,7 @@ reader accepts 0.1.x and 0.2.x (system-package.md §9).
   (§5.5). New error code `E_SPECIES_SCALE`. Unknown names in either are `E_REFERENCE`.
 - run-config: the table `[drude]` (second thermostat, hard wall); the thermo columns
   `drude_temperature_K`, `drude_max_distance_nm`, `drude_wall_events`. Wall events are counted.
+  Drude particles start relaxed at fixed atoms.
 - units: polarizability, inverse length, temperature with Drude particles (§4), the relation
   α = k_e q²/k (§5).
 - trajectory, checkpoint, force provider: outputs are cores-only; checkpoints hold the Drude
