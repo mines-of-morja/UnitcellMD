@@ -56,6 +56,13 @@
   `precision = "float32"`. Integers and `time` stay 64-bit.
 - **Chunking:** one frame per chunk along the time axis. Compression is optional (gzip level ≤ 4).
 - **Order:** canonical atom order (system-package.md §4).
+- **Drude particles (since 0.2.0)** are not in the trajectory. N is the atom count, positions and
+  velocities are those of the cores, and a force is the sum over the core and its Drude
+  particle (system-package.md §5.4).
+  - `temperature` is the atom temperature of units.md §4.
+  - `kinetic_energy` includes the Drude relative motion.
+  - The Drude temperature, largest core–Drude distance and wall-event count are columns of
+    the thermo table (run-config.md).
 - **Restarts** append to the same file after truncating to the checkpoint step
   (checkpoint.md).
 

@@ -1,4 +1,4 @@
-# Run configuration `run.toml` (spec v0.1)
+# Run configuration `run.toml` (spec v0.2)
 
 `run.toml` says **how** a system package is simulated: integrator, ensemble, force providers,
 outputs. The same package can be run with different `run.toml` files, e.g. classical,
@@ -16,7 +16,7 @@ TOML document.
 ## 1. Example (argon, NVT equilibration with CSVR)
 
 ```toml
-spec_version = "0.1.0"
+spec_version = "0.2.0"
 system = "../fixtures/valid/argon-864"   # system package directory, relative to this file
 title = "Argon, Rahman 1964 state point"
 
@@ -108,6 +108,60 @@ If absent, the dynamics are NVE.
 | `nose-hoover-chain` (E2.6) | `temperature_K`, `tau_ps`, `chain_length` (default 3) |
 | `langevin` (only with `integrator = "langevin-baoab"`, E2.6) | `temperature_K`, `friction_per_ps` |
 
+### `[drude]` (since 0.2.0)
+
+Required if and only if the system package has Drude particles (system-package.md §5.4).
+It sets the second thermostat, which acts on the relative motion of every core and its Drude
+particle, and the optional hard wall. Temperatures are defined in units.md §4.
+
+```toml
+[thermostat]
+kind = "nose-hoover-chain"
+temperature_K = 298.15
+tau_ps = 0.2
+
+[drude]
+temperature_K = 1.0          # temperature of the core–Drude relative motion
+tau_ps = 0.05                # nose-hoover-chain; friction_per_ps with langevin
+max_distance_nm = 0.02       # optional hard wall; absent = no wall
+```
+
+| Key | Required | Meaning |
+|---|---|---|
+| `temperature_K` | with a `[thermostat]` | > 0; target Drude temperature T_D |
+| `tau_ps` | with `kind = "nose-hoover-chain"` | > 0; coupling time of the Drude chain, whose length is the `[thermostat]`'s `chain_length` |
+| `friction_per_ps` | with `kind = "langevin"` | > 0; friction of the relative motion |
+| `max_distance_nm` | no | > 0; hard wall on the core–Drude distance. Absent: no wall. A backend whose library has a default wall (OpenMM's `DrudeLangevinIntegrator`: 0.02 nm) must switch it off |
+
+- **The two thermostats.** The `[thermostat]` acts on the atoms, i.e. on the centre-of-mass
+  motion of every core–Drude pair and on the non-polarizable atoms, at `temperature_K`. The
+  `[drude]` thermostat acts on the relative motion at its own `temperature_K`.
+  - `nose-hoover-chain` gives the dual Nosé–Hoover scheme of OPLS&Pol (LAMMPS
+    `fix tgnpt/drude`, OpenMM `DrudeNoseHooverIntegrator`).
+  - `langevin` gives the dual Langevin scheme (OpenMM `DrudeLangevinIntegrator`).
+  - `csvr` has no Drude counterpart in 0.2.0. A Drude package with `kind = "csvr"` is
+    `E_INCOMPATIBLE`.
+  - Without a `[thermostat]` the run is NVE of the extended system. `[drude]` then holds at
+    most `max_distance_nm`.
+  - OPLS&Pol's values (SI Note 11, `fix tgnpt/drude temp T T 200 1.0 50`, real units) are:
+    cores 200 fs, Drude particles 1 K and 50 fs.
+- **Hard wall.** When a step would take a Drude particle farther than `max_distance_nm` from its
+  core, the backend puts it back on the wall and reverses the outward component of the
+  relative velocity.
+  - **Every such event is counted:** one event per Drude particle and step.
+  - The count goes to the thermo table (`drude_wall_events`) and the run log, and the checkpoint
+    keeps it.
+  - The wall removes energy, so `conserved_energy` is not conserved across wall events.
+  - A backend that cannot count wall events refuses a run with `max_distance_nm`
+    (`E_UNSUPPORTED`). A wall that acts silently is not allowed (invariant 7).
+- **Start state.** Without a checkpoint, every Drude particle starts at its core's position
+  with its core's velocity. Generated velocities (`[velocities]`) are drawn for the atoms with
+  their total mass.
+  - A backend that cannot start at zero separation uses a fixed, deterministic offset of at most
+    10⁻³ nm and records it in the run log.
+  - With a checkpoint, the Drude positions and velocities come from the checkpoint.
+- **Momentum removal** removes the centre-of-mass momentum of all particles.
+
 ### `[barostat]` (optional, E2.7)
 
 | Key | Meaning |
@@ -159,6 +213,13 @@ columns, the tensor included. It needs a periodic cell and a virial from every p
 another way to compute it). A backend that cannot compute it refuses the run (`E_UNSUPPORTED`).
 `pressure_bar` keeps its meaning.
 
+**Drude columns in the thermo table (since 0.2.0).** A run with Drude particles adds, after all
+other columns:
+- `drude_temperature_K`: T_D (units.md §4);
+- `drude_max_distance_nm`: the largest core–Drude distance at that step;
+- `drude_wall_events`: only with `max_distance_nm`. It is the cumulative number of wall events
+  since step 0 of the run, continued across restarts.
+
 **Rows without a pressure (since 0.1.3).** A backend that evaluates a pressure less often than it
 writes thermo rows writes `nan` in that column, `pressure_bar` or `pressure_molecular_bar`, in the
 other rows. It means "not evaluated here": a pressure that was evaluated and is not finite is an
@@ -174,12 +235,17 @@ Checks run in this order and stop at the first error:
 - **`E_PATH`:** an absolute path, or a path starting with `~`.
 - **`E_SCHEMA`:** schema violations.
 - **`E_INCOMPATIBLE`:** settings that contradict each other, e.g. the `langevin` thermostat
-  without the `langevin-baoab` integrator.
+  without the `langevin-baoab` integrator. Since 0.2.0, for `[drude]`:
+  - a `[drude]` table with a `csvr` thermostat;
+  - with a `[thermostat]`: a missing `temperature_K`, a missing `tau_ps` (nose-hoover-chain) or
+    `friction_per_ps` (langevin), or the key of the other kind;
+  - without a `[thermostat]`: `temperature_K`, `tau_ps` or `friction_per_ps` given.
 
 Cross-checks against the package happen when the engine starts:
 
 - **`E_INCOMPATIBLE`:** e.g. a barostat for a non-periodic system, `remove_angular` with PBC,
-  or a provider whose capabilities don't cover the request.
+  or a provider whose capabilities don't cover the request. Since 0.2.0: a package with Drude
+  particles without a `[drude]` table, or a `[drude]` table for a package without them.
 
 ## 4. Machine profile
 

@@ -1,4 +1,4 @@
-# Units and conventions (spec v0.1)
+# Units and conventions (spec v0.2)
 
 Normative for every UnitcellMD file, protocol and component. Decided in
 [ADR 0001](../docs/decisions/0001-units.md).
@@ -20,6 +20,8 @@ Normative for every UnitcellMD file, protocol and component. Decided in
 | force constants | kJ mol⁻¹ nm⁻² (bonds), kJ mol⁻¹ rad⁻² (angles) | `_kjmol_nm2`, `_kjmol_rad2` |
 | compressibility | bar⁻¹ | `_per_bar` |
 | friction / rate | ps⁻¹ | `_per_ps` |
+| inverse length (since 0.2.0) | nm⁻¹ | `_per_nm` |
+| polarizability volume (since 0.2.0) | nm³ (1 Å³ = 10⁻³ nm³) | `_nm3` |
 
 - Defining the mass unit as g/mol makes the system exactly self-consistent:
   1 (g/mol)·nm²·ps⁻² = 1 kJ/mol, so F = m·a needs no conversion factor. (The dalton per
@@ -107,6 +109,46 @@ Derived values, for checking implementations:
 - **Temperature:** T = 2K/(N_dof·k_B), with N_dof = 3N − N_constraints − N_removed.
   N_removed = 3 if the centre-of-mass momentum is removed, plus 3 if the angular momentum is
   removed (allowed only for non-periodic systems).
+- **With Drude particles (since 0.2.0, system-package.md §5.4)** a polarizable atom i is two
+  particles: a core (mass M_i − m_D,i, velocity v_c) and a Drude particle (mass m_D,i, velocity
+  v_D). Its centre-of-mass velocity is V_i = ((M_i − m_D,i) v_c + m_D,i v_D)/M_i. Its relative
+  velocity is u_i = v_D − v_c, with reduced mass μ_i = (M_i − m_D,i) m_D,i / M_i.
+  - **Temperature** T uses the atoms: K_atoms = Σ_i ½ M_i |V_i|², with V_i = v_i for
+    non-polarizable atoms, and the N_dof above (N = atom count). This is the temperature of the
+    `[thermostat]`.
+  - **Drude temperature:** T_D = 2 K_D/(3 N_D k_B), with K_D = Σ_i ½ μ_i |u_i|² over the N_D
+    Drude particles. This is the temperature of the `[drude]` thermostat (run-config.md).
+  - **Kinetic energy** K is that of all particles, K = K_atoms + K_D. The pressure tensor and the
+    virial run over all particles, cores and Drude particles alike, so they are the exact
+    mechanical ones of the extended system.
+  - The molecular pressure counts a Drude particle in the group of its atom.
+  - Constraints act on cores.
 - **Conserved quantity** of thermostatted or barostatted dynamics: H = K + E_pot plus the
   integrated work done by the thermostat and barostat (their "bath energy"). Reported as
   `conserved_energy`.
+
+## 5. Drude oscillators (since 0.2.0)
+
+A Drude particle of charge q_DP on a spring U = ½ k |d|² (system-package.md §5.4) has the
+isotropic polarizability volume
+
+    α = k_e q_DP² / k            (α in nm³, k_e in kJ mol⁻¹ nm e⁻², q_DP in e, k in kJ mol⁻¹ nm⁻²)
+
+**Derivation.**
+- In a uniform field the force on the Drude particle is q_DP E, where E is the force per unit
+  charge (kJ mol⁻¹ nm⁻¹ e⁻¹). The spring balances it at d = q_DP E / k. The induced dipole is
+  μ = q_DP d = (q_DP²/k) E, in e nm.
+- The polarizability volume is defined as for a point charge Q, whose field is E = k_e Q/r²:
+  μ = α Q/r² = α E/k_e (the Gaussian-unit α, the "Å³" of the literature).
+- So α = k_e μ/E = k_e q_DP²/k. It does not depend on the sign of q_DP.
+
+**Conversions** (at importers):
+- **Spring constants.** Sources that write the spring as U = K_D d² (LAMMPS `bond_style
+  harmonic`, CHARMM, OPLS&Pol SI Eq. 9) have k = 2 K_D. OPLS&Pol's K_D = 500 kcal mol⁻¹ Å⁻²
+  gives k = 1000 × 4.184 × 100 = 418 400 kJ mol⁻¹ nm⁻², exactly.
+- **Charge from α.** |q_DP| = √(α k / k_e). Example: α = 1 Å³ = 10⁻³ nm³ with k = 418 400 gives
+  |q_DP| = 1.735359 e.
+- **Eq. 13 of the OPLS&Pol SI.** It prints q_D = √(α · 2K_D), which holds in units with k_e = 1.
+  In real units it is the relation above.
+- **OpenMM** `DrudeForce` takes the Drude charge and α (nm³). It computes the same spring,
+  k = k_e q²/α (checked with OpenMM 8.6.1).
