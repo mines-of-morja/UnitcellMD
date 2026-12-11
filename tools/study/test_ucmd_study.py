@@ -430,3 +430,57 @@ def test_summary_of_the_drude_columns(tmp_path: Path) -> None:
     s = us.summarize(thermo)  # the second half: t = 1.5 .. 3
     assert s["drude_temperature_K"]["mean"] == pytest.approx(1.0)
     assert s["drude_max_distance_nm"]["max"] == pytest.approx(0.012)
+
+
+def _drude_template(study: Path) -> None:
+    """The study's run template as a spec 0.2.0 run of a package with Drude particles."""
+    toml = study / "study.toml"
+    text = toml.read_text().replace(
+        '[run_template]\nspec_version = "0.1.0"', '[run_template]\nspec_version = "0.2.0"'
+    )
+    text = text.replace(
+        "[[run_template.providers]]",
+        "[run_template.drude]\ntemperature_K = 1.0\ntau_ps = 0.05\n\n[[run_template.providers]]",
+        1,
+    )
+    toml.write_text(text)
+
+
+def test_a_drude_table_reaches_run_toml_unchanged(study: Path) -> None:
+    """spec 0.2.0: `[drude]` has its own temperature (the Drude thermostat at 1 K); the driver
+    fills in only the atoms' temperatures."""
+    _drude_template(study)
+    s = us.load_study(study)
+    doc = tomllib.loads(us.run_toml(s, s.tasks[0]))
+    assert doc["spec_version"] == "0.2.0"
+    assert doc["drude"] == {"temperature_K": 1.0, "tau_ps": 0.05}
+    assert doc["thermostat"]["temperature_K"] == doc["velocities"]["temperature_K"] == 263.15
+    assert doc["thermostat"]["kind"] == "nose-hoover-chain"
+
+
+def test_temperatures_per_system(study: Path) -> None:
+    """`[scan.temperature_C_by_system]` replaces the scan's list for the systems it names (a neat
+    liquid at the temperature of its reference, another at its own)."""
+    toml = study / "study.toml"
+    text = toml.read_text().replace(
+        "[protocol]", '[scan.temperature_C_by_system]\n"mixb_1.0M" = [25]\n\n[protocol]', 1
+    )
+    toml.write_text(text)
+    ids = [t.id for t in us.load_study(study).tasks]
+    assert ids == [
+        "mixa_1.0M/T-10C",
+        "mixa_1.0M/T20C",
+        "mixb_1.0M/T25C",
+        "mixa_0.5M/T-10C",
+        "mixa_0.5M/T20C",
+    ]
+
+
+def test_temperatures_of_an_unknown_system_are_refused(study: Path) -> None:
+    toml = study / "study.toml"
+    text = toml.read_text().replace(
+        "[protocol]", '[scan.temperature_C_by_system]\n"mixc_1.0M" = [25]\n\n[protocol]', 1
+    )
+    toml.write_text(text)
+    with pytest.raises(SystemExit, match="mixc_1.0M"):
+        us.load_study(study)
