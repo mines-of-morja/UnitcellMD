@@ -32,7 +32,11 @@ if args == ["--version"]:
 cmd = args[0]
 if cmd == "build":   # ucmd-build build recipe.toml -o built.ucsys
     out = Path(args[3]); out.mkdir()
-    (out / "system.json").write_text(json.dumps({"atom_count": 12}))
+    doc = {"atom_count": 12}
+    if os.environ.get("FAKE_BUILD_DRUDE"):  # a polarizable package (spec 0.2.0)
+        doc["molecule_types"] = {"X": {"atoms": [{"mass_amu": 16.0, "drude": {"charge_e": -1.0}}]}}
+        doc["components"] = [{"molecule_type": "X", "count": 12}]
+    (out / "system.json").write_text(json.dumps(doc))
 elif cmd == "check":
     sys.exit(0)
 elif cmd == "minimize":
@@ -45,12 +49,14 @@ elif cmd == "run":
     stop_at = int(os.environ.get("FAKE_STOP_AT", "-1"))
     hang_at = int(os.environ.get("FAKE_HANG_AT", "-1"))
     restart = "--restart" in args
+    drude = "drude" in doc
     start = 50 if restart else 0
     mode = "a" if restart else "w"
     with (out / "thermo.tsv").open(mode) as fh:
         if not restart:
             fh.write("# step\ttime_ps\tpotential_kjmol\ttotal_kjmol\tconserved_energy_kjmol"
-                     "\ttemperature_K\tpressure_bar\n")
+                     "\ttemperature_K\tpressure_bar"
+                     + ("\tdrude_temperature_K\tdrude_max_distance_nm" if drude else "") + "\n")
         for step in range(start, doc["run"]["steps"] + 1, 10):
             if step == stop_at and not restart:
                 (out / "checkpoint.ucchk").write_text("ckpt")
@@ -63,7 +69,8 @@ elif cmd == "run":
                 helper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
                 Path(os.environ["FAKE_HELPER_PID"]).write_text(str(helper.pid))
                 time.sleep(600)
-            fh.write(f"{step}\t{step / 1000}\t-5.0\t-1.0\t-1.0\t{T}\t{T - 300}\n")
+            fh.write(f"{step}\t{step / 1000}\t-5.0\t-1.0\t-1.0\t{T}\t{T - 300}"
+                     + (f"\t{doc['drude']['temperature_K']}\t0.01" if drude else "") + "\n")
     (out / "checkpoint.ucchk").write_text("ckpt")
 sys.exit(0)
 '''
@@ -321,3 +328,105 @@ def test_only_runs_the_named_runs_and_refuses_unknown_ones(study: Path) -> None:
     assert json.loads((study / "runs/mixb_1.0M/T20C/status.json").read_text())["state"] == "done"
     with pytest.raises(SystemExit, match="not in the plan"):
         us.main(["run", str(study), "--only", "nope/T20C"])
+
+
+# -- polarizable (Drude) packages, spec 0.2.0 ---------------------------------------------------
+
+DRUDE_SYSTEM = {
+    "atom_count": 2,
+    "molecule_types": {
+        "Li": {"atoms": [{"mass_amu": 6.94}]},
+        "X": {
+            "atoms": [
+                {
+                    "mass_amu": 16.0,
+                    "drude": {"charge_e": -1.0, "k_kjmol_nm2": 418400.0, "mass_amu": 0.4},
+                }
+            ]
+        },
+    },
+    "components": [{"molecule_type": "Li", "count": 1}, {"molecule_type": "X", "count": 1}],
+}
+DRUDE_TABLE = "\n[run_template.drude]\ntemperature_K = 1.0\ntau_ps = 0.05\n"
+
+
+def _ready_package_study(study: Path, system: dict, extra: str = "") -> None:
+    pkg = study / "packages" / "box_1.0M.ucsys"
+    pkg.mkdir(parents=True)
+    (pkg / "system.json").write_text(json.dumps(system))
+    toml = study / "study.toml"
+    text = toml.read_text().replace(
+        'recipes = "../../recipes/*.toml"', 'packages = "packages/*.ucsys"'
+    )
+    toml.write_text(text.replace('spec_version = "0.1.0"\n', "") + extra)
+
+
+def test_drude_packages_are_recognized() -> None:
+    assert us.has_drude(DRUDE_SYSTEM)
+    assert not us.has_drude({"molecule_types": {"Li": {"atoms": [{"mass_amu": 6.94}]}}})
+    assert not us.has_drude({})
+    # the Drude mass is part of the atom's mass_amu (system-package.md §5.4): no double count
+    assert us.system_mass_amu(DRUDE_SYSTEM) == pytest.approx(22.94)
+
+
+def test_a_drude_table_gives_a_spec_0_2_0_run_toml(study: Path) -> None:
+    _ready_package_study(study, DRUDE_SYSTEM, DRUDE_TABLE)
+    s = us.load_study(study)
+    doc = tomllib.loads(us.run_toml(s, s.tasks[0]))
+    assert doc["spec_version"] == "0.2.0"
+    # the Drude thermostat is not a scan variable: it keeps its own temperature
+    assert doc["drude"] == {"temperature_K": 1.0, "tau_ps": 0.05}
+    assert doc["thermostat"]["temperature_K"] == 263.15
+
+
+def test_a_drude_study_runs_from_a_ready_package(study: Path) -> None:
+    _ready_package_study(study, DRUDE_SYSTEM, DRUDE_TABLE)
+    assert us.main(["run", str(study), "--nice", "0", "--max-runs", "1"]) == 0
+    status = json.loads((study / "runs/box_1.0M/T-10C/status.json").read_text())
+    assert status["state"] == "done"
+    assert status["summary"]["drude_temperature_K"]["mean"] == pytest.approx(1.0)
+    assert status["summary"]["drude_max_distance_nm"]["max"] == pytest.approx(0.01)
+    text = (study / "INDEX.md").read_text()
+    assert "⟨T_D⟩" in text
+
+
+def test_a_drude_package_without_a_drude_table_is_refused_before_the_run(study: Path) -> None:
+    _ready_package_study(study, DRUDE_SYSTEM)
+    us.main(["run", str(study), "--nice", "0", "--max-runs", "1"])
+    status = json.loads((study / "runs/box_1.0M/T-10C/status.json").read_text())
+    assert status["state"] == "failed" and "[drude]" in status["reason"]
+    calls = (study.parents[1] / "calls.log").read_text()
+    assert "run run.toml" not in calls
+
+
+def test_a_drude_table_without_drude_particles_is_refused_before_the_run(study: Path) -> None:
+    _ready_package_study(study, {"atom_count": 12}, DRUDE_TABLE)
+    us.main(["run", str(study), "--nice", "0", "--max-runs", "1"])
+    status = json.loads((study / "runs/box_1.0M/T-10C/status.json").read_text())
+    assert status["state"] == "failed" and "[drude]" in status["reason"]
+
+
+def test_a_built_drude_package_is_not_minimized(study: Path, monkeypatch) -> None:
+    """`ucmd minimize` refuses Drude packages (E_UNSUPPORTED); the driver says why, and where
+    the way out is, instead of a bare "minimize exit 1"."""
+    monkeypatch.setenv("FAKE_BUILD_DRUDE", "1")
+    us.main(["run", str(study), "--nice", "0", "--max-runs", "1"])
+    status = json.loads((study / "systems/mixa_1.0M/status.json").read_text())
+    assert status["state"] == "failed"
+    assert "Drude" in status["reason"] and "packages" in status["reason"]
+    calls = (study.parents[1] / "calls.log").read_text()
+    assert "minimize minimize.toml" not in calls
+
+
+def test_summary_of_the_drude_columns(tmp_path: Path) -> None:
+    thermo = tmp_path / "thermo.tsv"
+    thermo.write_text(
+        "# step\ttime_ps\ttemperature_K\tdrude_temperature_K\tdrude_max_distance_nm\n"
+        "0\t0.0\t300\t0.5\t0.030\n"
+        "1\t1.0\t300\t1.0\t0.010\n"
+        "2\t2.0\t300\t1.2\t0.012\n"
+        "3\t3.0\t300\t0.8\t0.011\n"
+    )
+    s = us.summarize(thermo)  # the second half: t = 1.5 .. 3
+    assert s["drude_temperature_K"]["mean"] == pytest.approx(1.0)
+    assert s["drude_max_distance_nm"]["max"] == pytest.approx(0.012)

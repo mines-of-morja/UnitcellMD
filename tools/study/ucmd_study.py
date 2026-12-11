@@ -44,6 +44,8 @@ CM3_PER_NM3 = 1e-21
 STOPPED = (130, 143)  # the engine stopped gracefully on SIGINT / SIGTERM
 RESUMABLE = ("running", "stopped", "stalled")  # continue from the checkpoint, if there is one
 KILL_GRACE_S = 60.0  # after SIGTERM, how long a stalled engine gets to exit before SIGKILL
+# thermo columns of a run with Drude particles (run-config.md §2, since spec 0.2.0)
+DRUDE_COLUMNS = ("drude_temperature_K", "drude_max_distance_nm")
 
 
 # -- the plan -----------------------------------------------------------------------------------
@@ -190,7 +192,9 @@ def run_toml(study: Study, task: Task) -> str:
     system = os.path.relpath(
         system_dir(study, task.system) / "minimized.ucsys", run_dir(study, task)
     )
-    doc = {"spec_version": doc.pop("spec_version", "0.1.0"), "system": system, **doc}
+    # a [drude] table (polarizable packages) exists since spec 0.2.0 (run-config.md §2)
+    version = doc.pop("spec_version", "0.2.0" if "drude" in doc else "0.1.0")
+    doc = {"spec_version": version, "system": system, **doc}
     doc["title"] = f"{study.name}: {task.system.name} at {task.temperature_C:g} °C"
     doc["run"]["seed"] = seed_of(study, task)
     doc.setdefault("velocities", {})["temperature_K"] = task.temperature_K
@@ -250,7 +254,8 @@ def summarize(path: Path, from_fraction: float = 0.5) -> dict:
     start = t[-1] * from_fraction
     window = [r for r in rows if r[names.index("time_ps")] >= start]
     out = {"last_time_ps": t[-1], "window_ps": [start, t[-1]], "rows": len(window)}
-    for col in ("temperature_K", "pressure_bar", "potential_kjmol", "total_kjmol", "volume_nm3"):
+    columns = ("temperature_K", "pressure_bar", "potential_kjmol", "total_kjmol", "volume_nm3")
+    for col in (*columns, *DRUDE_COLUMNS):
         if col in names:
             # a backend may report a column only on some rows (OpenMM: pressure on barostat
             # steps) and writes nan on the others; average over the rows that have a value
@@ -260,6 +265,8 @@ def summarize(path: Path, from_fraction: float = 0.5) -> dict:
             mean = sum(xs) / len(xs)
             sd = math.sqrt(sum((x - mean) ** 2 for x in xs) / max(1, len(xs) - 1))
             out[col] = {"mean": mean, "sd": sd}
+            if col == "drude_max_distance_nm":  # a runaway Drude particle shows in the maximum
+                out[col]["max"] = max(xs)
     if "conserved_energy_kjmol" in names:
         h = [r[names.index("conserved_energy_kjmol")] for r in window]
         span = window[-1][names.index("time_ps")] - window[0][names.index("time_ps")]
@@ -310,6 +317,24 @@ def system_mass_amu(system_json: dict) -> float | None:
         )
     except (KeyError, TypeError):
         return None
+
+
+def has_drude(system_json: dict) -> bool:
+    """Whether a package has Drude particles: an atom with a `drude` block (system-package.md
+    §5.4, since spec 0.2.0). Their mass is part of the atom's `mass_amu`."""
+    types = system_json.get("molecule_types") or {}
+    return any("drude" in atom for t in types.values() for atom in t.get("atoms", []))
+
+
+def drude_mismatch(system_json: dict, run_doc: dict) -> str | None:
+    """The engine's E_INCOMPATIBLE of run-config.md §3, said before the run: a package with
+    Drude particles needs a [drude] table, and a [drude] table needs Drude particles."""
+    package, table = has_drude(system_json), "drude" in run_doc
+    if package and not table:
+        return "the package has Drude particles: run_template needs a [drude] table (spec 0.2.0)"
+    if table and not package:
+        return "run_template has a [drude] table, but the package has no Drude particles"
+    return None
 
 
 def version_of(program: Path) -> str:
@@ -447,6 +472,16 @@ class Driver:
         system_json = read_json(d / "built.ucsys" / "system.json")
         status["atoms"] = system_json.get("atom_count") or status.get("atoms")
         status["mass_amu"] = system_mass_amu(system_json) or status.get("mass_amu")
+        if has_drude(system_json):
+            # `ucmd minimize` refuses Drude packages (E_UNSUPPORTED, engine 2026-12)
+            status.update(
+                state="failed",
+                reason="a package with Drude particles cannot be minimized by `ucmd minimize`; "
+                "prepare the start outside the study and use [systems] packages",
+            )
+            write_json(status_path, status)
+            self.log(f"{system.name}: {status['reason']}")
+            return False
         (d / "minimize.toml").write_text(minimize_toml(self.study, system))
         if (d / "minimized.ucsys").exists():
             shutil.rmtree(d / "minimized.ucsys")  # a partial one from an interrupted minimization
@@ -481,6 +516,12 @@ class Driver:
             write_json(status_path, status)
             return "failed"
         (d / "run.toml").write_text(text)
+        package = system_dir(self.study, task.system) / "minimized.ucsys" / "system.json"
+        mismatch = drude_mismatch(read_json(package), tomllib.loads(text))
+        if mismatch:
+            status.update(state="failed", reason=mismatch)
+            write_json(status_path, status)
+            return "failed"
         check = subprocess.run(
             [self.engine, "check", "run.toml"], check=False, cwd=d, capture_output=True, text=True
         )
@@ -768,6 +809,25 @@ def write_index(study: Study) -> dict:
             f"{fmt(s, 'temperature_K', 1)} | {fmt(s, 'pressure_bar')} | {density_text} | "
             f"{fmt(s, 'potential_kjmol')} | {'' if drift is None else f'{drift:.1f}'} |"
         )
+    drude = [r for r in records if "drude_temperature_K" in r["summary"]]
+    if drude:
+        lines += [
+            "",
+            "## Drude particles",
+            "",
+            "Over the same window: the Drude temperature and the core–Drude distance (spec 0.2.0).",
+            "",
+            "| run | ⟨T_D⟩ (K) | ⟨d_max⟩ (nm) | largest d_max (nm) |",
+            "|---|---|---|---|",
+        ]
+        for r in drude:
+            s = r["summary"]
+            d = s.get("drude_max_distance_nm", {})
+            largest = f"{d['max']:.4f}" if "max" in d else ""
+            lines.append(
+                f"| [{r['id']}]({r['folder']}) | {fmt(s, 'drude_temperature_K', 2)} | "
+                f"{fmt(s, 'drude_max_distance_nm', 4)} | {largest} |"
+            )
     (study.dir / "INDEX.md").write_text("\n".join(lines) + "\n")
     write_catalog()
     return index
