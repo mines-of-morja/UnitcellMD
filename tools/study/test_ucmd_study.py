@@ -321,3 +321,20 @@ def test_only_runs_the_named_runs_and_refuses_unknown_ones(study: Path) -> None:
     assert json.loads((study / "runs/mixb_1.0M/T20C/status.json").read_text())["state"] == "done"
     with pytest.raises(SystemExit, match="not in the plan"):
         us.main(["run", str(study), "--only", "nope/T20C"])
+
+
+def test_a_study_folder_that_is_a_symlink_keeps_its_relative_paths(
+    study: Path, tmp_path: Path
+) -> None:
+    """Run data on another disk (tools/study/runs_on_ext4.sh): studies/<name> is a symlink to
+    the moved folder. Paths in study.toml such as "../../recipes/*.toml" or
+    "../<other study>/packages/*.ucsys" stay relative to studies/<name>, not to the target."""
+    target = tmp_path / "ext4" / "ucmd-runs" / study.name  # deeper than studies/<name>
+    target.parent.mkdir(parents=True)
+    study.rename(target)
+    study.symlink_to(target)
+    assert us.main(["run", str(study), "--nice", "0", "--only", "mixa_1.0M/T20C"]) == 0
+    # the data are written in the moved folder, through the link
+    assert json.loads((target / "runs/mixa_1.0M/T20C/status.json").read_text())["state"] == "done"
+    status = json.loads((target / "systems/mixa_1.0M/status.json").read_text())
+    assert status["recipe"] == "../../recipes/mixa_1.0M.toml"
