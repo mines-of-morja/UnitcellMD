@@ -30,6 +30,21 @@ Last update: 2026-12-11.
 
 ## Current
 
+- **2026-12-11 (evening) — spec 0.2.0 approved; the queue runs again; some large run files cannot be read on kernel 7.3.4.**
+  - **Author's decisions (2026-12-11):** spec 0.2.0 approved with ADR 0026 choice 8 changed (Drude particles start
+    relaxed); K_LJ of PF₆⁻–PF₆⁻ "a reasonable scaling" → 1.0, our assumption; neat EC at 20 °C (a supercooled liquid:
+    no experiment to compare with). The answers are in [design/polarizability.md](design/polarizability.md) §8.
+  - **Machine:** since the reboot of 2026-12-11 15:08 the data disks use the new `ntfs` driver of kernel 7.3.4. Symlinks,
+    venvs and file modes work, and `git fsck` of the four repositories finds nothing. **But large, heavily fragmented files
+    give `Input/output error` over one contiguous region:** at least 17 `thermo.tsv` files of 20–650 MB, among them V-1's
+    and the Gruber viscosity runs. The disk's error counter does not move, so the driver is the suspect, not the disk.
+    Whether the same files read on 6.12 is not tested. Do not delete, rewrite or "repair" them.
+  - **Consequence:** the Gruber viscosity analysis (job `ed34`) failed on it. Run output goes to the Linux disk for now:
+    `studies/2026-12-08_m1-box-replicate` links to `~/ucmd-runs/`, and the GPU worker mounts that folder
+    (`UCMD_OPENMM_MOUNTS`).
+  - **Queue:** server and both workers restarted. The M1 replicate (`183d`) continues from its checkpoint; HIP on the new
+    kernel passes the conformance check (energy 1.4·10⁻⁷, forces 7.4·10⁻⁶).
+
 - **2026-12-11 — Iteration 2: the first six agent tasks are done, all as open pull requests; nothing is merged.**
 
   | task | pull request | evidence | waits for |
