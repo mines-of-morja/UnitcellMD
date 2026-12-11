@@ -23,6 +23,8 @@ __pycache__/
 /studies/*/index.json
 /studies/*/driver.pid
 /studies/CATALOG.md
+# originals kept by tools/study/runs_on_ext4.sh after a move to the Linux disk
+/.study-originals/
 /studies/*/driver.out
 /studies/*/*/out*/
 /studies/2026-11-20_water-spcfw-cpu/gas/*.ucsys/
