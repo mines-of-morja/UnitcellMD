@@ -14,20 +14,20 @@ from .report import Invalid
 
 _SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 
-#: (major, minor) accepted by this reader. While major == 0 the minor must match exactly
-#: (system-package.md §9).
-SUPPORTED = (0, 1)
+#: (major, minor) pairs accepted by this reader: 0.2 only adds keys, so a 0.1 file keeps its
+#: meaning (system-package.md §9).
+SUPPORTED = ((0, 1), (0, 2))
 
 
 def check_spec_version(value: Any) -> None:
     if not isinstance(value, str) or not _SEMVER.match(value):
         raise Invalid("E_VERSION", f"spec_version must be a semver string, got {value!r}")
     major, minor, _patch = (int(part) for part in value.split("."))
-    if (major, minor) != SUPPORTED:
+    if (major, minor) not in SUPPORTED:
         raise Invalid(
             "E_VERSION",
             f"spec_version {value} is not supported by this reader "
-            f"(supports {SUPPORTED[0]}.{SUPPORTED[1]}.x)",
+            f"(supports {', '.join(f'{a}.{b}.x' for a, b in SUPPORTED)})",
         )
 
 
