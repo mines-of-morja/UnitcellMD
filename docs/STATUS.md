@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-08.
+Last update: 2026-12-11.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,26 @@ Last update: 2026-12-08.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-11 — Iteration 2: the first six agent tasks are done, all as open pull requests; nothing is merged.**
+
+  | task | pull request | evidence | waits for |
+  |---|---|---|---|
+  | D1 spec 0.2.0 | UnitcellMD #59 | 113 validator tests, CI green | author: ADR 0026, eight choices |
+  | D2 builder `opls-pol` | ucmd-builder #5 | 244 tests, CI green; the 7036-atom box validates | #59 tagged, then its pins; author: PF₆⁻–PF₆⁻ K_LJ |
+  | D3 bridge | ucmd-engine #5 | 109 tests, CI green; Li–EC against M4-0 to 10⁻¹⁴ | #59; GPU timing job (queue down) |
+  | D3e Rust forces | ucmd-engine #4 | 178 tests, CI green; bridge and engine agree to 2·10⁻⁹ in energy (an earlier bridge commit, Reference platform) | #59 |
+  | D6 R1 design | UnitcellMD #57 | design only | author: Q1–Q8 of the design |
+  | POL-T reference data | UnitcellMD #58 | 20 tests | author: T4 and T5 bands, EC temperature |
+
+  - **Not yet possible:** viscosity (T2), because the bridge refuses the pressure tensor for Drude packages. **Untested:**
+    NPT (T1 and the D4 gate need it), every GPU platform, mixed precision. New task POL-D3p covers the first two.
+  - **Drude particles must not start on their cores:** the 7036-atom box went NaN at step 22 (the 1 K Nosé–Hoover chain,
+    not the model). The bridge relaxes them first; choice 8 of ADR 0026 has to change.
+  - **Plan corrected** (polarizability.md §3): the spring is K_D d², not ½ K_D d²; Li⁺ has a Drude particle.
+  - **Reference gaps** (POL-T): no D₊, D₋ for EC:EMC 3:7 (T6), no ε for EMC (T8), η only at 0 and 1 mol/kg (T2).
+  - **Machine:** after the reboot of 2026-12-10 the data disks are mounted as fuseblk, so every venv on them is broken; the
+    queue server and workers are down (port 8765 is taken by another program). Both wait for the author.
 
 - **2026-12-09 — Iteration 2 planned: a polarizable model against the measurable set (author: "add polarizability to
   the force field, recalibrate the force field and re-run the dynamics … reproduce … the measurable quantities").**
