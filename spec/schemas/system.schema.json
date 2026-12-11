@@ -1026,14 +1026,11 @@
                   },
                   "c": {
                     "type": "number",
-                    "minimum": 0
+                    "exclusiveMinimum": 0
                   },
                   "order": {
                     "type": "integer",
                     "minimum": 0
-                  },
-                  "description": {
-                    "type": "string"
                   }
                 }
               }
@@ -1062,9 +1059,6 @@
               "epsilon_scale": {
                 "type": "number",
                 "minimum": 0
-              },
-              "description": {
-                "type": "string"
               }
             }
           }
@@ -1099,9 +1093,6 @@
         "thole_a": {
           "type": "number",
           "exclusiveMinimum": 0
-        },
-        "description": {
-          "type": "string"
         }
       }
     }

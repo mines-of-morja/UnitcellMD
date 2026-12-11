@@ -126,6 +126,8 @@ tau_ps = 0.05                # nose-hoover-chain; friction_per_ps with langevin
 max_distance_nm = 0.02       # optional hard wall; absent = no wall
 ```
 
+(The numbers show the format; 1 K and 0.05 ps are OPLS&Pol's, see below.)
+
 | Key | Required | Meaning |
 |---|---|---|
 | `temperature_K` | with a `[thermostat]` | > 0; target Drude temperature T_D |
@@ -136,8 +138,9 @@ max_distance_nm = 0.02       # optional hard wall; absent = no wall
 - **The two thermostats.** The `[thermostat]` acts on the atoms, i.e. on the centre-of-mass
   motion of every core–Drude pair and on the non-polarizable atoms, at `temperature_K`. The
   `[drude]` thermostat acts on the relative motion at its own `temperature_K`.
-  - `nose-hoover-chain` gives the dual Nosé–Hoover scheme of OPLS&Pol (LAMMPS
-    `fix tgnpt/drude`, OpenMM `DrudeNoseHooverIntegrator`).
+  - `nose-hoover-chain` gives a dual Nosé–Hoover scheme (OpenMM `DrudeNoseHooverIntegrator`).
+    OPLS&Pol used a temperature-grouped one (LAMMPS `fix tgnpt/drude`), which also puts the
+    molecular centres of mass on a thermostat of their own; 0.2.0 has no such group.
   - `langevin` gives the dual Langevin scheme (OpenMM `DrudeLangevinIntegrator`).
   - `csvr` has no Drude counterpart in 0.2.0. A Drude package with `kind = "csvr"` is
     `E_INCOMPATIBLE`.
@@ -146,8 +149,8 @@ max_distance_nm = 0.02       # optional hard wall; absent = no wall
   - OPLS&Pol's values (SI Note 11, `fix tgnpt/drude temp T T 200 1.0 50`, real units) are:
     cores 200 fs, Drude particles 1 K and 50 fs.
 - **Hard wall.** When a step would take a Drude particle farther than `max_distance_nm` from its
-  core, the backend puts it back on the wall and reverses the outward component of the
-  relative velocity.
+  core, the backend reflects it back inside. How it sets the velocity after the reflection is
+  the backend's, and the run log names it.
   - **Every such event is counted:** one event per Drude particle and step.
   - The count goes to the thermo table (`drude_wall_events`) and the run log, and the checkpoint
     keeps it.

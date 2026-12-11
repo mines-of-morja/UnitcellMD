@@ -201,7 +201,6 @@ the choices.
 | `k_kjmol_nm2` | spring constant k: U = ½ k \|d\|² (the ½ of §5.3) | > 0 |
 | `mass_amu` | mass m_D of the Drude particle | > 0 and < the atom's `mass_amu` |
 | `thole_a` | Thole parameter a of the atom, dimensionless | > 0 |
-| `description` | free text | optional |
 
 - **Charges.** The atom's `charge_e` stays its **permanent charge** q'. The core carries
   q' − q_DP, the Drude particle q_DP. Atom and Drude particle together carry q', so net charges,
@@ -236,9 +235,9 @@ the choices.
 |---|---|
 | `thole_screening` | `"all-drude-pairs"`: the only value in 0.2.0, defined below |
 | `thole_cutoff_nm` | > 0. Pair distance beyond which neither the Thole screening nor the damping is applied |
-| `damping` | optional list, default `[]`. Each entry: `form` (`"tang-toennies"`), `core_types` (non-empty list of keys of `atom_types`), `b_per_nm` (> 0), `c` (≥ 0), `order` (integer ≥ 0), `description` (optional) |
+| `damping` | optional list, default `[]`. Each entry: `form` (`"tang-toennies"`), `core_types` (non-empty list of keys of `atom_types`), `b_per_nm` (> 0), `c` (> 0), `order` (integer ≥ 0) |
 
-Damping rules:
+Damping rules (`E_DRUDE`):
 - An atom type appears in at most one damping entry.
 - Every atom of a damped type has a `drude` block (OPLS&Pol damps Drude cores, "DC_Li").
 - All entries have the same `form`, `b_per_nm`, `c` and `order`. 0.2.0 defines no rule for a
@@ -285,24 +284,21 @@ w_ij is the Coulomb weight of the atom pair from the exclusion rule of §5.2 (0 
     permanent–dipole terms keep w_ij.
 - **Damping of the permanent–dipole terms** (SI Eq. 17, 20, 24):
   - f_ij(r) = f_TT(r) when both atoms are polarizable, at least one of them is of a damped type,
-    and r < `thole_cutoff_nm`. Otherwise f_ij(r) = 1.
+    and r < `thole_cutoff_nm`. Otherwise f_ij(r) = 1. r is the distance of the two sites, not of
+    the atoms; the same holds for S_ij.
   - f_TT(r) = 1 − c · exp(−b r) · Σ_{n=0}^{N} (b r)ⁿ / n!, with b = `b_per_nm`, c = `c`,
     N = `order`.
-  - When the damped atom is itself polarizable, as Li⁺ is in OPLS&Pol, f_TT acts on both
-    cross terms. These are the damped atom's q' with the other atom's dipole sites, and the
-    damped atom's dipole sites with the other atom's q' (SI Eq. 20 as printed).
+  - f_TT acts on both cross terms: the damped atom's q' with the other atom's dipole sites, and
+    the damped atom's dipole sites with the other atom's q' (SI Eqs. 20 and 24 as printed).
   - A pair with a non-polarizable atom, e.g. Li⁺–H, is not damped (SI Eqs. 22–23).
 - **Exclusions of Drude particles.** A Drude particle inherits the exclusions of its atom: its
   Coulomb interactions with another atom's sites carry that atom pair's w_ij, except for the
-  screened dipole–dipole terms above.
-  - This is the special-bond handling of LAMMPS `fix drude`, which the paper uses (SI Note 11).
-  - In OpenMM it is a `NonbondedForce` exception copied from the parent atom to its Drude
-    particle.
+  screened dipole–dipole terms above. In OpenMM these are `NonbondedForce` exceptions for every
+  core/Drude combination of an excluded or 1-4 atom pair.
 - **Without Drude particles** U_ij reduces to the plain Coulomb term of §5.2.
 - **Periodic systems.** An implementation usually splits U_ij in two parts:
   - the plain Coulomb sum k_e w_ij q_x q_y / r over every pair of charge sites, with the run's
-    long-range method (run settings, §5.2). This is LAMMPS `coul/long`, or an OpenMM
-    `NonbondedForce` with exceptions;
+    long-range method (run settings, §5.2);
   - short-range corrections within `thole_cutoff_nm`, for the minimum image:
     k_e q_α q_β (S_ij − w_ij)/r for the dipole–dipole terms and
     k_e w_ij q q (f_TT − 1)/r for the damped permanent–dipole terms.
@@ -323,14 +319,16 @@ above is SI Eqs. 19–24 with three readings made explicit:
    OpenMM 8.6.1.
 2. **Excluded pairs are screened.** Eqs. 20, 21, 24 multiply the Thole term by w_ks as
    printed, but the text says S(r) "is applied to all Drude oscillators (DC-DC, DP-DP, DC-DP)
-   regardless of connectivity". The spec follows the text and the paper's engine.
-   - LAMMPS `pair_style thole`, in its source, adds k_e q_α q_β (S(r) − w)/r for all dipole
-     pairs except an atom's own, and special pairs stay in its neighbour list.
-   - LAMMPS `coul/long` adds k_e w q q/r for all charges.
-   - The sum is S(r) q_α q_β/r at any w. This is the "screened" variant of
-     `tools/ffcheck/li_binding_drude.py`.
-3. **The damping is applied with w** (Eq. 20 as printed; LAMMPS `coul/tt` multiplies its
-   correction by the special-bond factor). For Li⁺, a single atom, w = 1 always.
+   regardless of connectivity". The spec follows the text.
+   - OpenMM's `DrudeForce` documents the same use: a "screened Coulomb interaction between
+     specific pairs of dipoles … typically used between closely bonded particles whose Coulomb
+     interaction would otherwise be fully excluded". Such a pair gets S(r) at full weight.
+     OpenMM's per-pair `thole` is a_ij here (checked with OpenMM 8.6.1, ADR 0026).
+   - LAMMPS, which the paper ran, agrees: `pair_style thole` contributes S(r) − w next to the w
+     of the main Coulomb style (source of `DRUDE/pair_thole.cpp`, read 2026-12-09).
+   - This is the "screened" variant of `tools/ffcheck/li_binding_drude.py`. The literal variant
+     ("exclude") binds Li⁺–EC/EMC/DMC 2.2–2.8 kcal/mol weaker in the gas phase (M4-0 §8).
+3. **The damping carries w** (Eqs. 20 and 24 as printed). For Li⁺, a single atom, w = 1 always.
 
 **OPLS&Pol values** (SI Note 2, Eq. 17), for producers:
 - k = 2 K_D with K_D = 500 kcal mol⁻¹ Å⁻², so k = 418 400 kJ mol⁻¹ nm⁻²;
@@ -344,7 +342,7 @@ above is SI Eqs. 19–24 with three readings made explicit:
 ### 5.5 Species ε scale (since 0.2.0)
 
 `forcefield.lj_species_scale` is a list of
-`{molecule_types: [A, B], epsilon_scale: K, description?}`. It is the pair-specific Lennard-Jones
+`{molecule_types: [A, B], epsilon_scale: K}`. It is the pair-specific Lennard-Jones
 scaling K_LJ of OPLS&Pol (SI Eq. 14, Table 10) and CL&Pol, which removes the polarization that a
 fixed-charge LJ already contains.
 
@@ -358,9 +356,10 @@ fixed-charge LJ already contains.
   K_LJ^ks · w_ks).
   - This includes **intramolecular** pairs. Their pair is (A, A), and 1-4 pairs are then also
     scaled by `scale_14_lj`.
-  - The paper's equations sum over all pairs with one K_LJ per species pair. Its LAMMPS input
-    (SI Note 11) uses per-species atom types, so a type-pair `pair_coeff` scales intramolecular
-    pairs too.
+  - The paper does not discuss intramolecular pairs. Its equations sum over all pairs, with K_LJ
+    next to the special-bond weight w. Its LAMMPS input (SI Note 11) supports this reading:
+    the atom types look per-species, and LAMMPS pair coefficients do not tell intramolecular
+    from intermolecular pairs. The file that sets them is not printed, so this is an inference.
   - Drude particles have no LJ, so nothing applies to them.
 - A long-range dispersion correction (a run setting) uses ε_ij,eff.
 - The scale needs no Drude particles: a fixed-charge package may use it.
@@ -401,8 +400,7 @@ warnings: the package is valid, but suspicious.
 | `E_ARRAY_FORMAT` | an array is not NPY 1.0/2.0, not `<f8`, not C order, or has the wrong shape |
 | `E_NONFINITE` | NaN or ±inf in an array |
 | `E_PARAMETERS` | parameterized package with an atom lacking `type`/`charge_e` or an interaction lacking `form`/`params`; unparameterized package with `form`/`params`; charges given for only some atoms |
-| `E_DRUDE` | an atom has a `drude` block but `forcefield.drude` is missing, or `forcefield.drude` is present but no atom has a `drude` block; or a Drude mass is not smaller than its atom's `mass_amu` (since 0.2.0) |
-| `E_DRUDE_DAMPING` | an atom type appears in more than one damping entry; an atom of a damped type has no `drude` block; or damping entries differ in `form`, `b_per_nm`, `c` or `order` (since 0.2.0) |
+| `E_DRUDE` | an atom has a `drude` block but `forcefield.drude` is missing, or the reverse; a Drude mass is not smaller than its atom's `mass_amu`; or a damping rule of §5.4 is broken (a type in two entries, an atom of a damped type without `drude` block, entries with different parameters) (since 0.2.0) |
 | `E_NET_CHARGE` | periodic package with charges whose sum deviates from 0 by more than 10⁻⁶ e |
 | `E_MOLECULE_SPLIT` | periodic package where two bonded or constrained atoms are farther apart than half the smallest perpendicular cell height (the molecule is not whole) |
 | `W_FORMAL_CHARGE` | periodic package whose formal charges do not sum to 0 |
@@ -411,7 +409,7 @@ Checks run in this order, and the first error stops validation, so every reader 
 same code:
 
 E_JSON → E_FORMAT → E_VERSION → E_UNITS → E_SCHEMA → E_REFERENCE → E_PAIR_OVERRIDE →
-E_SPECIES_SCALE → E_INDEX → E_ATOM_COUNT → E_CELL → E_PARAMETERS → E_DRUDE → E_DRUDE_DAMPING →
+E_SPECIES_SCALE → E_INDEX → E_ATOM_COUNT → E_CELL → E_PARAMETERS → E_DRUDE →
 E_NET_CHARGE → positions.npy (E_ARRAY_MISSING, E_ARRAY_FORMAT,
 E_NONFINITE) → velocities.npy (E_ARRAY_FORMAT, E_NONFINITE) → E_MOLECULE_SPLIT.
 

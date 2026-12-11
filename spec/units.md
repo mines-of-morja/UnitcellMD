@@ -116,9 +116,9 @@ Derived values, for checking implementations:
   - **Temperature** T uses the atoms: K_atoms = Σ_i ½ M_i |V_i|², with V_i = v_i for
     non-polarizable atoms, and the N_dof above (N = atom count). This is the temperature of the
     `[thermostat]`.
-  - **Drude temperature:** T_D = 2 K_D/(3 N_D k_B), with K_D = Σ_i ½ μ_i |u_i|² over the N_D
+  - **Drude temperature:** T_D = 2 K_rel/(3 N_D k_B), with K_rel = Σ_i ½ μ_i |u_i|² over the N_D
     Drude particles. This is the temperature of the `[drude]` thermostat (run-config.md).
-  - **Kinetic energy** K is that of all particles, K = K_atoms + K_D. The pressure tensor and the
+  - **Kinetic energy** K is that of all particles, K = K_atoms + K_rel. The pressure tensor and the
     virial run over all particles, cores and Drude particles alike, so they are the exact
     mechanical ones of the extended system.
   - The molecular pressure counts a Drude particle in the group of its atom.

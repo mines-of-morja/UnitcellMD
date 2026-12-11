@@ -29,14 +29,9 @@ There are two realizations of the same contract:
   - `need_virial` (bool).
 
 **Drude particles (since 0.2.0).** For a package with Drude particles (system-package.md §5.4),
-an in-process provider that evaluates the Drude terms receives `positions` [N + N_D][3] in the
-extended order of system-package.md §4. It returns `forces` of the same length and order, with
-the force on every core and every Drude particle. N_D is the number of atoms with a `drude`
-block. The engine checks that length instead of N.
-- The i-PI profile (§5) carries atoms only. In 0.2.0 it cannot serve a package with Drude
-  particles: such a run is `E_INCOMPATIBLE`.
-- A provider that only adds terms between atoms, e.g. a tether, takes the extended positions and
-  returns zero force on the Drude particles. This is an exact result, not a substitute.
+positions and forces that include them are in the extended order of system-package.md §4, with
+length N + N_D. The i-PI profile (§5) carries atoms only, so in 0.2.0 it cannot serve such a
+package (`E_INCOMPATIBLE`).
 
 **Output:**
 
