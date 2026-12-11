@@ -1,8 +1,8 @@
 # POL-D6, stage R1: the QM inputs of the recalibrated polarizable model (design)
 
-- **Status:** draft, 2026-12-09, for the author's approval. Design only: no QM job is submitted, no parameter exists.
-  The first deliverable of task POL-D6 (`docs/tasks.toml`); the second (the `qm-pol` builder source) follows after
-  approval and after the jobs below.
+- **Status:** proposal, 2026-12-11 (begun 2026-12-09), for the author's approval. Design only: no QM job is submitted,
+  no parameter exists. The first deliverable of task POL-D6 (`docs/tasks.toml`); the second (the `qm-pol` builder
+  source) follows after approval and after the jobs below.
 - **Reads with:** [polarizability.md](polarizability.md) (the approved plan; R1 in §4, step D6 in §7, Q4 in §8),
   [AI-2](AI-2-qm-derived-force-field.md) (§2.1 the Li⁺ overrides, §3 QM data per term),
   [ab-initio-direction.md](../research/ab-initio-direction.md) (Q-AI.1), [M4-drude-diagnostic.md](M4-drude-diagnostic.md)
@@ -19,7 +19,7 @@ R1 keeps R0's functional form (polarizability.md §3) term by term. It changes o
 | permanent charges q' of EC, EMC, DMC | SI Table 7 (RESP, ORCA + Multiwfn) | our RESP, same level, Psi4 + our NumPy fit (§2.2) |
 | q' of PC, VC | none (not in the paper) | our RESP |
 | q' of PF₆⁻ | CL&P (Lopes, as the paper) | our RESP, CL&P reported beside it (Q3) |
-| atomic α (H lumped), A, μ | SI Table 9 | our M06-2X/aug-cc-pVTZ values, partitioned by MBIS (§2.3) |
+| atomic α (H lumped), A, μ | SI Table 9 | our M06-2X/aug-cc-pVTZ values, split over the atoms with MBIS volumes (§2.3) |
 | K_LJ | SI Table 10, 8 pairs | SI Eq. 14 from our A, μ, Q and r_CoM, every pair of the species set (§4) |
 | Li⁺–O(carbonyl), Li⁺–F(PF₆⁻) | Dang Li⁺ LJ + geometric rule | pair overrides σ, ε fitted to our Li⁺ binding curves (§3) |
 | everything else | | **unchanged:** OPLS-AA bonded and LJ of our packages, Dang Li⁺ LJ for the other Li⁺ pairs, K_D = 500 kcal mol⁻¹ Å⁻², Drude mass 0.4 amu, Thole a = 2.6, Tang–Toennies b = 4.5 Å⁻¹ and c = 1.0, Eq. 14's c₀ = 0.25 and c₁ = 0.11, which atoms carry a Drude particle |
@@ -28,26 +28,33 @@ R1 keeps R0's functional form (polarizability.md §3) term by term. It changes o
 1. **The author asked for it** (polarizability.md, 2026-12-09): recalibrate the force field, reproduce the measurable set.
 2. **R0 does not cover the Gruber electrolyte.** VC and PC are missing, and so are K_LJ for EMC–DMC and PF₆⁻–PF₆⁻.
 3. **R0 rests on a transcription.** Some numbers were read by eye (`lj.json`, SI Fig. 1). The paper's topology may differ
-   from ours (M4-0 §3). Our own QM on our topology removes both doubts.
-4. **The Li⁺ gap.** M4-0 found OPLS&Pol's gas-phase Li⁺–EC binding 8.5 kcal/mol too strong against our MP2, and EC − EMC
-   at −12.3 against −6.24 kcal/mol. The gap sits in the Li⁺ LJ and the charges, not in the Drude part. The overrides are
-   the one place where R1 deliberately leaves the paper's recipe.
+   from ours (M4-0 §3). Our own QM on our topology removes the doubt for q' and α. The
+   Li⁺ LJ read by eye stays, except where an override replaces it.
+4. **The Li⁺ gap.** M4-0 found OPLS&Pol's gas-phase Li⁺–EC binding 8.5 kcal/mol too strong against our MP2, and EC −
+   EMC at −12.4 against −6.24 kcal/mol (second reading, 2026-12-06). The gap sits in the Li⁺ LJ and the charges, not
+   in the Drude part. The overrides are the one place where R1 deliberately leaves the paper's recipe.
 
-**What R1 is not.** It is not R2. Its LJ (except the overrides) and bonded terms stay OPLS-AA, which was fitted to liquid
-experiments. The overrides are fitted to supermolecular totals, not to SAPT components (AI-2 §2.1 does that in R2).
+**What R1 is not.** It is not R2. Its LJ (except the overrides) and bonded terms stay OPLS-AA, which was fitted to
+liquid experiments. R1 adds no experimental number, but it is not free of them, and no R1 result may be called ab
+initio. The overrides are fitted to supermolecular totals, not to SAPT components (AI-2 §2.1 does that in R2).
+
+**Spring constant.** The SI writes U_D = K_D d² (Eq. 9) and q_D = √(α·2K_D) (Eq. 13), so the constant of ½ k d² is
+k = 2 K_D = 1000 kcal mol⁻¹ Å⁻², as M4-0's code has it. polarizability.md §3 writes k_D/2 · d² with 500, which would
+double every polarizability at the same q_D. R1 uses k = 2 K_D; that line should be corrected.
 
 ## 2. Monomer quantities: levels, replacements, species, provenance
 
 ### 2.1 The paper's levels and ours
 
-ORCA and Multiwfn are not installed. Psi4 1.9.1 (the `ucmd-psi4:1.9.1` image) was probed on 2026-12-09:
+ORCA and Multiwfn are not installed. Psi4 1.9.1 (the `ucmd-psi4:1.9.1` image) was probed on a water molecule on
+2026-12-09 and 2026-12-11 (about a minute; no production number):
 
 | feature | in the image | used for |
 |---|---|---|
 | B3LYP, B3LYP5, M06-2X (libxc 6) | yes | geometries, ESP, descriptors |
 | D3(BJ), D3zero (`s-dftd3`, `dftd3`) | **no** (QCEngine finds no executable) | Q1 |
-| CPKS static polarizability for DFT (`properties(..., DIPOLE_POLARIZABILITIES)`) | yes (already used by `raman_alpha.py`) | A |
-| finite field (`perturb_h`, `perturb_dipole`) | yes | atomic α |
+| CPKS static polarizability | B3LYP5 and ωB97X-D yes; **M06-2X no** ("Vx: RKS does not support rotated V builds for MGGA's") | code check only |
+| finite field (`perturb_h`, `perturb_dipole`) with M06-2X | yes; replaces CPKS for A | A |
 | MBIS charges, dipoles, volume ratios (`oeprop`) | yes | atomic α |
 | Hirshfeld partition | **no** (`HIRSHFELD_CHARGES` is silently ignored) | — |
 | ESP on a point grid (`GRID_ESP`) | yes | RESP, probe fits |
@@ -59,22 +66,23 @@ ORCA and Multiwfn are not installed. Psi4 1.9.1 (the `ucmd-psi4:1.9.1` image) wa
 | geometry for the charges | B3LYP-D3(BJ)/def2-SVP | `b3lyp5`/def2-SVP; with D3(BJ) if Q1 adds `s-dftd3` | D3 changes the geometry only, never the density at a fixed geometry |
 | ESP | B3LYP-D3(BJ)/def2-TZVP | `b3lyp5`/def2-TZVP, ESP on Merz–Kollman shells | ORCA's B3LYP uses VWN5 (to be confirmed in the ORCA 6 manual before the run); Psi4's `b3lyp` uses VWN-RPA and `b3lyp5` VWN5. Both are run on EC and reported |
 | charges | RESP in Multiwfn 3.7 | two-stage RESP (Bayly et al., J. Phys. Chem. 97, 10269 (1993), to be read), NumPy, `tools/qm/resp_fit.py` | Multiwfn's default point density and radii are not printed in the paper |
-| A, μ | M06-2X(-D3zero)/aug-cc-pVTZ | M06-2X/aug-cc-pVTZ, (99, 590) grid; CPKS for A, SCF dipole for μ | none at a fixed geometry: D3 adds no density |
-| atomic α | "atom-resolved contributions to A … through wavefunction analysis using Multiwfn"; the scheme is not named | finite-field MBIS partition (§2.3) | the scheme. This is the step most likely to miss |
+| A, μ | M06-2X(-D3zero)/aug-cc-pVTZ | M06-2X/aug-cc-pVTZ, (99, 590) grid; finite field for A, SCF dipole for μ | at a fixed geometry only the DFT grid and the numerical derivative: D3 adds no density |
+| atomic α | "atom-resolved contributions to A … through wavefunction analysis using Multiwfn"; the scheme is not named | A split by MBIS volumes (§2.3) | the scheme. This is the step most likely to miss |
 | structures | the means and SDs of Table 9 run over several structures; the SI does not say which | §2.4 | |
 
-**Note on Table 9.** Every H carries α = 0.134 Å³ with SD 0.000, in every species. The paper's H values are therefore
-fixed, not partitioned. R1 partitions H too and lumps it into the heavy atom, as the model does (SI Note 2). All α
-comparisons are made on the **lumped** heavy-atom α, which does not depend on how H was split off.
+**Note on Table 9.** Every H carries α = 0.134 Å³ with SD 0.000, in every species. The paper's H values therefore look
+fixed, not partitioned (our inference; the SI does not say). R1 gives H its own share and lumps it into the heavy
+atom, as the model does (SI Note 2). All α comparisons are made on the **lumped** heavy-atom α, which does not depend
+on how H was split off.
 
 ### 2.2 Charges q'
 
 - **Geometry:** the lowest conformer of each species (§2.4), optimized at the geometry level.
 - **Points:** four Merz–Kollman shells at 1.4, 1.6, 1.8 and 2.0 × the vdW radii, about 1 point per Å² (Singh & Kollman,
   J. Comput. Chem. 5, 129 (1984), to be read). ESP from Psi4's `GRID_ESP`.
-- **Fit:** stage 1 with hyperbolic restraint a = 0.0005, b = 0.1; stage 2 with a = 0.001 on the CH_n carbons, the
-  other charges frozen; topologically equivalent atoms constrained equal (the classes of Table 7: EC H21, EMC H41–H43,
-  …; for PC and VC from the molecular graph). Total charge exact.
+- **Fit:** stage 1 with hyperbolic restraint a = 0.0005, b = 0.1; stage 2 refits the CH₂ and CH₃ groups with a = 0.001
+  on their carbons, the other charges frozen; topologically equivalent atoms constrained equal (the classes of Table
+  7: EC H21, EMC H41–H43, …; for PC and VC from the molecular graph). Total charge exact.
 - **Sensitivity, reported:** a multi-conformer RESP over the conformers of §2.4 for EMC, DMC and PC.
 - **Tests first** (`tools/qm/test_resp_fit.py`): recovery of known point charges from their own ESP with the restraint off
   (to 10⁻⁶ e); invariance under rotation of the molecule; one published RESP example (the reference to be chosen and read
@@ -82,26 +90,32 @@ comparisons are made on the **lumped** heavy-atom α, which does not depend on h
 
 ### 2.3 Polarizabilities: A, μ, atomic α
 
-- **A and μ:** CPKS tensor at M06-2X/aug-cc-pVTZ; A = Tr α / 3 in Å³ (a₀³ → Å³ from the constants module). μ from the SCF
-  density.
-- **Atomic α, method α-A (primary):** finite field F = ±0.001 a.u. along x, y, z (6 SCF runs), MBIS at each field:
-  α_i,ab = ∂[μ_i,a + q_i (r_i,a − R_a)]/∂F_b by central differences, R the centroid of the nuclei, H lumped into its
-  heavy atom, isotropic part taken.
-  - MBIS (Verstraelen et al., J. Chem. Theory Comput. 12, 3894 (2016)) is a Hirshfeld-type partition. It is our
-    replacement for Multiwfn's unnamed scheme.
-  - The charge-flow term makes the per-atom split depend on R; the sum does not. The reproduction test (§6) decides
-    whether this split is close enough to the paper's.
-  - Checks: Σ_i α_i equals the CPKS A within 1 %; F = 0.002 a.u. changes no lumped α by more than 1 %.
-- **Atomic α, method α-B (cross-check, minima of EC, EMC, DMC only):** probe point charges of ±0.5 e at about three
-  positions per heavy atom outside the vdW surface (Psi4 external potentials). Fit the lumped α_i of the Drude model
-  (with Thole a = 2.6 and R0's intramolecular exclusions) to the induced ESP on the MK grid. This is the CHARMM Drude
-  route (Anisimov et al., J. Chem. Theory Comput. 1, 153 (2005), to be read). It gives the α the model needs to
-  reproduce the QM response. α-A gives a partition of A.
-- **Rule, fixed now:** R1 uses α-A. α-B replaces it only if α-A misses the §6 band and α-B meets it. Both are reported.
+- **A and μ:** M06-2X/aug-cc-pVTZ. A = Tr α / 3, with α_ab = ∂μ_a/∂F_b by central differences at F = ±0.001 a.u. along
+  x, y and z (6 SCF runs); a₀³ → Å³ from the constants module. μ from the SCF density at zero field.
+  - Psi4's `perturb_dipole` adds +λ·μ to the Hamiltonian, so the field is −λ (the probe gave the sign).
+  - Checks: F = 0.002 a.u. changes A by less than 0.5 %; with B3LYP5, finite field and CPKS agree within 0.5 %.
+- **Atomic α, method α-V (primary):** A split in proportion to the atoms' volumes,
+  α_i = A w_i / Σ_j w_j with w_i = α_i^free · V_i/V_i^free.
+  - The V_i/V_i^free are Psi4's MBIS volume ratios. MBIS: Verstraelen et al., J. Chem. Theory Comput. 12, 3894 (2016).
+    The volume scaling is that of Tkatchenko & Scheffler, Phys. Rev. Lett. 102, 073005 (2009). Both to be read before
+    the code.
+  - α^free of H, C, O, F and P come from our own finite-field runs at the same level, averaged over the field directions.
+    Only their ratios matter. The published free-atom sets are not used: whether experiment entered them is not checked.
+  - Σ_i α_i = A by construction, and every α_i is positive. H is then lumped into its heavy atom.
+- **Atomic α, method α-P (cross-check; minima of EC, EMC and DMC):** point charges of ±0.5 e, one at a time, at about
+  three positions per heavy atom outside the vdW surface. The lumped α_i of the Drude model (Thole a = 2.6, the
+  exclusion reading of D1/D3) are fitted to the induced ESP on the Merz–Kollman points. This is AI-2 §3's route and
+  that of the CHARMM Drude field (Anisimov et al., J. Chem. Theory Comput. 1, 153 (2005), to be read). It gives the α
+  with which *this model* reproduces the QM response.
+- **Rule, fixed now:** R1 uses α-V. α-P replaces it only if α-V misses the α band of §6 and α-P meets it. Both are
+  reported.
+- **Rejected: splitting the finite-field response itself** (change of MBIS dipole plus charge flow times position).
+  Its sum is exact, but the charge-flow part of each atom depends on the chosen origin. In the water probe the O share
+  ranged from 17 % to 86 % with the field direction. Outer atoms gain and central ones lose.
 - **Model check, reported, not gating:** the molecular polarizability of the assembled Drude model (OpenMM Reference,
   uniform field) against the QM A. Σα = A does not imply this, because Thole couples the dipoles.
-- **Li⁺:** α at M06-2X/aug-cc-pwCVTZ, reported against the printed 0.019 Å³. It enters no R1 term (K_LJ = 1 for Li⁺
-  pairs; no Li⁺ Drude particle).
+- **Li⁺:** α at M06-2X/aug-cc-pwCVTZ (finite field), reported against the printed 0.019 Å³. It enters no R1 term (K_LJ
+  = 1 for Li⁺ pairs; no Li⁺ Drude particle).
 
 ### 2.4 Species, conformers and structures
 
@@ -133,7 +147,8 @@ Every result JSON in `tools/qm/results/r1_*.json` records:
 - the git hash of `tools/qm`, the command line.
 
 The R1 parameter file (`tools/abinitio/sets/r1/params.json`, AI-2 §5) carries, per number, its source file, key and
-class: `qm-ours`, `inherited-R0` (with R0's source) or `form-constant`. `tools/ffcheck/param_origin.py` reads it for the
+class: `qm-ours`, `qm-ours+md` (K_LJ of the PF₆⁻ pairs, through r_CoM), `inherited-R0` (with R0's source) or
+`form-constant`. `tools/ffcheck/param_origin.py` is extended to read it for the
 Q-AI.1 audit (§6).
 
 ## 3. The Li⁺ pair overrides
@@ -203,8 +218,9 @@ The reference is AI-1c's `cbs-cv` at the MP2/aug-cc-pVTZ complex minima (`tools/
   - **P (per solvent):** σ, ε for each solvent's carbonyl O type, fitted to its own curve.
   - R1 takes **S if it meets every band of §3.5 on all five solvents**, the held-out ones included. Otherwise P. Both are
     reported.
-  - **What P costs.** M4-0 showed that the EC − EMC error comes with the RESP charges. P can absorb a charge error into the
-    Li⁺–O LJ of one solvent. Its liquid consequence is then unknown, and this is stated with any R1 result that uses P.
+  - **What P costs.** M4-0 showed that the EC − EMC error comes with the RESP charges. P can absorb a charge error
+    into the Li⁺–O LJ of one solvent. Its liquid consequence is then unknown, and this is stated with any R1 result
+    that uses P.
 - **Tests first** (`tools/abinitio/test_fit_li_pairs.py`): recovery of σ, ε from a synthetic curve made by the model
   itself (to 10⁻⁶ relative); the force-field E_int at a fixed geometry against M4-0's code path.
 
@@ -233,7 +249,7 @@ pair form in the spec and is the author's decision.
   themselves need only A and μ: 15 pairs, no MD.
 - **Pairs that need r_CoM:** EC, EMC, DMC, PC, VC with PF₆⁻, and PF₆⁻–PF₆⁻. Li⁺ pairs have K = 1.
 - **Sensitivity** (from the printed values): r_CoM + 0.1 Å changes K of a solvent–PF₆⁻ pair by −0.007 to −0.011
-  (2 %). μ + 1 SD changes K of the neutral pairs by −0.015 to −0.024. A + 2 % changes K by +0.005.
+  (2 %). μ + 1 SD changes K of the neutral pairs by −0.015 to −0.024. A + 2 % changes K by at most +0.005.
 - **PF₆⁻–PF₆⁻ is not in the paper.** Eq. 14 gives a small K for two charged species. Whether the paper applies it to
   ion–ion pairs is not stated. R0 faces the same question. Q5 asks the author once for both.
 
@@ -242,7 +258,7 @@ pair form in the spec and is the author's decision.
 | option | runs | covers | cost |
 |---|---|---|---|
 | (a) existing M1 trajectories (ζ = 0.75, package charges) | `2026-11-28_box-size-1M-nvt1x` (EC, EMC with PF₆⁻), `2026-12-03_gruber-vc-nvt-25C` and `-b` (EC, DMC, EMC, VC with PF₆⁻) | all but PC–PF₆⁻ | analysis only |
-| (b) new short runs with R1's fixed-charge model (R1 q', no Drude, ions ±1: the analogue of the paper's OPLS-RESP) | 1 M LiPF₆ EC:EMC 3:7 (the C1 box); the Gruber mixture; 1 M LiPF₆ in PC. 2 ns NPT + 3 ns NVT each, ADR 0020 statics | all | about 1 GPU hour each, from S0's LJ timing (about 230 ns/day for 7036 atoms) |
+| (b) new short runs with R1's fixed-charge model (R1 q', no Drude, ions ±1: the analogue of the paper's OPLS-RESP) | 1 M LiPF₆ EC:EMC 3:7 (the C1 box); the Gruber mixture; 1 M LiPF₆ in PC. 2 ns NPT + 3 ns NVT each, ADR 0020 statics | all | about 1 GPU hour each, from S0's LJ timing (228 ns/day for 7036 atoms, LJ model) |
 
 **Proposal:** (b) for R1, because it is the paper's procedure on R1's own charges, and (a) as the check. The difference,
 times the sensitivity above, is reported as the uncertainty of K. (b) waits for the monomer charges (§5) and needs the
@@ -261,18 +277,18 @@ times the sensitivity above, is reported as the uncertainty of K. (b) waits for 
 | MP2/aTZ Li⁺ complex optimization + E_bind | 953 s | 1443 s | 6442 s | 4273 s | `li_binding_mp2_aug-cc-pvtz.json` |
 | M06-2X/def2-SVP optimizations + def2-TZVPD energies, Li⁺ complex | 367 s | 524 s | 896 s | 800 s | `t6_dimers_m06-2x.json` |
 
-**Not measured:** M06-2X/aug-cc-pVTZ with CPKS and six finite-field runs on a monomer, the B3LYP/def2-TZVP ESP grid, any
+**Not measured:** M06-2X/aug-cc-pVTZ with six finite-field runs on a monomer, the B3LYP/def2-TZVP ESP grid, any
 PF₆⁻ calculation. VC is taken at EC's cost (an upper bound: two fewer H). PF₆⁻ is taken at DMC's cost (similar active
 space and basis). **The monomer estimates are uncertain by a factor of about 3**, hence benchmark B0.
 
 | job | content | estimate (CPU h) | basis of the estimate |
 |---|---|---|---|
-| **B0** benchmark | EMC cis-cis: geometry, ESP, CPKS, 6 finite-field SCF + MBIS, one probe SCF; each step timed | 0.5 | proposed, **not submitted** |
+| **B0** benchmark | EMC cis-cis: geometry, ESP, 1 + 6 finite-field SCF, MBIS, one probe SCF; each step timed | 0.5 | proposed, **not submitted** |
 | R1-M1 | conformer minima (11) + Li⁺: geometry, ESP, RESP inputs, descriptors | 3.3 | about 15 min per EMC structure, scaled by size |
 | R1-Li1 | new minima: Li⁺–VC, Li⁺–PF₆⁻ × 3 starts; `cbs-cv` at the 4 new minima | 4.0 | EC and DMC timings above |
 | R1-Li2 | radial curves: 9 new `mp2cbs-cv` points × 6 curves; δCCSD(T) at 2 new points × 6 curves; 2 held-out δ points | 17.4 | 4.9 + 11.6 + 1.0 |
 | R1-M2 | snapshots: 10 × 6 species, descriptors only | 9.2 | 6–15 min per structure |
-| R1-M3 | probe α-B on the EC, EMC, DMC minima (about 57 probes) | 1.5 | 1–2 min per probe |
+| R1-M3 | probe α-P on the EC, EMC, DMC minima (about 57 probes) | 1.5 | 1–2 min per probe |
 | R1-Li3 | held-out orientations: 15 points at `mp2cbs-cv` | 1.4 | above |
 | **total** | | **about 37 CPU h (1.6 days)** | inside the "about a week" of polarizability.md §4 |
 
@@ -280,8 +296,9 @@ space and basis). **The monomer estimates are uncertain by a factor of about 3**
 - **GPU:** the three r_CoM runs of §4 (b), about 3 GPU h, after R1-M1.
 - **Fits:** minutes on the CPU (OpenMM Reference), outside the queue.
 
-**Queue order** (CPU, lowest priority, behind the running AI-1b jobs; the scripts named here are written test-first in
-D6's implementation and do not exist yet):
+**Queue order** (CPU, lowest priority, behind the AI-1b jobs). On 2026-12-11 the queue is down, so nothing can be
+submitted now. The new scripts named here (`pol_r1_monomer.py`, `li_scan.py`) do not exist yet; D6 writes them
+test-first.
 
 ```sh
 # 0. the benchmark (proposed, not submitted)
@@ -314,17 +331,19 @@ Monomer jobs come first so that the reproduction gate (§6) is known early. Ever
 
 **If a reproduction band is missed:**
 1. diagnose before deciding: `b3lyp` against `b3lyp5`, the geometry with and without D3 (if Q1), the MK point density,
-   α-A against α-B;
+   α-V against α-P;
 2. if it stays missed, report the numbers. For that quantity the author chooses between R1's value (our QM, with the
    miss stated) and R0's printed value (still QM, the paper's). Either way no experimental number enters;
 3. a reproduction miss is **not** a trigger for Q4's calibration. Q4 is about the measurable set, below.
 
 **R1-b, Li⁺ curves:** §3.5, L1–L6 pass, or the miss is reported and the author decides.
 
-**R1-c, Q-AI.1 audit:** a test reads `params.json` and fails if any number that R1 sets has a class other than `qm-ours`.
-The inherited numbers (OPLS-AA bonded and LJ, Dang Li⁺ LJ for the non-overridden pairs, CL&P PF₆⁻ if Q3 keeps it) and
-the form constants (K_D, Thole a, Tang–Toennies b and c, c₀ and c₁) are listed in the report with their origin. The origin
-of c₀ and c₁ (Goloviznina et al.) has not been read; it is read and recorded before R1 is used.
+**R1-c, Q-AI.1 audit:** a test reads `params.json` and fails if any number that R1 sets has a class other than
+`qm-ours` or `qm-ours+md`. The second class is stated openly: r_CoM comes from MD with OPLS-AA LJ, which was fitted to
+experiment. Its weight is small (§4). The inherited numbers (OPLS-AA bonded and LJ, Dang Li⁺ LJ for the non-overridden
+pairs, CL&P PF₆⁻ if Q3 keeps it) and the form constants (K_D, Thole a, Tang–Toennies b and c, c₀ and c₁) are listed in
+the report with their origin. The origin of c₀ and c₁ (Goloviznina et al.) has not been read; it is read and recorded
+before R1 is used.
 
 **After R1 runs (D7, not this design): a band of the measurable set is missed.** Then polarizability.md §4 and Q4
 (recorded 2026-12-09) apply:
@@ -340,18 +359,19 @@ of c₀ and c₁ (Goloviznina et al.) has not been read; it is read and recorded
   D3; the reproduction test shows whether it matters.)*
 - **Q2. Structures for A, μ, α:** means over 10 liquid snapshots per species (the paper's apparent procedure), with the
   conformer minima reported beside them? *(Recommended: yes.)*
-- **Q3. PF₆⁻ charges:** our RESP (every number QM) or CL&P as in the paper? *(Recommended: our RESP; CL&P reported. A
-  central P is weakly determined by ESP; the restraint decides much of it.)*
-- **Q4. Li⁺–F override:** amend AI-2's rule to "pairs with Li⁺, fitted only to QM", so that the Li⁺–PF₆⁻ fit of §3 can be
-  used? Or keep Li⁺–F at R0 and use the curve as a test? *(Recommended: amend; Li⁺–anion contact pairs decide κ.)*
+- **Q3. PF₆⁻ charges:** our RESP (every number QM) or CL&P as in the paper? *(Recommended: our RESP, CL&P reported.
+  Known weakness: the ESP determines the buried P poorly, so the restraint decides much of its charge.)*
+- **Q4. Li⁺–F override:** amend AI-2's rule to "pairs with Li⁺, fitted only to QM", so that the Li⁺–PF₆⁻ fit of §3 can
+  be used? Or keep Li⁺–F at R0 and use the curve as a test? *(Recommended: amend. It is fitted to QM like the others,
+  and R0's Li⁺–F is untested.)*
 - **Q5. r_CoM:** new short fixed-charge runs with R1 charges (option b, about 3 GPU h) or the existing M1 trajectories
   (a)? And PF₆⁻–PF₆⁻: K = 1, as for the Li⁺ pairs, or Eq. 14? *(Recommended: (b) with (a) as the check; PF₆⁻–PF₆⁻ is
   answered once for R0 and R1.)*
 - **Q6. Bands:** the reproduction bands of §6 and the Li⁺ bands of §3.5, before any R1 number exists.
 - **Q7. Li⁺ variants:** variant S first and P as the fallback, by the rule of §3.4? Other Li⁺ pairs (O ether, C, H, P)
   stay at Dang + geometric rule in R1, and their QM fit is left to R2? *(Recommended: yes to both.)*
-- **Q8. Benchmark:** submit B0 now at priority 0? *(Recommended: yes; it fixes the monomer estimates before the rest is
-  queued.)*
+- **Q8. Benchmark:** may B0 be written and, once the queue runs again, submitted at priority 0 before the rest is
+  approved? *(Recommended: yes; it fixes the monomer estimates.)*
 
 ## 8. Not decided here
 
