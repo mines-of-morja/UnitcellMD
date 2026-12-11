@@ -74,13 +74,15 @@ One functional form serves every parameter stage (§4). It is OPLS&Pol's form, w
 
     V = V_bonded (OPLS-AA)
       + Σ q_i q_j / (4π ε0 r)              cores and Drude particles; permanent charges q' plus the Drude pair (q_D, −q_D)
-      + Σ k_D/2 · d²                       Drude springs, d the core–Drude separation; k_D = 500 kcal mol⁻¹ Å⁻² (OPLS&Pol)
+      + Σ K_D · d²                         Drude springs, d the core–Drude separation; K_D = 500 kcal mol⁻¹ Å⁻² (OPLS&Pol
+                                           SI Eq. 9), i.e. k = 2 K_D = 1000 in the ½ k d² form of the spec and OpenMM
       + Thole screening of all Drude dipole pairs within 1.2 nm (a = 2.6)
       + Tang–Toennies damping of the Li⁺ core with Drude sites (b = 4.5, c = 1.0)
       + Σ 4 ε_ij K_LJ,ij [(σ_ij/r)¹² − (σ_ij/r)⁶]   LJ, with the pair-specific scaling K_LJ
 
-- **Drude particles** on every non-hydrogen atom; hydrogens' α folded into their heavy atom. Li⁺ has none in OPLS&Pol
-  (α = 0.019 Å³ enters only through the damping).
+- **Drude particles** on every non-hydrogen atom; hydrogens' α folded into their heavy atom. Li⁺ has one too
+  (α = 0.019 Å³; SI Note 2 and Note 11). *(Both corrected 2026-12-11; found by the D1 and D6 agents, checked against
+  the SI. No code had used the wrong values.)*
 - **Ions at ±1.** No charge scaling.
 - **Dynamics:** extended Lagrangian with a dual thermostat: cores at T, Drude relative motion at 1 K. A hard-wall limit
   on the Drude separation is counted, never silent (invariant 7: a wall event is logged with its count). Time step 1 fs,
