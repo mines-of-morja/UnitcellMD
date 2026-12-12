@@ -48,6 +48,29 @@
     the chain.
 - **Cost:** about 2 × 3 min of GPU (POL-D3 timing: 33 ns/day for this box on the MI50).
 
-## Result
+## Result (2026-12-12)
 
-Not yet run.
+Jobs `977e` (`r0_m1start`, stopped at step 3820 and continued) and `411a` (`r0_packed`), tag `gpu-hip-double-pol`, engine
+and bridge `b3ad7b4`, OpenMM 8.5 HIP double on the MI50, 7.7–8.0 ns/day (POL-D3 timing, mixed: 33 ns/day). The first job
+`6d27` (mixed) stopped at the conformance check; see "Precision". **All five criteria pass.**
+
+| criterion | `r0_m1start` | `r0_packed` |
+|---|---|---|
+| 1. conformance, bridge against Rust engine (energy, forces; relative) | 1.9·10⁻⁷, 9.7·10⁻⁸ (also at the restart) | 1.5·10⁻⁷, 1.2·10⁻⁷ |
+| 2. `drude_temperature_K`, `drude_max_distance_nm` in 201 rows, all finite | yes | yes |
+| ⟨T_D⟩ over 10–20 ps, largest in the run | 1.06 K, 1.15 K | 1.07 K, 1.54 K |
+| ⟨d_max⟩ over 10–20 ps, largest in the run | 0.0093 nm, 0.0114 nm | 0.0123 nm, 0.0190 nm |
+| 3. trajectory: 41 frames × 7036 atoms (cores only), `ucmd-spec validate-trajectory` | OK | OK |
+| 4. restart: thermo steps 0–20000 every 100, no gap, no repeated row; T_D runs on (1.037 K at step 3800, 1.070 K at 3900; a fresh start has 0 K in its first row) | yes | – |
+| 5. `ucmd-analyze transport --skip-ps 5 --blocks 3` exits 0 | yes | yes |
+
+- **Bookkeeping, no physics:** ⟨T⟩ 293.3 and 293.2 K; the conserved energy drifts by 7.2 and 6.3 kJ/mol/ps over 10–20 ps.
+  ucmd-analysis gives D and κ (ucmd-analysis `99cc761`; output in `analysis/`, not in git), and 15 ps of data make
+  them meaningless.
+- **`r0_packed` survives** a start from the Packmol box without minimization. Its largest core–Drude distance (0.019 nm)
+  is 1.7× that of the M1 start, and T_D reaches 1.54 K in the first rows.
+- **Found:** the run log does not name the Drude relaxation's convergence criterion or the largest core–Drude
+  distance it leaves (run-config.md §2 asks for both). The H5MD provenance says "relaxed" also for the continued run,
+  which took its Drude state from the checkpoint. These are follow-ups for the bridge (ucmd-engine), not done here.
+- The INDEX's Drude table appears only for runs that finish under the new driver (this branch). These two ran under
+  the queue's checkout of `tools/study`, which predates it.

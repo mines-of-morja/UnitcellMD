@@ -331,7 +331,7 @@ ucmd-analysis/.venv/bin/ucmd-analyze transport studies/<study>/runs/<system>/<T>
 | Step | What to look at | Expected |
 |---|---|---|
 | 1 | `run.log` of the run | `conformance with ucmd …: energy …, forces …` (bridge against the Rust engine, Drude particles included), then the steps |
-| 2 | `out/thermo.tsv` | the last two columns `drude_temperature_K` (near 1 K) and `drude_max_distance_nm` (well below 0.02 nm) |
+| 2 | `out/thermo.tsv` | the last two columns `drude_temperature_K` (the smoke study: 1.06 K) and `drude_max_distance_nm` (0.009 nm) |
 | 3 | `out/trajectory.h5` | the atoms only (7036 for the 1 M box), no Drude particles |
 | 4 | `ucmd_queue.py stop JOB`, then `continue JOB` | the run goes on from its checkpoint, Drude state included, without a second relaxation |
 
