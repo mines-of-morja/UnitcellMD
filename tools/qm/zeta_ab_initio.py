@@ -11,7 +11,7 @@ given either as numbers in a.u. (--species NAME:COUNT:ALPHA_AU) or as model file
 polarizability.py (--model NAME:COUNT:FILE.npz, the isotropic mean of alpha0_au). Then
 ε∞ = n² and the ECC charge scaling is ζ = 1/√ε∞ = 1/n (Leontyev & Stuchebrukhov,
 Phys. Chem. Chem. Phys. 13, 2613 (2011) [to be ledgered]). This replaces the measured n_D of
-trial T5 under the ab-initio decision (ADR 0024, draft).
+trial T5 under the ab-initio decision (ADR 0027, draft).
 
 Limits, stated openly:
 - α_s are gas-phase polarizabilities of the isolated species; the condensed-phase electronic

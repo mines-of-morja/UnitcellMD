@@ -142,10 +142,10 @@ Drude set-up (also run: EC −42.3, EMC −49.5, DMC −42.0) is not meaningful:
 
 The Li⁺ LJ moves the distance to the QM value (1.76 Å) and adds 5–6 kcal/mol; it does not help the EC − EMC difference. See `docs/design/IM-A0-li-lj-and-charges.md`.
 
-## `li_pair_fit.py` (A0.1 map, R4 fits; ADR 0024 draft)
+## `li_pair_fit.py` (A0.1 map, R4 fits; ADR 0027 draft)
 
 The A0.1 Li⁺ LJ sensitivity map of [IM-A0](../../docs/design/IM-A0-li-lj-and-charges.md) §4 and the two R4 fits of ADR
-0024 (ab-initio-first, draft): (A) one Li⁺ (σ, ε) for all solvents, (B) one Li⁺–O(carbonyl) (σ, ε) pair per solvent,
+0027 (ab-initio-first, draft): (A) one Li⁺ (σ, ε) for all solvents, (B) one Li⁺–O(carbonyl) (σ, ε) pair per solvent,
 applied as an ADR 0015 pair override. Targets are the MP2/aug-cc-pVTZ binding energies and Li–O distances of `tools/qm`,
 q_Li = 1, Li⁺ on the carbonyl O. Weights (our choice, not from the literature): 1 kcal/mol of binding energy counts as
 0.02 Å of Li–O. Results: `results/li_pair_fit.json` (provenance paths repo-relative, packages identified by hash).
@@ -203,7 +203,7 @@ All residuals are 0 by construction: two parameters meet two targets per solvent
    distances are 0.05–0.09 Å too short, and EC − EMC keeps the wrong sign (+3.53).
 3. **Fit B's ε is not physical.** The cyclic carbonates need ε ≈ 41–44 kJ/mol (≈ 10 kcal/mol), about 60× the largest
    cited Li⁺ ε (Wang & Wu 0.69 kJ/mol). A pair term that strong is not a dispersion correction; it absorbs the induction
-   energy the fixed charges miss. Under ADR 0024 this points to polarization (R6), not to pair overrides.
+   energy the fixed charges miss. Under ADR 0027 this points to polarization (R6), not to pair overrides.
 
 Tests (`test_li_pair_fit.py`): the fit recovers a known (σ, ε); an override set to the combination rule changes nothing,
 also with a decoupled atom present; the override's minimum is the exact 1D pair minimum; the weights and units; the QM

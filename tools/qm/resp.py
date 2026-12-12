@@ -1,6 +1,6 @@
 """RESP partial charges from the QM electrostatic potential, per molecule (layer 0, roadmap R3).
 
-Ab-initio replacement for the LigParGen 1.14*CM1A-LBCC charges (ADR 0024 draft, R3). Runs
+Ab-initio replacement for the LigParGen 1.14*CM1A-LBCC charges (ADR 0027 draft, R3). Runs
 inside the Psi4 image (tools/qm/Dockerfile), validation only, like `polarizability.py` and
 `li_binding_qm.py`: no component imports it.
 
@@ -28,7 +28,7 @@ Per molecule:
 
 Cost per molecule and conformer: one geometry optimization, one SCF and one ESP evaluation.
 
-The QM level is an open question (ADR 0024, decision c): classic RESP is HF/6-31G*, the
+The QM level is an open question (ADR 0027, decision c): classic RESP is HF/6-31G*, the
 default here is the polarizability.py level (wb97x-d/aug-cc-pvdz). Expose, don't decide.
 RESP2-style gas/PCM averaging (Schauperl et al., J. Chem. Theory Comput. 16, 5012 (2020)
 [to be ledgered]) is documented but NOT implemented: --pcm-epsilon is a reserved placeholder

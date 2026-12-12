@@ -1,9 +1,9 @@
-# R5/R6: Lennard-Jones from QM and Drude polarization (design note for ADR 0024; draft, 2026-12-05, Jo)
+# R5/R6: Lennard-Jones from QM and Drude polarization (design note for ADR 0027; draft, 2026-12-05, Jo)
 
 - **Status:** design only. Nothing here is implemented, no parameter is chosen, no run is
-  submitted. Every parameter needs the author (CLAUDE.md). ADR 0024 itself is proposed, not
+  submitted. Every parameter needs the author (CLAUDE.md). ADR 0027 itself is proposed, not
   accepted.
-- **Companions:** ADR 0024 (ab initio first, roadmap R1–R8, proposed 2026-12-05);
+- **Companions:** ADR 0027 (ab initio first, roadmap R1–R8, proposed 2026-12-05);
   [forcefield-strategy.md](../research/forcefield-strategy.md);
   [route-plan.md](../research/ion-model/route-plan.md) and its [README](../research/ion-model/README.md);
   [polarizable-sources.md](../research/polarizable-sources.md);
@@ -15,7 +15,7 @@
 
 ## 1. Scope and state
 
-- This is the design for roadmap items R5 and R6 of ADR 0024. It designs; it does not build.
+- This is the design for roadmap items R5 and R6 of ADR 0027. It designs; it does not build.
 - R1 (QM polarizability α and ∂α/∂x per molecule, `tools/qm/polarizability.py`) exists on
   branch `jo/qm-polarizability`. R3 (RESP charges, `tools/qm`) is in progress on branch
   `jo/qm-resp`. R5 and R6 have no code and no parameters.
@@ -34,8 +34,8 @@
 
 ## 2. R5: Lennard-Jones from QM — the options
 
-ADR 0024 rule: no parameter fitted to experiment; every parameter cites a QM calculation of
-this project. The LJ terms are the hardest part (ADR 0024, roadmap note on R5).
+ADR 0027 rule: no parameter fitted to experiment; every parameter cites a QM calculation of
+this project. The LJ terms are the hardest part (ADR 0027, roadmap note on R5).
 
 ### 2a. Atoms-in-molecule electron densities → Tkatchenko–Scheffler C6 and radii → σ, ε
 
@@ -45,8 +45,8 @@ this project. The LJ terms are the hardest part (ADR 0024, roadmap note on R5).
   convert to LJ σ and ε. This is the QUBE route: Cole et al., *J. Chem. Theory Comput.* 12,
   2312 (2016) [to be ledgered]; its open implementation is QUBEKit, Horton et al. 2019 [to be
   ledgered].
-- **An ADR 0024 caveat, stated clearly:** QUBE fits a few global scaling parameters (on top of
-  the per-atom QM values) to liquid data. Under ADR 0024 those scalings must either come from
+- **An ADR 0027 caveat, stated clearly:** QUBE fits a few global scaling parameters (on top of
+  the per-atom QM values) to liquid data. Under ADR 0027 those scalings must either come from
   QM or be taken fixed from the original paper, without refitting. A refit to ρ or ΔH_vap is
   not allowed.
 - **Needs:** an electron-density partition per molecule and conformer. Psi4 does not ship
@@ -68,7 +68,7 @@ this project. The LJ terms are the hardest part (ADR 0024, roadmap note on R5).
 - **Needs:** SAPT in Psi4 [to be checked]; a per-dimer scan protocol; a fit from dimer curves
   to per-atom-type σ, ε.
 - **Cost:** higher per point than DFT-D; the total cost is not known here [to be checked —
-  ADR 0024 lists "SAPT cost" as an open risk]. 
+  ADR 0027 lists "SAPT cost" as an open risk]. 
 - **Transferability:** the best of the three QM routes, because the decomposition separates
   what the model terms must carry. This is also the CL&Pol precedent: SAPT-based scaling of LJ
   when Drude particles are added (route-plan README §3, detail unverified there).
@@ -88,19 +88,19 @@ this project. The LJ terms are the hardest part (ADR 0024, roadmap note on R5).
 
 ### 2d. Keep OPLS-AA LJ as the baseline
 
-- Zero new QM. OPLS-AA was historically fitted to liquid ρ and ΔH_vap (ADR 0024, context
-  table), so it is not ab initio. Under ADR 0024 it stays what ADR 0009 became: the baseline
+- Zero new QM. OPLS-AA was historically fitted to liquid ρ and ΔH_vap (ADR 0027, context
+  table), so it is not ab initio. Under ADR 0027 it stays what ADR 0009 became: the baseline
   the ab-initio model is compared with, not the target.
 
 ### 2e. Recommendation and the QM data needed
 
 - **Primary route: (c)**, DFT-D dimer scans on the T6-stage-1 functional, with **(b) SAPT on a
-  few pairs as the cross-check** once its cost is known. This is ADR 0024's Q24.4 default. The
+  few pairs as the cross-check** once its cost is known. This is ADR 0027's Q27.4 default. The
   reasons: the infrastructure and the functional choice exist (T6); the cost per point is
   known-sized and small; SAPT's decomposition is bought only where it decides something (the
   Li⁺ pairs and one solvent–solvent pair). Route (a) is held in reserve: it is the only route
   that needs no dimer set at all, but it needs a partitioner we do not have and a repulsion
-  rule, and its global scalings collide with ADR 0024 (§2a). Route (d) is the baseline, not a
+  rule, and its global scalings collide with ADR 0027 (§2a). Route (d) is the baseline, not a
   route.
 - **QM data for the first round (a proposal, not a cited number):** dimers EC–EC, EMC–EMC,
   EC–EMC, PF₆⁻–EC, PF₆⁻–EMC, PF₆⁻–PF₆⁻; Li⁺–solvent curves exist from T6. Per pair about 6–10
@@ -139,7 +139,7 @@ this project. The LJ terms are the hardest part (ADR 0024, roadmap note on R5).
   first build.
 - **Double counting with gas-phase RESP charges.** An ESP fit is a gas-phase property; in the
   liquid the polarization is then partly counted twice — once in the charges, once in the
-  Drude response (ADR 0024, risks). OPLS&Pol's answer was the pair-specific K_LJ removing the
+  Drude response (ADR 0027, risks). OPLS&Pol's answer was the pair-specific K_LJ removing the
   polarization folded into OPLS-AA's LJ (polarizable-sources.md §1a); a QM-derived LJ (R5)
   avoids that specific double counting, and the charge side stays open. The clean option is to
   fit the core charges with the Drude response present and solved self-consistently, so the
@@ -178,11 +178,11 @@ Sizes: S small, M medium, L large. Nothing here is approved; spec changes need a
   fixed]. The M4-0 test battery is the template: finite-difference forces, closed-form Thole
   case, neutrality (`tools/ffcheck/test_li_binding_drude.py`).
 - **Then neat liquids, held-out:** ρ(T), ΔH_vap, ε (A7), η (A6) of EC and EMC, against
-  experiment as tests only (ADR 0024 b).
+  experiment as tests only (ADR 0027 b).
 - **Then the electrolyte, held-out:** ρ(c), V_φ, η, κ, D±, t₊, TDF. The bands of route-plan §5
-  (ρ ±0.5 %, V_φ ±3 cm³/mol, Li–O ±0.05 Å) become validation bands, not fit targets (ADR 0024
+  (ρ ±0.5 %, V_φ ±3 cm³/mol, Li–O ±0.05 Å) become validation bands, not fit targets (ADR 0027
   b). The Gruber 2026 ternary data stay the never-fitted prediction test (route-plan Q8; ADR
-  0024 Q24.6).
+  0027 Q27.6).
 - **If OPLS&Pol parameters are used as a cross-check:** publication.md rule 4 applies —
   reproduce its neat densities (SI Table 12) and a neat self-diffusion (Table 13) at its level
   first (polarizable-sources.md §1a).
@@ -213,7 +213,7 @@ Sizes: S small, M medium, L large. Nothing here is approved; spec changes need a
 
 ## 7. Risks
 
-- **Ab initio does not guarantee accuracy** (ADR 0024). The baseline's own numbers: η ×4.2 at
+- **Ab initio does not guarantee accuracy** (ADR 0027). The baseline's own numbers: η ×4.2 at
   the electrolyte point, ×2.8 for pure EMC (delegated-2026-12-04). An honest R7 outcome can be
   "the fixed-charge ab-initio model fails by factors; Drude needed" — or "fails anyway".
 - **The dimer → LJ fit is an inverse problem.** Per-type (σ, ε) are underdetermined by
@@ -222,7 +222,7 @@ Sizes: S small, M medium, L large. Nothing here is approved; spec changes need a
 - **The repulsive wall.** C6-based routes (2a) fix the attraction; the r⁻¹² wall needs a
   separate rule. Dimer fits (2b/2c) get the wall from the scans but inherit the functional's
   exchange repulsion.
-- **Double counting on the charge side stays open** even with QM LJ (§3; ADR 0024 risks).
+- **Double counting on the charge side stays open** even with QM LJ (§3; ADR 0027 risks).
 - **GPU Drude is unproven here.** HIP/OpenCL Drude on the gfx906 is untested; all-pairs Thole
   and Li⁺ TT need custom forces (our reading, untested). The fallback (OpenMM Reference/CPU) is
   far too slow for 100 ns (report.md: about 1 ns/day CPU for fixed charge; no CPU Drude
@@ -243,7 +243,7 @@ Sizes: S small, M medium, L large. Nothing here is approved; spec changes need a
 Each with the default I would take; none is taken without a yes.
 
 - **Q8.1, the R5 route:** primary (c) DFT-D dimer scans on the T6-stage-1 functional, with (b)
-  SAPT on a few pairs as the cross-check once its cost is known? Default: yes (ADR 0024 Q24.4's
+  SAPT on a few pairs as the cross-check once its cost is known? Default: yes (ADR 0027 Q27.4's
   default).
 - **Q8.2, the AIM/QUBE route (2a):** not now; revisited only if (c) fails its gas-phase gate?
   Default: yes.

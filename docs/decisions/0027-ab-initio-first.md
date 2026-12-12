@@ -1,7 +1,11 @@
-# 0024 — Ab initio first: all model parameters from quantum chemistry, experiment only as held-out validation
+# 0027 — Ab initio first: all model parameters from quantum chemistry, experiment only as held-out validation
 
 - **Status:** proposed 2026-12-05 — discussed with the author (Moritz Limbacher, GitHub
   PyProgMo) on 2026-12-05, per Jo; needs the author's sign-off in the PR.
+- **Number:** proposed as 0024 on `jo/ab-initio-goal`; renumbered 0027 when merged (2026-12-12), because
+  0024 had gone to [the ζ ADR](0024-zeta-from-refractive-index.md) in the meantime. Its questions Q24.x are now Q27.x.
+  Dated records written before the merge (`docs/research/session-2026-12-05-jo.md`,
+  `tools/ffcheck/results/li_pair_fit.json`) keep "ADR 0024" and mean this ADR.
 - **Amends:** ADR 0009, ADR 0014; the layer table of `docs/research/forcefield-strategy.md` §3;
   one exclusion of its §5 (machine-learned potentials); the Q7 trigger logic and the adopted Q9
   bands of `docs/decisions/delegated-2026-12-04.md`; `docs/research/ion-model/route-plan.md`
@@ -70,7 +74,7 @@ d) **The classical engine and the analysis stay.** The changes are in parameter 
   M2's RESP charges plus a small LJ refit against ρ and ΔH_vap becomes RESP charges plus
   QM-derived LJ. Principle 2 (transport is test data) extends to all experimental data.
 - **SC-7** (EMC refit to ρ and ΔH_vap, design approved 2026-11-28): replacing its fit part by
-  a QM-parameter route for EMC is conditional on question Q24.5 below, whose default is to
+  a QM-parameter route for EMC is conditional on question Q27.5 below, whose default is to
   finish the approved EMC refit as the last experimental fit, so that the baseline the
   ab-initio set is compared with exists.
 - **T5:** ζ from a measured n_D becomes ζ from QM α (Lorentz–Lorenz at the model's own
@@ -135,24 +139,24 @@ Ordered. The repo in brackets is where the work lands.
 
 Each with the default I would take; none is taken without a yes.
 
-- **Q24.1, the goal:** ab-initio-first as the stated goal of the project, with PLAN.md §1
+- **Q27.1, the goal:** ab-initio-first as the stated goal of the project, with PLAN.md §1
   gaining one sentence at its next revision? Default: yes, as in this ADR.
-- **Q24.2, the charge scheme:** RESP-type ESP fits for all solvents and PF₆⁻? Default: yes —
+- **Q27.2, the charge scheme:** RESP-type ESP fits for all solvents and PF₆⁻? Default: yes —
   it is what strategy M2 already planned and what OPLS&Pol uses; alternatives (Hirshfeld, MBIS)
   [to be checked] only if RESP fails its own checks.
-- **Q24.3, ζ during the transition:** ζ_ab-initio (R2) before any Drude build? Default: yes;
+- **Q27.3, ζ during the transition:** ζ_ab-initio (R2) before any Drude build? Default: yes;
   it is nearly free, keeps the engine unchanged, and R6 gets its own ADR with M4-0's numbers.
-- **Q24.4, the LJ method (R5):** Default: DFT-D dimer scans on the functional that passes T6
+- **Q27.4, the LJ method (R5):** Default: DFT-D dimer scans on the functional that passes T6
   stage 1 against MP2, with SAPT on a few pairs as the cross-check once its cost is known.
-- **Q24.5, SC-7:** finish the approved EMC refit as the last experimental fit — it is the
+- **Q27.5, SC-7:** finish the approved EMC refit as the last experimental fit — it is the
   baseline the ab-initio set is compared with, and route A's evidence rests on it — then no
   further experimental fits? Default: yes.
-- **Q24.6, the held-out set:** unchanged (route-plan Q8: the Gruber 2026 ternary data are never
+- **Q27.6, the held-out set:** unchanged (route-plan Q8: the Gruber 2026 ternary data are never
   fitted)? Default: yes.
-- **Q24.7, published sets as starting points:** OPLS-AA is itself experimentally fitted. Is it
+- **Q27.7, published sets as starting points:** OPLS-AA is itself experimentally fitted. Is it
   allowed as the initial guess of a QM refit (not as a result)? Default: yes; the result cites
   the QM, the starting point is recorded.
-- **Q24.8, MLIPs:** re-opened for validation and short runs only, with the 10²–10³× cost stated
+- **Q27.8, MLIPs:** re-opened for validation and short runs only, with the 10²–10³× cost stated
   per use? Default: yes.
 
 ## What would change it
