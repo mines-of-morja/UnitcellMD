@@ -368,8 +368,11 @@ if child is not None:
         '"$PY" "$C" "$LOG" driver; true',
         # exec: the driver itself is the job
         'exec "$PY" "$C" "$LOG" driver',
+        # the driver under coreutils timeout, which moves itself and the driver into a process
+        # group of their own (SC-2 run.sh, 2026-12-08: the engine ran on after the stop)
+        'timeout 300 "$PY" "$C" "$LOG" driver; true',
     ],
-    ids=["forwarding-wrapper", "plain-wrapper", "exec"],
+    ids=["forwarding-wrapper", "plain-wrapper", "exec", "timeout-wrapper"],
 )
 def test_a_stop_reaches_the_driver_exactly_once_and_never_its_engine(
     env, monkeypatch, script
@@ -397,7 +400,44 @@ def test_a_stop_reaches_the_driver_exactly_once_and_never_its_engine(
     for name in ("driver", "engine"):
         pid = int((env["tmp"] / f"{name}.pid").read_text())
         assert not _alive(pid), f"{name} survived"
-    assert log.read_text().split() == ["driver"]
+    got = log.read_text().split()
+    if script.startswith("timeout"):
+        # timeout passes a signal it gets on to its whole group, engine included: the same as
+        # when its own limit runs out. The worker signals only timeout.
+        assert got.count("driver") == 1 and got.count("engine") <= 1, got
+    else:
+        assert got == ["driver"]
+    assert env["spool"].get(j["id"])["state"] == "cancelled"
+
+
+def test_a_stop_leaves_processes_of_another_session_alone(env, monkeypatch) -> None:
+    """A job may leave a daemon in a session of its own on purpose, like the container reaper of
+    ucmd-openmm-docker.sh: it is not part of the job, and the stop neither signals nor waits for it."""
+    import time
+
+    monkeypatch.setattr(qworker, "HEARTBEAT_S", 0.0)
+    pidfile = env["tmp"] / "daemon.pid"
+    line = f'setsid sleep 30 < /dev/null > /dev/null 2>&1 & echo $! > "{pidfile}"; sleep 60'
+    j = env["spool"].submit(kind="command", needs="cpu", argv=["bash", "-c", line])
+    worker = make_worker(env, allow_command=True)
+
+    def cancel_when_started():
+        for _ in range(200):
+            if pidfile.exists() and pidfile.read_text().strip():
+                time.sleep(0.2)
+                env["spool"].cancel(j["id"])
+                return
+            time.sleep(0.05)
+
+    threading.Thread(target=cancel_when_started, daemon=True).start()
+    t0 = time.time()
+    worker.step()
+    pid = int(pidfile.read_text())
+    alive = _alive(pid)
+    if alive:
+        os.kill(pid, 9)
+    assert alive, "the stop reached a process of another session"
+    assert time.time() - t0 < 20, "the stop waited for a process of another session"
     assert env["spool"].get(j["id"])["state"] == "cancelled"
 
 

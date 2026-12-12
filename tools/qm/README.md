@@ -81,3 +81,287 @@ table; for them this is our own number, at the level checked above on EC and DMC
   about 0.2 Å too far from the carbonyl O. That is the distance ECC-R would adjust
   (forcefield-strategy.md, M3).
 - Comparison with M0 and M1: `../ffcheck/README.md`.
+
+## AI-1: interaction-energy reference ladder (ab initio route)
+
+Part of [ab-initio-direction.md](../../docs/research/ab-initio-direction.md), step AI-1. Written 2026-12-05,
+before the queued runs. Question, systems, levels and pass criteria are fixed here. Decided under the author's delegation
+([delegated-2026-12-05.md](../../docs/decisions/delegated-2026-12-05.md)).
+
+**Question.** Which SAPT level is accurate enough to provide the fitting data of the QM-derived force field (route R1)?
+It is judged against a supermolecular CCSD(T)/CBS estimate that has first reproduced a published benchmark (rule 4).
+
+**Reference protocol `cbs`** (the S66 protocol: Řezáč, Riley, Hobza, *J. Chem. Theory Comput.* 7, 2427 (2011),
+doi 10.1021/ct2002946, method section read 2026-12-05 in the PMC copy):
+- E_int = E_HF(aug-cc-pVQZ) + E_corl,MP2(CBS, aug-cc-pVTZ/aug-cc-pVQZ, Helgaker X⁻³) + [CCSD(T) − MP2](aug-cc-pVDZ);
+- every term counterpoise-corrected, at fixed geometries.
+- Here: DF-HF and DF-MP2 for the aTZ and aQZ terms, conventional CCSD(T) (fnocc) for the aDZ correction, frozen core.
+  Frozen core is not stated in S66's method section.
+- Bare Li⁺ has no active electrons under frozen core, so it gets its SCF energy in every correlated method (the trap of
+  §"Frozen core and bare Li⁺").
+
+**SAPT levels:** SAPT0/jun-cc-pVDZ and sSAPT0 (same run), SAPT2+/aug-cc-pVDZ, SAPT2+(3)δMP2/aug-cc-pVTZ.
+
+**Systems:**
+- **S66 1, 4, 20, 44:** water dimer, water–N-methylacetamide, acetic acid dimer, ethene–pentane, at the S66 geometries in
+  Psi4's `databases/S66.py`. They cover hydrogen bonds, a carbonyl acceptor and dispersion.
+- **Li⁺–EC, –DMC, –EMC, –PC:** at the MP2/aug-cc-pVTZ complex minima of `results/li_binding_mp2_aug-cc-pvtz.json`.
+
+**Pass criteria (`ai1_common.py`):**
+- **Gate 1, reproduction.** Our `cbs` value of every S66 system lies within max(0.10 kcal/mol, 1 %) of the published
+  value. Without gate 1 no level is chosen.
+- **Gate 2, the fitting level.** A SAPT level passes when two conditions hold:
+  - every system lies within max(0.5 kcal/mol, 2 %) of our `cbs` value;
+  - the Li⁺ EC − DMC difference lies within 0.5 kcal/mol of `cbs`.
+
+  The fitting level for AI-2 is the cheapest passing level, in the order SAPT0, sSAPT0, SAPT2+, SAPT2+(3)δMP2.
+- **If no level passes:** AI-2 fits the force-field totals to `cbs`-level energies, and SAPT only splits them into terms.
+  How that is done is AI-2's decision. Either way, the outcome is reported with the numbers.
+
+**Ledger:**
+- The S66 values are read at run time from Psi4 1.9.1's `S66.py` (`BIND`: water dimer −4.918 kcal/mol). That file cites
+  Řezáč 2011.
+- The paper's Table 2 was not read; the PMC page was truncated before it.
+- The paper carries a 2014 correction (*J. Chem. Theory Comput.* 10, 1359 (2014)), not read. Both must be checked
+  before any number from here is published.
+
+**Smoke tests before the runs (2026-12-05, not the evidence):**
+- S66 1, the water dimer: `cbs` −4.9184 against −4.918 published. SAPT0 −5.168, SAPT2+ −4.604. Total 51 s, 8 threads.
+- A Li⁺–water test geometry (not a system of the set): ran through all paths.
+
+**Run (queue, CPU):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py s66 --ids 1 4 20 44 --out tools/qm/results/ai1_s66.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --out tools/qm/results/ai1_li.json
+python3 tools/qm/ai1_report.py tools/qm/results/ai1_s66.json tools/qm/results/ai1_li.json > tools/qm/results/ai1_REPORT.md
+```
+
+A requeued job resumes: it skips every system and level already in its JSON. Psi4 output goes to `tools/qm/out/`, which
+git ignores. Tests: `tools/oracle/.venv/bin/python -m pytest tools/qm/test_ai1.py` (gates and report on synthetic data).
+
+**S66 part, done 2026-12-06** (`results/ai1_s66.json`; the Li⁺ part is running, the full report follows):
+- **Gate 1 passes:** S66 1, 4, 20 and 44 within 0.003 kcal/mol of the published values.
+- **Gate 2 on S66 alone:** only SAPT2+(3)δMP2/aTZ is inside the band, with a largest deviation of −0.22 kcal/mol (S66-20).
+  SAPT0, sSAPT0 and SAPT2+ miss it (S66-20 −1.92, −1.28; S66-4 +0.57). The Li⁺ systems can only remove a level, so
+  AI-1 ends with SAPT2+(3)δMP2 or with none.
+- **Cost:** that level took 1310 s (S66-4, 15 atoms), 3369 s (S66-20, 16 atoms) and 6201 s (S66-44, 23 atoms) on 16
+  threads. The AI-2 dimer sets at this level would take months of the workstation's CPU
+  ([AI-2 design](../../docs/design/AI-2-qm-derived-force-field.md) §3). This makes AI-1b the next step.
+
+**Li⁺ part, done 2026-12-06** (`results/ai1_li.json`; report `results/ai1_REPORT.md`):
+- **No level passes gate 2 as run.** SAPT2+(3)δMP2 overbinds all four Li⁺ complexes by 1.3–1.7 kcal/mol (about 3 %,
+  against a band of 2 %). SAPT2+ is inside the band on Li⁺ (up to +0.93, Li–PC) and gets EC − DMC right to 0.01, but it
+  fails S66-4. SAPT0 and sSAPT0 overbind Li⁺ by up to 4 kcal/mol and miss EC − DMC by 2.3.
+- **AI-1 as run therefore ends with "no level passes".**
+- Reading the outputs showed that the Li⁺ comparison was not like for like (AI-1c below). The decision is taken there.
+
+## AI-1b: SAPT(DFT) as the fitting level
+
+Written 2026-12-06, before the runs, after the S66 part of AI-1 and before its Li⁺ part. Planned in the
+[AI-2 design](../../docs/design/AI-2-qm-derived-force-field.md) §2. Decided under the author's delegation.
+
+**Question.** Does SAPT(DFT), the level Van Vleet, Misquitta & Schmidt fitted their model to, pass gate 2 at a lower
+cost than AI-1's level?
+
+**Method:** Psi4 1.9.1 `sapt(dft)` with its defaults: PBE0, δHF from a dimer HF calculation, hybrid exchange-correlation
+kernel in the dispersion. Two runs, `saptdft-adz` (aug-cc-pVDZ) and `saptdft-atz` (aug-cc-pVTZ).
+
+**Asymptotic correction (GRAC).**
+- The shift of each monomer is IP + ε_HOMO:
+  - the IP is the vertical one, at the monomer's geometry in the dimer, from DF-CCSD(T)/aug-cc-pVTZ (RHF neutral, UHF
+    cation, `occ` module);
+  - Li carries aug-cc-pwCVTZ in the IP calculation (added 2026-12-06, before any Li⁺ run, see AI-1c). In aug-cc-pVTZ
+    the Li⁺ 1s pair is barely correlated: the IP of Li⁺ came out at 74.85 eV, against 75.48 eV with the core-valence
+    set. Li²⁺ is close to exact in both, −4.4989 and −4.4999 hartree against −Z²/2 = −4.5. The shift changes by
+    0.023 hartree, about 0.1 kcal/mol at the water dimer's sensitivity (below);
+  - ε_HOMO is the HOMO of uncorrected PBE0 in the SAPT basis, for the monomer in its own basis.
+- Frozen core, except for bare Li⁺, whose cation Li²⁺ has no valence electron; a one-electron cation gets its UHF
+  energy, which is exact in the basis.
+- No experimental IP is used (Q-AI.1). One IP per fragment geometry; Li⁺ is computed once.
+
+**Two variants per run** (the same calculation, combined differently):
+- `-disp`: exchange-dispersion scaled by Disp20/Disp20,u (Psi4's `DISP` scheme). It contains no fitted number.
+- no suffix: Psi4's default, a fixed factor of 0.770. That factor was determined by others; its source is not yet read.
+  Should this variant be chosen, it counts as a declared method calibration under Q-AI.1, and the source must be read
+  and cited first.
+
+**Systems and bands:** the eight systems of AI-1 (S66 1, 4, 20, 44; Li⁺–EC, –DMC, –EMC, –PC) against the same `cbs`
+values, with gate 2's bands (`gate2b` in `ai1_common.py`).
+
+**Rule:**
+1. Among the passing SAPT(DFT) variants, take the one with the lowest measured wall time, summed over the eight systems.
+   At equal time (the two variants of one run) the `-disp` variant comes first.
+2. It replaces AI-1's level if its summed wall time is lower, or if AI-1 chose none.
+3. Wall time is the SAPT(DFT) calculation alone. The IPs are a one-off cost per molecule, not per dimer configuration,
+   and are reported separately.
+4. If no variant passes, AI-1's outcome stands.
+
+**Smoke tests (2026-12-06, 4 threads, not the evidence):**
+- S66-1, the water dimer, aug-cc-pVDZ: IP of the two waters 12.674 and 12.679 eV (56 s each), shifts 0.1327 hartree.
+  SAPT(DFT) −4.288 (fixed) and −4.295 (`-disp`) kcal/mol against `cbs` −4.918, in 14 s. The aug-cc-pVDZ variants are
+  therefore unlikely to pass.
+- **Sensitivity to the shift:** ±0.01 hartree changes the total by ∓0.054 kcal/mol (1.1 %), mostly through exchange.
+  An IP error of 0.1 eV (0.004 hartree) thus moves the total by about 0.02 kcal/mol, far inside the bands.
+
+**Run (queue, CPU; it adds levels to the AI-1 result files):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py s66 --ids 1 4 20 44 --levels saptdft-adz saptdft-atz \
+    --out tools/qm/results/ai1_s66.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --levels saptdft-adz saptdft-atz --out tools/qm/results/ai1_li.json
+```
+
+The report (`ai1_report.py`, same command as AI-1) gets an AI-1b section once SAPT(DFT) results exist.
+
+### Faster IPs: amendment of 2026-12-08 (author: "find smarter solutions … results in hours, not days")
+
+**Why.** The IPs, not SAPT(DFT), set the cost of AI-1b. DF-CCSD(T)/aug-cc-pVTZ took 50 s for water, 1.9 h for acetic
+acid and 10.8 h for N-methylacetamide: about (basis size)^7.7. Pentane would take about 8 days and the four Li⁺
+solvents about a week more. The SAPT(DFT) calculations themselves took 2–9 min (S66-4). The IP needs nowhere near that
+precision: 0.004 hartree (0.1 eV) moves E_int by about 0.02 kcal/mol (sensitivity above), against bands of 0.5 kcal/mol
+or 2 %.
+
+**Change.** New IPs are focal-point values. For the RHF neutral and the UHF cation, E = E_CCSD(T)/aug-cc-pVDZ +
+[E_MP2/aug-cc-pVTZ − E_MP2/aug-cc-pVDZ], all DF, frozen core, Li in aug-cc-pwCVXZ. The CCSD(T) step runs in the small
+basis and the basis-set increment comes from MP2, a standard composite. Expected cost: minutes per molecule, up to
+about half an hour for pentane. Bare Li⁺ keeps the direct IP, which is two electrons and seconds. No experimental number
+enters (Q-AI.1 unchanged).
+
+**Check, fixed before it ran** (`ai1_common.IP_CHECK_TOL_HARTREE`, `ai1_ladder.py ip-check`):
+- every fragment that already has a direct DF-CCSD(T)/aug-cc-pVTZ IP is recomputed as a focal point: S66-1 A and B
+  (water), S66-4 A (water) and B (N-methylacetamide), S66-20 A (acetic acid);
+- **pass if every |IP_fp − IP_direct| ≤ 0.004 hartree**. The production runs (`--ip fp`) refuse to start without a
+  passing check file;
+- **if it fails:** the direct IPs stay, and the cost question goes back to the author.
+- Seen before the check: a smoke test of S66-1 only (2 threads; not the evidence): +0.00016 hartree for both waters,
+  6 s each.
+
+**What is kept.** IPs already computed directly stay in the result files; the method string of each IP says which
+kind it is. Mixing them is covered by the check: by construction the two kinds agree within the bound.
+
+**Run (queue, CPU, one job after the other; from the workspace root, in this repository's worktree):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py ip-check --ref tools/qm/results/ai1_s66.json \
+    --out tools/qm/results/ai1b_ip_check.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py s66 --ids 1 4 20 44 --levels saptdft-adz saptdft-atz \
+    --ip fp --ip-check-json tools/qm/results/ai1b_ip_check.json --out tools/qm/results/ai1_s66.json
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --levels saptdft-adz saptdft-atz \
+    --ip fp --ip-check-json tools/qm/results/ai1b_ip_check.json --out tools/qm/results/ai1_li.json
+```
+
+They replace queue jobs `ee8a` (S66, direct IPs, running since 2026-12-07 20:45) and `7779` (Li⁺, direct IPs).
+`ai1_s66.json` here is ee8a's file as of 2026-12-08 ~10:30, with the direct IP of S66-20 A.
+Submitted 2026-12-08 at p2: `j20261208-090358-0e9d` (check), `…-62bd` (S66), `…-d8e5` (Li⁺), each after the one before.
+`ee8a` and `7779` were cancelled at 2026-12-08 09:09Z.
+
+**Check result (`results/ai1b_ip_check.json`, job 0e9d): pass.** Largest |IP_fp − IP_direct| 0.00092 hartree
+(N-methylacetamide; the waters 0.00016, acetic acid 0.00015). Wall time 40 min against 10.8 h (N-methylacetamide) and
+8 min against 1.9 h (acetic acid).
+
+**Second variant, `fp-vdz` (planned after that result, before its own check).** The fp timings follow o³v⁴ of the
+CCSD(T) step (acetic acid → N-methylacetamide predicted 4.1×, measured 5.0×). For the Li⁺ solvents that still gives
+about 19 h (EMC about 9 h). `fp-vdz` runs the CCSD(T) step in cc-pVDZ and takes the diffuse functions and the basis
+increment from MP2: E = E_CCSD(T)/cc-pVDZ + [E_MP2/aug-cc-pVTZ − E_MP2/cc-pVDZ]. Expected about 2 h for the four
+solvents.
+- **Same check, same bound** (0.004 hartree against every direct IP), run as its own job;
+  `--ip fp-vdz` refuses a check file of another variant.
+- Smoke test, water (not the evidence): +0.00080 hartree.
+- **If it passes**, the Li⁺ part runs with `fp-vdz`. Job d8e5 (Li⁺ with `fp`) then finds every level done and ends at
+  once. **If it fails**, the `fp-vdz` Li⁺ job never starts (its prerequisite is not done) and d8e5 runs as planned.
+- S66 stays with `fp` (job 62bd was running when this was written).
+
+**Check result (`results/ai1b_ip_check_vdz.json`, job 25d1): pass.** Largest |IP_fp-vdz − IP_direct| 0.0022 hartree
+(N-methylacetamide; the others 0.0008). N-methylacetamide in 6.5 min against 10.8 h.
+
+**Li⁺ job a557 (2026-12-08): stopped by an intermittent SVD failure, not by the IPs.**
+- Li⁺ EC (both levels) and Li⁺ DMC (aug-cc-pVDZ) finished. Li⁺ DMC at aug-cc-pVTZ failed inside Psi4's SAPT(DFT)
+  dispersion: `np.linalg.pinv` of monomer A's FDDS matrix raised "SVD did not converge".
+- With bare Li⁺ as monomer A, every SAPT(DFT) run prints "Intel MKL ERROR: Parameter 2 was incorrect on entry to
+  DORGQR"; no S66 run does. The hand rerun below computed no IP and printed it too, so it comes from SAPT(DFT) itself,
+  not from the Li²⁺ UHF as the AI-1c smoke note supposed. That it comes from this `pinv` is likely, not shown. Five of
+  six Li⁺ runs succeeded anyway.
+- The same input, run again by hand with the stored GRAC shifts (2026-12-09, outside the queue, which was down),
+  succeeded: −45.03 kcal/mol in 7 min. That number is not recorded as a result; the queued job recomputes it.
+- **Change:** `saptdft_retry` runs a level once more after this one error and records `attempts: 2` and the first
+  error in the result. Psi4 and its numerics are unchanged; a second failure stops the job as before.
+- **Rerun:** a new Li⁺ job with `fp-vdz` at priority 3. It skips the finished levels and the stored IPs. The
+  fallback job d8e5 (`fp`, priority 2) then finds every level done.
+
+### Outcome (2026-12-09): no SAPT(DFT) variant passes; the fitting level stays SAPT2+(3)δMP2
+
+By the rule of 2026-12-06 (judged against `cbs-cv` for the Li⁺ systems, AI-1c). Deviations from the reference
+(kcal/mol), fixed 0.770 / `-disp` variant:
+
+| system | reference | band | aDZ | aTZ |
+|---|---|---|---|---|
+| S66-1 | −4.92 | 0.50 | +0.63 / +0.62 | +0.25 / +0.25 |
+| S66-4 | −8.11 | 0.50 | +1.10 / +1.03 | +0.47 / +0.42 |
+| S66-20 | −19.10 | 0.50 | **+2.83 / +2.57** | **+1.41 / +1.20** |
+| Li⁺ EC | −52.64 | 1.05 | **+2.08 / +2.06** | **+1.18 / +1.13** |
+| Li⁺ DMC | −45.52 | 0.91 | **+1.93 / +1.91** | (job 22c0) |
+
+- **Every variant fails on at least two systems** (bold), so the systems still running cannot change the verdict:
+  - S66-44 (job 62bd);
+  - Li⁺ DMC aTZ, EMC and PC (job 22c0).
+  They complete the table and nothing else.
+- **The IPs do not decide it.** The largest focal-point error found by the checks, 0.0022 hartree, moves a total by
+  about 0.01 kcal/mol; the smallest failing margin is 0.08 kcal/mol (Li⁺ EC, aTZ, `-disp`), the S66-20 margin 0.70.
+- **Pattern:** SAPT(DFT) underbinds every system. The deviation shrinks by about half from aDZ to aTZ, as an
+  incomplete basis would do it. A larger basis or a basis-set extrapolation of SAPT(DFT) is not in the rule. It
+  would be a new level with its own rule, and no longer cheaper than AI-1's (EC aTZ already took 5 min).
+- **Fitting level for AI-2: SAPT2+(3)δMP2/aug-cc-pVTZ**, AI-1's level against the same reference. It is no longer
+  provisional.
+
+## AI-1c: a core-consistent reference for the Li⁺ systems
+
+Written 2026-12-06, after the Li⁺ part of AI-1 and before any `cbs-cv` number. Decided under the author's delegation.
+
+**Finding (from the Psi4 outputs, not from the energies):**
+- Psi4's SAPT does not freeze the 1s of bare Li⁺: it has no valence shell (`FOCC A = 0` in every Li⁺ SAPT run). SAPT
+  therefore contains the Li⁺ core correlation; its dispersion is −0.3 to −0.8 kcal/mol, and would be zero with the core
+  frozen.
+- The `cbs` reference freezes the Li 1s in the complex and gives Li⁺ alone its SCF energy, so it has none of it.
+- The Li⁺ rows of gate 2 thus compared different quantities, against the "frozen core throughout" of the AI-1 protocol.
+  The S66 rows are not affected.
+- SAPT cannot be made consistent the other way. Psi4 does not freeze the only shell of Li⁺, and a frozen Li⁺ would have
+  zero dispersion, which the force field cannot use (it needs a Li⁺ C6).
+
+**Reference `cbs-cv`** (`ai1_ladder.py`, level `cbs-cv`):
+- the S66 composite of `cbs`, step by step;
+- Li in aug-cc-pwCVXZ (X = Q, T, D in the three steps), all other atoms in aug-cc-pVXZ;
+- the Li 1s is correlated; the cores of all other atoms are frozen (`num_frozen_docc`), and each run checks that the
+  frozen orbitals are exactly those below −5 hartree;
+- counterpoise as before. Li⁺ alone is now correlated (two electrons).
+
+**Rule (fixed now):**
+1. Gate 2 and AI-1b are judged with `cbs-cv` on the four Li⁺ systems and `cbs` on S66, with unchanged bands. That
+   judgment decides the fitting level (`reference(..., "cv")` in `ai1_common.py`).
+2. The as-run outcome ("no level passes") stays in the report and here.
+3. **Why:** gate 2 asks whether a SAPT level reproduces the best estimate of the interaction energy. A reference
+   without the Li⁺ core correlation that SAPT contains is not that estimate.
+4. **Caveat:** the rule was written after seeing the as-run Li⁺ numbers. The correction is likely to make the reference
+   deeper (it did in the smoke test). That would shrink SAPT2+(3)δMP2's overbinding and enlarge SAPT2+'s underbinding,
+   so it moves the levels in opposite directions and favours none of them by construction.
+
+**Smoke tests (2026-12-06, 4 threads, not the evidence; Li⁺–water geometries, not systems of the set):**
+- With the H atoms toward Li⁺: `cbs` +25.59 and `cbs-cv` +24.35 kcal/mol. The MP2 correlation part changed from −0.86 to
+  −2.00; the frozen orbitals were 1 (complex), 0 (Li⁺) and 1 (water).
+- O toward Li⁺ (Li–O 1.93 Å): `cbs` −33.02, `cbs-cv` −33.81 kcal/mol (−0.79). SAPT(DFT)/aug-cc-pVDZ −32.49 kcal/mol,
+  with a Li⁺ GRAC shift of 0.38 hartree.
+- The SAPT(DFT) path for bare Li⁺ ran through. MKL printed "Parameter 2 was incorrect on entry to DORGQR" once, which
+  is probably the one-electron UHF of Li²⁺ (no β orbital). The energies were unaffected: Li²⁺ came out at −4.4999
+  hartree against the exact −4.5. *(2026-12-09: not the UHF; it comes from SAPT(DFT) itself, see "Li⁺ job a557"
+  in the AI-1b amendment.)*
+
+**Run (queue, CPU; after the AI-1b Li⁺ job, which writes the same file):**
+
+```sh
+bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/li_binding_mp2_aug-cc-pvtz.json \
+    --solvents EC DMC EMC PC --levels cbs-cv --out tools/qm/results/ai1_li.json
+```
+

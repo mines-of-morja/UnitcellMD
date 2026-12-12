@@ -69,27 +69,42 @@ class Api:
             raise ServerError(0, f"no answer from {self.url}: {exc}") from None
 
 
-def signal_group(pgid: int, sig: int) -> bool:
-    """Send `sig` (0: only probe) to a process group; False if the group is empty."""
-    try:
-        os.killpg(pgid, sig)
-    except ProcessLookupError:
-        return False
-    return True
-
-
-def group_roots(pgid: int) -> list[int]:
-    """Living members of a process group whose parent is not in the group: the process the job
-    started as, and any it left behind when it died."""
-    members: dict[int, int] = {}  # pid -> parent pid
+def session_members(sid: int) -> dict[int, tuple[int, int]]:
+    """Living processes of a session: pid -> (parent pid, process group). The worker starts each
+    job in a session of its own, so this is everything the job started, also what moved to a
+    process group of its own (coreutils `timeout` does) and what lost its parent. A process that
+    started a new session (`setsid`, like the container reaper) has left the job on purpose."""
+    members: dict[int, tuple[int, int]] = {}
     for stat in Path("/proc").glob("[0-9]*/stat"):
         try:
             fields = stat.read_text().rsplit(")", 1)[1].split()
         except OSError:
             continue
-        if fields[0] != "Z" and int(fields[2]) == pgid:
-            members[int(stat.parent.name)] = int(fields[1])
-    return sorted(pid for pid, parent in members.items() if parent not in members)
+        if fields[0] != "Z" and int(fields[3]) == sid:
+            members[int(stat.parent.name)] = (int(fields[1]), int(fields[2]))
+    return members
+
+
+def session_roots(sid: int) -> list[int]:
+    """The top process of each process group in the session: members whose parent is not in
+    their own group. The process the job started as, and any group it left behind or split off."""
+    members = session_members(sid)
+    return sorted(
+        pid
+        for pid, (parent, pgid) in members.items()
+        if parent not in members or members[parent][1] != pgid
+    )
+
+
+def signal_session(sid: int, sig: int) -> bool:
+    """Send `sig` (0: only probe) to every process group of a session; False if it is empty."""
+    groups = {pgid for _, pgid in session_members(sid).values()}
+    for pgid in groups:
+        try:
+            os.killpg(pgid, sig)
+        except ProcessLookupError:
+            pass
+    return bool(groups)
 
 
 def with_threads(profile: str, threads: int) -> str:
@@ -228,7 +243,7 @@ class Worker:
         released = None
         with logfile.open("ab") as out:
             self.stopping = False
-            # its own process group, so that a stop reaches everything the job started
+            # a session of its own, so that a stop reaches everything the job started
             self.child = subprocess.Popen(
                 cmd, env=env, cwd=cwd, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
             )
@@ -278,10 +293,10 @@ class Worker:
         self.report(job, code, cancelled, released)
 
     def signal_orphans(self) -> None:
-        """SIGTERM, once each, to the roots of the job's process group. Never the whole group: a
+        """SIGTERM, once each, to the roots of the job's process groups. Never a whole group: a
         study driver takes a second SIGTERM as "kill the engine now" (no stop checkpoint), and an
         engine must only hear from its driver."""
-        for pid in group_roots(self.child.pid):
+        for pid in session_roots(self.child.pid):
             if pid not in self.signalled:
                 self.signalled.add(pid)
                 try:
@@ -290,15 +305,15 @@ class Worker:
                     pass
 
     def wait_child(self) -> None:
-        """Wait for the job to end; after a stop, for everything in its process group."""
+        """Wait for the job to end; after a stop, for everything in its session."""
         deadline = time.time() + STOP_WAIT_S
-        while self.child.poll() is None or (self.stopping and signal_group(self.child.pid, 0)):
+        while self.child.poll() is None or (self.stopping and signal_session(self.child.pid, 0)):
             if self.stopping and self.study_in_progress is None:
                 self.child.poll()  # reap, so that what it left behind shows up as orphaned
                 self.signal_orphans()
             if time.time() > deadline:
                 self.log(f"worker {self.name}: the job does not stop; killing it")
-                signal_group(self.child.pid, signal.SIGKILL)
+                signal_session(self.child.pid, signal.SIGKILL)
                 break
             time.sleep(0.1)
         self.child.wait()

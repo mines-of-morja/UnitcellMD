@@ -1,0 +1,93 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to
+# this file. Plan: ../2026-12-07_sc7-step1a/README.md ("Step 1b placement").
+
+[study]
+created = "2026-12-07"
+question = "SC-7 step 1b (liquid): density and liquid energy of EMC at s_sigma = 0.98 and the s_eps where step 1a's dH_vap meets 40.5 kJ/mol (placed by 2026-12-07_sc7-step1a/place_1b.py; the value is in the package provenance), NPT 25 C, 1 bar, ADR 0020 statics, 2 ns at 1 fs; a map point of the approved design, not a parameter"
+requested_by = "author 2026-11-28 (SC-7 design approved, section 7 order of the fit); 2026-12-07 'give the GPU work, focus on the project scope'"
+
+[systems]
+packages = "packages/*.ucsys"
+
+[scan]
+temperature_C = [25]
+
+[protocol]
+seed = 20261272
+
+[estimate]
+seconds_per_atom_per_run = 0.26
+
+[index]
+group_by = "T"
+row_by = "system"
+grid = "density"
+
+[views]
+by-temperature = "{T}/{system}"
+
+[minimize_template]
+spec_version = "0.1.0"
+
+[minimize_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 0
+seed = 1
+
+[[minimize_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+# ADR 0020 statics, as SC-7's protocol note asks: Langevin BAOAB gamma 1/ps + barostat (the bridge maps "c-rescale" to the
+# MonteCarloBarostat), 1 fs, 2 ns (design §4: SC-1's protocol length, 0.5 ns skipped). Same as the Gruber NPT study.
+[run_template]
+spec_version = "0.1.0"
+
+[run_template.run]
+integrator = "langevin-baoab"
+timestep_fs = 1.0
+steps = 2000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.momentum]
+remove_com_every = 100
+
+[run_template.thermostat]
+kind = "langevin"
+friction_per_ps = 1.0
+
+[run_template.barostat]
+kind = "c-rescale"
+pressure_bar = 1.01325
+tau_ps = 1.0
+compressibility_per_bar = 4.5e-5
+every = 50
+
+[[run_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 100
+
+[run_template.output.trajectory]
+file = "trajectory.h5"
+every = 10000
+precision = "float32"
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 500000

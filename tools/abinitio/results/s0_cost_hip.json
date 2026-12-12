@@ -1,0 +1,70 @@
+{
+ "meta": {
+  "package": "studies/2026-11-28_box-size-1M-nvt1x/packages/m1_1x_s1.ucsys",
+  "platform": "HIP",
+  "openmm": "8.5"
+ },
+ "rows": [
+  {
+   "variant": "lj",
+   "steps": 3000,
+   "wall_s": 1.29,
+   "ns_per_day": 201.2,
+   "n_particles": 7036,
+   "n_drude": 0,
+   "final_potential_kjmol": -53499.34561155406,
+   "finite": true,
+   "cost_vs_lj": 1.0
+  },
+  {
+   "variant": "lj2",
+   "steps": 3000,
+   "wall_s": 1.25,
+   "ns_per_day": 206.58,
+   "n_particles": 7036,
+   "n_drude": 0,
+   "final_potential_kjmol": -53925.11465861382,
+   "finite": true,
+   "cost_vs_lj": 0.969
+  },
+  {
+   "variant": "lj+saptff",
+   "steps": 3000,
+   "wall_s": 2.31,
+   "ns_per_day": 112.0,
+   "n_particles": 7036,
+   "n_drude": 0,
+   "final_potential_kjmol": -53961.08705618704,
+   "finite": true,
+   "cost_vs_lj": 1.791
+  },
+  {
+   "variant": "lj+drude",
+   "steps": 3000,
+   "wall_s": 2.58,
+   "ns_per_day": 100.57,
+   "n_particles": 10697,
+   "n_drude": 3661,
+   "final_potential_kjmol": -58493.805382427294,
+   "finite": true,
+   "cost_vs_lj": 2.0
+  },
+  {
+   "variant": "lj+saptff+drude",
+   "steps": 3000,
+   "wall_s": 6.1,
+   "ns_per_day": 42.46,
+   "n_particles": 10697,
+   "n_drude": 3661,
+   "final_potential_kjmol": -58444.95452622697,
+   "finite": true,
+   "cost_vs_lj": 4.729
+  }
+ ],
+ "derived": {
+  "lj_kernel_share": -0.031,
+  "saptff_cost_vs_lj": 1.822,
+  "saptff+drude_cost_vs_lj": 4.76,
+  "lj+drude_cost_vs_lj": 2.0
+ }
+}
