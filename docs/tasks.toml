@@ -467,8 +467,8 @@ acceptance = "FD forces, two-particle closed form, OpenMM vs NumPy 1e-6, Referen
 [[task]]
 id = "POL-D4"
 title = "C0: neat EC, EMC, DMC with OPLS&Pol (R0) - reproduction gate"
-state = "open"
-claimed_by = ""
+state = "claimed"
+claimed_by = "agent pol-c0"
 priority = 3
 needs = "gpu"
 author = false

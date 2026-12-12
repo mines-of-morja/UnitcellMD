@@ -1,0 +1,87 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to this file.
+# C0 / POL-D4, stage 2: NVT production after stage 1 (../2026-12-12_pol-c0-neat-r0). Question, protocol, analysis
+# and pass criterion: ../2026-12-12_pol-c0-neat-r0/README.md (§3, §4, §5).
+#
+# NEEDS stage 1 done (the packages come from its runs: make_packages.sh), hence POL-D3p and ucmd-engine #5.
+
+[study]
+created = "2026-12-12"
+question = "C0 (POL-D4) stage 2: 20 ns NVT of neat EC (20 C), EMC and DMC (25 C), OPLS&Pol R0, at the mean NPT volume of stage 1; self-diffusion D against OPLS&Pol's SI Table 13"
+requested_by = "polarizability plan step D4 (docs/design/polarizability.md §6-7); author 2026-12-11: neat EC at 20 C"
+
+[systems]
+# the last frame of each stage-1 run, scaled isotropically to the mean volume of its last 5 ns
+# (make_packages.sh, tools/study/package_from_run.py --average-ps 5000)
+packages = "packages/*.ucsys"
+
+[scan]
+temperature_C = [20, 25]  # the union; see stage 1 and README §7
+
+[scan.temperature_C_by_system]
+ec_200 = [20]
+emc_200 = [25]
+dmc_200 = [25]
+
+[protocol]
+seed = 20261213
+
+[estimate]
+seconds_per_atom_per_run = 5.0  # twice stage 1's guess (20 ns)
+
+[index]
+group_by = "T"
+row_by = "system"
+
+[views]
+by-temperature = "{T}/{system}"
+
+# OPLS&Pol's NVT production (Methods: 20 ns NVT after the NPT equilibration; the last 10 ns analysed) with the
+# settings of stage 1 (../2026-12-12_pol-c0-neat-r0/study.toml, whose differences to OPLS&Pol apply here too).
+# A frame every 4 ps for the MSD; thermo every 0.5 ps.
+[run_template]
+spec_version = "0.2.0"
+
+[run_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 20000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.momentum]
+remove_com_every = 100
+
+[run_template.thermostat]
+kind = "nose-hoover-chain"
+tau_ps = 0.2
+chain_length = 3
+
+[run_template.drude]
+temperature_K = 1.0
+tau_ps = 0.05
+
+# neighbor_skin_nm 0.1: the reference single point needs cutoff + skin <= half the cell (EC: 1.41 nm)
+[[run_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.2
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+neighbor_skin_nm = 0.1
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 500
+
+[run_template.output.trajectory]
+file = "trajectory.h5"
+every = 4000
+precision = "float32"
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 100000
