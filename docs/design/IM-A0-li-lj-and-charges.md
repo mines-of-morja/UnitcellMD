@@ -33,8 +33,19 @@ Three consequences, each of which is a reading of a gas-phase calculation, not a
 
 ## 2. What is a cited value and what is not
 
-- **Li⁺ LJ (σ 1.506 Å, ε 0.165 kcal/mol):** printed in SI Fig. 2 of Wang & Wu, npj Comput. Mater. 12, 248 (2026) (ledger entry `wang2026_gas_phase_li_binding`; read by eye from an image). The SI cites Dang (their ref. 52) for the Li⁺ model. **Dang's original has not been read.**
-  It was developed for polarizable water, as JJ06 was developed for TIP4P water with full charges (ion-model README §1): neither was fitted at ζ = 0.75 in an organic solvent. Using either at ζ = 0.75 is a transfer.
+- **Li⁺ LJ (σ 1.506 Å, ε 0.165 kcal/mol):** printed in SI Fig. 2 of Wang & Wu, npj Comput. Mater. 12, 248 (2026) (ledger entry `wang2026_gas_phase_li_binding`; read by eye from an image).
+  - **Who cites Dang for it (A0.2):** Wang & Wu attribute the Li⁺ parameters to Dang in the main text, not the SI: "Parameters for Li⁺ were taken from Dang" (Methods, p. 14, ref. 61), and Li⁺ LJ is unscaled (K_LJ = 1) "due to its negligible polarizability" (p. 3). The SI cites Dang (SI ref. 52) only at the ion charge table (Supplementary Table 8), and the caption of its LJ table (Supplementary Fig. 2) credits OPLS-AA. Ledger `wang2026_li_model_citation`.
+  - **Dang's original (L. X. Dang, J. Chem. Phys. 96, 6970 (1992), doi 10.1063/1.462555, checked in Crossref) is not accessible:** closed access, no repository copy, not in `../Lit`. Its erratum (J. Chem. Phys. 97, 1614 (1992)) was not read either. The paper is cited correctly.
+  - **Read from the original's abstract only** (ledger `dang1992_li_model_basis`): nonadditive (polarizable) potentials for ion–H₂O and ion–(H₂O)₂ complexes. They were examined against successive H₂O binding energies of Li⁺(H₂O)ₙ clusters (n = 3–6) and in aqueous solution, and are said to reproduce observed solvation enthalpies and structure. The abstract gives no σ, ε, water model or ion charge.
+  - **Secondary, Joung & Cheatham 2008** (ledger `joung2008_dang_li_secondary`):
+    - Their Table 1 classifies Dang's Li⁺ as polarizable, fitted to E_ion–water and the water RDF, Lorentz–Berthelot, PBC/Ewald, POL1 water.
+    - In their own tests at full charge in non-polarizable water (TIP3P, TIP4PEW, SPC/E), −ΔG_hyd is 109.0–114.7 kcal/mol (Schmid 113.8) and the first shell 1.97–2.00 Å (Marcus 2.08).
+    - They do not print σ and ε in the main text, so it is not confirmed that their set is 1.506/0.165.
+  - **Consequences:**
+    - σ 1.506 Å, ε 0.165 kcal/mol carry Wang & Wu's attribution to Dang, but they are **not verified against the original or its erratum**.
+    - Nothing read says the Li⁺ was meant for other water models, other charges, or organic solvents.
+    - The Li⁺ was fitted to water clusters with polarizable water, as JJ06 was developed for TIP4P water with full charges (ion-model README §1). Neither was fitted at ζ = 0.75 in an organic solvent, so using either at ζ = 0.75 is a transfer.
+    - Q-A0.2's "original read before any production use" is **still open**: it needs a library copy of the paper and the erratum.
 - **The package's Li⁺ (JJ06):** the choice of Lehnert 2025, the target benchmark. Changing it means leaving the benchmark's ion model, which is a statement the author should make (Q-A0.1).
 - **RESP charges of the carbonates (SI Table 7):** transcribed and checked (`docs/research/opls-pol/`). They belong to a model whose LJ was rescaled (K_LJ) to compensate for the polarization; used in a fixed-charge liquid
   they are the paper's CFF scheme, which the paper itself rejects in the liquid for ionic systems (their Fig. 6 only tests the gas phase). No solvent charge changes here.
@@ -53,6 +64,7 @@ E_bind, Li–O and EC − EMC per point, for EC, EMC, DMC. It answers: which par
 
 **A0.2 — read Dang's original (literature, no compute).** What the Li⁺ parameters were fitted to (hydration free energy? Li–O distance in water?), with which water model and charge, and whether they are meant for use with another model's charges. Ledger entry with the numbers actually read.
 *Done criterion:* ledger entries; the §2 "not read" is replaced by what was read.
+*State (2026-12-05, issue #26):* done as far as accessible. The original is closed access: abstract, erratum citation and secondary sources recorded (§2); σ and ε remain unverified against the original.
 
 **A0.3 — one liquid diagnostic with the cited Li⁺ LJ (GPU, 1.6 GPU h, after SC-7 and the author's yes).** 1 M EC:EMC 3:7, 20 °C, ζ = 0.75, M1 + the refit EMC, 3 ns NPT as the density points of SC-4, with the package Li⁺ replaced by the cited one through `pair_overrides`
 or an atom-type change (spec 0.1.2; no spec change). Reported: ρ and V_φ against the route-plan bands, the Li–O RDF first peak, EC per Li⁺, and D(Li⁺) and the ion-pair fraction **as observations only** (strategy principle 2: no κ, D or t₊ target).

@@ -88,3 +88,19 @@
   - bonded terms, exclusions and 1-4 pairs, Ewald/PME, Nosé–Hoover, FIRE minimizer;
   - the oracle v1 and these packages are ready as references.
 - **M2a** after that, then the frontend preview **B2a**.
+
+## 6. Decision
+
+**Approved by the author on 2026-11-28, after the hands-on tests ("sind getestet und passt").** No change was requested.
+Recorded in STATUS by PR #21 (`54d0ec9`); this section was written on 2026-12-08, when the gate was closed formally.
+
+1. **Gate B1a** is approved. `b1` is in `main` of ucmd-builder (through `b2a`), and the oracle v1 of this repo's `b1a`
+   is in its `main`. The review branches no longer exist in any repo.
+2. **The deviations of §3** stay as built.
+3. **§4:**
+   - item 1, the validator packaging, was fixed on 2026-11-21 (validator 0.1.1);
+   - item 2, the Landesfeind 2019 SI: done 2026-11-25. The second reading agrees with the ledger entry; it is the density
+     reference of the transport study (STATUS, "Waiting for the author" item 2);
+   - item 3, Gate E1, was approved on 2026-11-12.
+
+Nothing of this gate stays open.

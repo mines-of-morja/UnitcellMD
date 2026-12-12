@@ -1,5 +1,7 @@
 # Working toward a publication
 
+**The roadmap to the first paper, its steps and their state: [docs/publication/](../publication/README.md).**
+
 The author wants the research to lead to a publication (2026-11-21), not now, but with decisions
 made so that the work done now can be used. This file holds the rules that follow from that and
 the questions only the author can answer. The physics plan stays in

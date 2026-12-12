@@ -1,0 +1,64 @@
+{
+ "targets": {
+  "rho_g_cm3": 1.00688,
+  "rho_source": "oh2018_table1_emc_density_nd",
+  "dh_vap_kjmol": 40.5,
+  "dh_vap_tol": 1.0
+ },
+ "points": {
+  "e100": {
+   "s_eps": 1.0,
+   "s_sigma": 1.0,
+   "rho_g_cm3": 1.0389392118514194,
+   "rho_se_g_cm3": 0.0005805556628273298,
+   "rho_rel_to_target": 0.03184015160835396,
+   "u_liq_per_molecule_kjmol": -73.99285509056106,
+   "u_gas_kjmol": [
+    -21.848182345521305,
+    -21.956284195267802,
+    -21.827356575335532
+   ],
+   "dh_vap_kjmol": 54.594537748121915,
+   "dh_vap_se_kjmol": 0.05841896750485473
+  },
+  "e085": {
+   "s_eps": 0.85,
+   "s_sigma": 1.0,
+   "rho_g_cm3": 0.9982824559131833,
+   "rho_se_g_cm3": 0.00021536385902336998,
+   "rho_rel_to_target": -0.00853879716233974,
+   "u_liq_per_molecule_kjmol": -67.21802734618306,
+   "u_gas_kjmol": [
+    -23.74509300410412,
+    -23.703465405948883,
+    -23.59729171848849
+   ],
+   "dh_vap_kjmol": 46.01503433293829,
+   "dh_vap_se_kjmol": 0.04794856926848806
+  },
+  "e070": {
+   "s_eps": 0.7,
+   "s_sigma": 1.0,
+   "rho_g_cm3": 0.9412431632116403,
+   "rho_se_g_cm3": 0.0003822758329842988,
+   "rho_rel_to_target": -0.06518834100226412,
+   "u_liq_per_molecule_kjmol": -60.680687132432,
+   "u_gas_kjmol": [
+    -25.33703061561814,
+    -25.655255582950698,
+    -25.529608895107387
+   ],
+   "dh_vap_kjmol": 37.652345797475654,
+   "dh_vap_se_kjmol": 0.09628616499734471
+  }
+ },
+ "s_eps_at_dh_target": {
+  "linear": 0.7510778475806311,
+  "quadratic": 0.7515163085723758
+ },
+ "s_eps_at_rho_target_sigma_1": {
+  "linear": 0.8817199831433097,
+  "quadratic": 0.8772297951115702
+ },
+ "note": "map of step 1a; s_eps at the dH target is where step 1b's s_sigma = 0.98 point goes (design \u00a76 item 1)"
+}

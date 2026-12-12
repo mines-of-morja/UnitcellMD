@@ -271,7 +271,8 @@ def test_emc_labels_follow_the_graph():
     bonds = [(0, 1), (0, 2), (0, 3), (1, 4), (3, 5), (5, 6), (4, 7), (4, 8), (4, 9), (5, 10), (5, 11), (6, 12), (6, 13), (6, 14)]
     labels = ld.label_atoms("EMC", elements, bonds)
     assert labels[:7] == ["C41", "O43", "O41", "O42", "C43", "C42", "C44"]
-    assert labels[7:] == ["H42"] * 3 + ["H41"] * 2 + ["H43"] * 3
+    # H labels as drawn in SI Fig. 1 (page 15): H43 on the O-CH3 (C43), H42 on the ethyl CH3 (C44)
+    assert labels[7:] == ["H43"] * 3 + ["H41"] * 2 + ["H42"] * 3
 
 
 def test_ec_and_dmc_labels():
