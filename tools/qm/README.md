@@ -434,3 +434,24 @@ composite gives the same keys and numbers as before, checked on Li⁺–water: �
   all below −5 hartree), so P 2p counts as core as intended.
 - `li_scan.py` on a made-up Li⁺–water complex: the reuse of an `ai1_ladder.py` `cbs-cv` at the minimum and new
   `mp2cbs-cv` + δ points work end to end.
+
+### Queued jobs (2026-12-12, CPU, `--as pol-r1`, 12 threads)
+
+Estimates scale the measured VC descriptor step (M06-2X/aug-cc-pVTZ, 1 + 6 SCF + MBIS: 466 s on 12 threads,
+322 basis functions) by (basis functions)³, and the Li⁺ points by the `cbs-cv` timings of `ai1_li.json` (16 threads)
+× 1.3. Every job resumes from its JSON.
+
+| job | content | estimate | writes |
+|---|---|---|---|
+| 72a7, 649d | free atoms; Li⁺ α | done (1 min) | `r1_free_atoms.json`, `r1_minima_Li.json` |
+| 85cf | VC minimum, descriptors, ESP, B0 checks | 35 min | `r1_minima_VC.json` |
+| a45a, 3fb8, 16c9, 2a0d | EC, PF₆⁻, DMC (2 starts), EMC (6 starts) | 20 min, 15 min, 45 min, 3 h | `r1_minima_<SP>.json` |
+| 79b9, 3115, 6018, 1ca6, 2765 | 10 snapshots each: VC, EC, PF₆⁻, DMC, EMC | 1.3, 2, 1.7, 3, 5 h | `r1_snapshots_<SP>.json` |
+| cc05 | Li⁺–VC MP2/aTZ minimum | 20 min | `r1_li_minima_mp2_aug-cc-pvtz.json` |
+| 39f2 | Li⁺–PF₆⁻ MP2/aTZ minima, face, edge, vertex | 3–5 h | the same file |
+| fe4d | `cbs-cv` at the four new minima | 5 h | `r1_li_cbs_cv.json` |
+| 1860, c43a, 6ed4 | curves EC, DMC (with the held-out δ at +0.45 Å), EMC | 2.2, 3.3, 7.8 h | `r1_li_scan_<SP>.json` |
+| f2cf, 7650 | curves VC, PF₆⁻ (face, along Li–P), after fe4d | 1.7, 3 h | `r1_li_scan_VC.json`, `r1_li_scan_PF6FACE.json` |
+
+Total about 45 CPU h. Not queued yet: the off-axis points (L5), the α-P probes (R1-M3, a cross-check), the r_CoM runs
+(GPU, they need the R1 charges: `qm-pol` with `fixed_charge = true`), and the Li⁺ override fit, which needs the curves.
