@@ -70,6 +70,23 @@ def test_nacl_is_a_perfect_rock_salt_lattice() -> None:
     assert np.allclose(r.min(axis=1), 0.282, atol=1e-12)
 
 
+def test_drude_fixture_charges_give_the_stated_polarizabilities() -> None:
+    """units.md §5: alpha = k_e q_DP^2 / k; 0.019 Å^3 for Li+ (OPLS&Pol), 1 Å^3 placeholder on O."""
+    doc = load_system(FIXTURES / "valid" / "drude-li-water")
+    e, n_a, eps0 = 1.602176634e-19, N_A, 8.8541878128e-12
+    k_e = e**2 * n_a / (4 * math.pi * eps0) * 1e9 / 1e3  # kJ mol-1 nm e-2
+    expected = {"Li+": 0.019e-3, "SPCFw": 1.0e-3}
+    for name, alpha_nm3 in expected.items():
+        drude = doc["molecule_types"][name]["atoms"][0]["drude"]
+        assert drude["k_kjmol_nm2"] == 418400.0  # 2 K_D, K_D = 500 kcal mol-1 Å-2
+        assert drude["charge_e"] < 0
+        alpha = k_e * drude["charge_e"] ** 2 / drude["k_kjmol_nm2"]
+        assert math.isclose(alpha, alpha_nm3, rel_tol=1e-9)
+    (damping,) = doc["forcefield"]["drude"]["damping"]
+    assert (damping["b_per_nm"], damping["c"], damping["order"]) == (45.0, 1.0, 4)
+    assert "PLACEHOLDERS" in doc["provenance"]["notes"]
+
+
 def test_committed_fixtures_equal_generator_output(tmp_path) -> None:
     spec = importlib.util.spec_from_file_location(
         "generate", FIXTURES / "_generators" / "generate.py"

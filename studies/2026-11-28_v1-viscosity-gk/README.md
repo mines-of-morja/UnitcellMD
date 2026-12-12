@@ -119,7 +119,7 @@ had started. Where this section and §3 differ, this section holds.
 | system | value | ledger id |
 |---|---|---|
 | pure EMC, 25 °C | 0.65 cP | `logan2018a21_eta_ec_emc_3_7`, `hou2021_quoted_solvent_viscosities` |
-| LiPF₆ EC:EMC 3:7 w:w, 1.0 mol/kg, 20 °C | 3.05 cP (transcription unchecked) | `logan2018a21_eta_ec_emc_3_7` |
+| LiPF₆ EC:EMC 3:7 w:w, 1.0 mol/kg, 20 °C | 3.05 cP (Table III; checked against the paper 2026-12-08) | `logan2018a21_eta_ec_emc_3_7` |
 | the same, Lehnert's Arrhenius fit of Logan | 3.30 cP | `lehnert2025_table_s8_eta_fit_logan` |
 | EC:DMC:EMC + VC, 1 M, 20 °C (band only) | 3.16 mPa s | `gruber2026_si1_eta_rho_ec_dmc_emc_vc` |
 
@@ -140,4 +140,54 @@ packages and temperature) when they are analysed, and, for comparison with Jo's 
 
 ## 6. Result
 
-(empty until the runs are done)
+Analysed 2026-12-04 by queue job `j20261204-195505-661c` (CPU), from the workspace root:
+
+    env HDF5_USE_FILE_LOCKING=FALSE ucmd-analysis/.venv/bin/python studies/2026-11-28_v1-viscosity-gk/analyze.py \
+        --out studies/2026-11-28_v1-viscosity-gk/result/viscosity.json
+
+Every number below is a field of [`result/viscosity.json`](result/viscosity.json) (rounded), or plain arithmetic on its
+fields where the row says so. The raw run output stays local.
+
+| | EMC, 25 °C | M1, 1 M, 20 °C |
+|---|---|---|
+| runs, time analysed | 3 (`emc_s1a` … `emc_s3a`), 1500 ps | 6 (`m1_s1a` … `m1_s3b`), 5400 ps |
+| segments | 12 | 12 |
+| **η (fit, c₁ + c₂)** ± bootstrap SD | **1.80 ± 0.13 mPa s** | **12.8 ± 1.7 mPa s** |
+| fit c₁, c₂ (mPa s) | 0.36, 1.44 | 0.96, 11.84 |
+| fit τ₁, τ₂ (ps) | 0.23, 3.77 | 0.85, 31.2 |
+| t_cut (ps); weight exponent b | 47.9; 0.66 | 84.2; 0.96 |
+| model-free check η̄(t_cut/2) ± SE, at lag | 1.71 ± 0.18 mPa s, 24.0 ps | 9.49 ± 0.72 mPa s, 42.1 ps |
+| reported as a lower bound | no | no |
+| reference (§5) | 0.65 cP, Logan 2018 | 3.05 cP, Logan 2018 (1.0 mol/kg) |
+| ratio to reference | 2.77 | 4.20 |
+| ±2 SD interval (arithmetic: η ± 2 SD) against 1.25 × reference | 1.53–2.06 against 0.81 | 9.35–16.26 against 3.81 |
+| box edge L (nm) | 4.368 | 4.279 |
+| Yeh–Hummer ΔD = ξ k_B T/(6π η L) | 7.9 × 10⁻¹¹ m²/s | 1.11 × 10⁻¹¹ m²/s |
+| T_com per run (K), all `ok` | 298.17, 297.90, 298.07 | 293.08, 293.21, 293.30, 293.11, 293.51, 293.45 |
+
+**T4 verdict** (field `t4_verdict`): *rule 1: both more than 25 % above experiment → cause (a), the solvent is too
+viscous; next M2.* Neither ±2 SD interval contains its 1.25 × reference line, so the verdict is not "undecided at 2σ".
+
+**Validity conditions of §2 (and the fourth one added in §3a):**
+
+| # | condition | state |
+|---|---|---|
+| 1 | bridge tensor = CPU engine within 1 bar per component; GPU Green–Kubo η of SPC/Fw agrees with Wu 2006 and our CPU value | **held.** Single points in HIP double: 0.62 bar (water), 0.33 (1 M), 0.38 (EMC). Water Green–Kubo in HIP double: η = 0.661 ± 0.067 mPa s, `pass_wu` and `pass_cpu` true (queue log `j20261129-084441-0a22`). The raw output of the water run was lost on 2026-12-04, so the pass cannot be re-checked from data; the judgement is in `ucmd-engine/validation/v1-pressure-tensor/REPORT.md` §5. |
+| 2 | 4 fs subsampling within 1 % of 1 fs at every lag ≥ 0.5 ps | **not held at 4 fs** (1.30 % EMC, 1.39 % 1 M). As the rule required, the runs sampled every 2 fs instead (0.23 % and 0.26 %; §3a, decided before any run). |
+| 3 | τ₂ below t_cut | **held.** EMC 3.77 < 47.9 ps; 1 M 31.2 < 84.2 ps; `lower_bound` false for both. |
+| 4 (§3a) | T_com of each run within 2 SE or 0.5 K of T₀ | **held** for all nine runs (`T_com[*].ok`; largest offset 0.36 K, `m1_s2b`). |
+
+**Bands stated with the result (§5), not applied:** at 1 fs η is expected to be low by about the 6–13 % SC-1 found for D
+against 0.5 fs; the references scatter 15–25 % between laboratories. At V-2's slow-mode temperature (3.6 K warmer,
+`m1.v2_state`), η would be about 0.92 × this value; V-2's 0.3 % larger volume is not included in that factor.
+
+**Not done:** the analysis ran without `--transport`, so the Yeh–Hummer-corrected D(Li⁺), D(PF₆⁻), κ_NE and κ/κ_NE of
+§5 are not in `viscosity.json`. Only ΔD is.
+
+**Reading** (as in `docs/decisions/delegated-2026-12-04.md`, "Reading today"; nothing beyond it). The model's solvent is
+too viscous: pure EMC by ×2.8 and the 1 M electrolyte by ×4.2, both well outside the 25 % margin. So T4 rule 1 applies,
+and the next step is M2 (SC-7, the EMC refit), then V-1 again on the refit solvent. For the 1 M box the fitted η (12.8)
+lies above the model-free plateau check (9.5 ± 0.7); the decision file reports both. The decision file turns ΔD of the
+1 M box into κ_NE about +17 %, against V-2's fitted +6 %. V-2's own slope does not resolve η (see
+[../2026-11-28_box-size-1M/README.md](../2026-11-28_box-size-1M/README.md), Result). η is a test quantity: no parameter
+was chosen from it.

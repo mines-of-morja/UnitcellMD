@@ -1,12 +1,16 @@
 """Digitize Figure S1 of Landesfeind & Gasteiger 2019 (SI) for EC:EMC 3:7 and compare with Eq. S1.
 
-Usage: digitize_fig_s1.py word/media/image1.png   (from the unzipped SI docx; not in this repo)
+Usage: digitize_fig_s1.py word/media/image1.png [OUT.json]   (from the unzipped SI docx; not in this repo)
+
+With OUT.json, the 16 markers (c, T, rho read from the figure, Eq. S1) are written there as well; the
+summary of 7 December reads fig_s1_points.json in this folder.
 
 The figure is a parallel projection, so pixel = origin + c*e_c + T*e_T + rho*e_rho. The axis ticks
 below were read by hand from the 875 x 656 px image (+-0.5 px); the markers are found by colour.
 Needs numpy and Pillow (ucmd-analysis venv).
 """
 
+import json
 import sys
 from collections import deque
 
@@ -93,3 +97,19 @@ for name, t in (("20 C", 293.15), ("25 C", 298.15)):
           f" +- {np.sqrt(v @ cov @ v):.4f} (fit)")  # fmt: skip
 r = (0.005, 0.00005, 0.000005)
 print(f"rounding of Table S1 at 1 M, 20 C: +-{r[0] + r[1] + r[2] * 293.15:.4f} (worst case)")
+
+if len(sys.argv) > 2:
+    keys = ("c_M", "T_C", "rho_figure_g_cm3", "rho_eq_s1_g_cm3", "x_residual_px")
+    out = {
+        "_about": "Markers of Fig. S1, Landesfeind & Gasteiger 2019 SI (EC:EMC 3:7), read by digitize_fig_s1.py; "
+        "marker position +-1 px = +-0.002 g/cm3, axes read by hand (README).",
+        "source_sha256_prefix": "783c1829",
+        "points": [
+            dict(zip(keys, (c, t, round(rho, 5), round(fit, 5), round(off, 2)), strict=True))
+            for c, t, rho, fit, off in rows
+        ],
+        "scatter_g_cm3": round(float(diff.std(ddof=1)), 5),
+    }
+    with open(sys.argv[2], "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+        fh.write("\n")

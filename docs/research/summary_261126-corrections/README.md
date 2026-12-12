@@ -1,5 +1,7 @@
 # Corrections to the summary of 26 November (preparation for V-6)
 
+**Answered** in [`../summary_261207`](../summary_261207/README.md) (V-6, 2026-12-07). This file stays as the preparation.
+
 - **Purpose:** every point of Jo's feedback, sections 1–5, against the text of `summary_261126`. For each point: what
   the summary says, what Jo says, what our own data say, and what the successor will say. Prepared by unitcellmd-40 on
   2026-11-28, at the request of unitcellmd-b4. V-6 itself (the successor) is not claimed here.

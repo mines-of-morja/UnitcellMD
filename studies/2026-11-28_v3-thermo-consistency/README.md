@@ -169,8 +169,9 @@ strength plays no part.** One bias row (ADR 0020).
 - **D** (reported, not judged; 1 ns per arm, 10⁻¹¹ m²/s, EMC): NHC τ 0.025 / 0.1 / 1 ps 10.5 / 9.7 / 11.2, NVE 11.3
   (± 0.6–0.8): the same. BAOAB γ 1 / 0.1 ps⁻¹: 8.6 / 9.0 ± 0.4, lower in every species by 15–25 % than the shifted NHC
   arm (11.1 ± 0.6), whose slow modes are at the same temperature. At γ 0.1 ps⁻¹ that is more than friction should give, so
-  part of it may be the noise of 1 ns runs, which also do not resolve the expected 6–9 % between `nhc-tau0p1` and
-  `nhc-shift`. Either way Langevin is not used for transport.
+  part of it may be the noise of 1 ns runs, which also do not resolve the expected 8–13 % between `nhc-tau0p1` and
+  `nhc-shift` (first written 6–9 %, the factor for 2.55 K; corrected 2026-12-08, ADR 0020). Either way Langevin is not
+  used for transport.
 - **SC-3's water arms** against the prediction above: CPU atomic − molecular +0.0052 g/cm³ (predicted +0.0057, −0.9 SE);
   GPU − CPU molecular +0.0017 (predicted +0.0013, +0.7 SE); GPU molecular pressure 36 ± 12 bar (predicted 29). SC-3's
   "DIFFERENT" for CPU against GPU is the MonteCarloBarostat accepting with T₀ while the slow modes are at T₀ + 6 K.
@@ -186,9 +187,9 @@ strength plays no part.** One bias row (ADR 0020).
 - **Does the barostat interfere?** The MonteCarloBarostat accepts with T₀. Under on-step Nosé–Hoover it therefore holds
   the true pressure ρ_mol k ΔT* above P₀: +3.8 bar in the 1 M box (+0.02 % in density), +28 bar in water, as SC-3's
   water arms show.
-- **One bias row:** "1 fs, flexible X–H, on-step thermostat: slow modes +3.4 ± 0.2 K → density −0.33 %, D +6 to +9 %
-  (Ea 16–25 kJ/mol); at 0.5 fs +1.7 ± 0.3 K (theory +0.9 K, open)". Rows 1 and 2 of the 26 November table are this one
-  effect (Jo, section 2).
+- **One bias row:** "1 fs, flexible X–H, on-step thermostat: slow modes +3.4 ± 0.2 K → density −0.33 %, D +8 to +13 %
+  (Ea 16–25 kJ/mol; first written +6 to +9 %, corrected 2026-12-08); at 0.5 fs +1.7 ± 0.3 K (theory +0.9 K, open)".
+  Rows 1 and 2 of the 26 November table are this one effect (Jo, section 2).
 - **Protocols:**
   - statics: BAOAB γ 1 ps⁻¹ + MC barostat at 1 fs (C3, C6);
   - transport: Nosé–Hoover with the target lowered by (2/3)·ΔT_half, NVT at the statics volume (C5).

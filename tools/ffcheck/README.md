@@ -87,7 +87,12 @@ q_D); the spring against OpenMM's `DrudeForce`; finite-difference forces of the 
 the graph labels; and the fixed-charge path against `li_binding.py` (identical to 2e-3 kcal/mol).
 
 ### Result (all kcal/mol, Li⁺ on the carbonyl O, relaxed complexes and molecules, OpenMM Reference, results in
-`results/li_binding_drude_2026-12-04.json`)
+`results/li_binding_drude_2026-12-06.json`)
+
+*Corrected 2026-12-06* (second reading of the SI, `docs/research/opls-pol/second-reading.md`): SI Fig. 1 labels EMC's
+O-CH₃ hydrogens H43 and the ethyl CH₃ hydrogens H42; `label_atoms` had them the other way round. Only the EMC rows with
+the paper's charges q' change (lines 3–6). The first run is `results/li_binding_drude_2026-12-04.json`; its EMC values
+were −40.56, −44.40, −46.62 and −6.3 × 10⁶, and every other value is reproduced to the printed digit.
 
 | | EC | EMC | DMC | EC − EMC | Li–O (Å) |
 |---|---|---|---|---|---|
@@ -96,29 +101,31 @@ the graph labels; and the fixed-charge path against `li_binding.py` (identical t
 | paper, fixed charge RESP (DFT + SI Fig. 6b) | −53.17 | −41.74 | −39.21 | −11.43 | |
 | (1) our M0/M1 charges and LJ, no Drude (= `li_binding.py`) | −31.84 | −30.60 | −29.86 | −1.24 | 1.94–1.97 |
 | (2) our charges, **paper LJ** (Li⁺ σ 1.506 Å, ε 0.165) | −38.04 | −37.86 | −37.03 | −0.18 | 1.75–1.77 |
-| (3) **paper q'**, paper LJ, no Drude | −53.13 | −40.56 | −37.80 | −12.57 | 1.73–1.74 |
-| (4) (3) + Drude, literal Eq. 19–24 (`exclude`) | **−56.67** | **−44.40** | **−41.73** | **−12.27** | 1.73–1.74 |
-| (5) (3) + Drude, Thole on excluded pairs too (`screened`) | −59.47 | −46.62 | −43.86 | −12.85 | 1.74–1.75 |
-| (6) (4) without the Tang–Toennies term | −83.7 | −6.3 × 10⁶ | −2.4 × 10⁴ | | collapse |
+| (3) **paper q'**, paper LJ, no Drude | −53.13 | −40.36 | −37.80 | −12.76 | 1.73–1.74 |
+| (4) (3) + Drude, literal Eq. 19–24 (`exclude`) | **−56.67** | **−44.23** | **−41.73** | **−12.44** | 1.73–1.74 |
+| (5) (3) + Drude, Thole on excluded pairs too (`screened`) | −59.47 | −46.46 | −43.86 | −13.01 | 1.74–1.75 |
+| (6) (4) without the Tang–Toennies term | −83.7 | −1.1 × 10⁵ | −2.4 × 10⁴ | | collapse |
 
 **Reading:**
 1. **Reproduction (publication rule 4):** line (3) is the paper's own fixed-charge RESP model, and it reproduces the paper's
-   numbers to 0.04 (EC), 1.2 (EMC) and 1.4 (DMC) kcal/mol. Our assembly (charges, atom mapping, LJ table, our bonded terms) therefore
+   numbers to 0.04 (EC), 1.4 (EMC) and 1.4 (DMC) kcal/mol. Our assembly (charges, atom mapping, LJ table, our bonded terms) therefore
    matches theirs. The SI shows no gas-phase E_bind of OPLS&Pol itself, so lines (4) and (5) have no published number to meet.
-2. **The Drude layer adds 3.5, 3.8, 3.9 kcal/mol (literal reading) or 6.3, 6.1, 6.1 (Thole on excluded pairs)**, nearly the
+2. **The Drude layer adds 3.5, 3.9, 3.9 kcal/mol (literal reading) or 6.3, 6.1, 6.1 (Thole on excluded pairs)**, nearly the
    same for the three solvents. Polarization as parametrized here does not separate EC from EMC.
 3. **Where the 12–18 kcal/mol gap of our fixed-charge models goes:** about 6 from the Li⁺ LJ alone (1 → 2), 15 more for EC but only
-   3 for EMC and 1 for DMC from the RESP charges (2 → 3), and 3.5–6 from the Drude oscillators (3 → 4/5). The solvent
-   discrimination (EC − EMC: −0.2 → −12.6) comes with the **charges**, not with the Drude particles.
-4. **Against the acceptance of the design (§6, fixed before the run):** EMC (+2.5) and DMC (+0.5) are within 5 kcal/mol of our MP2;
-   EC is 8.5 too strong, and EC − EMC is −12.3 against −6.24 (limit ±2). So **not a pass**; by the design's wording this is
+   2.5 for EMC and 1 for DMC from the RESP charges (2 → 3), and 3.5–6 from the Drude oscillators (3 → 4/5). The solvent
+   discrimination (EC − EMC: −0.2 → −12.8) comes with the **charges**, not with the Drude particles.
+4. **Against the acceptance of the design (§6, fixed before the run):** EMC (+2.3) and DMC (+0.5) are within 5 kcal/mol of our MP2;
+   EC is 8.5 too strong, and EC − EMC is −12.4 against −6.24 (limit ±2). So **not a pass**; by the design's wording this is
    "partial": the under-binding is gone and the model overshoots for EC. The gas phase overstates the EC preference (Olguin 2016),
    which the paper compensates in the liquid with the pair-specific K_LJ; none of that is tested here.
 5. **Tang–Toennies is needed:** without it the Li⁺ polarization collapses onto an O (line 6).
 
 **Limits:** bonded terms are LigParGen/Caleman OPLS-AA, not the paper's (its SI shows them as images only); the EMC
-atom mapping (O42/O43, C42/C43/C44) is inferred from polarizabilities and group neutrality, and does not change LJ (equal types);
-the LJ values were read by eye from an image (SI Fig. 2); the SI does not say whether LAMMPS applies Thole to
+atom mapping (O42/O43, C42/C43/C44, H41–H43) follows SI Fig. 1 (it does not change LJ: equal types). With it, the
+fixed-charge EMC dipole of the relaxed molecule is 0.63 D, against 0.92 D with the old H labels and 0.98 ± 0.29 D in SI
+Table 9 (a mean over structures, not this conformer); see the second-reading note. The LJ values were read by eye from an
+image (SI Fig. 2), twice and independently (2026-12-04, 2026-12-06); the SI does not say whether LAMMPS applies Thole to
 1-2/1-3 pairs, hence lines (4) and (5); Li–O distances are 0.01 Å longer than the paper's DFT (1.72) and 0.02 Å shorter than our MP2 (1.76).
 One minimum per start set (as `li_binding.py`), conformers of EMC/DMC as in the packages. The Reference platform only; the GPU
 check of `docs/research/polarizable-sources.md` §4 is not done. A combination of our charges with the paper's
@@ -134,3 +141,69 @@ Drude set-up (also run: EC −42.3, EMC −49.5, DMC −42.0) is not meaningful:
 | q_Li = 0.75, paper Li⁺ LJ | −27.70 | −27.27 | −26.66 | −0.43 | 1.81 / 1.79 |
 
 The Li⁺ LJ moves the distance to the QM value (1.76 Å) and adds 5–6 kcal/mol; it does not help the EC − EMC difference. See `docs/design/IM-A0-li-lj-and-charges.md`.
+
+## `li_lj_map.py`: the Li⁺ (σ, ε) sensitivity map (A0.1, 2026-12-05)
+
+Step A0.1 of [docs/design/IM-A0-li-lj-and-charges.md](../../docs/design/IM-A0-li-lj-and-charges.md) (issue #25). **A map, not a
+fit: no parameter is chosen.** Same model as the "Li⁺ LJ alone" table above: our charges, solvent LJ and bonded terms, fixed
+charges; only the Li⁺ σ and ε change (geometric mixing as in the package). Grid: σ 0.12–0.30 nm in steps of 0.01, ε 0.002–0.8
+kJ/mol in 16 logarithmic steps, q_Li = 1 and 0.75, for EC (M1), EMC and DMC (M0): 1824 points, plus the two cited sets.
+
+```sh
+tools/ffcheck/build_packages.sh OUT
+nice tools/oracle/.venv/bin/python tools/ffcheck/li_lj_map.py OUT/m1_EC.ucsys OUT/m0_EMC.ucsys OUT/m0_DMC.ucsys \
+    --out tools/ffcheck/results/li_lj_map_2026-12-05.json --jobs 4                      # 4 min on 4 cores
+ucmd-builder/.venv/bin/python tools/ffcheck/li_lj_map_plot.py tools/ffcheck/results/li_lj_map_2026-12-05.{json,png}
+FFCHECK_PACKAGES=OUT tools/oracle/.venv/bin/python -m pytest tools/ffcheck              # 33 tests
+```
+
+Tests (`test_li_lj_map.py`): the grid is the issue's; the crossing and band interpolation on a synthetic linear map with a
+known answer; the four cited corners against the table above to 0.01 kcal/mol (they agree to the printed digit); a grid point
+at the package's own Li⁺ LJ against the package run (1e-6). Results: `results/li_lj_map_2026-12-05.json` (per point E_bind and
+Li–O with Li⁺ on the carbonyl O; for all 1824 points that is also the lowest minimum of all starts), figure
+`results/li_lj_map_2026-12-05.png`.
+
+![Li⁺ LJ sensitivity map](results/li_lj_map_2026-12-05.png)
+
+**Along the line where Li–O(EC) = 1.76 Å** (σ interpolated at each ε; kcal/mol):
+
+| q_Li | σ at ε = 0.002 → 0.8 kJ/mol | E_bind EC | E_bind EMC | E_bind DMC | EC − EMC | EC − DMC | Li–O EMC, DMC (Å) |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.236 → 0.147 nm | −37.5 … −38.4 | −37.3 … −38.3 | −36.5 … −37.5 | −0.14 … −0.15 | −0.98 | 1.73–1.74 |
+| 0.75 | 0.225 → 0.141 nm | −28.1 … −29.0 | −27.9 … −28.8 | −27.3 … −28.1 | −0.19 … −0.21 | −0.83 | 1.73–1.74 |
+| MP2/aug-cc-pVTZ | | −48.15 | −41.92 | −41.27 | −6.24 | −6.89 | 1.75–1.76 |
+
+**Reading:**
+1. **The region that puts Li–O at 1.76 ± 0.02 Å is a narrow line, not an area.** At fixed ε the band is 0.006–0.010 nm wide in
+   σ. Along it, √ε_Li σ_Li⁶ changes by a factor of 1.2 at most while ε changes 400-fold: at this distance Li–O is set by the Li–O repulsion
+   coefficient (with geometric mixing C₁₂ ∝ √ε_Li σ_Li⁶). The gas-phase distance therefore fixes one combination of the two
+   numbers, not both. The paper's Li⁺ (σ 1.506 Å, ε 0.165 kcal/mol) lies on the line (EC 1.77 Å); the package's JJ06 (σ 0.287 nm,
+   ε 0.0021 kJ/mol) is far off it (1.97 Å).
+2. **No point on the line moves EC − EMC.** It stays at −0.14 … −0.15 kcal/mol (q_Li = 1) and −0.19 … −0.21 (0.75), against
+   −6.24 from MP2. E_bind changes by only 1 kcal/mol along the line, the same for all three solvents.
+3. **Over the whole grid, EC − EMC follows the Li–O distance, and it has the wrong trend.** It spans −3.0 … +5.2 kcal/mol
+   (q_Li = 1), but in 0.1 Å bins of Li–O(EC) it spreads by at most 1 kcal/mol, most of it the slope within the bin. EC is preferred more only when Li⁺ sits further out (−3.0 at
+   Li–O ≈ 2.6 Å); at the QM distance the difference is near zero. No point on the grid reaches −6.24. With our fixed charges, the
+   Li⁺ LJ cannot supply the EC/EMC discrimination; this supports the design's statement that it is a property of the charges
+   (M4-0 line 3: the RESP charges give it).
+4. **Limits:** gas phase, one Li⁺ and one solvent molecule; the solvent LJ is the package's (the paper's solvent LJ, line (2) of the
+   M4-0 table, gives the same picture at the paper corner: EC − EMC −0.18); the liquid Li–O and coordination are A0.3's question.
+   The MP2 numbers are ours (`../qm`); EMC is not in Olguin 2016.
+
+## `param_origin.py`: where the parameters come from (AI-0)
+
+Step AI-0 of [ab-initio-direction.md](../../docs/research/ab-initio-direction.md). The script classifies every component and
+energy term (charges, LJ, bonded) of a package as qm, experiment, mixed, transport-fitted, formal or open. It reads the
+package's provenance (`forcefield_sources`, `transforms`) and follows `derived_from`, both as a path and as embedded
+provenance. Each class claim comes from the table `param_origin.json`, with a citation and a `checked` flag: a claim not
+read in its source stays `checked: false` until it is. An unknown source or transform is reported as `unknown` (exit code
+2), never guessed. Standard library only; tests in `test_param_origin.py`.
+
+**M1 baseline, 1 M LiPF₆ in EC:EMC** (`results/param_origin_m1_1M.md`, 2026-12-05): **QM share 0 % of 11 component
+terms.**
+- Experiment: 5 terms (all LJ, and the EC charges).
+- Mixed: 3 (the EMC charges, the EC and EMC bonded terms).
+- Transport-fitted: 2 (the Li⁺ and PF₆⁻ charges, through ζ = 0.75 fitted to κ).
+- Open: 1 (PF₆⁻ bonded).
+
+Nine of the eleven claims are not yet checked against their sources. The ab initio route (R1) is measured by this share.

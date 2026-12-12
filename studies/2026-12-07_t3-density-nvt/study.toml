@@ -1,0 +1,75 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to this file.
+# Trial T3, arm (b): NVT at the measured density. Plan, analysis and decision rule:
+# docs/research/trials/T3-density-protocol.md (Amendment 2). Protocol: that of 2026-11-28_box-size-1M-nvt1x (arm (a)),
+# unchanged except the seed and the start packages.
+
+[study]
+created = "2026-12-07"
+question = "Trial T3 arm (b): NVT production (10 ns, 1 fs, Nose-Hoover) of the three V-2 1x packings of the 1 M M1 box at 20 C, rescaled to the measured density 1.1817 g/cm3 (Landesfeind 2019 fit); D of every species against arm (a), the V-2 1x runs at the model's NPT volume"
+requested_by = "trial T3 (docs/research/trials/T3-density-protocol.md, Amendment 2; author 2026-12-07: Jo's saving, issue #8)"
+
+[systems]
+# the last frames of the three arm (a) runs (V-2 1x NVT, 10 ns), scaled to 1.1817 g/cm3 (make_packages.sh,
+# tools/study/package_from_run.py --density-g-cm3)
+packages = "packages/*.ucsys"
+
+[scan]
+temperature_C = [20]
+
+[protocol]
+seed = 20261207
+
+[estimate]
+seconds_per_atom_per_run = 1.1
+
+[index]
+group_by = "T"
+row_by = "system"
+
+[views]
+by-temperature = "{T}/{system}"
+
+# The pilot's NVT protocol (Lehnert 2025 settings) at the scan's engine: 1 fs, no constraints, Nosé–Hoover tau 0.1 ps
+# (deterministic and momentum-conserving: the hydrodynamics behind the Yeh-Hummer correction stays intact), 1.4 nm,
+# PME 1e-5, LJ tail. 10 ns; a frame every 4 ps; the first 0.5 ns are skipped in the analysis.
+[run_template]
+spec_version = "0.1.0"
+
+[run_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 10000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.momentum]
+remove_com_every = 100
+
+[run_template.thermostat]
+kind = "nose-hoover-chain"
+tau_ps = 0.1
+chain_length = 3
+
+[[run_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 500
+
+[run_template.output.trajectory]
+file = "trajectory.h5"
+every = 4000
+precision = "float32"
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 100000

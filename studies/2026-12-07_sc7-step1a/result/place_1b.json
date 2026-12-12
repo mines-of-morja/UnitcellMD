@@ -1,0 +1,8 @@
+{
+ "go": true,
+ "s_eps": 0.751,
+ "s_sigma": 0.98,
+ "s_eps_linear": 0.7510778475806311,
+ "s_eps_quadratic": 0.7515163085723758,
+ "reason": "linear crossing of dH_vap(s_eps) with 40.5 kJ/mol inside the map; quadratic agrees within the limit"
+}

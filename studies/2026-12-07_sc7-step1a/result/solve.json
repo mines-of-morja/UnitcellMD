@@ -1,0 +1,89 @@
+{
+ "candidate": false,
+ "s_eps": 0.766,
+ "s_sigma": 0.972,
+ "s_eps_unrounded": 0.765640778505608,
+ "s_sigma_unrounded": 0.9722127507455701,
+ "s_eps_sd": 0.0014189550858394178,
+ "s_sigma_sd": 0.0006050984620887673,
+ "mc": {
+  "n": 4000,
+  "seed": 20261274,
+  "used": 4000
+ },
+ "base": {
+  "s_eps": 0.751,
+  "s_sigma": 1.0,
+  "rho_g_cm3": 0.9606365227301649,
+  "dh_vap_kjmol": 40.49565989953295
+ },
+ "jacobian": {
+  "drho_ds_eps": 0.3802619513436204,
+  "drho_ds_sigma": -1.4638421347020634,
+  "ddh_ds_eps": 55.75125690308425,
+  "ddh_ds_sigma": 29.218498593588624
+ },
+ "targets": {
+  "rho_g_cm3": 1.00688,
+  "dh_vap_kjmol": 40.5,
+  "dh_vap_tol": 1.0
+ },
+ "map": {
+  "s_eps": [
+   0.7,
+   1.0
+  ],
+  "s_sigma": [
+   0.98,
+   1.0
+  ]
+ },
+ "points_used": [
+  {
+   "s_eps": 0.7,
+   "s_sigma": 1.0,
+   "rho_g_cm3": 0.9412431632116403,
+   "rho_se_g_cm3": 0.0003822758329842988,
+   "rho_rel_to_target": -0.06518834100226412,
+   "u_liq_per_molecule_kjmol": -60.680687132432,
+   "u_gas_kjmol": [
+    -25.33703061561814,
+    -25.655255582950698,
+    -25.529608895107387
+   ],
+   "dh_vap_kjmol": 37.652345797475654,
+   "dh_vap_se_kjmol": 0.09628616499734471
+  },
+  {
+   "s_eps": 0.85,
+   "s_sigma": 1.0,
+   "rho_g_cm3": 0.9982824559131833,
+   "rho_se_g_cm3": 0.00021536385902336998,
+   "rho_rel_to_target": -0.00853879716233974,
+   "u_liq_per_molecule_kjmol": -67.21802734618306,
+   "u_gas_kjmol": [
+    -23.74509300410412,
+    -23.703465405948883,
+    -23.59729171848849
+   ],
+   "dh_vap_kjmol": 46.01503433293829,
+   "dh_vap_se_kjmol": 0.04794856926848806
+  },
+  {
+   "s_eps": 0.751,
+   "s_sigma": 0.98,
+   "rho_g_cm3": 0.9899133654242062,
+   "rho_se_g_cm3": 0.0005910152848740473,
+   "rho_rel_to_target": -0.016850701747769148,
+   "u_liq_per_molecule_kjmol": -66.105358408462,
+   "u_gas_kjmol": [
+    -28.583038170283874,
+    -28.69792474455248,
+    -28.73811361637327
+   ],
+   "dh_vap_kjmol": 39.91128992766118,
+   "dh_vap_se_kjmol": 0.05786767282624877
+  }
+ ],
+ "reason": "outside the map: the solution is the next map point (design \u00a74 item 3), not a candidate"
+}

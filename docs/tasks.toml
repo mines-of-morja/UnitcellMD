@@ -32,16 +32,16 @@ result = "studies/2026-11-25_timestep-1M-0p5fs (README, Result): density at 0.5 
 [[task]]
 id = "SC-2"
 title = "Bridge: write velocities to the trajectory"
-state = "open"
+state = "done"
+claimed_by = "unitcellmd-48"
 priority = 2
 needs = "gpu"
 author = false
-waits_for = "the HIP label check, run with the A1.5-GK short run (A1.5-green-kubo.md section 7 Q2); needs the GPU worker on engine main (delegated-2026-11-28.md, step G)"
 goal = "run.toml allows [output.trajectory] velocities = true (spec/run-config.md); no code in the OpenMM bridge handles it, so the temperature of molecule centres cannot be measured on the GPU. Check first whether the option is silently ignored: that would break invariant 7 (errors propagate)."
 deliverable = "Branch from e25-constraints in its own worktree (not ucmd-engine-scan): velocities in canonical order after identity correction, full-step; same for `forces` or a clear refusal."
 acceptance = "Test first: CPU and bridge velocities agree for an identical short NVE run; the option is never silently ignored. No merge before the scan ends."
 
-result = "Branch sc2-bridge-velocities of ucmd-engine (2a4cc49, not pushed): velocities and forces written; they were silently ignored before. XYZ output fixed. 41 bridge tests pass on CPU platforms."
+result = "Branch sc2-bridge-velocities of ucmd-engine (2a4cc49, not pushed): velocities and forces written; they were silently ignored before. XYZ output fixed. 41 bridge tests pass on CPU platforms. HIP label check (2026-12-08, studies/2026-12-07_sc2-a15-gk-velocities section 7, jobs 41ed/856d/0dfa): pass in NVT (mixed) and NVE (double); RMS residual Li+ 0.029, others 0.003-0.006, no frame above one thermal speed. Same run: A1.5 Q2 GK = Einstein within 1.9 SEM (pass); the 5-10 ps plateau of L++ and L-- not flat in NVT (2.5 SEM), flat in NVE, so the longer NVT segment of section 8 follows (A1.5, not this task)."
 
 [[task]]
 id = "SC-3"
@@ -106,7 +106,8 @@ result = "Approved and applied 2026-11-25 as dated corrections (old text kept): 
 id = "SC-7"
 title = "Refit EMC to density and dH_vap (not to transport)"
 state = "claimed"
-claimed_by = "unitcellmd-b4"
+claimed_by = "unitcellmd-de"
+resumed = "2026-12-07: resumed after T4 (solvent too viscous; next step M2 = SC-7), docs/decisions/delegated-2026-12-07.md N7; confirmed in delegated-2026-12-07-board.md D4. M1 stays the frozen baseline: the refit EMC is a separate candidate. The hold of 2026-12-05 (delegated-2026-12-05.md Q-AI.3) is lifted for this task only."
 priority = 3
 needs = "gpu"
 author = true
@@ -115,6 +116,7 @@ waits_for = "design approved by the author 2026-11-28 (recommendations; SC-7-emc
 goal = "LigParGen EMC is 2.8 % too dense at 25 C (SC-5), and no measured dH_vap of EMC was found and takes part in the too-slow ions. Strategy step M2. The scan's epsEMC runs are a map only: no parameter is picked from them."
 deliverable = "Proposal: targets, fitted parameters, sources, held-out checks; design doc before any run."
 acceptance = "Every parameter has a source; targets fixed before fitting; kappa, t+ and D never used."
+progress = "2026-12-07: Q1 conditions hold (Goldberg 2026 read, 40.35 kJ/mol inside 40.5 +- 1.0). Step 1a running: studies/2026-12-07_sc7-step1a (3 liquids, GPU) and -gas (9 runs, CPU), s_eps 1.00/0.85/0.70 at s_sigma 1.00, ADR 0020 statics. Step 1b chained (place_1b.py, README rule, queue job 9bc9), and after it the solve (solve.py, README rule, N13; computes only). Next: the author's three-seed confirmation of the candidate, then the held-out checks."
 
 [[task]]
 id = "SC-8"
@@ -136,12 +138,12 @@ result = "Second reading agrees (docs/research/landesfeind-density/README.md); F
 id = "V-1"
 issue = "UnitcellMD#24 (README result sections)"
 title = "Model viscosity by Green-Kubo: pressure tensor from the GPU bridge"
-state = "claimed"
+state = "done"
 claimed_by = "agent-viscosity"
 priority = 1
 needs = "gpu"
 author = true
-waits_for = "author review of the result (analysed 2026-12-04, job j20261204-195505-661c): eta 12.8 +- 1.7 mPa s (M1 1 M, 20 C; x4.2) and 1.80 +- 0.13 (EMC; x2.8), T4 rule 1 -> SC-7. Water GPU validation passed (queue log j20261129-084441-0a22); its raw output was lost on 2026-12-04"
+result = "Result section in studies/2026-11-28_v1-viscosity-gk/README.md section 6, merged by the author 2026-12-06 (PR #29; job j20261204-195505-661c): eta 12.8 +- 1.7 mPa s (M1 1 M, 20 C; x4.2) and 1.80 +- 0.13 (EMC; x2.8), T4 rule 1 -> SC-7. Water GPU validation passed (queue log j20261129-084441-0a22); its raw output was lost on 2026-12-04"
 goal = "eta of the model is the unknown behind T4, the Yeh-Hummer correction of D and kappa_NE (Jo's feedback section 1) and the reading of SC-7 (EMC 30 % over-cohesive). The GPU backend refuses pressure_tensor (spec 0.1.1). OpenMM 8.5 MonteCarloFlexibleBarostat.computeCurrentPressure gives all six components (T4 amendment)."
 deliverable = "(1) Design note: bridge fills the six tensor columns; sampling interval from the benchmark; atomic or molecular virial (SC-3: atomic is biased at 1 fs). (2) After approval, test-first: bridge tensor equals the CPU engine's on single points. (3) Study: Green-Kubo eta of pure EMC and of the 1 M M1 box, README with criterion first."
 acceptance = "Tensor agrees with the CPU engine within a tolerance fixed in the design. eta reported with its error from independent runs and compared with Logan 2018 (EC:EMC 3:7, molal, convert with the density) and Gruber 2026 (band). eta is a test quantity: no parameter is chosen from it."
@@ -150,7 +152,7 @@ acceptance = "Tensor agrees with the CPU engine within a tolerance fixed in the 
 id = "V-2"
 issue = "UnitcellMD#24 (README result sections)"
 title = "Box-size series of the 1 M box: D at infinite size and eta without new code"
-state = "claimed"
+state = "done"
 claimed_by = "agent-finite-size"
 priority = 1
 needs = "gpu"
@@ -158,7 +160,7 @@ author = false
 goal = "Jo's feedback section 1: D and kappa_NE are not corrected for the 4.3 nm box. D against 1/L at three box sizes gives D at infinite size and, from the slope (xi kT / 6 pi eta), an estimate of eta that checks V-1. It also shows whether the collective kappa depends on box size."
 deliverable = "Study folder: 1 M M1 box, 20 C, NPT then NVT at the NPT volume, three sizes (about 1x, 2x, 4x the atoms), seeds per size from the measured noise (scan: 11 % per run in kappa_NE); README with question, protocol, analysis and criterion before the first run; analyze.py with tests."
 acceptance = "D_inf per species with error; eta from the slope with error, stated next to V-1; corrected kappa_NE and kappa/kappa_NE. The cost estimate in the README before submitting to the queue."
-waits_for = "author review of the result (analysed 2026-12-04, job j20261204-195104-03d2): slope unresolved (eta lower bound 9 mPa s), kappa_NE(inf) 0.526 +- 0.041 S/m (+6 % over 1x), kappa/kappa_NE 0.66 +- 0.12; species inconsistent with one 1/L law (chi2 16.6/3). Result file docs/research/finite-size/v2.json"
+result = "Result section in studies/2026-11-28_box-size-1M/README.md, merged by the author 2026-12-06 (PR #29; job j20261204-195104-03d2): slope unresolved (eta lower bound 9 mPa s), kappa_NE(inf) 0.526 +- 0.041 S/m (+6 % over 1x), kappa/kappa_NE 0.66 +- 0.12; species inconsistent with one 1/L law (chi2 16.6/3). Result file docs/research/finite-size/v2.json"
 
 [[task]]
 id = "V-3"
@@ -173,7 +175,7 @@ goal = "Configurational minus kinetic T is +3.7 K at 1 fs and +1.7 K at 0.5 fs (
 deliverable = "Short runs of the 1 M M1 box: (a) NVE from an equilibrated NPT state at 0.5 and 1 fs (no thermostat, no barostat), kinetic and configurational T and energy drift; (b) the same NVT with a weaker and a stronger thermostat coupling; (c) one exploratory run with X-H constraints (model change: label it, the author decides any use). Include SC-3's atomic-minus-molecular pressure."
 acceptance = "Says which part of the T offset is the integrator and which, if any, the coupling, with errors. Ends with one bias row for the summary instead of two. No tolerance loosened; no model change adopted without the author."
 
-result = "studies/2026-11-28_v3-thermo-consistency (README, Result); ADR 0020. Integrator: slow modes +3.4 +- 0.2 K at 1 fs with the on-step Nose-Hoover (theory +3.6), coupling part -0.23 +- 0.16 K over tau 0.025-1 ps, NVE +4.6 +- 0.3 K without any thermostat. BAOAB puts the slow modes at T0 (+0.2 +- 0.3 K) and gives the dt->0 density at 1 fs (1.19822 +- 0.00036, +0.33 % over 1 fs NHC); a Nose-Hoover target lowered by (2/3) dT_half does it for transport (293.65 +- 0.49 K). The MC barostat accepts with T0: +28 bar in water, explains SC-3 CPU vs GPU. One bias row: 1 fs on-step thermostat, slow modes +3.4 K, density -0.33 %, D +6-9 %. Open: 0.5 fs NHC +1.7 +- 0.3 K against 0.9 predicted."
+result = "studies/2026-11-28_v3-thermo-consistency (README, Result); ADR 0020. Integrator: slow modes +3.4 +- 0.2 K at 1 fs with the on-step Nose-Hoover (theory +3.6), coupling part -0.23 +- 0.16 K over tau 0.025-1 ps, NVE +4.6 +- 0.3 K without any thermostat. BAOAB puts the slow modes at T0 (+0.2 +- 0.3 K) and gives the dt->0 density at 1 fs (1.19822 +- 0.00036, +0.33 % over 1 fs NHC); a Nose-Hoover target lowered by (2/3) dT_half does it for transport (293.65 +- 0.49 K). The MC barostat accepts with T0: +28 bar in water, explains SC-3 CPU vs GPU. One bias row: 1 fs on-step thermostat, slow modes +3.4 K, density -0.33 %, D +8-13 % (first written +6-9 %, corrected 2026-12-08). Open: 0.5 fs NHC +1.7 +- 0.3 K against 0.9 predicted."
 
 [[task]]
 id = "V-4"
@@ -205,7 +207,8 @@ acceptance = "Each number has table/page and version read. Says which section-6 
 [[task]]
 id = "V-6"
 title = "Successor of the 26 November summary with Jo's corrections"
-state = "open"
+state = "done"
+claimed_by = "unitcellmd-48"
 priority = 3
 needs = "none"
 author = false
@@ -213,12 +216,14 @@ after = ["V-2", "V-3", "V-4"]
 goal = "Jo's feedback: finite-size row of the bias table is wrong for kappa_NE; time-step and +3.4 K rows are one bias; zeta at 1 M uses which V_phi (0.95 vs 0.98); Fig. 3 crossing points; Lehnert's implied densities rest on an assumption; t+ reference good to about 0.1 only."
 deliverable = "docs/research/summary_2611xx/ (dated successor; 261126 stays unchanged), every correction listed with its old text, numbers from scripts."
 acceptance = "Every point of Jo's sections 1-5 answered: corrected, or kept with a reason."
+result = "docs/research/summary_261207/ (build.py, template, README; PDF built locally, not sent, decision 12). 15 points of Jo's sections 1-5: 14 corrected, 1 kept with a reason (t+ band); old text checked verbatim by build.py against the 26 November page. Own finds: ADR 0020's 'D +6 to +9 %' belonged to 2.55 K, +3.4 K gives +8 to +13 % (ADR corrected 2026-12-08); pilot kappa/kappa_NE 0.88 from its file, not 0.90."
 
 [[task]]
 id = "SC-9"
 issue = "UnitcellMD#22"
 title = "Vinylene carbonate (VC): neat-liquid check before VC enters a result"
-state = "open"
+state = "blocked"
+on_hold = "2026-12-07: the supplier density (1.355 g/mL at 25 C) is not accepted as the criterion: the acceptance asks for a measured value and SC-5 holds the other solvents to sourced measurements. Until then VC results stay marked unvalidated (decision 2026-12-04). docs/decisions/delegated-2026-12-07-board.md D3"
 claimed_by = ""
 priority = 3
 needs = "literature, then gpu"
@@ -226,8 +231,8 @@ author = false
 goal = "VC (1.5 wt % in the Gruber electrolyte) is a LigParGen model with no neat-liquid check. Delegated decision 2026-12-04: no VC value counts as validated until density and heat of vaporization are compared with measurement."
 deliverable = "Ledger entries for the density of VC against temperature and for its heat of vaporization (sources read, not quoted from memory); one neat NPT run of the VC model at the same protocol as the other solvents; a short README with the criterion first."
 acceptance = "Density within 2 % of the measured value at the run temperature, as for the other solvents (solvent-densities README); heat of vaporization reported with the source's uncertainty."
-progress = "Literature search 2026-12-04 (web search only, nothing read in full): the only enthalpy of vaporization found is NIST WebBook 41.3 +- 2.1 kJ/mol (Choi and Joncich 1971, from data at 308-400 K, not 298 K; a second entry, 46.9 kJ/mol at 323 K, is Stephenson and Malanowski 1987). No peer-reviewed density of VC against temperature found; supplier and safety data sheets give 1.355 g/mL at 25 C and 1.36 at 20 C (melting point about 15 C), which are not ledger sources. A supplier kinematic viscosity of 1306 mm2/s contradicts the SDS and is not used. Not entered in the ledger. Open: read Choi and Joncich 1971 itself, and find a measured density (DECHEMA table for 1,3-dioxol-2-one not opened)."
-waits_for = "a measured density with a citable source (the 1971 heat-of-vaporization paper to be read); then GPU behind the p0 reruns"
+progress = "Literature 2026-12-06 (issue #22): dHvap in the ledger as a secondary entry, nist_webbook_vc_dhvap: 41.3 +- 2.1 kJ/mol from vapor pressures at 308-400 K (Choi and Joncich 1971, J. Chem. Eng. Data 16, 87, doi 10.1021/je60048a026) and 46.9 at 323 K (Stephenson and Malanowski 1987), both read in the NIST WebBook; the 1971 paper itself not read (ACS refuses automated access, not in ../Lit). No value at 298 K. Density: no peer-reviewed or evaluated measurement of neat VC found (WebBook none; ThermoML by web search none; ECHA dossier and DETHERM not readable); only supplier values 1.355 g/mL at 25 C and 1.36 at 20 C, not entered. Details and the closest sources: docs/research/vc-neat-liquid.md."
+waits_for = "a measured density of neat VC with a citable source. Next step, the author's: the full text of Choi and Joncich 1971 (J. Chem. Eng. Data 16, 87, doi 10.1021/je60048a026; ACS refuses automated access), which may print liquid densities beside its vapour pressures (not known). The neat NPT run (about 1 GPU h) is queued only once the 2 % criterion has a measured value"
 
 [[task]]
 id = "M4-0"
@@ -256,7 +261,390 @@ author = true
 goal = "M4-0 showed that the gas-phase Li-O distance of our force fields (0.194-0.204 nm against QM 0.176) is closed by the Li+ LJ of Wang and Wu (sigma 1.506 A, epsilon 0.165 kcal/mol) alone, and that the EC/EMC discrimination is carried by the carbonyl charges, not by the Drude layer. Test the Li+ LJ substitution before any pair term is fitted."
 deliverable = "A0.1 Li+ (sigma, epsilon) sensitivity map in the gas phase (tools/ffcheck); A0.2 Dang's original read, ledger entries; A0.3 one 3 ns liquid diagnostic with the cited Li+ LJ (after SC-7 and the author's yes). Design: docs/design/IM-A0-li-lj-and-charges.md."
 acceptance = "The outcomes of A0.3 as fixed in the design (section 4) before the run. No parameter is chosen; the substitution goes to the author as a candidate."
-waits_for = "author's approval of the design (Q-A0.1 to Q-A0.4); A0.3 also SC-7 and a free GPU"
+waits_for = "Q-A0.1 to Q-A0.4 decided 2026-12-05 under delegation (docs/decisions/delegated-2026-12-05.md): A0.1 and A0.2 may start; A0.3 on hold with SC-7"
+progress = "2026-12-05: Q-A0.4 answered yes by the author. A0.1 done (tools/ffcheck/li_lj_map.py, README section A0.1): Li-O = 1.76 A is a line in (sigma, epsilon), fixed by sqrt(eps) sigma^6; along it EC - EMC stays at -0.15 kcal/mol (q_Li = 1) against -6.24 (MP2). A0.2 in another session (#26)."
 
 # Tasks of the spectra and Stefan-Maxwell design (docs/design/A8-spectra-and-stefan-maxwell.md), posted as issues 2026-12-05:
 #   A8.2-A8.3 ucmd-analysis#8   A9 ucmd-analysis#9   A10 ucmd-analysis#10 (blocked)   B2e ucmd-builder#4 (blocked)
+
+# Ab initio route (docs/research/ab-initio-direction.md; decisions docs/decisions/delegated-2026-12-05.md)
+
+[[task]]
+id = "AI-0"
+title = "Parameter-origin audit: which energy terms of a package come from QM, experiment or transport"
+state = "done"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+goal = "Measure progress toward the ab initio goal: for each component and energy term of a system package, the origin class of its parameters (QM, experiment, mixed, transport-fitted), read from its provenance."
+deliverable = "tools/ffcheck/param_origin.py with an origin table (every class claim with its citation and a checked flag) and tests; a table for the M1 baseline package."
+acceptance = "Every class claim cites where it comes from; unchecked claims are marked; the M1 baseline table is generated, not typed."
+result = "Done 2026-12-05 (session unitcellmd-ai), checked against the acceptance 2026-12-07: tools/ffcheck/param_origin.py with param_origin.json (every class claim cites its source and carries a checked flag) and 6 tests; generated table tools/ffcheck/results/param_origin_m1_1M.md. M1 baseline: QM share 0 % of 11 component terms (experiment 5, mixed 3, transport-fitted 2, open 1); 9 claims not yet checked."
+
+[[task]]
+id = "AI-1"
+title = "QM reference ladder: CCSD(T)/CBS reproduces S66, then picks the SAPT fitting level"
+state = "claimed"
+claimed_by = "unitcellmd-ai"
+priority = 4
+needs = "cpu"
+author = false
+goal = "Fix the QM level whose interaction energies feed the R1 force field, after a published benchmark is reproduced (publication rule 4)."
+deliverable = "tools/qm/results/ai1_s66.json, ai1_li.json and ai1_REPORT.md (generated by tools/qm/ai1_report.py)."
+acceptance = "Gates 1 and 2 of tools/qm/README.md section AI-1, the AI-1b rule (SAPT(DFT)) and the AI-1c reference rule, each fixed before its runs."
+waits_for = "queue jobs j20261207-142537-f011 (AI-1c, cbs-cv reference for Li+), j20261207-142537-ee8a and j20261207-142537-7779 (AI-1b, SAPT(DFT)), CPU: resubmitted 2026-12-07 after the fix that D5 asked for (the IP step of the GRAC shift alone uses Psi4's CC defaults; tools/qm/README.md criteria unchanged). The failed jobs: j20261205-235040-2826 and -a46b (DF-CCSD did not converge), j20261206-052910-6c23 cancelled (D5). AI-1 as run done 2026-12-06 (gate 1 passed, no level passes gate 2 against the frozen-core reference)"
+
+[[task]]
+id = "AI-2"
+title = "Design: the QM-derived polarizable force field (route R1)"
+state = "claimed"
+claimed_by = "unitcellmd-ai"
+priority = 4
+needs = "none"
+author = true
+after = ["AI-1"]
+goal = "Functional form, QM data per term, fitting procedure, the spec extension it needs and the ADR for QM-derived parameter sources."
+deliverable = "docs/design/AI-2-qm-derived-force-field.md"
+acceptance = "Design only. The spec extension is proposed, not applied (author). Every term maps to a QM quantity; no experimental number enters a parameter (Q-AI.1)."
+waits_for = "AI-1b (the QM fitting level). S0 done 2026-12-08: SAPT-FF + Drude 5.24x LJ on the GPU (> 4x), so the form is LJ + Drude with C6 and C12 fitted to separate SAPT components and QM-fitted Li+ pair overrides (design section 2.1; docs/decisions/delegated-2026-12-08-s0.md). The complete model is timed again before S3 (limit 4x)."
+
+[[task]]
+id = "AI-3"
+title = "Pilot: neat DMC from QM-only parameters, predicted rho, dH_vap, eps, eta"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "cpu, gpu"
+author = true
+after = ["AI-2"]
+goal = "The first measured error of the ab initio method on a known liquid."
+deliverable = "A study whose README fixes the prediction, the comparison and the pass criteria before the first run."
+acceptance = "Parameters frozen before any condensed-phase run; no refit after the comparison; deviations reported as the method's error."
+
+[[task]]
+id = "AI-4"
+title = "Prediction protocol and candidate properties nobody has measured"
+state = "claimed"
+claimed_by = "unitcellmd-ai"
+priority = 2
+needs = "none"
+author = true
+goal = "How a prediction is recorded before the measurement (tag, archive, uncertainty), and candidates an experimental partner could test."
+deliverable = "docs/research/predictions.md"
+acceptance = "Candidates are proposals; the choice and any contact with experimental partners are the author's."
+
+[[task]]
+issue = "UnitcellMD#27"
+id = "M3-zeta"
+title = "M3: derive the ion charge scaling zeta from the refractive index (ECC), literature and design note"
+state = "done"
+claimed_by = ""
+priority = 3
+needs = "literature"
+author = true
+goal = "Replace the conductivity-fitted zeta = 0.75 (Lehnert 2025, SI Table S3) by a value from the solvent's refractive index, zeta = 1/sqrt(eps_el) with eps_el = n_D^2 (ECC, strategy M3), so that kappa(c, T) becomes a prediction."
+deliverable = "Literature and design note docs/research/zeta-ecc.md, script and tests docs/research/zeta-ecc/, convention ADR 0024 (accepted 2026-12-07)."
+acceptance = "Every number cites a source in the ledger; the note says which claims were checked against a primary paper. No protocol, run.toml or library change and no simulation."
+result = "PR #34 merged 2026-12-07 (closes #27). zeta_ECC = 0.721 at 25 C for EC:EMC 3:7 w:w and EC:DMC:EMC 30:35:35 vol % (Lorentz-Lorenz; linear n^2 agrees within 0.0001). EC index at 25 C is an estimate (supercooled; 45 C ledger value plus DMC slope). Open: primary EC n_D at 25 C; NIST EC points not readable from the static page; dispersion check. The S6 kappa run is not approved."
+
+# First paper (docs/publication/roadmap.md, 2026-12-08). Gates and author steps are listed so that agents see where to stop.
+
+[[task]]
+id = "PUB-0.2b"
+title = "Novelty check, full texts: read the four papers listed in docs/publication/novelty.md"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+goal = "Confirm or change each verdict of the first-pass novelty check (web abstracts only) before the author chooses the paper (G0)."
+deliverable = "docs/publication/novelty.md updated: per question the verdict with ledger-style citations (value, table or page, version read); new numbers entered in docs/research/summary/literature.json."
+acceptance = "Every verdict cites a full text that was read, or says why it could not be read. No verdict is changed without a citation."
+
+[[task]]
+id = "PUB-1.4"
+title = "Ledger complete for every experimental number paper 1 compares with"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+goal = "Publication rule 3: each literature number used in a comparison has a ledger entry with the version read and a checked flag."
+deliverable = "Entries in docs/research/summary/literature.json for the gaps in docs/publication/inventory.md section 6 point 5 (DMC dH_vap, the EMC working range, the Gruber 2026 data) and any other comparison value in the inventory without a key; the inventory points to the keys."
+acceptance = "No comparison value in inventory.md without a ledger key; unchecked entries are marked as such, never set to checked without reading the version of record."
+
+[[task]]
+id = "PUB-0.3"
+title = "Coordination with a collaborator before anything is published (author)"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = true
+goal = "The author settles timing, data use and roles with a collaborator whose work shares the Landesfeind 2019 scope. Details are private and not in this repo."
+deliverable = "The author reports the outcome; roadmap.md log updated."
+acceptance = "Author's step. Agents do not contact anyone and do not prepare a preprint, upload or release before it is done."
+
+[[task]]
+id = "PUB-G0"
+title = "Gate G0: choose paper 1 (option A, B or C), claim, title, journal, figures"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = true
+after = ["PUB-0.2b", "PUB-0.3"]
+goal = "The author approves what paper 1 claims; everything after it (production READMEs, software freeze, runs) waits for this."
+deliverable = "docs/publication/roadmap.md section G0 marked approved, with the chosen option."
+acceptance = "Author's decision."
+
+[[task]]
+id = "SPEC-B2a"
+title = "Spec v0.1.4 proposal: graceful-stop exit codes, the restarts record, the extended-XYZ trajectory; live frames"
+state = "open"
+claimed_by = ""
+priority = 1
+needs = "none"
+author = true
+goal = "Document in spec/ what the engine already does since B2a (gate-b2a.md section 6 Q3), and decide how a run's frames can be read while it runs (Q4)."
+deliverable = "A proposal (spec CHANGELOG entry and the changed spec text on a branch) for the author; a short design note on live frames (append-only trajectory or HDF5 SWMR)."
+acceptance = "Nothing under spec/ is merged before the author approves it. Live frames wait until E2.7 and E3.7 are done (gate-b2a.md section 7)."
+
+[[task]]
+id = "POL-D0"
+title = "Iteration 2 plan: polarizable model against the measurable set (approve, answer Q1-Q8)"
+state = "done"
+claimed_by = "author"
+priority = 5
+needs = "none"
+author = true
+goal = "The author approves docs/design/polarizability.md and answers its Q1-Q8 (order R0 then R1, bands, spec form, calibration rule, reference engine, R2, M3, VC)."
+deliverable = "docs/design/polarizability.md marked approved, with the answers."
+acceptance = "Author's decision. Nothing below starts before it."
+
+[[task]]
+id = "POL-D1"
+title = "Spec v0.2.0 proposal: Drude sites, screened pairs, Li+ damping, K_LJ"
+state = "done"
+claimed_by = "agent pol-spec"
+priority = 4
+needs = "none"
+author = true
+after = ["POL-D0"]
+goal = "Write the spec extension of design/polarizability.md section 5 with an ADR, JSON Schema, validator and fixtures, on a branch."
+deliverable = "Spec text, ADR and validator changes on a branch; nothing under spec/ merged before approval."
+acceptance = "Author approves the spec change. Existing packages stay valid (additive, optional section)."
+
+[[task]]
+id = "POL-D2"
+title = "Builder parameter source opls-pol (R0) with Drude sites"
+state = "claimed"
+claimed_by = "agent pol-builder"
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D1"]
+waits_for = "PR ucmd-builder #5: pins to spec-v0.2.0, K_LJ of PF6-PF6 = 1.0 (author 2026-12-11)"
+goal = "Builder source from the transcribed OPLS&Pol tables (docs/research/opls-pol/), Drude-site generation, K_LJ; packages for C0 and C1."
+deliverable = "ucmd-builder source and tests; packages pass the validator."
+acceptance = "Charges neutral to 5e-4 e per species; totals of alpha reproduce Table 7-10; tests first."
+
+[[task]]
+id = "POL-D3"
+title = "Bridge (OpenMM) Drude backend and the timing of the complete model"
+state = "claimed"
+claimed_by = "agent pol-bridge"
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D1"]
+waits_for = "PR ucmd-engine #5: bridge_only removed; then the GPU timing job"
+goal = "OpenMM DrudeForce, Thole over all Drude pairs, Li+ Tang-Toennies, dual Nose-Hoover in the bridge; timing of the complete model."
+deliverable = "Bridge and engine code with the test list of design section 5; a timing JSON (complete model vs LJ)."
+acceptance = "FD forces, two-particle closed form, OpenMM vs NumPy 1e-6, Reference vs HIP, energy conservation with thermostats off. Complete model at most 4x LJ, else back to the author."
+
+[[task]]
+id = "POL-D4"
+title = "C0: neat EC, EMC, DMC with OPLS&Pol (R0) - reproduction gate"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["POL-D2", "POL-D3"]
+goal = "Reproduce OPLS&Pol's neat densities (SI Table 12) and self-diffusion (SI Table 13); T7, T8 against experiment."
+deliverable = "Study README (criteria first) and result."
+acceptance = "Within the paper's scatter; else stop and report with numbers."
+
+[[task]]
+id = "POL-D5"
+title = "C1: 1 M LiPF6 EC:EMC 3:7, 20 C, R0 and the M1 control"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["POL-D4"]
+goal = "Three replicas: density, viscosity, Onsager conductivity with ions at +-1, self-diffusion, Li+ shell."
+deliverable = "Study README and the comparison table against T1-T3, T6."
+acceptance = "Bands of design section 2, fixed before the run."
+
+[[task]]
+id = "POL-D6"
+title = "R1: recalibrate from our QM (RESP, alpha, K_LJ, Li+ pair overrides; VC, PC)"
+state = "claimed"
+claimed_by = "agent pol-qm"
+priority = 3
+needs = "cpu"
+author = true
+after = ["POL-D0"]
+waits_for = "author: PR #57, Q1-Q8 of the R1 design"
+goal = "QM inputs through the queue (tools/qm), the qm-pol builder source; the author reviews R1 before it runs in C1."
+deliverable = "tools/qm results with provenance; builder source; a short report."
+acceptance = "Every input is QM; Li+ curves against AI-1c cbs-cv; no experimental number enters (Q-AI.1) unless Q4 allows it."
+
+[[task]]
+id = "POL-D3e"
+title = "Reference engine (Rust): Drude energies and forces for single-point conformance"
+state = "claimed"
+claimed_by = "agent pol-engine"
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D0"]
+waits_for = "PR ucmd-engine #4: CI pin to spec-v0.2.0"
+goal = "Drude particles as auxiliary sites (not in canonical atom order), spring, Drude charges in Coulomb/PME, Thole screening over all Drude pairs, Li+ Tang-Toennies, per-species LJ epsilon scale; energies and forces only, dynamics later (Q5)."
+deliverable = "ucmd-engine code and tests on a branch; conformance against the bridge on the same package."
+acceptance = "FD forces; two-particle closed form; architecture invariants (ucmd-md never depends on a provider crate; outputs canonical); cargo fmt, clippy -D warnings, tests."
+
+[[task]]
+id = "POL-T"
+title = "Reference data for the measurable set T1-T8 into the ledger"
+state = "claimed"
+claimed_by = "agent pol-ledger"
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D0"]
+waits_for = "author: PR #58, T4 and T5 bands, EC temperature"
+goal = "Every experimental number the bands of design/polarizability.md section 2 compare with, in docs/research/summary/literature.json, read from ../Lit with location and version: Landesfeind 2019 TDF, D+-, eta over c and T; neat EC, EMC, DMC eps, rho(T), dH_vap, eta; OPLS&Pol SI Tables 12-13."
+deliverable = "Ledger entries with verbatim checks, and targets.json (state point, value, uncertainty, ledger id) for the scorecard."
+acceptance = "Each value traceable to page and table; no value typed from memory; gaps listed as gaps."
+
+[[task]]
+id = "POL-D3p"
+title = "Bridge: NPT and the pressure tensor for Drude packages"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "none"
+author = false
+after = ["POL-D3"]
+goal = "The Drude backend of POL-D3 refuses the pressure tensor and its NPT is untested. T1 (density) and POL-D4 need NPT; T2 (viscosity by Green-Kubo) needs the pressure tensor."
+deliverable = "Bridge code and tests on a branch: NPT with a Drude package, and the strain finite-difference pressure tensor with Drude sites and K_LJ."
+acceptance = "Pressure tensor trace against the molecular pressure; NPT density on a system with a known answer; Drude-free results unchanged."
+
+[[task]]
+id = "GRU-0"
+title = "Gruber campaign plan: approve, answer Q1-Q10 (pressure reading, composition, boxes, bands, run lengths, scope)"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "none"
+author = true
+goal = "The author approves docs/design/gruber-campaign.md: prediction of rho, eta, P, sigma, t+, TDF, D+-, D_i, Stefan-Maxwell and the ion-pair fraction of LiPF6 in EC:DMC:EMC 30:35:35 vol% + 1.5 wt% VC over 0.25-3 M and -20 to 45 C with R1 (M1 as control), against Gruber 2026."
+deliverable = "The design marked approved, with the answers to Q1-Q10 and the bands G1-G8 fixed."
+acceptance = "Author's decision. No campaign run starts before it; bands are not moved after the first R1 number."
+
+[[task]]
+id = "GRU-1"
+title = "Analysis for the Gruber campaign: DCW and mass-action fits, D+- from L and TDF, nu_e from rho(c), per-point pipeline"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+after = ["GRU-0"]
+goal = "ucmd-analysis functions for design section 6: DCW (Eq. 2, gamma fixed and free, OLS in log10) and mass-action (Eqs. 5, 7, NumPy least squares) fits with bootstrap errors; K_a^MD from the free-Li+ fraction (Eq. 4); D+- by Lehnert 2025 Eq. 6 with the TDF factor-2 convention settled by a test; nu_e from the model's rho(c); one script per state point that runs transport, stefan-maxwell, tdf, association and viscosity and writes one JSON."
+deliverable = "ucmd-analysis code and tests on a branch; the per-point script in the study template."
+acceptance = "Tests first: Gruber's Table I RMSE (0.020 log, 0.236 and 0.233 mS/cm) reproduced from the ledger's SI1 grid with the printed parameters; recovery of A, alpha, gamma and K_a, Lambda_inf, alpha_W from synthetic data; D+- against a closed-form two-ion case; ruff and pytest green."
+
+[[task]]
+id = "GRU-2"
+title = "Builder: Gruber recipes per concentration (composition rule of the campaign design, section 4) for qm-pol and M1"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+after = ["GRU-0"]
+goal = "Recipes for the ten nominal concentrations with the counts of docs/research/gruber/plan_numbers.py (vol% of the pure solvents, VC 1.5 wt% of the whole electrolyte, salt from Gruber's rho at the reference T), three packing seeds each, in both box sizes the author chose (Q5)."
+deliverable = "Recipes and a test that reproduces the composition table; packages validate (spec 0.2.0 for qm-pol, 0.1.x for M1)."
+acceptance = "Counts equal plan_numbers.py; achieved c within 5 % of nominal at rho_exp; w_VC within 0.15 % absolute; no number typed outside the ledger."
+
+[[task]]
+id = "GRU-3"
+title = "M1 control: Green-Kubo viscosity of the Gruber box at 1 M, 25 C again, on the Linux disk"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["GRU-0"]
+waits_for = "author: Q10 of the campaign design"
+goal = "The 2026-12-08 runs (studies/2026-12-08_gruber-vc-viscosity-gk) finished but their thermo.tsv are unreadable on kernel 7.3.4; repeat the three 1 ns runs with the same README protocol, output under ~/ucmd-runs, so that M1's eta (and the Walden reading of its 51 % low sigma) exists. The old files are not touched."
+deliverable = "New study (README first, referencing the 2026-12-08 protocol) and its result: eta, ratio to 2.831 mPa s, the Walden reading of that README."
+acceptance = "V-1 validity conditions 3 and 4; about 10 GPU hours."
+
+[[task]]
+id = "GRU-4"
+title = "Campaign set A1: 1 M at -20, -5, 10, 25, 45 C with R1, and the M1 control"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["GRU-0", "GRU-1", "GRU-2", "POL-D3p", "POL-D4", "POL-D6"]
+goal = "Design sections 5-6: NPT 3 x 3 ns, NVT 3 x 30 ns, Green-Kubo 6 x 1-2 ns per point; the anchor (1 M, 25 C) first, with Delta T_half of the Drude integrator, speed and noise measured, and its extension to SE(sigma) <= 7.5 %; P at the measured density; the same set with M1 on the new composition."
+deliverable = "One study per point (README with criteria first), runs under ~/ucmd-runs, and an A1 report against G1-G8 with K_a^MD(T)."
+acceptance = "Bands G1-G8 as fixed in GRU-0; transport values only where the diffusive-regime rule of section 5 holds; 10-18 GPU days (R1) + 7-13 (M1)."
+
+[[task]]
+id = "GRU-5"
+title = "Campaign set A2 and the size check: 25 C at 0.25, 0.5, 1.2, 2.0, 3.0 M; 1 M in the 1000-carbonate box"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["GRU-4"]
+goal = "The concentration dependence at 25 C and the first DCW and mass-action fits from the model's own eta, rho, sigma (A1 + A2), with run lengths set by the rule written into the README after A1 (Q7)."
+deliverable = "Studies and an A2 report: G1-G8, Walden consistency, DCW alpha and gamma, K_a^MD(c), t+, TDF, D+-, D_i, Stefan-Maxwell (proxies named, no bands)."
+acceptance = "As GRU-4; 14-25 GPU days + 4-7 for the size check."
+
+[[task]]
+id = "GRU-6"
+title = "Campaign set B: 0.25, 1.2, 3.0 M at the five temperatures (Gruber's three-point design)"
+state = "open"
+claimed_by = ""
+priority = 2
+needs = "gpu"
+author = false
+after = ["GRU-5"]
+goal = "DCW and mass-action parameters from MD compared like for like with Gruber's three-point and full fits (Table I); 3 M below 25 C as NPT only."
+deliverable = "Studies and a report of the parameters with bootstrap errors."
+acceptance = "As GRU-4; 27-47 GPU days."
+
+[[task]]
+id = "GRU-7"
+title = "Campaign set C and the TDF extension (only if the author approves after set B)"
+state = "open"
+claimed_by = ""
+priority = 1
+needs = "gpu"
+author = true
+after = ["GRU-6"]
+goal = "The remaining concentrations at the five temperatures (full sigma, eta, rho surfaces) and about 300 ns at 25 C for 0.5, 1 and 2 M for a TDF to about 5-10 % (design Q8, Q9)."
+deliverable = "A decision note with the measured speed and noise from A and B, then the studies."
+acceptance = "Author's decision on scope first; then as GRU-4. 55-94 GPU days (C) + 11-24 (TDF)."

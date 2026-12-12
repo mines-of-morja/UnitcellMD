@@ -11,6 +11,9 @@
     entries committed, and Goldberg 2026 read (Q4). On the GPU they queue behind the V tasks, the author's priority of
     2026-11-28.
   - Step 0 (the current model's ΔH_vap, no new parameter) is done: `studies/2026-11-27_emc-dhvap-baseline`.
+  - **Step 1a started 2026-12-07** (after T4's verdict made M2 next): `studies/2026-12-07_sc7-step1a` and `…-gas`. The
+    conditions of Q1 hold (the script is committed; Goldberg 2026 is read; 40.35 kJ/mol lies inside 40.5 ± 1.0). One
+    stated deviation: gas γ = 1 ps⁻¹ (statics scheme) instead of step 0's 5 ps⁻¹. Plan and analysis in that README.
   - **Protocol note (2026-11-29, ADR 0020):** the fit's runs, liquid and gas, use the statics scheme of ADR 0020 (Langevin
     BAOAB, γ = 1 ps⁻¹, MonteCarloBarostat, 1 fs; Q3 "at 1 fs" stands). Step 0 mixed BAOAB gas with a Nosé–Hoover liquid and
     is about 1.4 kJ/mol low: 54.56 ± 0.05 at Δt → 0, against 53.17 (step 0 README, Addendum). The step-1 map's
@@ -230,3 +233,24 @@ author's decisions. They start nothing by themselves: fit runs follow the order 
 6. the held-out checks.
 
 Each GPU step goes through the queue.
+
+## 8. Addition from trial T3 (2026-12-07; author: "go ahead", issue #8)
+
+T3 found that the density error matters for transport (rule 2): d ln D / d ln ρ ≈ −21 for Li⁺, EC and EMC at 1 M,
+20 °C ([trials/T3 Result](../research/trials/T3-density-protocol.md)). Two consequences for SC-7:
+
+- **A further held-out check (reported, never fitted), after the confirmation of §4 item 4:**
+  - the 1 M M1 box with the refit EMC, NPT at 20 °C, against Landesfeind's 1.1817 g/cm³ (Eq. S1; ±0.6 %, SC-8);
+  - it comes fifth in §7 Q6's order.
+  - **Reason:** the refit removes the solvent's +2.8 % offset (§1). Near 1 M that offset partly cancels against the
+    ions' too-flat slope. So the 1 M box can overshoot below the reference, and only this check shows it.
+- **The 1.5 % criterion of the 3:7 solvent check (§4 item 5) stays.** T3 makes 1.5 % worth about 30 % in D, but:
+  - **EC's error is in the mixture.** The check measures the EC:EMC mixture, which includes the M1 EC model's own
+    density error. An EMC refit cannot fix that, so a criterion at the reference's 0.6 % could reject a correct
+    EMC refit for EC's error.
+  - **The fitted molecule is already held tighter.** The fit criterion, 0.3 % on pure EMC (§4 item 4), is worth about
+    6–7 % in D.
+  - **Held-out checks stay checks.** They are reported, never fitted. Tightening one into a gate turns it into a target.
+- **Instead, every transport result of a refit model reports a D range from its density error.** The range is
+  21 × |Δρ/ρ| of its box against Landesfeind, and it is never applied as a correction. The sensitivity was measured at
+  one state point, on one model.

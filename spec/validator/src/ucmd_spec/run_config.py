@@ -13,7 +13,7 @@ from typing import Any
 
 from .common import check_schema, check_spec_version
 from .report import Invalid, Report
-from .system import validate_system_package
+from .system import has_drude, validate_system_package
 
 #: Keys holding paths, as key sequences into the parsed document.
 PATH_KEYS = (
@@ -44,6 +44,25 @@ def _lookup(doc: dict[str, Any], keys: tuple[str, ...]) -> Any:
     return node
 
 
+def _check_drude(drude: dict[str, Any], thermostat: str | None) -> None:
+    """Which [drude] keys go with which thermostat (run-config.md §3)."""
+    if thermostat == "csvr":
+        raise Invalid("E_INCOMPATIBLE", "[drude] has no csvr thermostat in spec 0.2", "/drude")
+    required = {
+        None: set(),
+        "nose-hoover-chain": {"temperature_K", "tau_ps"},
+        "langevin": {"temperature_K", "friction_per_ps"},
+    }[thermostat]
+    given = set(drude) - {"max_distance_nm"}
+    if given != required:
+        raise Invalid(
+            "E_INCOMPATIBLE",
+            f"[drude] with thermostat {thermostat!r} needs the keys {sorted(required)}, "
+            f"got {sorted(given)}",
+            "/drude",
+        )
+
+
 def _validate(path: Path, with_system: bool, report: Report) -> None:
     try:
         doc = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -71,6 +90,9 @@ def _validate(path: Path, with_system: bool, report: Report) -> None:
             "/thermostat",
         )
 
+    if "drude" in doc:
+        _check_drude(doc["drude"], thermostat)
+
     if with_system:
         package = (path.parent / doc["system"]).resolve()
         sub = validate_system_package(package)
@@ -78,6 +100,12 @@ def _validate(path: Path, with_system: bool, report: Report) -> None:
             raise Invalid(sub.error.code, f"system package {package}: {sub.error.message}")
         system = json.loads((package / "system.json").read_text(encoding="utf-8"))
         periodicity = system["periodicity"]
+        if has_drude(system["molecule_types"]) != ("drude" in doc):
+            raise Invalid(
+                "E_INCOMPATIBLE",
+                "a [drude] table is required if and only if the package has Drude particles",
+                "/drude",
+            )
         if _lookup(doc, ("output", "thermo", "pressure_tensor")) and not all(periodicity):
             raise Invalid(
                 "E_INCOMPATIBLE",

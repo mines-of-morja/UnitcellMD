@@ -6,6 +6,52 @@ binary Lennard-Jones mixture, passed, but its non-ideal part is close to zero
 written and committed before any run.** Approved by the author on 2026-11-27 ("yes, add it to the queue"); the
 papers were put into `../Lit` the same day.
 
+## Status: cancelled (author, 2026-12-08)
+
+**Cancelled: "cancel the NaCl runs" (author, 2026-12-08).** No run is done; nothing here is a result, and nothing is
+resubmitted or continued from this study.
+
+- No NaCl job was queued or running on 2026-12-08: the last queue entry, `j20261207-131606-cba7`, was already cancelled.
+- The stopped run `nacl_m3_w4000/T25C` has its local `status.json` set to `failed`, with the cancellation as its reason.
+  The study driver skips failed runs, while it would continue a `stopped` one and start an unknown state afresh. The
+  other three systems were never run (`pending`); a `run` of this study must not be submitted.
+- The data (1.1 GB, trajectory to 35.3 ns, checkpoint at 35.0 ns) stay on disk for the temperature question below.
+- If target 2 is needed again, it is a **new** study with the ADR 0020 protocol on the current engine, after the
+  280.6 K question is answered. Plan, reference and criterion below can be reused.
+
+What follows is the hold of 2026-12-07, kept as the record of why.
+
+### On hold (author, 2026-12-07)
+
+**Not resubmitted, and no GPU time until it is revisited.** No run is done; nothing here is a result.
+
+- **What stopped it.** `nacl_m3_w4000/T25C` ran in segments from 2026-11-27 (held for the V work on 2026-11-28, then
+  continued). The last segment started 2026-12-03 03:10Z. A machine crash at about 14:30Z the same day killed the
+  engine without a clean stop: no "stopped by signal" line in `run.log`.
+  - Data intact: the trajectory reads to step 17 638 500 (35.277 ns of 42), and the last checkpoint is step
+    17 500 000.
+  - Measured speed of that segment: 9.44·10⁶ steps (18.9 ns) in 11.4 h, about 40 ns/day. That is below the estimate
+    under "Cost". Whether the GPU was shared at the time was not checked.
+  - The queue's record of the job (`j20261127-103254-9aef`) was damaged by the same crash (unreadable on 2026-12-05,
+    gone after the remount on 2026-12-07), so the queue does not know the job any more.
+  - `status.json` was set from `running` to `stopped` on 2026-12-07, with the driver's own `summarize`, so that the
+    dashboard no longer shows the run as orphaned. A stopped run is resumable, so a new study job would continue
+    it from the checkpoint.
+- **Why it is held, not resumed.**
+  1. *The temperature is off.* The displayed temperature is 280.6 ± 2.5 K over the second half (17.6–35.3 ns) and
+     about 282 K from 100 ps on, against the target 298.15 K. Under the Nosé–Hoover chain the displayed (on-step)
+     temperature should equal the target (ADR 0020), so the −17.6 K is unexplained. Either the bridge's thermostat
+     or the reported temperature is wrong for this rigid-water system at 2 fs. Not investigated yet. Γ is compared
+     at 298.15 K, so the run cannot be judged until this is understood.
+  2. *The protocol is superseded.* ADR 0020 (2026-11-28) puts statics, Γ included, on Langevin BAOAB at 1 fs with
+     the Monte Carlo barostat. This study uses Nosé–Hoover at 2 fs. It also runs on the old engine copy
+     (`2ea7e826`, bridge `c2cc427`), which it would have to finish on (`docs/decisions/delegated-2026-11-28.md` §2 G).
+  3. *Nothing needs it now.* Only the electrolyte TDF depends on this target. That analysis stays refused until
+     target 2 passes, and the current work does not need the TDF.
+- **When it is revisited:** once the publication scope decides whether the TDF is needed. The likely way then is a
+  rerun of all four systems with the ADR 0020 protocol on the current engine, not a continuation of this run. The
+  temperature question (point 1) is answered first. The plan, reference and criterion below stay as written.
+
 ## Target
 
 **Γ(m) = 1 + d ln γ± / d ln m** (molality scale) of NaCl in SPC/E water with Joung–Cheatham ions, 298.15 K, 1 bar,

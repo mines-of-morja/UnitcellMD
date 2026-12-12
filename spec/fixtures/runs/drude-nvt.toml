@@ -1,0 +1,27 @@
+spec_version = "0.2.0"
+system = "../valid/drude-li-water"
+title = "Format example of the [drude] table: dual Nose-Hoover thermostat and hard wall"
+
+[run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 1000
+seed = 20261209
+
+[velocities]
+generate = "maxwell-boltzmann"
+temperature_K = 300.0
+
+[thermostat]
+kind = "nose-hoover-chain"
+temperature_K = 300.0
+tau_ps = 0.2
+
+[drude]
+temperature_K = 1.0
+tau_ps = 0.05
+max_distance_nm = 0.02
+
+[[providers]]
+kind = "force-field"
+coulomb = "direct"
