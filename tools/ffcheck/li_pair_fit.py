@@ -10,7 +10,7 @@ same systems, the same starts, PF₆⁻ decoupled, no cutoff, Reference platform
 (σ, ε) points where Li–O meets the QM distance ± 0.02 Å, and the EC − EMC binding difference
 there against the QM value.
 
-R4 (ADR 0024): two least-squares fits to the QM targets of tools/qm (MP2/aug-cc-pVTZ, binding
+R4 (ADR 0027): two least-squares fits to the QM targets of tools/qm (MP2/aug-cc-pVTZ, binding
 energies and Li–O distances, Li⁺ on the carbonyl O):
   (A) one Li⁺ (σ, ε) for all solvents;
   (B) one Li⁺–O(carbonyl) (σ, ε) pair per solvent, applied as a pair override (ADR 0015
@@ -517,7 +517,7 @@ def main() -> None:
         maps[f"{q:g}"] = run_map(cases, q, all_points)
 
     result = {
-        "tool": "tools/ffcheck/li_pair_fit.py (A0.1 map + R4 fits, ADR 0024)",
+        "tool": "tools/ffcheck/li_pair_fit.py (A0.1 map + R4 fits, ADR 0027)",
         "provenance": {
             "qm_file": _repo_rel(args.qm),
             "qm_sha256": _sha256(args.qm),

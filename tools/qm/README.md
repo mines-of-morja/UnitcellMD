@@ -82,7 +82,7 @@ table; for them this is our own number, at the level checked above on EC and DMC
   (forcefield-strategy.md, M3).
 - Comparison with M0 and M1: `../ffcheck/README.md`.
 
-## `polarizability.py`: static α and ∂α/∂x per molecule (ab-initio route, ADR 0024 draft)
+## `polarizability.py`: static α and ∂α/∂x per molecule (ab-initio route, ADR 0027 draft)
 
 ```sh
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e USER=psi4 -v "$PWD:/work" -w /work \
@@ -141,7 +141,7 @@ Stuchebrukhov, PCCP 13, 2613 (2011) [to be ledgered]) and the per-species contri
 Limits (gas-phase α, Lorentz local field for a polar liquid, Li⁺ α tiny): in the module
 docstring.
 
-## `resp.py`: RESP charges per molecule (ADR 0024 draft, roadmap R3)
+## `resp.py`: RESP charges per molecule (ADR 0027 draft, roadmap R3)
 
 The ab-initio replacement for the LigParGen 1.14*CM1A-LBCC solvent charges:
 
@@ -174,15 +174,15 @@ conformer — negligible next to polarizability.py.
 **Open questions (for the author):**
 
 - **QM level.** Classic RESP is HF/6-31G*; the default here is the polarizability.py level
-  wb97x-d/aug-cc-pvdz. Not decided (ADR 0024, decision c); both are CLI options.
+  wb97x-d/aug-cc-pvdz. Not decided (ADR 0027, decision c); both are CLI options.
 - **Conformers of EMC** (and PC): the multi-conformer RESP averaging is not implemented; the
   fit is single-conformer.
 - **Gas vs solution.** RESP2-style gas/PCM averaging (Schauperl et al., J. Chem. Theory
   Comput. 16, 5012 (2020) [to be ledgered]) is documented but not implemented;
   `--pcm-epsilon` is a reserved placeholder that errors out. Only the gas-phase path exists;
-  the gas-phase-vs-condensed-phase double counting of polarization is ADR 0024's own risk.
+  the gas-phase-vs-condensed-phase double counting of polarization is ADR 0027's own risk.
 - **RESP vs alternatives** (MBIS, DDEC [to be checked]): only if RESP fails its checks
-  (ADR 0024, Q24.2).
+  (ADR 0027, Q27.2).
 
 The pure functions (surface, design matrix, fit, equivalences, dipole, RRMS) are unit-tested
 on the host without Psi4: `python -m pytest tools/qm/test_resp.py`.
@@ -202,7 +202,7 @@ everything else (bonded terms, LJ, units, citations, comments, formatting) stays
 byte-for-byte identical. The builder repo is not modified — write to a new file, e.g.
 `EC_qm.toml` next to the charge JSON.
 
-## `dimers.py`: rigid-monomer dimer scans (roadmap R5, ADR 0024 draft)
+## `dimers.py`: rigid-monomer dimer scans (roadmap R5, ADR 0027 draft)
 
 Route (c) of
 [R5-R6-qm-nonbonded-and-drude.md](../../docs/design/R5-R6-qm-nonbonded-and-drude.md) §2: the

@@ -1,7 +1,7 @@
 """Rigid-monomer dimer scans and Psi4 interaction energies for the LJ fit (layer 0, roadmap R5).
 
 Primary route (c) of the R5/R6 design note (docs/design/R5-R6-qm-nonbonded-and-drude.md §2,
-ADR 0024 draft): dispersion-corrected DFT interaction-energy curves of rigid monomer pairs
+ADR 0027 draft): dispersion-corrected DFT interaction-energy curves of rigid monomer pairs
 (EC, EMC, PF6-, ...), over seeded random orientations and COM--COM distances, are the data
 the per-atom-type Lennard-Jones (sigma, epsilon) of lj_fit.py is fitted to. SAPT on a few
 pairs is the later cross-check (Q8.1).

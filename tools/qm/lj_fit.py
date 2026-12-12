@@ -1,6 +1,6 @@
 """Per-atom-type Lennard-Jones (sigma, epsilon) from QM dimer curves (layer 0, roadmap R5).
 
-The fit of the R5/R6 design note (docs/design/R5-R6-qm-nonbonded-and-drude.md §2e, ADR 0024
+The fit of the R5/R6 design note (docs/design/R5-R6-qm-nonbonded-and-drude.md §2e, ADR 0027
 draft): the QM interaction energies of dimers.py (route (c), dispersion-corrected DFT; SAPT
 cross-check later) minus the gas-phase Coulomb energy of the fixed point charges (R3 resp.py
 JSON or the builder TOML) are fitted with 12-6 Lennard-Jones on atom types, under the OPLS

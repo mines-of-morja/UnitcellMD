@@ -1,6 +1,6 @@
 """Static polarizabilities and their Cartesian derivatives from QM, per molecule (layer 0).
 
-Ab-initio route of the polarizability goal (ADR 0024 draft): no experimental input. Runs inside
+Ab-initio route of the polarizability goal (ADR 0027 draft): no experimental input. Runs inside
 the Psi4 image (tools/qm/Dockerfile), validation only, like `li_binding_qm.py` and
 `cluster_dft.py`: no component imports it.
 
