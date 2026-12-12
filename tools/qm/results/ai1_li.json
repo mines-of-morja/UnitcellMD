@@ -703,6 +703,38 @@
     "ind_kcalmol": -20.8496,
     "disp_kcalmol": 0.0138,
     "disp_scheme_disp_kcalmol": -0.0133
+   },
+   "saptdft-atz": {
+    "basis": "aug-cc-pvtz",
+    "grac_shift_hartree": {
+     "A": 0.40612866009049764,
+     "B": 0.13054448720799633
+    },
+    "exch_disp_fixed_scale": 0.77,
+    "variables_kcalmol": {
+     "DISP20": -0.0227,
+     "DISP20,FDDS (UNC)": -0.9441,
+     "DISP20,U": -0.9433,
+     "EXCH-DISP20,R": 0.0588,
+     "EXCH-DISP20,U": 0.0763,
+     "SAPT ALPHA": 0.0,
+     "SAPT DISP ENERGY": 0.0361,
+     "SAPT ELST ENERGY": -37.342,
+     "SAPT ENERGY": 0.0,
+     "SAPT EXCH ENERGY": 14.3385,
+     "SAPT IND ENERGY": -21.3866,
+     "SAPT TOTAL ENERGY": -44.3541,
+     "SAPT(DFT) DELTA HF": -1.4013,
+     "SAPT(DFT) TOTAL ENERGY": -44.3541
+    },
+    "wall_s": 384.5,
+    "e_int_kcalmol": -44.3541,
+    "disp_scheme_e_int_kcalmol": -44.4111,
+    "elst_kcalmol": -37.342,
+    "exch_kcalmol": 14.3385,
+    "ind_kcalmol": -21.3866,
+    "disp_kcalmol": 0.0361,
+    "disp_scheme_disp_kcalmol": -0.0209
    }
   },
   "psi4": "1.9.1",
@@ -1036,10 +1068,127 @@
      "A": 0,
      "B": 7
     }
+   },
+   "saptdft-adz": {
+    "basis": "aug-cc-pvdz",
+    "grac_shift_hartree": {
+     "A": 0.4070701331002944,
+     "B": 0.12513738642237549
+    },
+    "exch_disp_fixed_scale": 0.77,
+    "variables_kcalmol": {
+     "DISP20": -0.0048,
+     "DISP20,FDDS (UNC)": -0.5773,
+     "DISP20,U": -0.5771,
+     "EXCH-DISP20,R": 0.0301,
+     "EXCH-DISP20,U": 0.0391,
+     "SAPT ALPHA": 0.0,
+     "SAPT DISP ENERGY": 0.0252,
+     "SAPT ELST ENERGY": -37.4461,
+     "SAPT ENERGY": 0.0,
+     "SAPT EXCH ENERGY": 14.7846,
+     "SAPT IND ENERGY": -21.7414,
+     "SAPT TOTAL ENERGY": -44.3777,
+     "SAPT(DFT) DELTA HF": -1.1646,
+     "SAPT(DFT) TOTAL ENERGY": -44.3777
+    },
+    "wall_s": 131.9,
+    "e_int_kcalmol": -44.3777,
+    "disp_scheme_e_int_kcalmol": -44.4074,
+    "elst_kcalmol": -37.4461,
+    "exch_kcalmol": 14.7846,
+    "ind_kcalmol": -21.7414,
+    "disp_kcalmol": 0.0252,
+    "disp_scheme_disp_kcalmol": -0.0045
+   },
+   "saptdft-atz": {
+    "basis": "aug-cc-pvtz",
+    "grac_shift_hartree": {
+     "A": 0.40612866009051674,
+     "B": 0.12445937870283463
+    },
+    "exch_disp_fixed_scale": 0.77,
+    "variables_kcalmol": {
+     "DISP20": -0.0054,
+     "DISP20,FDDS (UNC)": -0.9752,
+     "DISP20,U": -0.9745,
+     "EXCH-DISP20,R": 0.0608,
+     "EXCH-DISP20,U": 0.0789,
+     "SAPT ALPHA": 0.0,
+     "SAPT DISP ENERGY": 0.0554,
+     "SAPT ELST ENERGY": -37.6087,
+     "SAPT ENERGY": 0.0,
+     "SAPT EXCH ENERGY": 14.6951,
+     "SAPT IND ENERGY": -22.2715,
+     "SAPT TOTAL ENERGY": -45.1298,
+     "SAPT(DFT) DELTA HF": -1.4642,
+     "SAPT(DFT) TOTAL ENERGY": -45.1298
+    },
+    "wall_s": 586.0,
+    "e_int_kcalmol": -45.1298,
+    "disp_scheme_e_int_kcalmol": -45.1901,
+    "elst_kcalmol": -37.6087,
+    "exch_kcalmol": 14.6951,
+    "ind_kcalmol": -22.2715,
+    "disp_kcalmol": 0.0554,
+    "disp_scheme_disp_kcalmol": -0.005
    }
   },
   "psi4": "1.9.1",
-  "freeze_core": true
+  "freeze_core": true,
+  "grac": {
+   "A": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -2.366812497174543,
+     "aug-cc-pvtz": -2.3677539701843204
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.4070701331002944,
+     "aug-cc-pvtz": 0.40612866009051674
+    },
+    "ip": {
+     "ip_hartree": 2.773882630274837,
+     "method": "DF-CCSD(T)/aug-cc-pvtz (Li aug-cc-pwcvtz), RHF/UHF, frozen core False",
+     "e_hartree": {
+      "neutral": -7.273804077300352,
+      "cation": -4.499921447025515
+     },
+     "wall_s": 1.7
+    }
+   },
+   "B": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -0.29314523891472355,
+     "aug-cc-pvtz": -0.2938232466342644
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.12513738642237549,
+     "aug-cc-pvtz": 0.12445937870283463
+    },
+    "ip": {
+     "ip_hartree": 0.41828262533709903,
+     "variant": "fp",
+     "method": "focal point: DF-CCSD(T)/aug-cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/aug-cc-pvdz], RHF/UHF, frozen core True",
+     "e_hartree": {
+      "neutral": -382.3754278201519,
+      "cation": -381.9571451948148
+     },
+     "parts_hartree": {
+      "neutral": {
+       "ccsd(t)_small": -382.0361133716506,
+       "mp2_small": -381.94279239436526,
+       "mp2_large": -382.2821068428666
+      },
+      "cation": {
+       "ccsd(t)_small": -381.6243292709871,
+       "mp2_small": -381.51082846095824,
+       "mp2_large": -381.84364438478593
+      }
+     },
+     "wall_s": 17981.2
+    }
+   }
+  }
  },
  {
   "system": "Li-PC",
@@ -1316,9 +1465,126 @@
      "A": 0,
      "B": 7
     }
+   },
+   "saptdft-adz": {
+    "basis": "aug-cc-pvdz",
+    "grac_shift_hartree": {
+     "A": 0.40707013310076867,
+     "B": 0.1388457614590507
+    },
+    "exch_disp_fixed_scale": 0.77,
+    "variables_kcalmol": {
+     "DISP20": -0.0098,
+     "DISP20,FDDS (UNC)": -0.5047,
+     "DISP20,U": -0.5045,
+     "EXCH-DISP20,R": 0.0252,
+     "EXCH-DISP20,U": 0.0327,
+     "SAPT ALPHA": 0.0,
+     "SAPT DISP ENERGY": 0.0154,
+     "SAPT ELST ENERGY": -45.0318,
+     "SAPT ENERGY": 0.0,
+     "SAPT EXCH ENERGY": 13.997,
+     "SAPT IND ENERGY": -20.9204,
+     "SAPT TOTAL ENERGY": -51.9398,
+     "SAPT(DFT) DELTA HF": -0.9547,
+     "SAPT(DFT) TOTAL ENERGY": -51.9398
+    },
+    "wall_s": 107.4,
+    "e_int_kcalmol": -51.9398,
+    "disp_scheme_e_int_kcalmol": -51.9643,
+    "elst_kcalmol": -45.0318,
+    "exch_kcalmol": 13.997,
+    "ind_kcalmol": -20.9204,
+    "disp_kcalmol": 0.0154,
+    "disp_scheme_disp_kcalmol": -0.0091
+   },
+   "saptdft-atz": {
+    "basis": "aug-cc-pvtz",
+    "grac_shift_hartree": {
+     "A": 0.40612866009053583,
+     "B": 0.13822400511365374
+    },
+    "exch_disp_fixed_scale": 0.77,
+    "variables_kcalmol": {
+     "DISP20": -0.0239,
+     "DISP20,FDDS (UNC)": -0.9129,
+     "DISP20,U": -0.9122,
+     "EXCH-DISP20,R": 0.0564,
+     "EXCH-DISP20,U": 0.0732,
+     "SAPT ALPHA": 0.0,
+     "SAPT DISP ENERGY": 0.0325,
+     "SAPT ELST ENERGY": -45.3263,
+     "SAPT ENERGY": 0.0,
+     "SAPT EXCH ENERGY": 13.9561,
+     "SAPT IND ENERGY": -21.4817,
+     "SAPT TOTAL ENERGY": -52.8194,
+     "SAPT(DFT) DELTA HF": -1.2747,
+     "SAPT(DFT) TOTAL ENERGY": -52.8194
+    },
+    "wall_s": 497.2,
+    "e_int_kcalmol": -52.8194,
+    "disp_scheme_e_int_kcalmol": -52.8739,
+    "elst_kcalmol": -45.3263,
+    "exch_kcalmol": 13.9561,
+    "ind_kcalmol": -21.4817,
+    "disp_kcalmol": 0.0325,
+    "disp_scheme_disp_kcalmol": -0.022
    }
   },
   "psi4": "1.9.1",
-  "freeze_core": true
+  "freeze_core": true,
+  "grac": {
+   "A": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -2.3668124971740934,
+     "aug-cc-pvtz": -2.367753970184326
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.40707013310076867,
+     "aug-cc-pvtz": 0.40612866009053583
+    },
+    "ip": {
+     "ip_hartree": 2.773882630274862,
+     "method": "DF-CCSD(T)/aug-cc-pvtz (Li aug-cc-pwcvtz), RHF/UHF, frozen core False",
+     "e_hartree": {
+      "neutral": -7.2738040773004435,
+      "cation": -4.4999214470255815
+     },
+     "wall_s": 1.5
+    }
+   },
+   "B": {
+    "homo_hartree": {
+     "aug-cc-pvdz": -0.294985767493516,
+     "aug-cc-pvtz": -0.295607523838913
+    },
+    "shift_hartree": {
+     "aug-cc-pvdz": 0.1388457614590507,
+     "aug-cc-pvtz": 0.13822400511365374
+    },
+    "ip": {
+     "ip_hartree": 0.4338315289525667,
+     "variant": "fp",
+     "method": "focal point: DF-CCSD(T)/aug-cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/aug-cc-pvdz], RHF/UHF, frozen core True",
+     "e_hartree": {
+      "neutral": -381.1721561453866,
+      "cation": -380.73832461643406
+     },
+     "parts_hartree": {
+      "neutral": {
+       "ccsd(t)_small": -380.84150959667323,
+       "mp2_small": -380.7578415476536,
+       "mp2_large": -381.088488096367
+      },
+      "cation": {
+       "ccsd(t)_small": -380.4143687968697,
+       "mp2_small": -380.30918042301823,
+       "mp2_large": -380.63313624258257
+      }
+     },
+     "wall_s": 6744.0
+    }
+   }
+  }
  }
 ]
