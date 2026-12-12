@@ -25,8 +25,9 @@ AI1B_RUNS = ["saptdft-adz", "saptdft-atz"]
 AI1B_LEVELS = [v for run in AI1B_RUNS for v in (run + "-disp", run)]
 
 
-def li_dimer_geometry(complex_xyz: str) -> str:
-    """Psi4 two-fragment geometry (Li⁺ | neutral solvent) from a li_binding_qm.py complex.
+def li_dimer_geometry(complex_xyz: str, partner_charge: int = 0) -> str:
+    """Psi4 two-fragment geometry (Li⁺ | partner) from a li_binding_qm.py complex. The partner is
+    a neutral solvent (charge 0) or an anion (POL-R1: PF₆⁻, charge −1).
 
     `complex_xyz` is Psi4's save_string_xyz form: a "charge multiplicity" line, then one atom per
     line, Li first. Psi4 writes the element in capitals ("LI"), so the symbol is compared without
@@ -39,7 +40,7 @@ def li_dimer_geometry(complex_xyz: str) -> str:
         raise ValueError("more than one Li in the complex")
     line = "{:2s} {:>16s} {:>16s} {:>16s}".format
     return "\n".join(
-        ["1 1", line("Li", *atoms[0][1:]), "--", "0 1",
+        ["1 1", line("Li", *atoms[0][1:]), "--", f"{partner_charge} 1",
          *[line(a[0].capitalize(), *a[1:]) for a in atoms[1:]],
          "units angstrom", "symmetry c1", "no_reorient", "no_com"]
     )  # fmt: skip
