@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-11.
+Last update: 2026-12-12.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,30 @@ Last update: 2026-12-11.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-12 — open branches integrated, Jo's work merged (author: "make good decisions that fit the project and push
+  as much as possible, so we can merge into main and also merge Jo's work").**
+  - **UnitcellMD:** AI-1c result (#68); POL-R1 monomer results (#69: VC, EC, DMC, PF₆⁻ minima, VC snapshots; EMC is
+    partial, its job lost its container and is queued again as `35e8`, resuming from the file); the complete AI-1b
+    table and the Gruber summary builder of 2026-12-08 (#71). Jo's nine branches (ADR ab-initio-first, design notes
+    A9, A10, R5/R6, `tools/qm` polarizability, ζ, RESP, charges, dimers, LJ fit, `tools/ffcheck` R4 Li⁺ pair fit,
+    session summary) are on `main` as `fea1831`; a sync pushed the integration branch there before its pull request.
+    Jo's ADR is renumbered **0027** (#70), because 0024 is the ζ ADR.
+  - **ucmd-engine:** POL-D3p is in. Jo's #7 was merged first (by the author), then #6 on top. Where they overlap #6's
+    code is kept, because it also shifts the probe system's Thole/PME cutoffs. Jo's four tests pass against it (bridge 128).
+    The missing validation report is written: `validation/pol-d3p-npt/REPORT.md` (GPU job `ce16`).
+  - **ucmd-builder:** source `qm-pol` (#6 via #7, author). It ships no R1 parameters and refuses every molecule until
+    `r1_params.json` exists.
+  - **ucmd-analysis:** Jo's A9 (VDOS, IR), A10 (Raman) and A11 (D±) (#13; 140 tests).
+  - **Not pushed, on purpose:** `claude/26-dang-li-original` (its history holds 625 MB trajectories; everything newer
+    than `main` on it is in #71 or was older than `main`), personal queue notes, run data.
+  - **Open for the author:**
+    1. ADR 0027: sign-off and Q27.1–Q27.8.
+    2. POL-D3p: the barostat moves a Drude particle with its core (rigid molecules), which the spec leaves open; the
+       tensor in mixed precision is 5–14 bar off.
+    3. scipy: `tools/ffcheck/test_li_pair_fit.py` needs it, `tools/oracle/requirements.txt` lacks it, so
+       `tools/oracle/.venv/bin/python -m pytest tools/ffcheck` fails at collection.
+    4. The design notes A9, A10 and R5/R6 are on `main` as Jo wrote them ("for review"); merging them approved nothing.
 
 - **2026-12-11 (evening) — spec 0.2.0 approved; the queue runs again; some large run files cannot be read on kernel 7.3.4.**
   - **Author's decisions (2026-12-11):** spec 0.2.0 approved with ADR 0026 choice 8 changed (Drude particles start
