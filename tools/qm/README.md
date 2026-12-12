@@ -128,7 +128,6 @@ Stuchebrukhov, PCCP 13, 2613 (2011) [to be ledgered]) and the per-species contri
 Limits (gas-phase α, Lorentz local field for a polar liquid, Li⁺ α tiny): in the module
 docstring.
 
-<<<<<<< HEAD
 ## `resp.py`: RESP charges per molecule (ADR 0024 draft, roadmap R3)
 
 The ab-initio replacement for the LigParGen 1.14*CM1A-LBCC solvent charges:
@@ -255,7 +254,7 @@ order one CPU week [estimate, to be measured on the first scan].
   terms stay from the force field.
 - **Fit band:** the band the fit must meet is fixed before the fit (design note §5); not set
   yet.
-=======
+
 ## AI-1: interaction-energy reference ladder (ab initio route)
 
 Part of [ab-initio-direction.md](../../docs/research/ab-initio-direction.md), step AI-1. Written 2026-12-05,
@@ -539,4 +538,3 @@ bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/
     --solvents EC DMC EMC PC --levels cbs-cv --out tools/qm/results/ai1_li.json
 ```
 
->>>>>>> origin/jo/qm-polarizability
