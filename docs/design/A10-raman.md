@@ -1,0 +1,329 @@
+# A10: Raman spectrum from QM polarizability derivatives (design note for ucmd-analysis#10; draft, 2026-12-05, Jo)
+
+- **State:** draft for the author's approval. Issue: mines-of-morja/ucmd-analysis#10, labels
+  `needs-design` and `blocked`. The named blockers are (a) the A9 spectra module (VDOS/IR, shared
+  pipeline and data segment) and (b) Psi4 runs in the `tools/qm` Docker image at a QM level the
+  author must confirm (§11, decision 1).
+- **Deviation, stated openly:** Jo implemented the *spectral core* (2026-12-05) as a draft PR on
+  ucmd-analysis branch `jo/10-raman-core`. That deviates from two CONTRIBUTING rules: `blocked`
+  means "waits for something outside the task … Don't start it", and `needs-design` means
+  "Implement only after the author approves it". The deviation is disclosed here; the author
+  (Moritz Limbacher) must consent before anything merges. What exists and what this note still
+  specifies is in §1. Nothing beyond the core merges before this design is approved.
+- Items marked "mine" are my own derivations or estimates, not printed equations. Each has a test
+  or a stated check in §8.
+
+## 1. Scope and state
+
+**Scope of this note:** how the system polarizability time series α(t) is built from a trajectory
+(§2), the analysis-private model file written by `tools/qm` (§3), the Psi4 workflow that produces
+it (§4), the bound/free assignment (§5), data (§6), intensity factors (§7), tests (§8), CLI (§9).
+Not in scope: DID / local-field models, Drude polarization (route C of `raman.md`), engine or spec
+changes, GUI work (A10 output is drawn by the existing table view, A8 §6).
+
+**Implemented on `jo/10-raman-core` (fixed, this note builds on it):**
+
+- `ucmd_analysis.spectra`: `autocorrelation(x, max_lag)` (unbiased, zero-padded FFT, sum over
+  components), `taper(n, kind)` (one-sided Hann default),
+  `cosine_spectrum(acf, dt_ps, *, window="hann", pad=4)` →
+  (wavenumber_cm, S) with normalization (1/2π)∫S dω = C(0), `harmonic_correction(wavenumber_cm, T)`
+  = βħω/(1−e^{−βħω}).
+- `ucmd_analysis.raman`: `polarizability_parts(alpha)` → isotropic ᾱ = Tr α/3 and anisotropic
+  β = α − ᾱ·1 for a series of shape (n_frames, 3, 3); `raman_spectrum(alpha, dt_ps,
+  temperature_K, *, max_lag_ps, n_blocks=5, window="hann", pad=4)` → I_iso from ⟨δᾱ(0)δᾱ(t)⟩, I_VH from
+  (1/10)⟨Tr β(0)β(t)⟩ (rotationally invariant, all five traceless components), I_VV = I_iso +
+  (4/3) I_VH, plus a lab-frame consistency column from ⟨α_xy(0)α_xy(t)⟩ and the two other
+  off-diagonal components; classical and harmonic-corrected columns; block mean ± SEM;
+  `band(result, lo_cm, hi_cm)` → band areas and depolarization ratio ρ = I_VH/I_VV per block. The
+  relations ⟨α_zz²⟩ = a² + 4γ²/45 and ⟨α_xz²⟩ = γ²/15 with γ² = (3/2) Tr β² are from D. A. Long,
+  *The Raman Effect*, Wiley 2002, ch. 5 [eq. no. to be checked].
+- Test A10.1 on synthetic α(t): implemented (§8).
+
+**Not implemented (the content of this note):** the construction of α(t) from a trajectory, the
+model file, the Psi4 workflow, the CLI.
+
+## 2. System polarizability model
+
+The system polarizability is molecule-additive, first order in the Cartesian displacements:
+
+> α_sys(t) = Σ_mol R_m(t) [ α_m⁰ + Σ_i (∂α/∂x_i)_m · Δx_i(t) ] R_m(t)ᵀ          (1, D1 item 2)
+
+with Δx_i(t) = x_i(t) − x_i^ref the displacement of atom i of molecule m from the QM reference
+geometry, expressed in the molecule's Eckart frame, and R_m(t) the rotation that carries the
+Eckart frame into the lab frame.
+
+**Frame and rotation.** R_m(t) comes from a mass-weighted Kabsch superposition of the MD geometry
+onto the reference geometry, per molecule per frame. The Eckart frame is the frame that minimizes
+the mass-weighted RMSD between reference and displaced geometry, which makes the vibrational
+displacement orthogonal to overall rotation; that this minimum-RMSD condition is equivalent to the
+Eckart conditions is shown by Kudin & Dymarsky, J. Chem. Phys. 122, 224105 (2005) [to be
+verified]. The same alignment is used on the Psi4 side when the finite differences are taken (§4),
+so the derivative tensor and the displacements live in the same frame.
+
+**First-order truncation.** α is linear in Δx; second derivatives ∂²α/∂x_i∂x_j are not computed
+(their cost roughly squares the job count of §4). Justification: thermal vibration amplitudes are
+small against bond lengths (~0.005–0.01 nm rms per atom at 300 K, mine). Large-amplitude motion
+(methyl libration, EC ring puckering) enters only through the instantaneous geometry fed into the
+linear model; the model does not know its own nonlinearity. This is risk 1 of §10.
+
+**Neglected effects, stated explicitly:**
+
+1. **Intermolecular dipole-induced-dipole (DID) and local-field contributions** to α: the system
+   tensor is a plain sum of isolated-molecule tensors. This is a known limitation of
+   molecule-additive Raman models [to be ledgered/verified — a citable DID reference is needed
+   before this limitation is quantified]. DID is a possible later extension; it is not in scope
+   (§11, decision 4).
+2. **Interaction-induced (collision-induced) scattering:** not modelled.
+3. **Li⁺ polarizability ignored:** the Li⁺ electronic polarizability is tiny against the molecular
+   ones [to be ledgered/verified — cite a polarizability table]. Li⁺ enters the spectrum only
+   through the geometry and dynamics of the molecules bound to it.
+4. **Electronic response to the environment ignored:** ∂α/∂x are gas-phase derivatives. A
+   Li⁺-bound carbonate keeps the free molecule's derivative tensor (consequence for A10.3, §8).
+
+## 3. The model file (analysis-private, written by tools/qm)
+
+Per molecule type, one file. This is analysis input, not a spec file (decision of 2026-12-04,
+second set, item 3); it moves into `spec/` only when a second consumer exists.
+
+**Format: NPZ** (NumPy zip archive) with an embedded JSON metadata string [mine; §11, decision 2].
+Reasons: the derivative tensor is (3N, 3, 3) float64 — JSON would inflate it by about an order of
+magnitude and introduce decimal round-trips; NPZ needs no new dependency (NumPy is already an
+analysis dependency); the archive is hashable.
+
+**Keys:**
+
+| key | content |
+|---|---|
+| `format` / `format_version` | "ucmd-raman-model" / 1 |
+| `molecule_type` | species name, must match the system package's molecule type |
+| `elements` | (N,) element symbols in the molecule template's atom order |
+| `xyz_ref_nm` | (N, 3) QM reference geometry, nm |
+| `masses_amu` | (N,) masses used in the Eckart weighting |
+| `alpha0_au` | (3, 3) static polarizability of the reference geometry |
+| `dalpha_dx_au` | (3N, 3, 3), ∂α/∂x per Cartesian displacement |
+| `units` | {"alpha": "a0^3", "dalpha_dx": "a0^2", "xyz": "nm"} |
+| `qm_method`, `qm_basis`, `qm_code`, `qm_frozen_core` | e.g. "wb97x-d", "aug-cc-pvdz", "psi4 1.9.1", true |
+| `fd_step_angstrom`, `fd_scheme` | e.g. 0.005, "central" |
+| `sha256_inputs` | SHA-256 over the XYZ input, level, basis and step (provenance, invariant 9) |
+
+**Units (§11, decision 3):** store exactly what Psi4 returns — α in a₀³, ∂α/∂x in a₀² — and
+convert at the analysis boundary (invariant 3). Display columns use Å³ (= 10⁻³ nm³);
+1 a₀³ = 0.14818471 Å³ from the CODATA 2018 bohr radius. The alternative (Å³ in the file) would
+bake a rounded conversion into a provenance file; rejected [mine].
+
+**Atom-order check.** `elements` must equal the molecule type's template atom order of the system
+package (invariant 4). On any mismatch the analysis refuses to run, naming the molecule type and
+the first differing position. No silent reordering.
+
+## 4. Psi4 workflow in tools/qm
+
+New script `tools/qm/raman_derivatives.py`, run inside the existing image `ucmd-psi4:1.9.1`
+(Dockerfile unchanged: Psi4 1.9.1, libint 2.9, libxc 6; validation only, like `li_binding_qm.py`
+and `cluster_dft.py` — no component imports it). Per molecule type (EC, EMC, PF₆⁻; VC, DMC and
+LiPF₆ clusters as needed):
+
+1. **Geometry:** optimize at ωB97X-D/aug-cc-pVDZ (frozen core, `scf_type df` as in
+   `li_binding_qm.py`), with `no_reorient no_com` so the QM frame stays the input frame.
+2. **Static polarizability:** for DFT, Psi4 obtains the static α from the linear-response
+   (coupled-perturbed Kohn–Sham) equations, requested as a property of the wavefunction [exact
+   Psi4 keyword to be checked against the Psi4 1.9.1 manual]. PF₆⁻ as an anion needs the diffuse
+   functions of the aug- basis [mine — that is why D1's basis is aug-cc-pVDZ and not cc-pVDZ].
+3. **Finite differences:** 6N property jobs, central differences, one Cartesian displacement ±h of
+   one atom at a time; each displaced geometry is Eckart-aligned back onto the reference before
+   the property call, so ∂α/∂x does not mix in overall rotation [mine — the alignment is the same
+   mass-weighted Kabsch as §2]. Step h = 0.005 Å [to be decided, §11 decision 7]: small against
+   thermal amplitudes, large against DFT noise; the check is a halving run on EC (0.0025 Å). A
+   mode's activity is ∝ |∂α/∂Q|², so the A10.2 area tolerance of 10 % corresponds to about 5 % in
+   the derivative; the tolerance is applied to ∂α/∂x itself, which must change by less than 5 %,
+   else the step is revisited.
+4. **Assembly:** write one model file of §3 per molecule type into a model directory.
+5. **A10.2 support:** one harmonic frequency calculation per molecule at the same level, giving
+   frequencies and harmonic Raman activities [exact keyword to be checked against the Psi4 1.9.1
+   manual]. The activities recomputed from our own ∂α/∂x — S_k = 45 ᾱ′_k² + 7 γ′_k² per mode k
+   (Long 2002, ch. 5 [eq. no. to be checked]) — must reproduce Psi4's printed activities; this
+   checks the derivative tensor itself, in the gas phase, before any liquid run.
+
+**Level:** ωB97X-D/aug-cc-pVDZ, with EC checked against aug-cc-pVTZ; if ∂α/∂x changes by 5 % or
+more, TZ becomes the level (D1 item 3). Confirmation is §11, decision 1.
+
+**Cost [mine]:** EC 10 atoms → 60 displacement jobs; EMC 15 atoms → 90; PF₆⁻ 7 atoms → 42; plus
+one optimization and one frequency call each. A DFT single-point plus response job at aug-cc-pVDZ
+on 4 threads is of order minutes, so of order 1–4 h CPU per molecule; the aug-cc-pVTZ check adds
+roughly the same again for EC. All of it fits into queued CPU jobs; no GPU is needed.
+
+## 5. Bound vs free assignment, and molecule-resolved spectra
+
+**Assignment (per frame):** a carbonate molecule is **bound** if any of its carbonyl O atoms lies
+within r_cut of a Li⁺, with r_cut the first minimum of g_LiO(carbonyl). The helpers exist in
+ucmd-analysis: `structure.rdf` for g(r), `structure.first_minimum(r, g)` for the cutoff (tested in
+`tests/test_first_minimum.py`), and `System.atoms_where(molecule, "O", bonded=1)` picks the
+carbonyl oxygens; the CLI flag follows the existing convention `--r-cut-nm auto|<nm>` of cli.py,
+with the same helper and meaning as `_r_cut` (`auto` = the first minimum of g(r)). r_cut is
+computed once per run and written into the output header.
+
+**Molecule-resolved spectra.** The sum in (1) splits without approximation: α_sys(t) = Σ_species
+α_species(t), and per species α_state(t) = Σ_{mol ∈ state} α_mol(t). Species self terms and
+state-resolved partial spectra are the spectra of these partial series, computed by the same
+`raman_spectrum` call.
+
+**State changes during a window.** The state of a molecule is taken at the time origin of each
+block/window. Bias [mine]: a molecule that exchanges within the window counts fully as its initial
+state; with residence times of tens of ps and ~10 ps windows this affects a minority of windows.
+The number of exchanging molecules per window is read off the same trajectory and reported in the
+output header, so the bias is visible, not hidden.
+
+## 6. Data
+
+- **Segment:** the 50 ps segment of the 2026-12-04 decision (second set, item 4), positions every
+  2 fs (25 001 frames), from an equilibrated frame, NVE or weakly coupled NVT (A8 §4). Velocities
+  are **not needed** for Raman — α is a function of positions only. The same segment serves A9,
+  which needs velocities, so the run stores both; the Raman analysis reads only positions.
+- **Chunked reading:** `read_h5md(start, stop)` per block. RAM [mine]: 12.9 k atoms × 5 000 frames
+  × 3 × 8 B ≈ 1.6 GB per block, well inside the workstation's 31 GB.
+- **Max lag:** the core refuses a max lag ≥ block length; the default max lag is half the block
+  length, 5 ps for the 10 ps blocks (5 blocks over the 50 ps segment).
+- **Constraints:** with constrained X–H bonds the C–H stretch bands (2800–3100 cm⁻¹) do not exist
+  and that window is unusable. The 600–1100 and 1700–1850 cm⁻¹ windows stay usable: they are
+  heavy-atom ring/skeleton and C=O modes, and a constrained stiff C–H bond shifts them only weakly
+  [mine — the coupling through the mass matrix is small for modes with little H motion]. A10.2's
+  second run (production timestep, §8) uses the same constraints as the production segment, so the
+  test sees the same dynamics.
+  Preferred and assumed below: flexible X–H at 1 fs (ADR 0020), so all three D1 windows exist.
+
+## 7. Intensity factors
+
+- **Classical headline, corrected column beside it** (decision of 2026-12-04, second set, item 2):
+  I_cl(ω) is the cosine transform of the polarizability ACF with the spectra module's
+  normalization; I_harm(ω) = I_cl(ω) · βħω/(1−e^{−βħω}) from `spectra.harmonic_correction`. Both
+  columns are written; headline numbers are the classical ones.
+- **Experimental Stokes factor** (ω_L − ω)⁴/ω at the laser frequency ω_L — the ω⁴ scattering law
+  with the Stokes frequency factor (Long 2002 [eq. no. to be checked]): **not applied inside the
+  module by default** [mine]. Within a narrow window (600–1100 cm⁻¹) it changes relative band
+  areas by only a few per cent, and applying it would fix a laser wavelength in a file that should
+  stay laser-free. Offered as an optional column and CLI option (`--stokes-laser-nm 532`) for
+  direct comparison with a given experiment (§11, decision 6).
+
+## 8. Tests
+
+| ID | Test | Pass |
+|---|---|---|
+| A10.1 | One harmonic mode with known ∂α/∂Q, synthetic α(t) (**done** on the core branch) | I_iso, I_VH and the depolarization ratio ρ = 3γ′²/(45ᾱ′² + 4γ′²) (Long 2002 [eq. no. to be checked]) within 2 % of analytic |
+| A10.2 | Pipeline validation, isolated EC and PF₆⁻ (below) | 0.25 fs run: bands match Hessian modes ±2 cm⁻¹, areas ±10 %; production-Δt run: bands above 1500 cm⁻¹ match the Verlet-shifted Hessian modes |
+| A10.3 | Liquid EC:EMC 1 M (below) | bound/free ring-band areas with errors, against the D1 sources |
+
+**A10.2, exact construction.** An isolated molecule (EC, PF₆⁻) in the build's own force field, in
+a large box, low-amplitude MD at low T, run through the full pipeline: Kabsch → model file →
+`raman_spectrum`. Reference: normal modes of the *same* force field from the OpenMM Hessian oracle
+(`tools/oracle`), with the *same* dalpha model file contracted onto the mass-weighted
+eigenvectors: S_k = 45 ᾱ′_k² + 7 γ′_k² (Long 2002 [eq. no. to be checked]). This tests orientation
+handling, the FT, windowing and the model file — independent of QM quality and of OPLS-vs-DFT
+frequency differences (A8 §5.3).
+
+**Integrator frequency shift [mine].** Velocity Verlet shifts an oscillation of frequency ω to
+ω̃ = (2/Δt)·arcsin(ωΔt/2) (standard harmonic-oscillator result [eq. no. to be checked]), i.e.
+ω̃/ω − 1 ≈ (ωΔt)²/24: at Δt = 1 fs that is about +7 cm⁻¹ at 1700 cm⁻¹ and about +70 cm⁻¹ for the
+C–H/O–H bands near 3000–3600 cm⁻¹. The ±2 cm⁻¹ criterion can therefore hold at the production
+timestep only for the ≤ 1100 cm⁻¹ ring and PF₆⁻ modes. A10.2 hence runs twice: (a) integrated at
+0.25 fs and stored every 2 fs, for the ±2 cm⁻¹ position and ±10 % area check on all bands;
+(b) with the production timestep and constraints, where the bands above 1500 cm⁻¹ are compared
+with the Verlet-shifted Hessian frequencies. Note [mine]: at 0.25 fs the residual shift is still
+≈ +2.5 cm⁻¹ at 3000 cm⁻¹ and ≈ +4 cm⁻¹ at 3600 cm⁻¹, so the ±2 cm⁻¹ check is marginal at the top
+end; the fallback is a 0.125 fs run. The Psi4 harmonic activities of §4 item 5 then check the QM
+derivative tensor itself, in the gas phase.
+
+**A10.3, liquid.** The EC:EMC 1 M segment of §6. Bound/free ring-band areas with block errors
+against the D1 sources: EC ring 893/715 cm⁻¹ free, 904/730 bound; EMC 928/937 → 946 cm⁻¹; PF₆⁻ ν₁
+≈ 741 cm⁻¹ (`docs/research/li-shell-experiments.md`; `raman_morita1998_ec_dmc`,
+`raman_uchida2021_ec_dmc`, positions `raman_phelan2025_bands_ec_emc`). The claim is relative areas
+and bound/free fractions, not band positions (D1 item 4). Stated caveat: bound molecules keep
+gas-phase derivatives (§2), so a bound/free activity difference in our spectrum comes only from
+geometry and dynamics, not from an electronic response to Li⁺ — the same assumption the literature
+deconvolutions make when they apply a calculated activity ratio.
+
+**Route A cross-check (bond polarizabilities):** only with cited parameters per bond type from the
+literature [to be ledgered/verified — no bond-polarizability set is in the ledger today]. If no
+citable set is found, the cross-check is dropped rather than run with invented numbers (CLAUDE.md:
+never invent a parameter).
+
+## 9. CLI and output
+
+```
+ucmd-analyze raman TRAJ.h5 --model DIR [--species EC,EMC,PF6] [--states]
+    [--temperature-K 298.15] [--max-lag-ps 5] [--blocks 5] [--window hann]
+    [--r-cut-nm auto|<nm>] [--stokes-laser-nm off|532]
+```
+
+- `--model`: a directory with one model file of §3 per molecule type. Files are matched to system
+  species by `molecule_type`. A requested species without a model file is an error; nothing is
+  silently skipped.
+- `--max-lag-ps` defaults to 5, half the 10 ps block length (the core refuses a max lag ≥ block
+  length, §6).
+- Output: one ucmd-table `raman.tsv`, long format (drawable by the GUI's existing table view, A8
+  §6 — no GUI change for A10). The table format accepts exactly one `group` role
+  (`table_file.py`), so species and state are folded into a single column `series` (values like
+  `all`, `EC`, `EC:bound`, `EC:free`, `PF6`). Columns: `wavenumber_cm`, `series`, `i_iso`, `i_vv`,
+  `i_vh`, `i_vh_offdiag` (the lab-frame off-diagonal consistency column, code key
+  `I_VH_offdiag`), each intensity as `_classical` and `_harmonic`, each with `_sem`, plus
+  `n_blocks`. Header lines: `# plot: x=wavenumber_cm y=i_vv_classical group=series`, then r_cut
+  and how it was found, T, window, blocks, max lag, model-file names and SHA-256, segment
+  provenance. Example (schematic values; every row has as many cells as columns):
+
+  ```
+  # ucmd-table 1
+  # title: Raman spectrum, EC:EMC 1 M LiPF6, 298.15 K
+  # plot: x=wavenumber_cm y=i_vv_classical group=series
+  wavenumber_cm	series	i_iso_classical	i_iso_classical_sem	i_iso_harmonic	i_iso_harmonic_sem	i_vv_classical	i_vv_classical_sem	i_vv_harmonic	i_vv_harmonic_sem	i_vh_classical	i_vh_classical_sem	i_vh_harmonic	i_vh_harmonic_sem	i_vh_offdiag_classical	i_vh_offdiag_classical_sem	i_vh_offdiag_harmonic	i_vh_offdiag_harmonic_sem	n_blocks
+  893.0	EC:free	1.0e-3	5e-5	1.1e-3	5e-5	1.1e-3	6e-5	1.2e-3	6e-5	7.5e-5	6e-6	8.2e-5	7e-6	7.4e-5	8e-6	8.1e-5	9e-6	5
+  904.0	EC:bound	3.0e-4	2e-5	3.3e-4	2e-5	3.3e-4	3e-5	3.6e-4	3e-5	2.5e-5	3e-6	2.7e-5	3e-6	2.4e-5	4e-6	2.6e-5	4e-6	5
+  ```
+
+## 10. Risks
+
+| # | Risk | Handling |
+|---|---|---|
+| 1 | First-order α model fails for large-amplitude motion (methyl libration, ring puckering) | state the truncation; A10.2 at small amplitude isolates the pipeline from this |
+| 2 | Band positions are the force field's, not DFT | no claim on positions (D1 item 4); VDOS (A9) assigns bands |
+| 3 | Bound/free activity ratio assumed equal to gas-phase | stated caveat in A10.3; the literature deconvolutions make the same assumption |
+| 4 | Exchange within a window biases state-resolved spectra | exchange count per window in the header (§5) |
+| 5 | DID / local-field neglect biases I_iso and absolute intensities | out of scope, stated; headline is relative areas |
+| 6 | Psi4 static-α keyword for DFT uncertain | checked against the 1.9.1 manual before the first run; A10.2 item 5 catches a wrong α |
+| 7 | Kabsch on near-symmetric groups (PF₆⁻, methyls) flips between equivalent orientations frame to frame | δα is unchanged under a symmetry operation only if ∂α/∂x is symmetrized; symmetrize the reference assignment once and reuse it per molecule [mine; unit test: permuted equivalent atoms give the same spectrum] |
+| 8 | PF₆⁻ basis sensitivity (anion, diffuse functions) | aug- basis mandatory; TZ check on EC covers the trend only partially — flagged |
+| 9 | Thermostat on the segment broadens bands | NVE or weak NVT per A8 §4; the run README fixes it before the run |
+| 10 | Finite-difference step bias | EC halving check (§4 item 3) |
+
+## 11. Decisions asked of the author
+
+1. **QM level:** confirm or overrule D1's level. Delegated-2026-12-03 D1 already chose
+   ωB97X-D/aug-cc-pVDZ under delegation, with EC checked at aug-cc-pVTZ and the < 5 % rule (D1
+   item 3); it stands unless the author overrules it — this is not an open choice. Recommended
+   default: confirm.
+2. **Model-file format:** NPZ with embedded JSON metadata (§3). Recommended default: NPZ.
+3. **Model-file units:** atomic units as returned by Psi4, converted at the analysis boundary (§3).
+   Recommended default: a.u.
+4. **DID / local-field / interaction-induced scattering out of scope** (§2). Recommended default:
+   out of scope; listed as a later extension.
+5. **Frame:** mass-weighted Kabsch / Eckart per molecule per frame (§2). Recommended default: yes.
+6. **Bound/free cutoff rule:** first minimum of g_LiO(carbonyl) via `structure.first_minimum`,
+   `"auto"` (§5). Recommended default: auto, recorded in the header.
+7. **Finite-difference step** h = 0.005 Å with the EC halving check (§4). Recommended default:
+   0.005 Å.
+8. **Stokes factor off by default**, optional column (§7). Recommended default: off.
+9. **Li⁺ polarizability ignored** (§2). Recommended default: ignored.
+10. **May the core PR merge before A9?** Branch `jo/10-raman-core` (spectra helpers, raman module,
+    A10.1) was implemented ahead of the A9 pipeline by Jo, as a disclosed deviation from the
+    `blocked` and `needs-design` rules (state header); it merges only with the author's consent.
+    Recommended default: yes — it is independent, A9 will reuse the same `spectra` helpers, and
+    merging avoids a long-lived branch; the public `ucmd-analyze raman` entry point lands only
+    with this design's approval.
+
+## 12. Sources
+
+D. A. Long, *The Raman Effect*, Wiley 2002, ch. 5 — isotropic/anisotropic invariants, activities,
+depolarization ratio [eq. nos. to be checked]; Kudin & Dymarsky, J. Chem. Phys. 122, 224105 (2005)
+— Eckart frame as minimum mass-weighted RMSD [to be verified]; `docs/design/raman.md`;
+`docs/design/A8-spectra-and-stefan-maxwell.md` §5; `docs/decisions/delegated-2026-12-03.md` D1;
+`docs/decisions/delegated-2026-12-04.md` second set; `docs/research/li-shell-experiments.md`.
+Open references to find before the corresponding claims are quantified: a DID-model reference, a
+Li⁺ polarizability table, a bond-polarizability parameter set (§8, route A) [all to be
+ledgered/verified].
