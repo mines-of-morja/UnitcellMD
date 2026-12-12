@@ -83,16 +83,16 @@ def frozen_core_energy(method: str, m: psi4.core.Molecule) -> float:
     return float(psi4.energy(method, molecule=m))
 
 
-def run_one(path: Path, method: str, basis: str) -> dict:
+def run_one(path: Path, method: str, basis: str, partner_charge: int = 0) -> dict:
     atoms = read_xyz(path)
     if atoms[0][0] != "Li":
         raise ValueError(f"{path}: the first atom must be Li")
     psi4.set_options({"basis": basis, "scf_type": "df", "mp2_type": "df", "freeze_core": True})
     t0 = time.time()
-    cplx = molecule(atoms, +1, "complex")
+    cplx = molecule(atoms, 1 + partner_charge, "complex")
     e_c = optimized_energy(cplx, method)
     geom = cplx.save_string_xyz()
-    solv = molecule(atoms[1:], 0, "solvent")
+    solv = molecule(atoms[1:], partner_charge, "solvent")
     e_s = optimized_energy(solv, method)
     li = molecule([atoms[0]], +1, "li")
     e_li = frozen_core_energy(method, li)
@@ -102,15 +102,19 @@ def run_one(path: Path, method: str, basis: str) -> dict:
     xyz_li = [(r[0], float(r[1]), float(r[2]), float(r[3])) for r in xyz[:1]]
     xyz_s = [(r[0], float(r[1]), float(r[2]), float(r[3])) for r in xyz[1:]]
     ghost = [(f"Gh({el})", x, y, z) for el, x, y, z in xyz_s]
-    e_li_gh = frozen_core_energy(method, molecule(xyz_li + ghost, +1, "li_in_dimer_basis"))
+    e_li_gh = frozen_core_energy(method, molecule(xyz_li + ghost, 1, "li_in_dimer_basis"))
     ghost_li = [(f"Gh({el})", x, y, z) for el, x, y, z in xyz_li]
-    e_s_gh = frozen_core_energy(method, molecule(ghost_li + xyz_s, 0, "solvent_in_dimer_basis"))
+    e_s_gh = frozen_core_energy(
+        method, molecule(ghost_li + xyz_s, partner_charge, "solvent_in_dimer_basis")
+    )
     e_cp = e_c - e_li_gh - e_s_gh  # interaction, CP
     e_bind = (e_c - e_s - e_li) * KJMOL_PER_HARTREE
+    # nearest O (solvents) or, without O, nearest F (PF6-, POL-R1)
+    near_el = "O" if any(r[0].upper() == "O" for r in xyz[1:]) else "F"
     d_li_o = min(
         ((float(r[1]) - float(xyz[0][1])) ** 2 + (float(r[2]) - float(xyz[0][2])) ** 2
          + (float(r[3]) - float(xyz[0][3])) ** 2) ** 0.5
-        for r in xyz[1:] if r[0].upper() == "O"
+        for r in xyz[1:] if r[0].upper() == near_el
     )  # fmt: skip
     return {
         "start": path.name,
@@ -126,7 +130,8 @@ def run_one(path: Path, method: str, basis: str) -> dict:
         "e_bind_kcalmol": round(e_bind / KCAL_IN_KJ, 3),
         "e_int_cp_at_complex_kjmol": round(e_cp * KJMOL_PER_HARTREE, 3),
         "e_int_cp_at_complex_kcalmol": round(e_cp * KJMOL_PER_HARTREE / KCAL_IN_KJ, 3),
-        "li_o_angstrom": round(d_li_o, 4),
+        f"li_{near_el.lower()}_angstrom": round(d_li_o, 4),
+        "partner_charge": partner_charge,
         "complex_xyz": geom,
         "wall_s": round(time.time() - t0, 1),
         "psi4": psi4.__version__,
@@ -140,6 +145,7 @@ def main() -> None:
     ap.add_argument("--basis", default="aug-cc-pvtz")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--memory", default="6 GB")
+    ap.add_argument("--partner-charge", type=int, default=0, help="-1 for PF6- (POL-R1)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     psi4.set_num_threads(args.threads)
@@ -150,7 +156,7 @@ def main() -> None:
         if (p.name, args.method, args.basis) in done:
             continue
         psi4.core.set_output_file(str(args.out.with_suffix("")) + f"_{p.stem}.out", False)
-        rows.append(run_one(p, args.method, args.basis))
+        rows.append(run_one(p, args.method, args.basis, args.partner_charge))
         args.out.write_text(json.dumps(rows, indent=1) + "\n")  # after each, so a crash keeps work
         psi4.core.clean()
 

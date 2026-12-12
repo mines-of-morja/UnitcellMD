@@ -32,6 +32,18 @@ studies/
 - **`status.json`** in every system and run folder records the state (`pending`, `running`,
   `stopped`, `done`, `failed`), the engine version, seed, wall time, and a summary of the
   thermo table.
+- **Run data on the Linux disk.** Since 2026-12-11 large output files on the NTFS data disk can
+  become partly unreadable (kernel 7.3's `ntfs` driver; docs/STATUS.md). Move a study's folder to
+  ext4 before its first run, and leave a symlink in `studies/`:
+
+      tools/study/runs_on_ext4.sh --dry-run studies/<study>   # shows what it would do
+      tools/study/runs_on_ext4.sh studies/<study>             # -> ~/ucmd-runs/<study>
+
+  It refuses while a queue job of the study runs, verifies the copy, and keeps the original in
+  `.study-originals/`. Paths in `study.toml` (`../<other study>/packages/…`) still count from
+  `studies/<study>`. **The GPU worker must mount the target:** start it with
+  `UCMD_OPENMM_MOUNTS=$HOME/ucmd-runs` (the systemd unit's drop-in sets it,
+  `tools/queue/systemd/`), or the container cannot see the run's system package.
 - **Provenance** is in the files themselves: `run.toml` is the exact input, and the engine
   writes versions, the resolved configuration and the package hash into its outputs.
 

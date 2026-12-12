@@ -1,0 +1,7 @@
+# Psi4 image plus simple-dftd3, for the B3LYP-D3(BJ) geometries of POL-R1 (design
+# docs/design/POL-R1-qm-inputs.md, Q1: recommended, taken). Built on top of ucmd-psi4:1.9.1 with
+# --freeze-installed, so Psi4, libint and libxc stay exactly those of the base image.
+#   docker build -t ucmd-psi4:1.9.1 tools/qm
+#   docker build -t ucmd-psi4:1.9.1-d3 -f tools/qm/Dockerfile.d3 tools/qm
+FROM ucmd-psi4:1.9.1
+RUN mamba install -y -c conda-forge --freeze-installed simple-dftd3 dftd3-python && mamba clean -afy

@@ -1,16 +1,29 @@
-# Example systemd user unit: one worker per instance name, e.g. ucmd-queue-worker@workstation-gpu
-# (the name is the [[worker]] name in ~/.config/ucmd/queue.toml). Not installed by anything.
-#   systemctl --user enable --now ucmd-queue-worker@workstation-gpu
+# systemd user unit: one worker per instance name, e.g. ucmd-queue-worker@workstation-gpu
+# (the name is the [[worker]] name in ~/.config/ucmd/queue.toml). Install as described in
+# ucmd-queue-server.service; the workspace comes from the same kind of drop-in:
+#   ~/.config/systemd/user/ucmd-queue-worker@.service.d/local.conf   (all workers)
+#   ~/.config/systemd/user/ucmd-queue-worker@workstation-gpu.service.d/gpu.conf   (one worker;
+#   another file name than the template's, or it replaces that file),
+#   e.g. Environment=UCMD_OPENMM_MOUNTS=/home/<you>/ucmd-runs for a GPU worker whose studies
+#   link to another disk (tools/study/runs_on_ext4.sh)
+#   systemctl --user enable ucmd-queue-worker@workstation-gpu
 # A stop (systemctl --user stop ...) is graceful: the running study checkpoints and the job goes
 # back to the queue.
 [Unit]
 Description=UnitcellMD queue worker %i
 After=ucmd-queue-server.service
+Wants=ucmd-queue-server.service
+StartLimitIntervalSec=0
 
 [Service]
-WorkingDirectory=%h/UnitcellMD
-ExecStart=/usr/bin/python3 tools/queue/ucmd_queue.py work --worker %i
+Environment=UCMD_WORKSPACE=%h/UnitcellMD
+Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=%h/.config/systemd/user/ucmd-wait-workspace.sh
+ExecStartPre=/bin/sh -c '! pgrep -u "$$(id -u)" -f "ucmd_queue.py [w]ork --worker %i( |$$)" > /dev/null || { echo "worker %i runs already (started by hand?)"; exit 1; }'
+ExecStart=/bin/sh -c 'cd "$$UCMD_WORKSPACE" && exec /usr/bin/python3 tools/queue/ucmd_queue.py work --worker %i'
+TimeoutStartSec=20min
 Restart=on-failure
+RestartSec=60
 # only the worker gets the SIGTERM; it stops its job itself (one signal, never to the engine)
 KillMode=mixed
 TimeoutStopSec=240

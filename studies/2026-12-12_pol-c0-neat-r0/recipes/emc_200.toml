@@ -1,0 +1,24 @@
+# Neat EMC, 200 molecules (OPLS&Pol's own box: Wang & Wu 2026 SI Table 3, "Neat EMC"), with the
+# published OPLS&Pol model (source opls-pol, stage R0). The box starts at OPLS&Pol's own printed density
+# of neat EMC (SI Table 12); the NPT stage then finds our implementation's density, and the NVT arm at
+# the printed density keeps it. README.md §3.
+format = "ucmd-build"
+version = "0.1"
+name = "emc_200"
+description = "neat EMC, 200 molecules, OPLS&Pol (R0), box at OPLS&Pol's printed density 1.0266 g/cm3"
+seed = 20261212
+
+[[component]]
+name = "EMC"
+molecule = { library = "EMC", set = "opls-aa-carbonates" }
+count = 200
+
+[forcefield]
+source = "opls-pol"
+
+[box]
+density_g_cm3 = { value = 1.0266, source = "OPLS&Pol's own density of neat EMC: Wang & Wu 2026, npj Comput. Mater. 12, 248, SI Table 12 (column OPLS&Pol)" }
+
+[packing]
+method = "packmol"
+tolerance_nm = 0.2

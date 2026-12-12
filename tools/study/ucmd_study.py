@@ -83,26 +83,36 @@ class Study:
     doc: dict
     systems: list[System] = field(default_factory=list)
     tasks: list[Task] = field(default_factory=list)
+    # the folder as named (studies/<name>) when `dir` is reached through a symlink, e.g. run data
+    # moved to another disk by tools/study/runs_on_ext4.sh; relative paths of study.toml start here
+    named_dir: Path | None = None
 
     @property
     def name(self) -> str:
         return self.dir.name
 
+    def rel(self, path: Path) -> str:
+        """A path relative to the study folder as named, as written in study.toml."""
+        return os.path.relpath(path, self.named_dir or self.dir)
+
 
 def load_study(study_dir: Path) -> Study:
+    # A symlinked study folder: data go to the target (`dir`), but "../other/..." in study.toml
+    # means the neighbour of studies/<name>, so patterns are joined and normalized lexically.
+    named = Path(os.path.abspath(study_dir))
     study_dir = study_dir.resolve()
     with (study_dir / "study.toml").open("rb") as fh:
         doc = tomllib.load(fh)
-    study = Study(study_dir, doc)
+    study = Study(study_dir, doc, named_dir=named)
     # systems from recipes (built and minimized here) or ready packages (e.g. the end of an
     # equilibration, made with tools/study/package_from_run.py)
     ready = "packages" in doc["systems"]
     patterns = doc["systems"]["packages" if ready else "recipes"]
     patterns = [patterns] if isinstance(patterns, str) else patterns
     label = re.compile(doc["systems"].get("label", r"^(?P<system>.+)$"))
-    paths = sorted({Path(p) for pat in patterns for p in glob.glob(str(study_dir / pat))})
+    paths = sorted({Path(p) for pat in patterns for p in glob.glob(os.path.normpath(named / pat))})
     if not paths:
-        raise SystemExit(f"{study_dir}: no systems match {patterns!r}")
+        raise SystemExit(f"{named}: no systems match {patterns!r}")
     for path in paths:
         m = label.match(path.stem)
         if m is None:
@@ -452,7 +462,7 @@ class Driver:
             system_json = read_json(target / "system.json")
             status.update(
                 state="minimized",
-                package=os.path.relpath(system.recipe, self.study.dir),
+                package=self.study.rel(system.recipe),
                 package_sha256=sha256(target / "system.json"),
                 atoms=system_json.get("atom_count"),
                 mass_amu=system_mass_amu(system_json),
@@ -462,7 +472,7 @@ class Driver:
             return True
         if not (d / "built.ucsys").is_dir():
             shutil.copyfile(system.recipe, d / "recipe.toml")
-            status.update(state="building", recipe=os.path.relpath(system.recipe, self.study.dir))
+            status.update(state="building", recipe=self.study.rel(system.recipe))
             status["recipe_sha256"] = sha256(d / "recipe.toml")
             write_json(status_path, status)
             self.log(f"build {system.name}")

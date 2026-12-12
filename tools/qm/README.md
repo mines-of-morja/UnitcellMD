@@ -365,3 +365,93 @@ bash tools/qm/run_psi4.sh tools/qm/ai1_ladder.py li --mp2-json tools/qm/results/
     --solvents EC DMC EMC PC --levels cbs-cv --out tools/qm/results/ai1_li.json
 ```
 
+
+## POL-R1: the QM inputs of the recalibrated polarizable model (POL-D6)
+
+Design: [POL-R1-qm-inputs.md](../../docs/design/POL-R1-qm-inputs.md) (merged as #57). Implementation 2026-12-12 by agent
+`pol-r1`. Species: the target electrolyte, EC, DMC, EMC, VC, Li⁺, PF₆⁻ (PC is in the design but not in the target; its
+inputs can be written with `pol_r1_inputs.py --species PC` and run the same way).
+
+**Open questions of the design (Q1–Q8).** The author merged #57 on 2026-12-11 without separate answers, and
+polarizability.md §8 holds none for them. Every one is taken as the design recommends: Q1 D3 in the image (yes:
+`Dockerfile.d3`), Q2 snapshot means, Q3 our RESP for PF₆⁻ (CL&P reported), Q4 the Li⁺–F override allowed, Q5 r_CoM from
+new fixed-charge runs with R1 charges with the M1 trajectories as the check, and PF₆⁻–PF₆⁻ = 1.0 (author, 2026-12-11),
+Q6 the proposed bands, Q7 variant S first, P as fallback, Q8 yes.
+
+### Files
+
+| file | where it runs | what |
+|---|---|---|
+| `pol_r1_common.py` | both | constants (CODATA 2018), MK points, two-stage RESP, α-V split, Eq. 14, conformer and scan geometry |
+| `pol_r1_inputs.py` | host | `r1_inputs/<species>.json` from the builder templates (atom order, names, bonds, conformer starts) and `r1_inputs/li_starts/*.xyz` |
+| `pol_r1_monomer.py` | Psi4 image `ucmd-psi4:1.9.1-d3` | `minima` (geometry, descriptors, ESP), `free-atoms`, `snapshots` |
+| `li_scan.py` | Psi4 image | Li⁺ curves: `mp2cbs-cv` at every point, δCCSD(T)/aDZ at three, reuse of AI-1c `cbs-cv` at the minimum |
+| `pol_r1_params.py` | host | `results/r1_params.json`, the file the builder source `qm-pol` reads |
+| `test_pol_r1.py` | host | 20 tests: RESP recovery, rotation invariance, equivalence, α split, Eq. 14 against the paper's own tables, geometry |
+| `Dockerfile.d3` | | the base image plus `simple-dftd3` (installed with `--freeze-installed`: Psi4, libint, libxc unchanged) |
+
+Changes to the existing code, backward compatible: `ai1_ladder.cbs(steps=...)` runs a subset of the composite (the full
+composite gives the same keys and numbers as before, checked on Li⁺–water: −34.385 kcal/mol); `li_binding_qm.py
+--partner-charge −1` and `ai1_common.li_dimer_geometry(partner_charge)` for Li⁺–PF₆⁻; `run_psi4.sh` takes
+`UCMD_PSI4_IMAGE` and passes the image ID and the git state into the results' provenance.
+
+### Choices the design leaves open (recommendations; the author decides)
+
+1. **MK radii.** The design names Singh & Kollman's shells, not the radii. H, C, N, O use the Merz–Kollman values
+   (1.20, 1.50, 1.50, 1.40 Å); Singh & Kollman 1984 is not in `../Lit` and is still to be read. That set has no F and
+   P, so PF₆⁻ uses Mantina et al. 2009 (qcelemental, in the image). The ESP is stored on both point sets, so the other
+   choice costs no QM. *Recommended: MK for the carbonates, Mantina for PF₆⁻.*
+2. **Which conformer is "lowest"**: by the M06-2X/aug-cc-pVTZ energy (the better level), not the geometry level.
+3. **EMC conformers**: the design names four but not on which side "cis-trans" is trans; six starts are run (cc, ct
+   methyl-trans, tc ethyl-trans, each with the ethyl C–O–C–C trans or gauche), deduplicated by heavy-atom RMSD < 0.1 Å
+   and |ΔE| < 1e-5 hartree.
+4. **RESP stage 1** equivalences all topologically equivalent atoms except the CH₂/CH₃ groups, which stage 2 refits
+   (Bayly 1993 as summarized in the design); hydrogens are never restrained.
+5. **Dipole origin**: the centre of mass (matters only for PF₆⁻ off its minimum).
+6. **Free atoms**: UKS at the ground-state multiplicity (Psi4's MBIS table: H 2, C 3, O 3, F 2, P 4); the
+   open-shell field runs converge the density to 1e-6 (at 1e-9 the C atom oscillates in some field directions; at 1e-6
+   ±F give opposite dipoles to 1e-14). The α of the degenerate atoms is anisotropic (broken symmetry); its trace/3 is
+   used, as the design says ("averaged over the field directions").
+7. **The B0 benchmark** of the design (EMC cis-cis) is replaced by the `--checks` of the VC job, the smallest
+   molecule: same checks (F = 0.002, B3LYP5 finite field against CPKS, `b3lyp` against `b3lyp5` ESP), and every step's
+   wall time is in every result file.
+8. **LJ in qm-pol**: the design says R1 keeps "OPLS-AA bonded and LJ of our packages". The source takes the base set's
+   LJ (LigParGen for the carbonates, VC included; CL&P for PF₆⁻) and Dang's Li⁺ LJ as R0. R0 itself uses SI Fig. 2's
+   LJ; whether R1 should keep Fig. 2 where it exists is a question. *Recommended: the base set throughout, the only
+   choice that covers VC from one family.*
+9. **Li⁺ Drude particle**: the design (§2.3) says Li⁺ gets none in R1, but the corrected plan (2026-12-11) gives Li⁺ one
+   in R0, and the builder refuses to mix polarizable and non-polarizable molecules. *Recommended: Li⁺ keeps a Drude
+   particle with our QM α (M06-2X/aug-cc-pwCVTZ; smoke test 0.0290 Å³ against the printed 0.019).*
+
+### Smoke tests (2026-12-12, 4 threads, shared CPU; not evidence)
+
+- `minima --species VC --checks` at def2-SVPD/def2-SVP: B3LYP5-D3(BJ) optimization 70 s; A = 6.21 Å³, μ = 4.74 D;
+  RESP charges symmetric (C=O C +0.80, O −0.51), relative ESP RMS 0.13 (MK) and 0.10 (Mantina).
+- At aug-cc-pVTZ (322 functions), one M06-2X finite-field SCF of VC took about 1.3 min on 4 threads.
+- `free-atoms` at def2-SVPD: all five converge (H 4.44, C 10.72, O 5.11, F 3.47, P 23.08 a.u.), 5 s each.
+- Li⁺ at M06-2X/aug-cc-pwCVTZ: α = 0.0290 Å³.
+- Li⁺–PF₆⁻: the frozen-core check of `cbs-cv` passes on the face start (11 frozen orbitals in the complex and in PF₆⁻,
+  all below −5 hartree), so P 2p counts as core as intended.
+- `li_scan.py` on a made-up Li⁺–water complex: the reuse of an `ai1_ladder.py` `cbs-cv` at the minimum and new
+  `mp2cbs-cv` + δ points work end to end.
+
+### Queued jobs (2026-12-12, CPU, `--as pol-r1`, 12 threads)
+
+Estimates scale the measured VC descriptor step (M06-2X/aug-cc-pVTZ, 1 + 6 SCF + MBIS: 466 s on 12 threads,
+322 basis functions) by (basis functions)³, and the Li⁺ points by the `cbs-cv` timings of `ai1_li.json` (16 threads)
+× 1.3. Every job resumes from its JSON.
+
+| job | content | estimate | writes |
+|---|---|---|---|
+| 72a7, 649d | free atoms; Li⁺ α | done (1 min) | `r1_free_atoms.json`, `r1_minima_Li.json` |
+| 85cf | VC minimum, descriptors, ESP, B0 checks | 35 min | `r1_minima_VC.json` |
+| a45a, 3fb8, 16c9, 2a0d | EC, PF₆⁻, DMC (2 starts), EMC (6 starts) | 20 min, 15 min, 45 min, 3 h | `r1_minima_<SP>.json` |
+| 79b9, 3115, 6018, 1ca6, 2765 | 10 snapshots each: VC, EC, PF₆⁻, DMC, EMC | 1.3, 2, 1.7, 3, 5 h | `r1_snapshots_<SP>.json` |
+| cc05 | Li⁺–VC MP2/aTZ minimum | 20 min | `r1_li_minima_mp2_aug-cc-pvtz.json` |
+| 39f2 | Li⁺–PF₆⁻ MP2/aTZ minima, face, edge, vertex | 3–5 h | the same file |
+| fe4d | `cbs-cv` at the four new minima | 5 h | `r1_li_cbs_cv.json` |
+| 1860, c43a, 6ed4 | curves EC, DMC (with the held-out δ at +0.45 Å), EMC | 2.2, 3.3, 7.8 h | `r1_li_scan_<SP>.json` |
+| f2cf, 7650 | curves VC, PF₆⁻ (face, along Li–P), after fe4d | 1.7, 3 h | `r1_li_scan_VC.json`, `r1_li_scan_PF6FACE.json` |
+
+Total about 45 CPU h. Not queued yet: the off-axis points (L5), the α-P probes (R1-M3, a cross-check), the r_CoM runs
+(GPU, they need the R1 charges: `qm-pol` with `fixed_charge = true`), and the Li⁺ override fit, which needs the curves.

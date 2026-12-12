@@ -1,14 +1,27 @@
-# Example systemd user unit: the queue server and dashboard (not installed by anything).
-#   install:  cp tools/queue/systemd/ucmd-queue-*.service ~/.config/systemd/user/
-#             edit WorkingDirectory to the UnitcellMD folder of this machine
-#             systemctl --user daemon-reload && systemctl --user enable --now ucmd-queue-server
+# systemd user unit: the queue server and dashboard (docs/design/queue.md §8, item 4).
+#   install:  cp tools/queue/systemd/*.service tools/queue/systemd/*.sh ~/.config/systemd/user/
+#             put this machine's workspace into a drop-in (no machine paths in the repo):
+#               ~/.config/systemd/user/ucmd-queue-server.service.d/local.conf
+#               [Service]
+#               Environment=UCMD_WORKSPACE=/path/to/UnitcellMD
+#             systemctl --user daemon-reload && systemctl --user enable ucmd-queue-server
+#   Without `loginctl enable-linger $USER` user units start at login, not at boot.
+# Safety (why the units were examples until 2026-12-12): nothing starts before the workspace is
+# on a writable mount (ucmd-wait-workspace.sh), and a unit refuses to start while a hand-started
+# copy of the same process runs (two servers on one port, or two workers of one name).
 [Unit]
 Description=UnitcellMD queue server and dashboard
+StartLimitIntervalSec=0
 
 [Service]
-WorkingDirectory=%h/UnitcellMD
-ExecStart=/usr/bin/python3 tools/queue/ucmd_queue.py serve
+Environment=UCMD_WORKSPACE=%h/UnitcellMD
+Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=%h/.config/systemd/user/ucmd-wait-workspace.sh
+ExecStartPre=/bin/sh -c '! pgrep -u "$$(id -u)" -f "ucmd_queue.py [s]erve" > /dev/null || { echo "a queue server runs already (started by hand?)"; exit 1; }'
+ExecStart=/bin/sh -c 'cd "$$UCMD_WORKSPACE" && exec /usr/bin/python3 tools/queue/ucmd_queue.py serve'
+TimeoutStartSec=20min
 Restart=on-failure
+RestartSec=60
 
 [Install]
 WantedBy=default.target

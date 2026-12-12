@@ -142,9 +142,13 @@ def interaction(per_species: dict[str, dict[str, float]], key: str) -> float:
     return per_species["AB"][key] - per_species["A"][key] - per_species["B"][key]
 
 
-def cbs(dimer: psi4.core.Molecule, cv: bool = False) -> dict:
+def cbs(dimer: psi4.core.Molecule, cv: bool = False, steps: tuple[str, ...] = ("q", "t", "d")) -> dict:
     """The S66 composite. cv (level cbs-cv, README "AI-1c"): Li carries aug-cc-pwCVXZ and its 1s
-    is correlated; only the other atoms' cores are frozen."""
+    is correlated; only the other atoms' cores are frozen.
+
+    steps: the basis steps to run (POL-R1, li_scan.py): ("q", "t") is `mp2cbs-cv`, HF/aQZ plus
+    the MP2 correlation extrapolated aTZ/aQZ; ("d",) the δCCSD(T)/aDZ term alone. Only the full
+    composite carries a total `e_int_kcalmol`."""
     parts: dict[str, float] = {}
     walls: dict[str, float] = {}
     sp = species(dimer)
@@ -161,7 +165,7 @@ def cbs(dimer: psi4.core.Molecule, cv: bool = False) -> dict:
         }
 
     mp2_keys = ["SCF TOTAL ENERGY", "MP2 CORRELATION ENERGY"]
-    for x in ("q", "t"):
+    for x in [x for x in ("q", "t") if x in steps]:
         t0 = time.time()
         basis(x, {"scf_type": "df", "mp2_type": "df"})
         res = run("mp2", mp2_keys)
@@ -169,24 +173,31 @@ def cbs(dimer: psi4.core.Molecule, cv: bool = False) -> dict:
         if x == "q":
             parts["hf_aug-cc-pvqz"] = interaction(res, "SCF TOTAL ENERGY")
         walls[f"aug-cc-pv{x}z"] = round(time.time() - t0, 1)
-    t0 = time.time()
-    basis("d", {"scf_type": "pk", "mp2_type": "conv", "qc_module": "fnocc"})
-    cc_keys = ["MP2 TOTAL ENERGY", "CCSD(T) TOTAL ENERGY"]
-    res = run("ccsd(t)", cc_keys)
-    parts["delta_ccsdt_aug-cc-pvdz"] = interaction(res, "CCSD(T) TOTAL ENERGY") - interaction(
-        res, "MP2 TOTAL ENERGY"
-    )
-    walls["aug-cc-pvdz ccsd(t)"] = round(time.time() - t0, 1)
-    corl = helgaker_corl(
-        parts["corl_mp2_aug-cc-pvtz"], parts["corl_mp2_aug-cc-pvqz"], 3, 4
-    )  # fmt: skip
-    total = parts["hf_aug-cc-pvqz"] + corl + parts["delta_ccsdt_aug-cc-pvdz"]
-    out = {
-        "e_int_kcalmol": kcal(total),
-        "e_int_kjmol": round(total * KJMOL_PER_HARTREE, 4),
-        "parts_kcalmol": {k: kcal(v) for k, v in parts.items()} | {"corl_mp2_cbs": kcal(corl)},
-        "wall_s": walls,
-    }
+    if "d" in steps:
+        t0 = time.time()
+        basis("d", {"scf_type": "pk", "mp2_type": "conv", "qc_module": "fnocc"})
+        cc_keys = ["MP2 TOTAL ENERGY", "CCSD(T) TOTAL ENERGY"]
+        res = run("ccsd(t)", cc_keys)
+        parts["delta_ccsdt_aug-cc-pvdz"] = interaction(res, "CCSD(T) TOTAL ENERGY") - interaction(
+            res, "MP2 TOTAL ENERGY"
+        )
+        walls["aug-cc-pvdz ccsd(t)"] = round(time.time() - t0, 1)
+    out: dict = {"parts_kcalmol": {k: kcal(v) for k, v in parts.items()}, "wall_s": walls}
+    if "q" in steps and "t" in steps:
+        corl = helgaker_corl(
+            parts["corl_mp2_aug-cc-pvtz"], parts["corl_mp2_aug-cc-pvqz"], 3, 4
+        )  # fmt: skip
+        out["parts_kcalmol"]["corl_mp2_cbs"] = kcal(corl)
+        mp2cbs = parts["hf_aug-cc-pvqz"] + corl
+        out["mp2cbs_kcalmol"] = kcal(mp2cbs)
+        if "d" in steps:
+            total = mp2cbs + parts["delta_ccsdt_aug-cc-pvdz"]
+            out = {
+                "e_int_kcalmol": kcal(total),
+                "e_int_kjmol": round(total * KJMOL_PER_HARTREE, 4),
+                "parts_kcalmol": out["parts_kcalmol"],
+                "wall_s": walls,
+            }
     if cv:
         out["basis"] = "aug-cc-pVXZ, Li aug-cc-pwCVXZ"
         out["frozen_orbitals"] = frozen
@@ -403,7 +414,7 @@ def li_dimers(mp2_json: Path, solvents: list[str]) -> list[tuple[str, str, dict]
         if len(hits) != 1:
             raise ValueError(f"{mp2_json}: {len(hits)} rows for {solvent}, expected 1")
         row = hits[0]
-        geo = li_dimer_geometry(row["complex_xyz"])
+        geo = li_dimer_geometry(row["complex_xyz"], row.get("partner_charge", 0))
         meta = {
             "name": f"Li+ {solvent}",
             "geometry_source": f"{mp2_json.name}: MP2/aug-cc-pVTZ complex minimum ({row['start']})",
