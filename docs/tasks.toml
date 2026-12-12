@@ -545,3 +545,106 @@ goal = "The Drude backend of POL-D3 refuses the pressure tensor and its NPT is u
 deliverable = "Bridge code and tests on a branch: NPT with a Drude package, and the strain finite-difference pressure tensor with Drude sites and K_LJ."
 acceptance = "Pressure tensor trace against the molecular pressure; NPT density on a system with a known answer; Drude-free results unchanged."
 
+[[task]]
+id = "GRU-0"
+title = "Gruber campaign plan: approve, answer Q1-Q10 (pressure reading, composition, boxes, bands, run lengths, scope)"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "none"
+author = true
+goal = "The author approves docs/design/gruber-campaign.md: prediction of rho, eta, P, sigma, t+, TDF, D+-, D_i, Stefan-Maxwell and the ion-pair fraction of LiPF6 in EC:DMC:EMC 30:35:35 vol% + 1.5 wt% VC over 0.25-3 M and -20 to 45 C with R1 (M1 as control), against Gruber 2026."
+deliverable = "The design marked approved, with the answers to Q1-Q10 and the bands G1-G8 fixed."
+acceptance = "Author's decision. No campaign run starts before it; bands are not moved after the first R1 number."
+
+[[task]]
+id = "GRU-1"
+title = "Analysis for the Gruber campaign: DCW and mass-action fits, D+- from L and TDF, nu_e from rho(c), per-point pipeline"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+after = ["GRU-0"]
+goal = "ucmd-analysis functions for design section 6: DCW (Eq. 2, gamma fixed and free, OLS in log10) and mass-action (Eqs. 5, 7, NumPy least squares) fits with bootstrap errors; K_a^MD from the free-Li+ fraction (Eq. 4); D+- by Lehnert 2025 Eq. 6 with the TDF factor-2 convention settled by a test; nu_e from the model's rho(c); one script per state point that runs transport, stefan-maxwell, tdf, association and viscosity and writes one JSON."
+deliverable = "ucmd-analysis code and tests on a branch; the per-point script in the study template."
+acceptance = "Tests first: Gruber's Table I RMSE (0.020 log, 0.236 and 0.233 mS/cm) reproduced from the ledger's SI1 grid with the printed parameters; recovery of A, alpha, gamma and K_a, Lambda_inf, alpha_W from synthetic data; D+- against a closed-form two-ion case; ruff and pytest green."
+
+[[task]]
+id = "GRU-2"
+title = "Builder: Gruber recipes per concentration (composition rule of the campaign design, section 4) for qm-pol and M1"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+after = ["GRU-0"]
+goal = "Recipes for the ten nominal concentrations with the counts of docs/research/gruber/plan_numbers.py (vol% of the pure solvents, VC 1.5 wt% of the whole electrolyte, salt from Gruber's rho at the reference T), three packing seeds each, in both box sizes the author chose (Q5)."
+deliverable = "Recipes and a test that reproduces the composition table; packages validate (spec 0.2.0 for qm-pol, 0.1.x for M1)."
+acceptance = "Counts equal plan_numbers.py; achieved c within 5 % of nominal at rho_exp; w_VC within 0.15 % absolute; no number typed outside the ledger."
+
+[[task]]
+id = "GRU-3"
+title = "M1 control: Green-Kubo viscosity of the Gruber box at 1 M, 25 C again, on the Linux disk"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["GRU-0"]
+waits_for = "author: Q10 of the campaign design"
+goal = "The 2026-12-08 runs (studies/2026-12-08_gruber-vc-viscosity-gk) finished but their thermo.tsv are unreadable on kernel 7.3.4; repeat the three 1 ns runs with the same README protocol, output under ~/ucmd-runs, so that M1's eta (and the Walden reading of its 51 % low sigma) exists. The old files are not touched."
+deliverable = "New study (README first, referencing the 2026-12-08 protocol) and its result: eta, ratio to 2.831 mPa s, the Walden reading of that README."
+acceptance = "V-1 validity conditions 3 and 4; about 10 GPU hours."
+
+[[task]]
+id = "GRU-4"
+title = "Campaign set A1: 1 M at -20, -5, 10, 25, 45 C with R1, and the M1 control"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["GRU-0", "GRU-1", "GRU-2", "POL-D3p", "POL-D4", "POL-D6"]
+goal = "Design sections 5-6: NPT 3 x 3 ns, NVT 3 x 30 ns, Green-Kubo 6 x 1-2 ns per point; the anchor (1 M, 25 C) first, with Delta T_half of the Drude integrator, speed and noise measured, and its extension to SE(sigma) <= 7.5 %; P at the measured density; the same set with M1 on the new composition."
+deliverable = "One study per point (README with criteria first), runs under ~/ucmd-runs, and an A1 report against G1-G8 with K_a^MD(T)."
+acceptance = "Bands G1-G8 as fixed in GRU-0; transport values only where the diffusive-regime rule of section 5 holds; 10-18 GPU days (R1) + 7-13 (M1)."
+
+[[task]]
+id = "GRU-5"
+title = "Campaign set A2 and the size check: 25 C at 0.25, 0.5, 1.2, 2.0, 3.0 M; 1 M in the 1000-carbonate box"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "gpu"
+author = false
+after = ["GRU-4"]
+goal = "The concentration dependence at 25 C and the first DCW and mass-action fits from the model's own eta, rho, sigma (A1 + A2), with run lengths set by the rule written into the README after A1 (Q7)."
+deliverable = "Studies and an A2 report: G1-G8, Walden consistency, DCW alpha and gamma, K_a^MD(c), t+, TDF, D+-, D_i, Stefan-Maxwell (proxies named, no bands)."
+acceptance = "As GRU-4; 14-25 GPU days + 4-7 for the size check."
+
+[[task]]
+id = "GRU-6"
+title = "Campaign set B: 0.25, 1.2, 3.0 M at the five temperatures (Gruber's three-point design)"
+state = "open"
+claimed_by = ""
+priority = 2
+needs = "gpu"
+author = false
+after = ["GRU-5"]
+goal = "DCW and mass-action parameters from MD compared like for like with Gruber's three-point and full fits (Table I); 3 M below 25 C as NPT only."
+deliverable = "Studies and a report of the parameters with bootstrap errors."
+acceptance = "As GRU-4; 27-47 GPU days."
+
+[[task]]
+id = "GRU-7"
+title = "Campaign set C and the TDF extension (only if the author approves after set B)"
+state = "open"
+claimed_by = ""
+priority = 1
+needs = "gpu"
+author = true
+after = ["GRU-6"]
+goal = "The remaining concentrations at the five temperatures (full sigma, eta, rho surfaces) and about 300 ns at 25 C for 0.5, 1 and 2 M for a TDF to about 5-10 % (design Q8, Q9)."
+deliverable = "A decision note with the measured speed and noise from A and B, then the studies."
+acceptance = "Author's decision on scope first; then as GRU-4. 55-94 GPU days (C) + 11-24 (TDF)."
