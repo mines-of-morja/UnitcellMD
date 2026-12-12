@@ -1,0 +1,58 @@
+# M1 control, 2 M LiPF6 in EC:DMC:EMC 30:35:35 vol % + 1.5 wt % VC, 500 carbonates; counts of
+# docs/research/gruber/plan_numbers.py at rho_exp(25 C) (design §4); zeta 0.75. Packing replica 2.
+format = "ucmd-build"
+version = "0.1"
+name = "m1_c200_n500_s2"
+description = "2 M LiPF6, EC:DMC:EMC 30:35:35 vol % + 1.5 wt % VC, 500 carbonates, M1 (zeta 0.75), packing replica 2"
+seed = 20261222
+
+[forcefield]
+source = "library"
+set = "opls-aa-carbonates"
+
+[[component]]
+name = "Li"
+molecule = { library = "Li" }
+count = 94
+charge_scale = 0.75
+
+[[component]]
+name = "PF6"
+molecule = { library = "PF6" }
+count = 94
+charge_scale = 0.75
+
+[[component]]
+name = "EC"
+molecule = { smiles = "O=C1OCCO1" }
+count = 187
+
+[component.forcefield]
+source = "gromacs-top"
+file = "../../../2026-11-20_ec-opls-test/external/ec-oplsaa-explicit.itp"
+citations = [
+    { what = "EC: OPLS-AA atom types opls_771-777 with bonded types of oplsaaff.itp, topology 96-49-1.top", citation = "C. Caleman, P. J. van Maaren, M. Hong, J. S. Hub, L. T. Costa, D. van der Spoel, J. Chem. Theory Comput. 8, 61 (2012); files from virtualchemistry.org" },
+    { what = "OPLS-AA force field", citation = "W. L. Jorgensen, D. S. Maxwell, J. Tirado-Rives, J. Am. Chem. Soc. 118, 11225 (1996)" },
+]
+
+[[component]]
+name = "DMC"
+molecule = { library = "DMC" }
+count = 173
+
+[[component]]
+name = "EMC"
+molecule = { library = "EMC" }
+count = 141
+
+[[component]]
+name = "VC"
+molecule = { library = "VC" }
+count = 11
+
+[box]
+length_nm = 4.27
+
+[packing]
+method = "packmol"
+tolerance_nm = 0.2
