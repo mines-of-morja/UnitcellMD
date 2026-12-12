@@ -1,0 +1,59 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to
+# this file. Plan and analysis: ../2026-12-07_sc7-step1a/README.md.
+
+[study]
+created = "2026-12-07"
+question = "SC-7 step 1a (gas): potential energy of one EMC molecule with every EMC LJ epsilon x s_eps, s_eps in {1.00, 0.85, 0.70}, s_sigma = 1.00, 25 C, three seeds each; with the liquids of 2026-12-07_sc7-step1a this gives dH_vap(s_eps)"
+requested_by = "author 2026-11-28 (SC-7 design approved, section 7 order of the fit); 2026-12-07 'give the GPU work, focus on the project scope'"
+
+[systems]
+packages = "packages/*.ucsys"
+
+[scan]
+temperature_C = [25]
+
+[protocol]
+seed = 20261271
+
+[estimate]
+seconds_per_atom_per_run = 60.0
+
+[index]
+group_by = "T"
+row_by = "system"
+grid = "energy"
+
+[views]
+by-temperature = "{T}/{system}"
+
+# Gas phase as step 0 (studies/2026-11-27_emc-dhvap-baseline): Langevin BAOAB, 1 fs, 10 ns, no cutoff, direct Coulomb;
+# friction 1/ps instead of step 0's 5/ps, the statics scheme of ADR 0020 that SC-7's protocol note asks for.
+[run_template]
+spec_version = "0.1.0"
+
+[run_template.run]
+integrator = "langevin-baoab"
+timestep_fs = 1.0
+steps = 10000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.thermostat]
+kind = "langevin"
+friction_per_ps = 1.0
+
+[[run_template.providers]]
+kind = "force-field"
+coulomb = "direct"
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 100
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 1000000

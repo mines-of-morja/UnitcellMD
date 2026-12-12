@@ -56,6 +56,8 @@
   `precision = "float32"`. Integers and `time` stay 64-bit.
 - **Chunking:** one frame per chunk along the time axis. Compression is optional (gzip level ≤ 4).
 - **Order:** canonical atom order (system-package.md §4).
+- **Drude particles (since 0.2.0)** are not in the trajectory; every array is cores-only
+  (system-package.md §5.4). `temperature` is the atom temperature of units.md §4.
 - **Restarts** append to the same file after truncating to the checkpoint step
   (checkpoint.md).
 

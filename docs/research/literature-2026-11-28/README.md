@@ -17,8 +17,8 @@
 1. **No measured self-diffusion (pfg-NMR) of LiPF₆ in EC:EMC is in `../Lit`.**
    - The nearest is EC:DMC (Uchida 2021).
    - The EC:EMC source is Capiglia 1999 (2:8, named by Nyman 2008). It is on the missing list.
-2. **The measured η at 1 M, 20 °C is 3.0–3.3 mPa s.** Two readings of Logan's data differ by 8 %, and Bergstrom's lab is 15–25 % higher
-   at 30 °C. The reference is good to about ±10 %, not ±2 %.
+2. **The measured η at 1 M, 20 °C is 3.0–3.3 mPa s.** Logan's tables give 3.05 cP (checked 2026-12-08),
+   Lehnert's fit of the same data 8 % more, and Bergstrom's lab is 15–25 % higher at 30 °C. The reference is good to about ±10 %, not ±2 %.
 3. **Other fixed-charge models of carbonates are too slow and too viscous as well**, and OPLS-type carbonates over-bind (§2).
    - The polarizable APPLE&P, whose parameters were not fitted to carbonate liquids, is right on ρ and ΔH_vap and slightly too fluid.
    - **The direction of our EMC error (over-cohesive, too dense, too slow) is the common direction of non-polarizable OPLS models.**
@@ -225,12 +225,12 @@ finite size; model against experiment with table or page; what it means for us.
 - **What it is:** an evaluation of the Advanced Electrolyte Model against measured η and κ. The EC:EMC 30:70 viscosities are shown only as
   figures (Fig. 3a, Fig. 5g; Ostwald viscometer, 10–40 °C, ±2 % after interpolation).
   - The tables are in Logan et al. 2018, J. Electrochem. Soc. 165, A21 (and A705). **They are not in `../Lit`.**
-- **The numbers in our notes** (1.0 m: 3.05 cP at 20 °C) are an earlier agent's transcription of A21 (`logan2018a21_eta_ec_emc_3_7`,
-  marked unchecked).
+- **The numbers in our notes** (1.0 m: 3.05 cP at 20 °C) are an earlier agent's transcription of A21 (`logan2018a21_eta_ec_emc_3_7`).
+  **Checked 2026-12-08** against the open-access A21 PDF, Tables II–V and Table I: every value matches as printed.
 - **Lehnert 2025 SI Table S8** fits Arrhenius curves to the same Logan data (their ref. [46] = A3350;
   `lehnert2025_table_s8_eta_fit_logan`).
   - The fit gives 3.30 cP at 1.0 m and 20 °C (ours). It is 5–8 % above the transcription at every temperature.
-  - One of the two readings is off. Reading A21 settles it.
+  - One of the two readings is off. A21 settles it: the transcription is right, so the 5–8 % is on the fit side.
 
 ### 1.10 Uchida & Kiyobayashi 2021, Phys. Chem. Chem. Phys. 23, 10875 (+ESI)
 
@@ -459,7 +459,7 @@ finite size; model against experiment with table or page; what it means for us.
 
 | priority | paper | why |
 |---|---|---|
-| 1 | E. R. Logan et al., J. Electrochem. Soc. **165**, A21 (2018), doi 10.1149/2.0271802jes (open access) | the EC:EMC 3:7 η tables; resolves the 8 % between our two readings |
+| 1 | E. R. Logan et al., J. Electrochem. Soc. **165**, A21 (2018), doi 10.1149/2.0271802jes (open access) | the EC:EMC 3:7 η tables; resolves the 8 % between our two readings. **Read 2026-12-08** (open access; not stored in `../Lit`) |
 | 1 | C. Capiglia et al., J. Power Sources **81–82**, 859 (1999) | pfg-NMR D of ⁷Li and ¹⁹F in LiPF₆ EC:EMC 2:8 (via Nyman 2008); the closest measured D |
 | 1 | I.-C. Yeh, G. Hummer, J. Phys. Chem. B **108**, 15873 (2004), doi 10.1021/jp0477147 | V-2's correction |
 | 1 | S. H. Jamali, R. Hartkamp, C. Bardas, J. Söhl, T. J. H. Vlugt, O. A. Moultos, J. Chem. Theory Comput. **14**, 5959 (2018) | η from the finite-size effect of D (V-2's method; Lehnert ref. 101) |

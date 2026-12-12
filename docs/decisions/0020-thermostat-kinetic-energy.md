@@ -2,6 +2,9 @@
 
 - **Status:** decided 2026-11-28 by agent "consistency" under the author's delegation ("let agents make the
   decision"); for the author's review. Amends ADR 0017, items 2–3.
+- **Corrected 2026-12-08** (item 5, arithmetic only): the D bias read "+6 to +9 %". That is the Arrhenius factor
+  for 2.55 K, the shift Jo derived from Δt² scaling, not for the +3.4 K measured here. Found in V-6;
+  `docs/research/summary_261207/build.py` computes the corrected range. No protocol or decision changes.
 - **Evidence:** `studies/2026-11-28_v3-thermo-consistency` (task V-3; plan, predictions and analysis committed before
   the runs: 9b22a5d, 4b9b108), with `prediction.json`, `result.json` and `sc3_check.json`.
 
@@ -79,7 +82,8 @@
 5. **One bias row** for the summary (Jo, section 2) instead of two:
    - "time step 1 fs with flexible X–H bonds and an on-step thermostat: slow modes +3.4 ± 0.2 K (1 M box; theory
      +3.6 K; coupling part −0.2 ± 0.2 K)";
-   - that is density −0.33 ± 0.04 % (measured against BAOAB), D +6 to +9 % at Ea 16–25 kJ/mol, and η low
+   - that is density −0.33 ± 0.04 % (measured against BAOAB), D +8 to +13 % at Ea 16–25
+     kJ/mol (exp(Ea ΔT/(R T²)) − 1 at 293.15 K; first written +6 to +9 %, corrected 2026-12-08), and η low
      accordingly;
    - at 0.5 fs it is +1.7 ± 0.3 K (theory +0.9 K, open);
    - it is removed by the protocols above.

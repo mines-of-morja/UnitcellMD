@@ -1,6 +1,16 @@
 {
  "_about": "Literature ledger (docs/research/publication.md, rule 3). Every number the summary quotes from a paper comes from here. version_read: version of record (VoR), accepted manuscript (AM) or preprint. checked_vor: whether the value was compared with the version of record. Before any submission every entry must have checked_vor = true.",
  "entries": {
+  "leontyev2011_eps_el_organic_range": {
+   "quantity": "electronic (high-frequency) relative permittivity eps_el = n^2 of organic materials, as a typical range; the paper's stated values for water (1.78) and the ECC scale factor are in the same text",
+   "value": {"eps_el_min": 1.7, "eps_el_max": 2.2},
+   "source": "I. V. Leontyev and A. A. Stuchebrukhov, Phys. Chem. Chem. Phys. 13, 2613 (2011)",
+   "doi": "10.1039/c0cp01971b",
+   "location": "section 2.1, after eqn (2.3): 'eps_el = n^2, where n is a refracting index of the medium' and 'for organic materials typical values of eps_el are in the range 1.7-2.2', citing ref. 10 (Vorobyov, Anisimov and MacKerell, J. Phys. Chem. B 109, 18988 (2005), not read)",
+   "version_read": "VoR PDF in ../Lit, text extracted with pdftotext, 2026-12-07",
+   "checked_vor": true,
+   "note": "A range, not a measured value for any carbonate. Used only as a sanity check of n_D^2 (zeta-ecc.md): the carbonate mixture has eps_el = 1.92, inside the range. Not a source for zeta."
+  },
   "landesfeind2019_kappa_eq15_ec_emc": {
    "quantity": "fit parameters p1..p6 of the ionic conductivity, Eq. 15, LiPF6 in EC:EMC (3:7 w:w), 0.1-3.0 M, -10 to +50 C; kappa in mS/cm, c in mol/L, T in K",
    "value": {
@@ -577,7 +587,7 @@
    "checked_vor": false
   },
   "logan2018a21_eta_ec_emc_3_7": {
-   "quantity": "dynamic viscosity of LiPF6 in EC:EMC 30:70 w:w, salt-free and 1.0 mol/kg, Ostwald viscometer (+-2 % after interpolation, as stated in Logan A3350); and pure EMC at 25 C quoted by Logan from Barthel & Gores",
+   "quantity": "dynamic viscosity of LiPF6 in EC:EMC 30:70 w:w (EC:EMC:MA 30:70:0), salt-free and 1.0 mol/kg, Ostwald viscometer, uncertainty 2 % of the measured value (p. A24); and pure EMC at 25 C quoted by Logan from Barthel & Gores, Handbook of Battery Materials (1998) p. 457 (their ref. 26)",
    "value": {
     "T_C": [
      10,
@@ -601,10 +611,10 @@
    },
    "source": "E. R. Logan, E. M. Tonita, K. L. Gering, J. Li, X. Ma, L. Y. Beaulieu, J. R. Dahn, J. Electrochem. Soc. 165, A21 (2018)",
    "doi": "10.1149/2.0271802jes",
-   "location": "Tables II-V (mixtures) and Table I (EMC), as transcribed in docs/research/emc-literature/README.md",
-   "version_read": "NOT read in V-5: transcribed by an agent of session unitcellmd-c8 (2026-11-27) from the open-access PDF; that PDF is not in ../Lit (the Logan file there is A3350, which shows these data only as figures)",
-   "checked_vor": false,
-   "note": "Two readings of the same Logan data disagree by about 8 %: the Arrhenius fit that Lehnert 2025 made to them (lehnert2025_table_s8_eta_fit_logan) gives 3.30 cP at 1.0 m, 20 C, against 3.05 here, and is 5-8 % higher at every T. Read the A21 tables before any comparison. 1.0 mol/kg is about 1.04 mol/L (Bergstrom 2021 Table I)."
+   "location": "Tables II-V (10/20/30/40 C), row EC EMC MA 30 70 0, columns 0 and 1.0 mol/kg; Table I, EMC row, footnote b = ref. 26",
+   "version_read": "VoR PDF (open access, CC BY 4.0, from iopscience), read 2026-12-08 page by page against the first transcription (session unitcellmd-c8, 2026-11-27): all eight mixture values and the EMC value match as printed. The PDF is not in ../Lit (the Logan file there is A3350)",
+   "checked_vor": true,
+   "note": "The Arrhenius fit of Lehnert 2025 (lehnert2025_table_s8_eta_fit_logan) gives 3.30 cP at 1.0 m, 20 C, against 3.05 here, and is 5-8 % higher at every T. The A21 tables are now checked, so the offset is on the fit side: Lehnert cite Logan A3350 (their SI ref. [46]), which shows the data only as figures. Use these table values. 1.0 mol/kg is about 1.04 mol/L (Bergstrom 2021 Table I)."
   },
   "lehnert2025_table_s8_eta_fit_logan": {
    "quantity": "Arrhenius fit eta = eta0 exp(Ea/(R T)) that Lehnert et al. made to Logan's measured viscosities of LiPF6 in EC:EMC 3:7 w:w (their SI ref. [46] = Logan et al., J. Electrochem. Soc. 165, A3350 (2018)), molal concentrations, used for their Stokes-Einstein radius",
@@ -2022,6 +2032,809 @@
    "version_read": "SI (PDF in ../Lit), 2026-12-04; numbers read from rendered pages, printed in the figures",
    "checked_vor": true,
    "note": "The deviations of Fig. 6b are for the NON-polarizable force field with RESP charges (CFF), not for OPLS&Pol itself; the SI shows no gas-phase E_bind of OPLS&Pol. Values are printed in the figures, read by eye from images (no machine check)."
+  },
+  "nist_webbook_vc_dhvap": {
+   "quantity": "enthalpy of vaporization of vinylene carbonate (VC, 1,3-dioxol-2-one, CAS 872-36-6), kJ/mol, as compiled by the NIST Chemistry WebBook (no measured density of VC in the WebBook)",
+   "value": {
+    "dHvap_kJ_mol": 41.3,
+    "dHvap_unc_kJ_mol": 2.1,
+    "dHvap_T_range_K": [
+     308,
+     400
+    ],
+    "dHvap_method": "vapor pressure, mercury manometer (WebBook codes V, MM); Choi and Joncich 1971",
+    "dHvap_323K_kJ_mol": 46.9,
+    "dHvap_323K_basis": "Stephenson and Malanowski 1987, least squares on vapor pressures 308-350 K (code A); no uncertainty given",
+    "dfH_liquid_kJ_mol": -460.0,
+    "dfH_liquid_unc_kJ_mol": 2.0,
+    "dfH_gas_kJ_mol": -418.61
+   },
+   "source": "NIST Chemistry WebBook, SRD 69, 1,3-Dioxol-2-one (C872366), phase-change, condensed-phase and gas-phase pages; primary: J. K. Choi, M. J. Joncich, J. Chem. Eng. Data 16, 87-90 (1971); R. M. Stephenson, S. Malanowski, Handbook of the Thermodynamics of Organic Compounds (Elsevier, 1987)",
+   "doi": "10.1021/je60048a026 (Choi and Joncich 1971, checked in Crossref 2026-12-06); 10.1007/978-94-009-3173-2 (Stephenson and Malanowski 1987)",
+   "location": "webbook.nist.gov/cgi/cbook.cgi?ID=C872366, Mask=4 (dvapH tables A and B), Mask=2 (dfH liquid, dcH liquid), Mask=1 (dfH gas)",
+   "version_read": "NIST WebBook pages, read 2026-12-06; the 1971 paper and the 1987 handbook were NOT read (ACS refuses automated access; not in ../Lit)",
+   "checked_vor": false,
+   "note": "Secondary compilation. The 41.3 +- 2.1 is the WebBook's standard-state value (table A, compiled ALS) but rests on vapor pressures at 308-400 K (table B, compiled AC), so it is a mean over that range, not a value at 298.15 K. A value at 298.15 K would be higher; the size needs the heat-capacity change of vaporization, which the WebBook does not give for VC (no Cp of the liquid), so it is not estimated here. The 1987 value at 323 K (46.9) disagrees with it by 5.6 kJ/mol, beyond the quoted 2.1, and has no uncertainty. Consistency check on the WebBook's own numbers: dfH(gas) - dfH(liquid) = -418.61 + 460 = 41.4 kJ/mol, the second table A row (DRB, 41.4), so dfH(gas) is derived from the same 1971 dvapH, not independent. Density: none in the WebBook; see docs/research/vc-neat-liquid.md."
+  },
+  "dang1992_li_model_basis": {
+   "quantity": "Li+ model of Dang 1992: what it was derived for and tested against, from the abstract only. The Li+ LJ sigma and epsilon, the water model, the ion charge and polarizability were NOT read",
+   "value": {
+    "derived_for": "nonadditive intermolecular potentials for ion-H2O and ion-(H2O)2 complexes (ion = Li+ and F-), derived using molecular-dynamics methods",
+    "examined_against": "successive H2O binding energies and structural properties of Li+(H2O)n and F-(H2O)n clusters, n = 3-6, and simulations of aqueous ionic solutions",
+    "abstract_claim": "the results reproduce observed solvation enthalpies and structural properties of these ions",
+    "LJ_Li_sigma_A": null,
+    "LJ_Li_epsilon_kcal_per_mol": null,
+    "water_model": null,
+    "erratum": "J. Chem. Phys. 97, 1614 (1992), doi 10.1063/1.464007; content not read"
+   },
+   "source": "L. X. Dang, J. Chem. Phys. 96, 6970-6977 (1992); erratum J. Chem. Phys. 97, 1614 (1992)",
+   "doi": "10.1063/1.462555",
+   "location": "Abstract only. Citation, volume, pages and the erratum checked in Crossref on 2026-12-05",
+   "version_read": "abstract of the version of record, from the publisher's Crossref deposit (2026-12-05). Full text NOT accessible: closed access (OpenAlex: oa_status closed, no repository copy), the publisher's site refuses automated access, not in ../Lit",
+   "checked_vor": false,
+   "note": "IM-A0 step A0.2 (docs/design/IM-A0-li-lj-and-charges.md). Stays open until the full text and the erratum are read: Li+ sigma and epsilon, the water model, the Li+ charge and polarizability, the fit targets with their numbers, any statement about use with other models, and what the erratum corrects. The erratum's title ends 'in water' where the original's ends 'in polarizable water'. Any Li+ number attributed to Dang, e.g. sigma 1.506 A and epsilon 0.165 kcal/mol printed by Wang & Wu (wang2026_gas_phase_li_binding), is unverified against the original and the erratum. Secondary readings: joung2008_dang_li_secondary, wang2026_li_model_citation."
+  },
+  "joung2008_dang_li_secondary": {
+   "quantity": "SECONDARY on Dang 1992 Li+: its fit targets and setting as classified by Joung & Cheatham, and their own tests of that Li+ in non-polarizable water at full charge",
+   "value": {
+    "Dang1992_target_properties": "E_ion-water, water RDF",
+    "Dang1992_combining_rule": "Lorentz-Berthelot",
+    "Dang1992_force_field_type": "polarizable",
+    "Dang1992_boundary": "PBC/Ewald",
+    "Dang1992_ions": "Li+, F-",
+    "Dang1992_water_model": "POL1",
+    "tests_of_Dang_Li_in_nonpolarizable_water": {
+     "minus_dG_hydration_kcal_per_mol": {
+      "TIP3P": 114.7,
+      "TIP4PEW": 109.0,
+      "SPC/E": 113.7,
+      "Schmid_reference": 113.8,
+      "Marcus_reference": 113.5
+     },
+     "first_shell_radius_A": {
+      "TIP3P": 1.97,
+      "TIP4PEW": 2.0,
+      "SPC/E": 1.97,
+      "Marcus_reference": 2.08
+     },
+     "single_water_Li_O_distance_C2v_A": {
+      "TIP3P": 1.91,
+      "TIP4PEW": 1.93,
+      "QM_reference": 1.86
+     },
+     "single_water_binding_energy_TIP3P_kcal_per_mol": {
+      "model": -34.07,
+      "QM_reference": -34.5
+     }
+    }
+   },
+   "source": "I. S. Joung, T. E. Cheatham III, J. Phys. Chem. B 112, 9020-9041 (2008)",
+   "doi": "10.1021/jp8001614",
+   "location": "Table 1 (p. 9021); Tables 6 (TIP3P) and 7 (TIP4PEW) (p. 9028); Table 9 (p. 9029); Table 10 (p. 9031); Table 13 (p. 9033). The column 'Smith-Dang-Garrett' takes Li+ from their ref. 98 = Dang 1992 (text, p. 9033); ion charges fixed to +1 or -1 (p. 9034)",
+   "version_read": "VoR (PDF in ../Lit), 2026-12-05",
+   "checked_vor": true,
+   "note": "Secondary for Dang 1992: Table 1 is Joung's classification, not Dang's text. Joung's main text does not print the Smith-Dang-Garrett Li+ sigma and epsilon (their SI not checked), so it is not confirmed that this set equals Wang & Wu's 1.506 A / 0.165 kcal/mol. The tests are Joung's own: Dang's Li+ at full charge in rigid non-polarizable water with PME, a transfer away from the polarizable water it was made for. In that transfer -dG_hyd stays within 0.1-4.8 kcal/mol of Schmid and the first shell is 0.08-0.11 A shorter than Marcus's value. Nothing here concerns organic solvents or scaled charges."
+  },
+  "wang2026_li_model_citation": {
+   "quantity": "where Wang & Wu attribute their Li+ parameters to Dang 1992, and what they say about them",
+   "value": {
+    "main_text_methods": "'Parameters for Li+ were taken from Dang' (ref. 61), section CFF-based MD simulations",
+    "main_text_K_LJ": "'LJ parameters involving Li+ were unscaled (K_LJ = 1) due to its negligible polarizability' (refs. 42, 61, 63, 64)",
+    "SI_Table_8": "reference atomic partial charges of the ions Li+, FSI-, TFSI-, PF6- cite SI refs. 49-52 together (52 = Dang 1992)",
+    "SI_Fig_2_caption": "LJ parameters 'adopted from OPLS-AA' (SI ref. 1); no citation of Dang at the LJ table"
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026)",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "main text p. 3 (K_LJ = 1) and p. 14 (Methods), ref. 61; SI p. S23 (Supplementary Table 8 caption) and p. S16 (Supplementary Fig. 2 caption), SI ref. 52",
+   "version_read": "VoR, main text and SI (PDFs in ../Lit), 2026-12-05",
+   "checked_vor": true,
+   "note": "Corrects the reading that 'the SI cites Dang for the Li+ model': the attribution of the Li+ parameters to Dang is in the main text (ref. 61). The SI cites Dang only at the ion charge table, and its LJ table credits OPLS-AA. That the Li+ row of SI Fig. 2 (sigma 1.506 A, epsilon 0.165 kcal/mol) is Dang's is Wang & Wu's statement, not checked against Dang (dang1992_li_model_basis)."
+  },
+  "landesfeind2019_measurement_scope_ec_emc": {
+   "quantity": "what Landesfeind & Gasteiger 2019 measured for LiPF6 in EC:EMC (3:7 w:w), at which states, what is tabulated, and how the fit uncertainties are stated",
+   "value": {
+    "base_concentrations_M": [
+     0.1,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0
+    ],
+    "concentration_cell_mean_concentrations_M": [
+     0.055,
+     0.3,
+     0.75,
+     1.25,
+     1.75,
+     2.5
+    ],
+    "temperatures_C": [
+     -10,
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ],
+    "kappa_measurement": "conductivity cell, base concentrations, once per concentration and temperature; the error bars of Fig. 8 are 3 % (cell constant, cell filling, fitting; Fig. 8 caption)",
+    "pulse_experiment_temperatures_C": "set points as listed, but the cells were really at -7.5, 2.5, 12, 20, 30, 40, 50 (+- 1). D+- uses the real temperatures; TDF and t+ below 20 C combine the set-point concentration cells with them (effect on b put at 1 % at -10 C)",
+    "viscosity": "not measured and not reported",
+    "self_diffusion": "not measured; D+- is the binary (salt) diffusion coefficient from the long-term potential relaxation after galvanostatic pulses in symmetric Li-Li coin cells; it uses the separator tortuosity 4.8 +- 0.4",
+    "tabulated_points": "none: measured kappa, D+-, TDF and t+ are shown only in Figs. 8-10 (density only in SI Fig. S1); only fit parameters are tabulated (Tables II and III, SI Table S1)",
+    "fit_confidence_bounds": "90 % per the captions of Tables II and III and SI section 4; the text on p. A3089 says 95 % for the conductivity parameters in Table II",
+    "excluded_from_TDF_and_tplus": "0.1 M EC:EMC (electrolyte instability against Li metal; apparent tortuosity 2.6 against 4.8 +- 0.4). The measured TDF there is about 1-2.2, 'indicating that the measurements are erroneous' (p. A3091)",
+    "tdf_tplus_construction": "each TDF and t+ value combines one measured and one linearly interpolated transport factor a(c0) or b(c0) (Eqs. 13, 14; p. A3087)"
+   },
+   "source": "J. Landesfeind, H. A. Gasteiger, J. Electrochem. Soc. 166, A3079 (2019), and its SI",
+   "doi": "10.1149/2.0571912jes",
+   "location": "Introduction and Experimental (pp. A3080-A3081: base concentrations, temperature steps, conductivity cell, real pulse temperatures); Results (p. A3087: Eqs. 13-14 and the mean concentrations; p. A3089: '95% confidence bounds' and the Fig. 8 caption; pp. A3091-A3092: TDF at 0.1 M and the exclusion); Table II caption (p. A3090); Table III caption (p. A3095); SI section 4 (authors' Word file)",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-09 (pdftotext text layer, tables checked against page images rendered from the PDF); SI: authors' Word file in ../Lit",
+   "checked_vor": true,
+   "note": "For the plan's state points (0.5-2 M, 10-40 C) kappa rests on measured points (base concentrations and temperatures of the grid); the Eq. 15 fit stands in for the untabulated values. Publication decision 8 (compare with the measured points) needs the points from the authors or digitized from Fig. 8."
+  },
+  "landesfeind2019_dpm_eq18_ec_emc": {
+   "quantity": "fit parameters p1..p4 of the binary (salt) diffusion coefficient, Eq. 18: D+- = p1 exp(p2 c) exp(p3/T) exp(p4 c/T) * 1e-6 cm2/s, LiPF6 in EC:EMC (3:7 w:w), 0.1-3.0 M, -10 to +50 C; c in mol/L, T in K. Bounds as printed (90 % confidence, percent of the value)",
+   "value": {
+    "p1": 1010.0,
+    "p2": 1.01,
+    "p3": -1560.0,
+    "p4": -487.0,
+    "R2": 0.978,
+    "bounds_percent": {
+     "p1": 87,
+     "p2": 79,
+     "p3": 17,
+     "p4": 50
+    }
+   },
+   "source": "J. Landesfeind, H. A. Gasteiger, J. Electrochem. Soc. 166, A3079 (2019)",
+   "doi": "10.1149/2.0571912jes",
+   "location": "Eq. 18 (p. A3090) and Table II, EC:EMC column (p. A3090); text p. A3090: at 0.1 M D+- 'approx. 2.3-7.4 x 1e-6 cm2/s' (EC:DMC and EC:EMC, -7.5 to +50 C), at 3.0 M 'approx. 0.2-1.6 x 1e-6 cm2/s' (EC:EMC); p. A3091: Nyman's 25 C values 'slightly higher' than theirs at 30 C",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-09 (pdftotext text layer, tables checked against page images rendered from the PDF)",
+   "checked_vor": true,
+   "note": "NOT a self-diffusion coefficient: D+- is the Fickian salt diffusion coefficient of concentrated-solution theory. From an MD model it needs the Onsager matrix and the TDF, not D+ and D-. Printed with three significant digits. Half a unit in the last digit (our estimate at 293 K): p1 +-5 gives +-0.5 %, p3 +-5 gives +-1.7 %, p4 +-0.5 gives +-0.2 % per M, p2 +-0.005 gives +-0.5 % per M; so rounding stays near +-3 % at 1 M, small against the fit's own bounds. Evaluated at 1 M, 293.15 K: 2.57e-6 cm2/s (ours, build_targets.py). At the ends of the printed ranges the fit gives 2.62 and 7.69 (0.1 M), 0.24 and 1.82 (3.0 M), 4-20 % above the text, which describes the points."
+  },
+  "landesfeind2019_tdf_eq19_ec_emc": {
+   "quantity": "fit parameters p1..p9 of the thermodynamic factor, Eq. 19: TDF = p1 + p2 c + p3 T + p4 c^2 + p5 c T + p6 T^2 + p7 c^3 + p8 c^2 T + p9 c T^2, LiPF6 in EC:EMC (3:7 w:w), c in mol/L, T in K. Bounds as printed (90 % confidence, percent)",
+   "value": {
+    "p1": 25.7,
+    "p2": -45.1,
+    "p3": -0.177,
+    "p4": 1.94,
+    "p5": 0.295,
+    "p6": 0.000308,
+    "p7": 0.259,
+    "p8": -0.00946,
+    "p9": -0.000454,
+    "R2": 0.943,
+    "bounds_percent": {
+     "p1": 123,
+     "p2": 57,
+     "p3": 122,
+     "p4": 99,
+     "p5": 60,
+     "p6": 120,
+     "p7": 71,
+     "p8": 67,
+     "p9": 67
+    }
+   },
+   "source": "J. Landesfeind, H. A. Gasteiger, J. Electrochem. Soc. 166, A3079 (2019)",
+   "doi": "10.1149/2.0571912jes",
+   "location": "Eq. 19 (p. A3092) and Table II, EC:EMC column (p. A3090). The text on p. A3092 gives 'R2 value of 0.89 in Table II' for EC:EMC; Table II prints 0.943",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-09 (pdftotext text layer, tables checked against page images rendered from the PDF)",
+   "checked_vor": true,
+   "do_not_evaluate": "Same problem as Eq. 20: the polynomial cancels terms of size ~50 at 20 C (p3 T, p6 T^2, p9 c T^2), so half a unit in the last printed digit moves TDF by up to +-0.49 at 1 M, 293.15 K (ours). Evaluated there it gives 2.07, against 1.44 from the per-temperature fit Eq. 21 (landesfeind2019_table3_eq21_eq22_ec_emc), so rounding alone does not explain the difference; the two published fits of the same data disagree. The authors call the per-temperature fits 'likely more reliable' when modelling single temperatures (p. A3092). Use Eq. 21, and state the disagreement: Nyman 2008 has 1.99 at 25 C (nyman2008_table3_transport_25C)."
+  },
+  "landesfeind2019_table3_eq21_eq22_ec_emc": {
+   "quantity": "per-temperature fits of the thermodynamic factor (Eq. 21) and the transference number (Eq. 22), both y = p1 c^2 + p2 c + p3, c in mol/L, LiPF6 in EC:EMC (3:7 w:w), keyed by temperature in C. Bounds as printed (90 % confidence, percent)",
+   "value": {
+    "TDF_eq21": {
+     "-10": {
+      "p1": 0.245,
+      "p2": 0.449,
+      "p3": 0.341,
+      "R2": 0.91,
+      "bounds_percent": {
+       "p1": 124,
+       "p2": 193,
+       "p3": 144
+      }
+     },
+     "0": {
+      "p1": 0.723,
+      "p2": 0.098,
+      "p3": 0.5,
+      "R2": 0.951,
+      "bounds_percent": {
+       "p1": 58,
+       "p2": 1135,
+       "p3": 90
+      }
+     },
+     "10": {
+      "p1": 0.736,
+      "p2": -0.155,
+      "p3": 0.863,
+      "R2": 0.97,
+      "bounds_percent": {
+       "p1": 43,
+       "p2": 587,
+       "p3": 56
+      }
+     },
+     "20": {
+      "p1": 0.665,
+      "p2": -0.257,
+      "p3": 1.03,
+      "R2": 0.952,
+      "bounds_percent": {
+       "p1": 53,
+       "p2": 407,
+       "p3": 56
+      }
+     },
+     "30": {
+      "p1": 0.37,
+      "p2": 0.76,
+      "p3": 0.717,
+      "R2": 0.963,
+      "bounds_percent": {
+       "p1": 88,
+       "p2": 129,
+       "p3": 78
+      }
+     },
+     "40": {
+      "p1": 0.0185,
+      "p2": 1.75,
+      "p3": 0.48,
+      "R2": 0.963,
+      "bounds_percent": {
+       "p1": 1735,
+       "p2": 56,
+       "p3": 114
+      }
+     },
+     "50": {
+      "p1": -0.0329,
+      "p2": 1.76,
+      "p3": 0.675,
+      "R2": 0.955,
+      "bounds_percent": {
+       "p1": 1002,
+       "p2": 58,
+       "p3": 84
+      }
+     }
+    },
+    "tplus_eq22": {
+     "-10": {
+      "p1": 0.041,
+      "p2": -0.363,
+      "p3": -0.0917,
+      "R2": 0.477,
+      "bounds_percent": {
+       "p1": 556,
+       "p2": 197,
+       "p3": 511
+      }
+     },
+     "0": {
+      "p1": 0.104,
+      "p2": -0.338,
+      "p3": 0.213,
+      "R2": 0.293,
+      "bounds_percent": {
+       "p1": 114,
+       "p2": 111,
+       "p3": 95
+      }
+     },
+     "10": {
+      "p1": 0.109,
+      "p2": -0.412,
+      "p3": 0.398,
+      "R2": 0.632,
+      "bounds_percent": {
+       "p1": 71,
+       "p2": 61,
+       "p3": 40
+      }
+     },
+     "20": {
+      "p1": 0.14,
+      "p2": -0.574,
+      "p3": 0.557,
+      "R2": 0.768,
+      "bounds_percent": {
+       "p1": 64,
+       "p2": 51,
+       "p3": 31
+      }
+     },
+     "30": {
+      "p1": 0.0297,
+      "p2": -0.21,
+      "p3": 0.492,
+      "R2": 0.802,
+      "bounds_percent": {
+       "p1": 185,
+       "p2": 85,
+       "p3": 24
+      }
+     },
+     "40": {
+      "p1": -0.0139,
+      "p2": -0.0901,
+      "p3": 0.526,
+      "R2": 0.864,
+      "bounds_percent": {
+       "p1": 370,
+       "p2": 187,
+       "p3": 20
+      }
+     },
+     "50": {
+      "p1": -0.00587,
+      "p2": -0.13,
+      "p3": 0.612,
+      "R2": 0.906,
+      "bounds_percent": {
+       "p1": 791,
+       "p2": 116,
+       "p3": 15
+      }
+     }
+    }
+   },
+   "source": "J. Landesfeind, H. A. Gasteiger, J. Electrochem. Soc. 166, A3079 (2019)",
+   "doi": "10.1149/2.0571912jes",
+   "location": "Eqs. 21-22 (p. A3096) and Table III, EC:EMC column (p. A3095); fits shown in Figs. 9b (TDF) and 10b (t+)",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-09 (pdftotext text layer, tables checked against page images rendered from the PDF)",
+   "checked_vor": true,
+   "note": "Three printed digits; no covariance is printed, so no band can be propagated to a value. At 1 M, 20 C: TDF 1.44, t+ 0.12 (ours); the text quotes the measured t+ 0.16 at 1 M, 20 C (landesfeind2019_tplus_1M_20C_ec_emc). The text gives 'an inferior correlation (R2 > 0.81)' for the EC:EMC TDF, where Table III prints 0.910-0.970, and finds a reasonable t+ description only above +20 C for EC:EMC (p. A3096). The t+ frame is that of the concentrated-solution theory used (solvent velocity; publication.md decision 10)."
+  },
+  "nyman2008_table3_transport_25C": {
+   "quantity": "polynomials of LiPF6 in EC:EMC (3:7) at 298 K, valid 0.2-2.0 mol/dm3, as printed: salt diffusion coefficient with respect to the thermodynamic driving force D~ (m2/s), Li+ transport number with respect to the EC-EMC mixture, and the thermodynamic factor 1 + dln f+-/dln c",
+   "value": {
+    "D_tilde_m2_s": {
+     "c2": 8.794e-11,
+     "c1": -3.972e-10,
+     "c0": 4.862e-10
+    },
+    "tplus_EC_EMC": {
+     "c3": -0.1287,
+     "c2": 0.4106,
+     "c1": -0.4717,
+     "c0": 0.4492
+    },
+    "TDF_numerator_fig9": {"c2": 0.28687, "c1": 0.74678, "c0": 0.44103},
+    "TDF_as_printed": {
+     "numerator": {
+      "c2": 0.28687,
+      "c1": -0.74678,
+      "c0": 0.44103
+     },
+     "denominator": {
+      "c3": 0.1287,
+      "c2": -0.4106,
+      "c1": 0.4717,
+      "c0": 0.5508
+     }
+    }
+   },
+   "source": "A. Nyman, M. Behm, G. Lindbergh, Electrochim. Acta 53, 6356 (2008)",
+   "doi": "10.1016/j.electacta.2008.04.023",
+   "location": "Table 3 (p. 6364); Fig. 9 (p. 6362, the TDF numerator) and Fig. 13 (p. 6363, TDF points); definitions in Table 1 (D~ is the diffusion coefficient with respect to the thermodynamic driving force, not the apparent D; t+ with respect to the EC-EMC mixture); 298 K in the Conclusions",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-09 (pdftotext text layer, tables checked against page images rendered from the PDF)",
+   "checked_vor": true,
+   "erratum": "Table 3 misprints a sign in the TDF numerator: it prints - 0.74678 c, which makes TDF negative between 0.91 and 1.70 M. Fig. 9 (p. 6362) prints the same polynomial, (1 - t+) TDF, as 0.28687 c^2 + 0.74678 c + 0.44103, and the curves of Figs. 9 and 13 agree with the plus sign (TDF about 2 at 1 M). Use TDF_numerator_fig9 over the Table 3 denominator, which equals 1 - t+.",
+   "note": "D~, t+ and TDF evaluated at 1 M: 1.77e-10 m2/s, 0.259 and 1.99 (ours). D~ is not Landesfeind's D+-: Landesfeind's Fig. 8e plots Nyman's apparent coefficient (Nyman Fig. 12, no polynomial printed) against D+-. 25 C, not 20 C."
+  },
+  "wang2026_si_table12_neat_density": {
+   "quantity": "OPLS&Pol SI Table 12, neat EC, EMC, DMC: densities g/cm3 of their own runs (OPLS-RESP, OPLS-1.14CM1A, OPLS-1.2CM5, OPLS&Pol) and the published benchmarks with their SI reference numbers, as printed",
+   "value": {
+    "EC": {
+     "OPLS-RESP": 1.3532,
+     "OPLS-1.14CM1A": 1.2873,
+     "OPLS-1.2CM5": 1.3012,
+     "OPLS&Pol": 1.3158,
+     "Experiment": [
+      1.321,
+      56
+     ],
+     "BAMBOO": [
+      1.31,
+      60
+     ],
+     "QRNN": [
+      1.35,
+      61
+     ],
+     "SevenNet": [
+      1.3661,
+      62
+     ],
+     "PhyNEO-Electrolyte": [
+      1.362,
+      63
+     ],
+     "APPLE&P": [
+      1.302,
+      65
+     ]
+    },
+    "EMC": {
+     "OPLS-RESP": 1.0313,
+     "OPLS-1.14CM1A": 1.0358,
+     "OPLS-1.2CM5": 1.0184,
+     "OPLS&Pol": 1.0266,
+     "Experiment": [
+      1.01,
+      58
+     ],
+     "BAMBOO": [
+      1.015,
+      60
+     ],
+     "QRNN": [
+      0.99,
+      61
+     ],
+     "SevenNet": [
+      1.1463,
+      62
+     ],
+     "PhyNEO-Electrolyte": [
+      1.001,
+      63
+     ],
+     "APPLE&P": null
+    },
+    "DMC": {
+     "OPLS-RESP": 1.0754,
+     "OPLS-1.14CM1A": 1.087,
+     "OPLS-1.2CM5": 1.0679,
+     "OPLS&Pol": 1.067,
+     "Experiment": [
+      1.063,
+      56
+     ],
+     "BAMBOO": [
+      1.06,
+      60
+     ],
+     "QRNN": [
+      1.07,
+      61
+     ],
+     "SevenNet": [
+      1.217,
+      62
+     ],
+     "PhyNEO-Electrolyte": [
+      1.035,
+      63
+     ],
+     "APPLE&P": [
+      1.0318,
+      64
+     ]
+    },
+    "references": {
+     "56": "K. Xu, Chem. Rev. 104, 4303 (2004)",
+     "58": "A. Li et al., Nat. Commun. 15, 1206 (2024)",
+     "60": "S. Gong et al. (BAMBOO)",
+     "61": "S. Dajnowicz et al. (QRNN), J. Phys. Chem. B 126, 6271 (2022)",
+     "62": "S. Ju et al. (SevenNet)",
+     "63": "J. Chen et al. (PhyNEO-Electrolyte)",
+     "64": "S. Lee, S. S. Park, Mol. Phys. 111, 277 (2013)",
+     "65": "O. Borodin, J. Phys. Chem. B 113, 11463 (2009)"
+    },
+    "model_temperature_K": {
+     "EMC": 298.15,
+     "DMC": 298.15,
+     "EC": null
+    }
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026), Supplementary Information",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "SI Supplementary Note 5, Table 12 (p. S30 of the SI; read from a page image, because the text layer merges the reference superscripts into the numbers); SI reference list (refs. 56-65); temperatures from SI Supplementary Fig. 23 (p. S48: compositions 0:0:1:0 and 0:0:0:1 of LiPF6:EC:EMC:FEC at 298.15 K) and Fig. 32 (p. S57: neat DMC, 0:0:1, at 298.15 K); system sizes from SI Tables 3-4 (200 molecules per neat box)",
+   "version_read": "VoR SI PDF in ../Lit, read 2026-12-09 from page images",
+   "checked_vor": true,
+   "note": "The table prints no temperature, neither for the runs nor for the experimental values. EC's run temperature is not printed: SI Table 3 lists neat EC (system 7, 200 EC), but Fig. 23 shows no 0:1:0:0 box; it shows 0:0:0:1 (neat FEC) instead. The experimental column cites a review (Xu 2004) for EC and DMC and an electrolyte paper (Li 2024) for EMC; their temperatures are not given here. Main text: MD 'at multiple temperatures consistent with benchmark studies' (Methods); MAE 0.007 g/cm3 on EC, FEC, EMC, DMC (Fig. 4c), which our reading of the superscripts reproduces (0.0065, with FEC 1.4797 against 1.48). Supersedes the 'experiment values not entered' remark in wang2026_oplspol_validation_scope."
+  },
+  "wang2026_si_table13_neat_self_diffusion": {
+   "quantity": "OPLS&Pol SI Table 13, neat EC, EMC, DMC: self-diffusion coefficients in 1e-9 m2/s of their own runs and the published benchmarks with their SI reference numbers, as printed",
+   "value": {
+    "unit": "1e-9 m2/s",
+    "EC": {
+     "OPLS-RESP": 0.0604,
+     "OPLS-1.14CM1A": 0.4375,
+     "OPLS-1.2CM5": 0.2938,
+     "OPLS&Pol": 0.3164,
+     "Experiment": [
+      0.8,
+      16
+     ],
+     "QRNN": [
+      0.482,
+      61
+     ],
+     "APPLE&P": [
+      0.78,
+      65
+     ]
+    },
+    "EMC": {
+     "OPLS-RESP": 0.546,
+     "OPLS-1.14CM1A": 0.4137,
+     "OPLS-1.2CM5": 0.5822,
+     "OPLS&Pol": 0.915,
+     "Experiment": null,
+     "QRNN": [
+      1.95,
+      61
+     ],
+     "APPLE&P": null
+    },
+    "DMC": {
+     "OPLS-RESP": 1.032,
+     "OPLS-1.14CM1A": 0.6016,
+     "OPLS-1.2CM5": 0.7617,
+     "OPLS&Pol": 1.573,
+     "Experiment": [
+      2.6,
+      16
+     ],
+     "QRNN": [
+      2.32,
+      61
+     ],
+     "APPLE&P": [
+      2.2,
+      65
+     ]
+    },
+    "references": {
+     "16": "K. Hayamizu, Y. Aihara, S. Arai, C. G. Martinez, J. Phys. Chem. B 103, 519 (1999)",
+     "61": "S. Dajnowicz et al. (QRNN), J. Phys. Chem. B 126, 6271 (2022)",
+     "65": "O. Borodin, J. Phys. Chem. B 113, 11463 (2009)"
+    },
+    "method": "D from the centre-of-mass MSD (Einstein relation, SI Eq. 25), fit window where the log-log slope is about 1; no finite-size correction is mentioned"
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026), Supplementary Information",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "SI Supplementary Note 5, Table 13 (p. S31 of the SI; read from a page image); SI Eq. 25 and its text (MSD method); run temperatures as in wang2026_si_table12_neat_density",
+   "version_read": "VoR SI PDF in ../Lit, read 2026-12-09 from page images",
+   "checked_vor": true,
+   "note": "No experimental D for EMC. The experimental EC and DMC values are Hayamizu 1999; Borodin & Smith 2009 Table 6 quote the same source as EC 8e-10 m2/s at 313 K and DMC 26e-10 m2/s at 303 K (entry borodin2009_table6_ec_dmc_pure), whereas OPLS&Pol's DMC ran at 298.15 K. The main text cites the EC value as ref. 46 of the main reference list (same numbers). For the R0 gate (POL-D4) these OPLS&Pol values are the model numbers to reproduce, at 200 molecules per box and without a finite-size correction."
+  },
+  "borodin2009_table6_dielectric": {
+   "quantity": "static dielectric constant of neat EC (313 K) and DMC (298 K): APPLE&P MD and experiment (in parentheses), as printed",
+   "value": {
+    "EC_313K": {
+     "eps_MD": 74.2,
+     "eps_exp": 89.8
+    },
+    "DMC_298K": {
+     "eps_MD": 2.5,
+     "eps_exp": 3.09
+    }
+   },
+   "source": "O. Borodin, G. D. Smith, J. Phys. Chem. B 113, 1763 (2009)",
+   "doi": "10.1021/jp809614h",
+   "location": "Table 6 (p. 1768), last column; footnote d: the MD value 'calculated as described in ref 76' (Lamoureux, MacKerell, Roux, J. Chem. Phys. 119, 5185 (2003)). The introduction (p. 1763) gives 'epsilon approx. 90' for EC and 'approx. 3.1' for linear carbonates, citing ref. 2 (K. Xu, Chem. Rev. 104, 4303 (2004))",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-09 (pdftotext text layer)",
+   "checked_vor": true,
+   "note": "The experimental eps column carries no source letter in Table 6 (the other columns cite refs. 74, 75, 8), so the primary measurement behind 89.8 and 3.09 is not identified. Secondary for T8. EMC is not covered."
+  },
+  "gruber2026_table2_eps_neuhaus": {
+   "quantity": "static relative permittivity of the neat solvents quoted by Gruber et al. from Neuhaus et al.: EC, DMC (and PC)",
+   "value": {
+    "EC": 89.7,
+    "DMC": 3.2,
+    "PC": 61.4
+   },
+   "source": "M. Gruber, D. Rutz, F. Hofmann, A. Weber, J. Electrochem. Soc. 173, 120518 (2026), quoting J. Neuhaus, E. von Harbou, H. Hasse, J. Power Sources 394, 148 (2018) (their refs. 20, 34)",
+   "doi": "10.1149/1945-7111/ae7d5b",
+   "location": "Table II and the text before it (PDF p. 8): 'eps_r = 3.2 (DMC), 61.4 (PC), and 89.7 (EC)'; 'EC is solid below its melting point of approx. 36 C; its eps_r therefore refers to the liquid phase above this temperature'",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-09 (pdftotext text layer)",
+   "checked_vor": true,
+   "note": "Secondary quotation; Neuhaus 2018 not read. No temperature is printed for the permittivities. EMC is not covered."
+  },
+  "gruber2026_si1_sigma_grid": {
+   "quantity": "ionic conductivity sigma (mS/cm; potentiostatic EIS 1 kHz to 7 MHz, TSC 1600 Closed cell, bulk resistance from an L-Rs-CPE fit, cell constant from a KCl standard), its standard deviation over n_sigma consecutive spectra, and n_sigma, of commercial LiPF6 in EC:DMC:EMC 30:35:35 vol% + 1.5 wt% VC (E-Lyte), at the nominal concentrations c_mol_L; each list is keyed by T in degC and runs in the order of c_mol_L",
+   "value": {
+    "c_mol_L": [0.25, 0.5, 0.75, 1, 1.2, 1.5, 1.75, 2, 2.5, 3],
+    "T_degC": [-20, -15, -10, -5, 0, 5, 10, 15, 25, 35, 45],
+    "sigma_mS_cm": {
+     "-20": [2.3789, 3.3275, 3.6285, 3.3337, 2.9992, 2.3337, 1.6081, 0.9411, 0.3188, 0.0751],
+     "-15": [2.7712, 4.0183, 4.5724, 4.311, 3.6996, 3.016, 2.1802, 1.3493, 0.5311, 0.1501],
+     "-10": [3.0804, 4.6407, 5.1324, 4.9572, 4.5756, 3.7646, 2.8276, 1.863, 0.8196, 0.2688],
+     "-5": [3.4283, 5.1746, 5.83, 5.7219, 5.375, 4.8292, 3.5462, 2.4696, 1.1964, 0.4403],
+     "0": [3.8004, 5.6728, 6.5175, 6.5114, 6.2494, 5.6823, 4.5414, 3.1476, 1.6631, 0.6745],
+     "5": [4.417, 6.3585, 7.2708, 7.3566, 7.1111, 6.5456, 5.3815, 3.8973, 2.2319, 0.9786],
+     "10": [4.8508, 6.9975, 8.0654, 8.2478, 8.045, 7.5196, 6.261, 5.1321, 2.8826, 1.3582],
+     "15": [5.218, 7.6164, 8.8839, 9.1811, 9.0367, 8.4952, 7.2099, 6.0353, 3.618, 1.8144],
+     "25": [5.989, 8.8781, 10.5415, 11.0876, 11.2573, 10.6795, 9.2507, 7.7361, 5.5385, 2.9945],
+     "35": [6.8047, 10.1372, 12.2149, 13.0424, 13.3685, 12.9233, 11.4257, 9.8236, 7.7385, 4.3778],
+     "45": [7.5026, 11.5517, 13.8101, 14.9859, 15.5163, 15.1622, 13.6668, 12.0625, 9.6021, 6.3012]
+    },
+    "sigma_std_mS_cm": {
+     "-20": [0.0485, 0.0219, 0.0351, 0.0329, 0.0454, 0.0576, 0.0189, 0.0079, 0.0099, 0.0047],
+     "-15": [0.1247, 0.271, 0.0324, 0.229, 0.0791, 0.0536, 0.0423, 0.0097, 0.0162, 0.009],
+     "-10": [0.0714, 0.2569, 0.0935, 0.2069, 0.1313, 0.0556, 0.0219, 0.0185, 0.0274, 0.0159],
+     "-5": [0.0936, 0.2062, 0.0986, 0.1778, 0.1547, 0.1097, 0.0117, 0.0144, 0.0318, 0.029],
+     "0": [0.0972, 0.048, 0.0576, 0.1064, 0.2039, 0.1444, 0.0432, 0.0178, 0.0321, 0.0459],
+     "5": [0.2507, 0.1744, 0.0434, 0.0524, 0.3029, 0.0557, 0.0534, 0.0111, 0.0331, 0.0681],
+     "10": [0.1721, 0.1945, 0.0454, 0.0336, 0.4021, 0.08, 0.0392, 0.0747, 0.0313, 0.0969],
+     "15": [0.156, 0.1481, 0.0497, 0.032, 0.4687, 0.1945, 0.0154, 0.2509, 0.0238, 0.1214],
+     "25": [0.1822, 0.1162, 0.0469, 0.0383, 0.4086, 0.2173, 0.0173, 0.0561, 0.2287, 0.1346],
+     "35": [0.255, 0.0732, 0.0593, 0.0503, 0.5397, 0.3575, 0.0258, 0.0576, 0.0918, 0.2702],
+     "45": [0.3228, 0.3254, 0.0432, 0.0695, 0.6608, 0.5376, 0.0635, 0.0226, 0.211, 0.0449]
+    },
+    "n_sigma": {
+     "-20": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "-15": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "-10": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "-5": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "0": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "5": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "10": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "15": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "25": [9, 8, 8, 8, 8, 9, 9, 9, 9, 9],
+     "35": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+     "45": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+    }
+   },
+   "source": "M. Gruber, D. Rutz, F. Hofmann, A. Weber, J. Electrochem. Soc. 173, 120518 (2026), SI1 (CSV), CC BY 4.0",
+   "doi": "10.1149/1945-7111/ae7d5b",
+   "location": "SI1.csv (sha256 8c1318676a5252fd), columns sigma_mS_cm, sigma_std_mS_cm, n_sigma, the 110 rows with a sigma; CSV header: 'sigma data available for T = -20 to +45 degC (11 isotherms)', 'Rows with empty sigma fields: no conductivity data at that (c, T) combination'. Main text PDF p. 4: 'Measurements were performed at eleven temperatures: -20, -15, -10, -5, 0, 5, 10, 15, 25, 35, and 45 C'; PDF p. 5: 'The conductivity dataset spans 110 conditions (10 concentrations, 11 isotherms)'; Fig. 1a (PDF p. 3)",
+   "version_read": "authors' supplementary data file (CSV in ../Lit) and the VoR main text (PDF in ../Lit), read 2026-12-12 (pdftotext text layer; Eqs. and Table I against page images rendered from the PDF)",
+   "checked_vor": true,
+   "note": "Written into the ledger by a script from the CSV (no number typed); every value equals its CSV field. Not EC:EMC 3:7: DMC and VC in the solvent. Concentrations nominal (the paper's Theory, PDF p. 3: 'the nominal salt concentration c'), the same c at every T. n_sigma is 3 except at 25 C (8-9 spectra), where the protocol measures at the start and the end of the temperature sweep (PDF p. 4). The paper flags c = 3.00 M at T <= -10 C as less certain (purely capacitive spectra; PDF p. 7)."
+  },
+  "gruber2026_si1_eta_rho_grid": {
+   "quantity": "dynamic viscosity (Stabinger SVM 3001, ASTM D7042) and density (oscillating U-tube of the same instrument) of commercial LiPF6 in EC:DMC:EMC 30:35:35 vol% + 1.5 wt% VC (E-Lyte), at the nominal concentrations c_mol_L, for the 14 isotherms of -20 to 45 C (the campaign range; the file goes to 60 C); lists keyed by T in degC, in the order of c_mol_L; n_eta_rho is per concentration (the same at every T of this range; at 0.75 M the 60 C row has 2 instead of 4)",
+   "value": {
+    "c_mol_L": [0.25, 0.5, 0.75, 1, 1.2, 1.5, 1.75, 2, 2.5, 3],
+    "T_degC": [-20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45],
+    "eta_mPas": {
+     "-20": [3.3618, 4.87345, 6.97417, 10.8545, 15.4015, 28.8465, 51.125, 107.98, 457.855, 2859.2],
+     "-15": [2.9372, 4.1749, 5.84673, 8.8591, 12.2495, 21.8545, 36.794, 72.2875, 260.45, 1302.55],
+     "-10": [2.5809, 3.6113, 4.96852, 7.35775, 9.95795, 17.034, 27.469, 50.7885, 159.995, 667.4],
+     "-5": [2.2878, 3.15705, 4.27555, 6.20535, 8.2493, 13.602, 21.15, 37.1385, 104.75, 376.23],
+     "0": [2.045, 2.787, 3.72147, 5.3061, 6.94305, 11.107, 16.717, 28.096, 72.2605, 229.185],
+     "5": [1.84435, 2.47975, 3.27185, 4.59205, 5.9253, 9.22335, 13.508, 22.521, 52.218, 149.125],
+     "10": [1.67215, 2.22645, 2.90238, 4.01655, 5.1195, 7.7763, 11.124, 17.9155, 39.0285, 102.03],
+     "15": [1.52535, 2.01225, 2.59508, 3.5461, 4.47045, 6.6445, 9.3144, 14.5855, 30.0515, 72.921],
+     "20": [1.39925, 1.8299, 2.33697, 3.15695, 3.9407, 5.74555, 7.9136, 12.0615, 23.7335, 53.977],
+     "25": [1.28975, 1.67345, 2.11805, 2.83145, 3.5026, 5.02385, 6.8071, 10.1305, 19.147, 41.1635],
+     "30": [1.1941, 1.538, 1.93015, 2.5561, 3.1369, 4.42965, 5.9189, 8.625, 15.737, 32.251],
+     "35": [1.1099, 1.4199, 1.7675, 2.32075, 2.82855, 3.937, 5.1957, 7.4316, 13.1405, 25.843],
+     "40": [1.03535, 1.31605, 1.62512, 2.11885, 2.56575, 3.52375, 4.6003, 6.4668, 11.124, 21.0635],
+     "45": [0.96887, 1.2242, 1.50008, 1.94385, 2.33995, 3.17225, 4.1037, 5.6752, 9.53195, 17.4425]
+    },
+    "rho_g_cm3": {
+     "-20": [1.21344, 1.23701, 1.25777, 1.28112, 1.29739, 1.32464, 1.34615, 1.37045, 1.40602, 1.44439],
+     "-15": [1.20739, 1.2311, 1.25187, 1.27542, 1.29148, 1.31893, 1.34049, 1.36474, 1.40029, 1.43838],
+     "-10": [1.20149, 1.22536, 1.24611, 1.26965, 1.28579, 1.31317, 1.33476, 1.35894, 1.39456, 1.43267],
+     "-5": [1.19564, 1.21958, 1.24029, 1.26385, 1.28001, 1.3074, 1.32899, 1.35324, 1.38891, 1.42713],
+     "0": [1.1898, 1.21378, 1.23447, 1.25805, 1.27425, 1.30181, 1.32323, 1.34748, 1.38318, 1.4216],
+     "5": [1.18388, 1.20829, 1.22864, 1.25224, 1.26849, 1.29604, 1.31748, 1.34137, 1.37726, 1.41601],
+     "10": [1.17799, 1.20239, 1.22282, 1.24643, 1.26274, 1.29028, 1.31172, 1.33564, 1.37182, 1.41043],
+     "15": [1.1721, 1.19654, 1.21704, 1.24064, 1.25677, 1.28458, 1.30594, 1.33004, 1.36609, 1.40498],
+     "20": [1.16623, 1.19072, 1.21125, 1.2349, 1.25106, 1.27886, 1.30023, 1.32435, 1.36045, 1.39941],
+     "25": [1.1604, 1.1849, 1.20543, 1.22916, 1.24534, 1.27359, 1.29455, 1.31869, 1.35482, 1.39387],
+     "30": [1.15453, 1.17908, 1.19965, 1.22343, 1.23965, 1.26788, 1.28888, 1.31303, 1.34923, 1.38819],
+     "35": [1.14865, 1.17326, 1.19389, 1.21769, 1.23394, 1.26218, 1.28322, 1.30736, 1.34366, 1.38325],
+     "40": [1.14277, 1.16743, 1.18811, 1.21197, 1.22822, 1.2565, 1.27756, 1.30164, 1.33808, 1.37772],
+     "45": [1.13688, 1.16166, 1.18234, 1.20624, 1.22257, 1.25083, 1.27191, 1.29594, 1.33251, 1.37221]
+    },
+    "n_eta_rho": [2, 2, 4, 2, 2, 2, 1, 2, 2, 2]
+   },
+   "source": "M. Gruber, D. Rutz, F. Hofmann, A. Weber, J. Electrochem. Soc. 173, 120518 (2026), SI1 (CSV), CC BY 4.0",
+   "doi": "10.1149/1945-7111/ae7d5b",
+   "location": "SI1.csv (sha256 8c1318676a5252fd), columns eta_mPas, rho_g_cm3, n_eta_rho, rows T_degC = -20 to 45; CSV header: 'eta, rho data available for T = -20 to +60 degC (17 isotherms)'. Main text PDF p. 4: 'Measurements were performed at seventeen temperatures from -20 C to 60 C in 5 C steps'; Fig. 1b, 1c (PDF p. 3)",
+   "version_read": "authors' supplementary data file (CSV in ../Lit) and the VoR main text (PDF in ../Lit), read 2026-12-12",
+   "checked_vor": true,
+   "note": "Written by a script from the CSV (no number typed). Contains the 20 C, 25 C and 1 M values of gruber2026_si1_eta_rho_ec_dmc_emc_vc unchanged (checked equal). Not EC:EMC 3:7. The paper gives no uncertainty of eta and rho; n is the number of replicate measurements."
+  },
+  "gruber2026_table1_dcw_mass_action": {
+   "quantity": "parameters of the density-corrected Walden (DCW) equation, Eq. 2: log10(sigma) = A + alpha log10(c/eta) + gamma log10(rho), and of the mass-action model, Eqs. 4, 5, 7: Ka = (1 - alpha_diss)/(alpha_diss^2 c), alpha_diss = (-1 + sqrt(1 + 4 Ka c))/(2 Ka c), sigma = Lambda_inf c alpha_diss eta^(-alpha_W); fitted by Gruber et al. to their 110 sigma points of LiPF6 in EC:DMC:EMC 30:35:35 vol% + 1.5 wt% VC (0.25-3.00 M, -20 to 45 C). Uncertainties are standard errors from the covariance matrix. Units of the fit, not printed with Eq. 2 (A 'absorbs all unit-dependent ... constants'): sigma mS/cm, c mol/L (nominal), eta mPa s, rho g/cm3, as checked in the note",
+   "value": {
+    "full_dataset": {
+     "DCW_gamma2": {
+      "A": [1.285, 0.004],
+      "alpha": [0.922, 0.004],
+      "gamma": 2,
+      "A_text": [1.2853, 0.0041],
+      "alpha_text": [0.9215, 0.0039],
+      "R2_log": 0.9977,
+      "RMSE_log": 0.02,
+      "R2_lin": 0.9961,
+      "RMSE_lin_mS_cm": 0.236
+     },
+     "DCW_gamma_free": {
+      "gamma": [1.97, 0.11]
+     },
+     "Walden_eq1": {
+      "alpha": [0.881, 0.003],
+      "R2_log": 0.9915,
+      "RMSE_log": 0.039
+     },
+     "mass_action": {
+      "alpha_W": [0.834, 0.007],
+      "Ka_L_mol": [0.04, 0.012],
+      "Lambda_inf_mS_cm_M_mPas_alphaW": [27.64, 0.23],
+      "R2_log": 0.9945,
+      "RMSE_log": 0.031,
+      "R2_lin": 0.9962,
+      "RMSE_lin_mS_cm": 0.233
+     },
+     "alpha_diss_text": {
+      "0.25": 0.99,
+      "3.00": 0.9
+     }
+    },
+    "three_point_0.25_1.20_3.00": {
+     "DCW_gamma2": {
+      "A": [1.28, 0.008],
+      "alpha": [0.926, 0.007],
+      "RMSE_pred_mS_cm": 0.27
+     },
+     "DCW_gamma_free": {
+      "gamma": [1.33, 0.14],
+      "RMSE_pred_mS_cm": 0.34
+     },
+     "mass_action": {
+      "Ka_L_mol": [0.094, 0.014],
+      "Lambda_inf": [30.0, 0.2],
+      "alpha_W": [0.861, 0.006]
+     }
+    }
+   },
+   "source": "M. Gruber, D. Rutz, F. Hofmann, A. Weber, J. Electrochem. Soc. 173, 120518 (2026)",
+   "doi": "10.1149/1945-7111/ae7d5b",
+   "location": "Eq. 2 (PDF p. 3), Eqs. 4, 5, 7 (PDF p. 4); Table I (PDF p. 7): 'A (offset) 1.285 +- 0.004', 'alpha / alpha_W (Walden exponent) 0.922 +- 0.004 | 0.834 +- 0.007', 'Ka / L mol-1 - | 0.040 +- 0.012', 'Lambda_inf / mS cm-1 M-1 (mPa s)^alpha_W - | 27.64 +- 0.23', 'RMSE / mS cm-1 0.236 | 0.233'; text PDF p. 7: 'gamma = 1.97 +- 0.11', 'A = 1.2853 +- 0.0041 and alpha = 0.9215 +- 0.0039', 'The three-point DCW fit (gamma = 2 fixed) yields A = 1.280 +- 0.008 and alpha = 0.926 +- 0.007; the mass-action fit yields Ka = 0.094 +- 0.014 L mol-1, Lambda_inf = 30.0 +- 0.2, and alpha_W = 0.861 +- 0.006', 'the fitted gamma = 1.33 +- 0.14', 'At 0.25 mol L-1, alpha_diss ~ 0.99 ...; at 3.00 mol L-1, it decreases to approximately 0.90', 'Temperature-resolved fits, however, yield no systematic variation with T, so a single global Ka is used'; PDF p. 6: 'fractional exponent alpha = 0.881 +- 0.003'; Eq. 1 without density correction 'R2 = 0.9915 and an RMSE of 0.039 log-units' (PDF p. 6)",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-12 (pdftotext text layer; Eqs. 2, 4, 5, 7 and Table I checked against page images rendered from the PDF)",
+   "checked_vor": true,
+   "note": "Units and sign check (ours, 2026-12-12): evaluated on the 110 sigma points of SI1 with sigma in mS/cm, c in mol/L, eta in mPa s and rho in g/cm3, the printed full-dataset parameters give RMSE 0.0200 log units and 0.2358 mS/cm (DCW) and 0.2329 mS/cm (mass action), Table I's 0.020, 0.236 and 0.233. Ka and alpha_diss are parameters of a Walden-type fit, not a measurement of ion pairing; the full and three-point Ka differ by 2.9 combined standard errors. Per-temperature Ka values are not printed. The paper's sigma(c, T) of the fits uses the nominal c at every T."
+  },
+  "gruber2026_measurement_scope": {
+   "quantity": "what Gruber et al. 2026 measured on LiPF6 in EC:DMC:EMC 30:35:35 vol% + 1.5 wt% VC, and what they did not",
+   "value": {
+    "measured": ["sigma (EIS), 10 c x 11 T, -20 to 45 C", "eta and rho (SVM 3001), 10 c x 17 T, -20 to 60 C"],
+    "concentrations_M": [0.25, 0.5, 0.75, 1, 1.2, 1.5, 1.75, 2, 2.5, 3],
+    "not_measured": ["transference number", "thermodynamic factor", "salt (binary) diffusion coefficient", "self-diffusion coefficients", "ion pairing (spectroscopy or NMR)", "vapour pressure", "salt-free solvent (no c = 0 row)"],
+    "model_parameters_only": ["Ka and alpha_diss of the mass-action fit", "A, alpha, gamma of the DCW fit"]
+   },
+   "source": "M. Gruber, D. Rutz, F. Hofmann, A. Weber, J. Electrochem. Soc. 173, 120518 (2026), main text and SI1",
+   "doi": "10.1149/1945-7111/ae7d5b",
+   "location": "Experimental section (PDF p. 4): 'Commercial electrolyte solutions of LiPF6 in EC:DMC:EMC (30:35:35 vol %) with 1.5 wt % vinylene carbonate (VC) were purchased from E-Lyte Innovations GmbH at ten salt concentrations: 0.25, 0.50, 0.75, 1.00, 1.20, 1.50, 1.75, 2.00, 2.50, and 3.00 mol L-1'; Conclusions (PDF p. 10): 'Extending this framework to the apparent diffusion coefficient and transference number could further accelerate the full transport characterization'; SI1.csv column list (sigma, eta, rho only)",
+   "version_read": "VoR PDF and SI1 CSV in ../Lit, read 2026-12-12",
+   "checked_vor": true,
+   "note": "The gaps for the campaign (docs/design/gruber-campaign.md): t+, TDF, D+-, self-diffusion and Stefan-Maxwell diffusivities have no measurement for this electrolyte; the nearest published systems are proxies only (Landesfeind 2019 EC:EMC 3:7 w:w without DMC or VC: t+, TDF, D+-; Uchida 2021 LiPF6 1.0 mol/kg in EC:DMC: self-diffusion at 298 K). The paper does not say at which temperature the nominal concentrations were made up, nor whether VC's 1.5 wt% refers to the whole electrolyte (the author's reading of 2026-12-03: whole electrolyte)."
+  },
+  "lehnert2025_si_table_s2_component_densities": {
+   "quantity": "densities of the individual electrolyte components as stated by the manufacturer, g/ml, used by Lehnert et al. to turn solvent ratios into particle numbers; temperature not printed",
+   "value": {
+    "EC": 1.321,
+    "EMC": 1.006,
+    "DMC": 1.069,
+    "PC": 1.204,
+    "MP": 0.915
+   },
+   "source": "L. Lehnert et al., J. Electrochem. Soc. 172, 050523 (2025), SI (CC BY 4.0), quoting Sigma-Aldrich (their ref. [19])",
+   "doi": "10.1149/1945-7111/add381",
+   "location": "SI Table S2 (SI PDF p. 2): 'Table S2. Densities of the individual electrolyte components [19].' rows 'EC 1.321', 'EMC 1.006', 'DMC 1.069', 'PC 1.204', 'MP 0.915'; ref. [19] 'Sigma-Aldrich, https://www.sigmaaldrich.com.'",
+   "version_read": "VoR SI PDF in ../Lit, read 2026-12-12 (pdftotext text layer)",
+   "checked_vor": true,
+   "note": "Secondary (manufacturer) values without temperature; EC is solid below about 36 C, so its 1.321 refers to some liquid or nominal state. Used for the vol% -> mole ratio of the Gruber boxes (docs/design/gruber-campaign.md section 3), where a 0.5 % change of any of them moves a solvent count by at most 2 molecules of 1000. Same numbers as docs/lehnert2025-si-notes.md and studies/2026-12-03_gruber-ecdmcemc-vc-25C/composition.py."
   }
  }
 }

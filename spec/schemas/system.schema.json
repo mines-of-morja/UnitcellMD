@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mines-of-morja/UnitcellMD/blob/main/spec/schemas/system.schema.json",
-  "title": "UnitcellMD system package: system.json (spec 0.1)",
+  "title": "UnitcellMD system package: system.json (spec 0.2)",
   "description": "Normative prose: spec/system-package.md. Semantic rules (indices, counts, cell form, charges, arrays) are checked by validators, not by this schema.",
   "type": "object",
   "additionalProperties": false,
@@ -171,6 +171,45 @@
       }
     }
   },
+  "allOf": [
+    {
+      "description": "Keys added in 0.2.0 are refused in files that declare 0.1.x (system-package.md §9).",
+      "if": {
+        "required": [
+          "spec_version"
+        ],
+        "properties": {
+          "spec_version": {
+            "type": "string",
+            "pattern": "^0\\.1\\."
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "forcefield": {
+            "properties": {
+              "drude": false,
+              "lj_species_scale": false
+            }
+          },
+          "molecule_types": {
+            "additionalProperties": {
+              "properties": {
+                "atoms": {
+                  "items": {
+                    "properties": {
+                      "drude": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "semver": {
       "type": "string",
@@ -429,6 +468,9 @@
         },
         "type": {
           "$ref": "#/$defs/type_name"
+        },
+        "drude": {
+          "$ref": "#/$defs/drude"
         }
       }
     },
@@ -933,6 +975,124 @@
               }
             }
           }
+        },
+        "drude": {
+          "description": "Drude screening and damping (since 0.2.0, system-package.md §5.4); present iff an atom has a drude block",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thole_screening",
+            "thole_cutoff_nm"
+          ],
+          "properties": {
+            "thole_screening": {
+              "enum": [
+                "all-drude-pairs"
+              ]
+            },
+            "thole_cutoff_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "damping": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "form",
+                  "core_types",
+                  "b_per_nm",
+                  "c",
+                  "order"
+                ],
+                "properties": {
+                  "form": {
+                    "enum": [
+                      "tang-toennies"
+                    ]
+                  },
+                  "core_types": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/type_name"
+                    }
+                  },
+                  "b_per_nm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "c": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "lj_species_scale": {
+          "description": "Per molecule-type-pair scale of the LJ epsilon (since 0.2.0, system-package.md §5.5)",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "molecule_types",
+              "epsilon_scale"
+            ],
+            "properties": {
+              "molecule_types": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/$defs/type_name"
+                }
+              },
+              "epsilon_scale": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "drude": {
+      "description": "Drude oscillator of a polarizable atom (since 0.2.0, system-package.md §5.4). The atom's charge_e stays its permanent charge and its mass_amu its total mass.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "charge_e",
+        "k_kjmol_nm2",
+        "mass_amu",
+        "thole_a"
+      ],
+      "properties": {
+        "charge_e": {
+          "type": "number",
+          "not": {
+            "const": 0
+          }
+        },
+        "k_kjmol_nm2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "mass_amu": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thole_a": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     }

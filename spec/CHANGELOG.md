@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0 — 2026-12-11 (approved by the author; tag `spec-v0.2.0`) ([ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md))
+
+Drude polarization of the OPLS&Pol form. Why 0.2.0 and not 0.1.4: this is new physics in the
+package. A reader that missed it would compute another model, so every 0.1 reader must refuse
+such a file by its version (`E_VERSION`). Every 0.1.x file stays valid and means the same: a 0.2
+reader accepts 0.1.x and 0.2.x (system-package.md §9).
+
+- system package: per-atom `drude` block and `forcefield.drude`, with the Thole screening and the
+  Tang–Toennies damping (§5.4). The spring is ½ k d²; OPLS&Pol's K_D d² means k = 2 K_D. Drude
+  particles are not atoms (§4). New error code `E_DRUDE`.
+- system package: `forcefield.lj_species_scale`, a scale of the LJ ε per pair of molecule types
+  (§5.5). New error code `E_SPECIES_SCALE`. Unknown names in either are `E_REFERENCE`.
+- run-config: the table `[drude]` (second thermostat, hard wall); the thermo columns
+  `drude_temperature_K`, `drude_max_distance_nm`, `drude_wall_events`. Wall events are counted.
+  Drude particles start relaxed at fixed atoms.
+- units: polarizability, inverse length, temperature with Drude particles (§4), the relation
+  α = k_e q²/k (§5).
+- trajectory, checkpoint, force provider: outputs are cores-only; checkpoints hold the Drude
+  state; the i-PI profile cannot serve Drude packages.
+- validator 0.2.0; the 0.2 keys in a file that declares 0.1.x are `E_SCHEMA`.
+- fixtures: `valid/drude-li-water`, `runs/drude-nvt.toml`; invalid: nine `drude-*` and two
+  `species-scale-*` packages, six `drude-*` runs.
+
 ## 0.1.3 — 2026-11-25 (approved by the author, SC-3 question 3a; not yet tagged)
 
 Backwards compatible: every older file stays valid and means the same. Readers without 0.1.3 reject

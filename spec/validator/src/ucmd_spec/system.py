@@ -1,10 +1,10 @@
 """Validation of system packages (spec/system-package.md §7).
 
 Checks run in the order fixed by the spec and stop at the first error:
-E_JSON, E_FORMAT, E_VERSION, E_UNITS, E_SCHEMA, E_REFERENCE, E_PAIR_OVERRIDE, E_INDEX,
-E_ATOM_COUNT, E_CELL, E_PARAMETERS, E_NET_CHARGE, E_ARRAY_MISSING / E_ARRAY_FORMAT /
-E_NONFINITE (positions, then velocities), E_MOLECULE_SPLIT. Warnings (W_*) are collected along
-the way.
+E_JSON, E_FORMAT, E_VERSION, E_UNITS, E_SCHEMA, E_REFERENCE, E_PAIR_OVERRIDE, E_SPECIES_SCALE,
+E_INDEX, E_ATOM_COUNT, E_CELL, E_PARAMETERS, E_DRUDE, E_NET_CHARGE, E_ARRAY_MISSING /
+E_ARRAY_FORMAT / E_NONFINITE (positions, then velocities), E_MOLECULE_SPLIT. Warnings (W_*) are
+collected along the way.
 """
 
 from __future__ import annotations
@@ -76,10 +76,12 @@ def _validate(package: Path, report: Report) -> None:
     _check_references(molecule_types, components, forcefield)
     if forcefield is not None:
         _check_pair_overrides(forcefield.get("pair_overrides", []))
+        _check_species_scales(forcefield.get("lj_species_scale", []))
     _check_indices(molecule_types)
     _check_atom_count(doc["atom_count"], molecule_types, components)
     _check_cell(doc["periodicity"], doc["cell_nm"])
     charges_present = _check_parameters(molecule_types, forcefield)
+    _check_drude(molecule_types, forcefield)
     if periodic and charges_present:
         _check_net_charge(molecule_types, components)
 
@@ -130,6 +132,22 @@ def _check_references(
                     f"pair override {k} names unknown atom type {t!r}",
                     f"/forcefield/pair_overrides/{k}",
                 )
+    for k, entry in enumerate(forcefield.get("drude", {}).get("damping", [])):
+        for t in entry["core_types"]:
+            if t not in atom_types:
+                raise Invalid(
+                    "E_REFERENCE",
+                    f"damping entry {k} names unknown atom type {t!r}",
+                    f"/forcefield/drude/damping/{k}",
+                )
+    for k, scale in enumerate(forcefield.get("lj_species_scale", [])):
+        for name in scale["molecule_types"]:
+            if name not in molecule_types:
+                raise Invalid(
+                    "E_REFERENCE",
+                    f"species scale {k} names unknown molecule type {name!r}",
+                    f"/forcefield/lj_species_scale/{k}",
+                )
 
 
 def _check_pair_overrides(overrides: list[dict[str, Any]]) -> None:
@@ -141,6 +159,19 @@ def _check_pair_overrides(overrides: list[dict[str, Any]]) -> None:
                 "E_PAIR_OVERRIDE",
                 f"pair override {k} repeats the pair {sorted(pair)} of override {seen[pair]}",
                 f"/forcefield/pair_overrides/{k}",
+            )
+        seen[pair] = k
+
+
+def _check_species_scales(scales: list[dict[str, Any]]) -> None:
+    seen: dict[frozenset[str], int] = {}
+    for k, scale in enumerate(scales):
+        pair = frozenset(scale["molecule_types"])
+        if pair in seen:
+            raise Invalid(
+                "E_SPECIES_SCALE",
+                f"species scale {k} repeats the pair {sorted(pair)} of entry {seen[pair]}",
+                f"/forcefield/lj_species_scale/{k}",
             )
         seen[pair] = k
 
@@ -233,6 +264,57 @@ def _check_parameters(molecule_types: dict[str, Any], forcefield: dict[str, Any]
                         location,
                     )
     return with_charge == len(atoms) and len(atoms) > 0
+
+
+def has_drude(molecule_types: dict[str, Any]) -> bool:
+    return any("drude" in atom for mtype in molecule_types.values() for atom in mtype["atoms"])
+
+
+def _check_drude(molecule_types: dict[str, Any], forcefield: dict[str, Any] | None) -> None:
+    """The rules of system-package.md §5.4 that the schema cannot express."""
+    section: dict[str, Any] | None = (forcefield or {}).get("drude")
+    if has_drude(molecule_types) != (section is not None):
+        raise Invalid(
+            "E_DRUDE",
+            "forcefield.drude must be present if and only if an atom has a drude block",
+            "/forcefield/drude",
+        )
+    if section is None:
+        return
+    damping: list[dict[str, Any]] = section.get("damping", [])
+    damped: dict[str, int] = {}
+    for k, entry in enumerate(damping):
+        location = f"/forcefield/drude/damping/{k}"
+        for t in entry["core_types"]:
+            if t in damped:
+                raise Invalid(
+                    "E_DRUDE",
+                    f"atom type {t!r} appears in damping entries {damped[t]} and {k}",
+                    location,
+                )
+            damped[t] = k
+        if any(entry[key] != damping[0][key] for key in ("form", "b_per_nm", "c", "order")):
+            raise Invalid(
+                "E_DRUDE", f"damping entry {k} differs from entry 0 in its parameters", location
+            )
+    for name, mtype in molecule_types.items():
+        for k, atom in enumerate(mtype["atoms"]):
+            location = f"/molecule_types/{name}/atoms/{k}"
+            if "drude" not in atom:
+                if atom["type"] in damped:
+                    raise Invalid(
+                        "E_DRUDE",
+                        f"atom {k} of {name!r} has the damped type {atom['type']!r} "
+                        "but no drude block",
+                        location,
+                    )
+            elif atom["drude"]["mass_amu"] >= atom["mass_amu"]:
+                raise Invalid(
+                    "E_DRUDE",
+                    f"atom {k} of {name!r}: the Drude mass {atom['drude']['mass_amu']} amu is not "
+                    f"smaller than the atom's mass {atom['mass_amu']} amu",
+                    location,
+                )
 
 
 def _check_net_charge(molecule_types: dict[str, Any], components: list[dict[str, Any]]) -> None:

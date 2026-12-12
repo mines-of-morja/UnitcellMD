@@ -28,6 +28,11 @@ There are two realizations of the same contract:
   - `need_energy` (bool): the engine also needs the energy, not only forces;
   - `need_virial` (bool).
 
+**Drude particles (since 0.2.0).** For a package with Drude particles (system-package.md §5.4),
+positions and forces that include them are in the extended order of system-package.md §4, with
+length N + N_D. The i-PI profile (§5) carries atoms only, so in 0.2.0 it cannot serve such a
+package (`E_INCOMPATIBLE`).
+
 **Output:**
 
 | Field | Required | Unit | Rule |

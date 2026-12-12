@@ -1,6 +1,12 @@
 {
   "absolute-path.toml": "E_PATH",
   "bad-version.toml": "E_VERSION",
+  "drude-friction-with-nhc.toml": "E_INCOMPATIBLE",
+  "drude-in-spec-0.1.toml": "E_SCHEMA",
+  "drude-thermostat-in-nve.toml": "E_INCOMPATIBLE",
+  "drude-with-csvr.toml": "E_INCOMPATIBLE",
+  "drude-without-keys.toml": "E_INCOMPATIBLE",
+  "drude-zero-wall.toml": "E_SCHEMA",
   "langevin-with-vv.toml": "E_INCOMPATIBLE",
   "no-providers.toml": "E_SCHEMA",
   "not-toml.toml": "E_TOML",

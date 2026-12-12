@@ -1,0 +1,54 @@
+{
+ "tolerance_hartree": 0.004,
+ "rows": [
+  {
+   "name": "S66-1 A",
+   "fp": 0.4665570728043775,
+   "ref": 0.4657573779279005,
+   "fp_wall_s": 7.5,
+   "ref_wall_s": 50.7,
+   "fp_method": "focal point: DF-CCSD(T)/cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/cc-pvdz], RHF/UHF, frozen core True",
+   "diff_hartree": 0.0007996948764770195
+  },
+  {
+   "name": "S66-1 B",
+   "fp": 0.4667278100500454,
+   "ref": 0.4659334089391649,
+   "fp_wall_s": 5.5,
+   "ref_wall_s": 47.7,
+   "fp_method": "focal point: DF-CCSD(T)/cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/cc-pvdz], RHF/UHF, frozen core True",
+   "diff_hartree": 0.0007944011108804716
+  },
+  {
+   "name": "S66-4 A",
+   "fp": 0.466134905663651,
+   "ref": 0.4653260280807814,
+   "fp_wall_s": 6.1,
+   "ref_wall_s": 49.2,
+   "fp_method": "focal point: DF-CCSD(T)/cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/cc-pvdz], RHF/UHF, frozen core True",
+   "diff_hartree": 0.0008088775828696271
+  },
+  {
+   "name": "S66-4 B",
+   "fp": 0.35792205566320945,
+   "ref": 0.3557720912686477,
+   "fp_wall_s": 391.0,
+   "ref_wall_s": 38935.6,
+   "fp_method": "focal point: DF-CCSD(T)/cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/cc-pvdz], RHF/UHF, frozen core True",
+   "diff_hartree": 0.002149964394561721
+  },
+  {
+   "name": "S66-20 A",
+   "fp": 0.3945830850047116,
+   "ref": 0.39376658096773554,
+   "fp_wall_s": 87.7,
+   "ref_wall_s": 6932.3,
+   "fp_method": "focal point: DF-CCSD(T)/cc-pvdz + [DF-MP2/aug-cc-pvtz - DF-MP2/cc-pvdz], RHF/UHF, frozen core True",
+   "diff_hartree": 0.0008165040369760845
+  }
+ ],
+ "max_abs_diff_hartree": 0.002149964394561721,
+ "pass": true,
+ "criterion": "README AI-1b, Faster IPs (fixed 2026-12-08, before the check ran)",
+ "variant": "fp-vdz"
+}
