@@ -1,0 +1,111 @@
+{
+ "design": "docs/design/POL-R1-qm-inputs.md",
+ "runs": [
+  {
+   "psi4": "1.9.1",
+   "image": "ucmd-psi4:1.9.1-d3",
+   "image_id": "sha256:71cd523767dbe3d0f6de870d5cf4b62921203b87f097e4cfd814494f03c5f58e",
+   "git_head": "91583dbde524baca9facc11bb2e5617e11ef59ff",
+   "git_dirty": "0",
+   "threads": 12,
+   "host": "b5381c5388cf",
+   "argv": [
+    "minima",
+    "--species",
+    "Li",
+    "--out",
+    "tools/qm/results/r1_minima_Li.json"
+   ],
+   "started": "2026-12-12T08:59:38+0000",
+   "wall_s": 17.2
+  }
+ ],
+ "species": "Li",
+ "charge": 1,
+ "elements": [
+  "Li"
+ ],
+ "names": [
+  "Li"
+ ],
+ "bonds": [],
+ "input_source": {
+  "template": "ucmd-builder/src/ucmd_builder/forcefields/opls-aa-carbonates/Li.toml",
+  "template_sha256": "7176b39c81d9ef02a2c1edd660cab0684914492cd1b569da31710e8472102ac8",
+  "builder_git": "2731c6816ab10d639ea274dbb567df848a191fcb",
+  "note": "geometry-optimization starts only (pol_r1_inputs.py)"
+ },
+ "conformers": {
+  "Li": {
+   "desc": {
+    "level": "m06-2x/aug-cc-pwcvtz",
+    "grid": [
+     99,
+     590
+    ],
+    "energy_hartree": -7.2832081927308305,
+    "dipole_au": [
+     -1.3366096034276013e-15,
+     7.354769149651099e-16,
+     1.1415922794477268e-16
+    ],
+    "mu_debye": 3.888526422521071e-15,
+    "dipole_origin": "centre of mass",
+    "xyz_com_angstrom": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "finite_field": [
+     {
+      "alpha_au": [
+       [
+        0.1958633320901216,
+        -6.342795268824282e-15,
+        1.3433291950943424e-13
+       ],
+       [
+        2.0838023867598176e-13,
+        0.19586333208970882,
+        -1.0085751806303003e-12
+       ],
+       [
+        -3.954880460353082e-14,
+        5.103450708850763e-14,
+        0.19586333208992615
+       ]
+      ],
+      "field_au": 0.001,
+      "A_angstrom3": 0.02902395135372103,
+      "asymmetry_au": 1.059609687718808e-12
+     }
+    ],
+    "alpha_au": [
+     [
+      0.1958633320901216,
+      -6.342795268824282e-15,
+      1.3433291950943424e-13
+     ],
+     [
+      2.0838023867598176e-13,
+      0.19586333208970882,
+      -1.0085751806303003e-12
+     ],
+     [
+      -3.954880460353082e-14,
+      5.103450708850763e-14,
+      0.19586333208992615
+     ]
+    ],
+    "A_angstrom3": 0.02902395135372103,
+    "wall_s": 17.1
+   }
+  }
+ },
+ "unique": [
+  "Li"
+ ],
+ "lowest": "Li"
+}
