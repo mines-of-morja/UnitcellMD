@@ -1,0 +1,83 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to this file.
+# C0 / POL-D4, arm L: NVT at OPLS&Pol's own printed density (SI Table 12), the arm that needs no NPT with Drude
+# particles (POL-D3p) and can run as soon as the bridge (ucmd-engine #5) is merged. Question, protocol, analysis
+# and pass criterion: ../2026-12-12_pol-c0-neat-r0/README.md (§3.2).
+
+[study]
+created = "2026-12-12"
+question = "C0 (POL-D4) arm L: 20 ns NVT of neat EMC and DMC at 25 C and at OPLS&Pol's printed densities (SI Table 12), OPLS&Pol R0, 200 molecules; self-diffusion D against OPLS&Pol's SI Table 13 at the same density"
+requested_by = "polarizability plan step D4 (docs/design/polarizability.md §6-7); POL-D4 task 2026-12-12: an NVT arm that runs before POL-D3p"
+
+[systems]
+# the packages of stage 1, built at OPLS&Pol's printed densities (../2026-12-12_pol-c0-neat-r0/make_packages.sh).
+# No EC: OPLS&Pol print no temperature for their EC density, and EC at 20 C has no printed density (README §3.2).
+packages = [
+    "../2026-12-12_pol-c0-neat-r0/packages/emc_200.ucsys",
+    "../2026-12-12_pol-c0-neat-r0/packages/dmc_200.ucsys",
+]
+
+[scan]
+temperature_C = [25]
+
+[protocol]
+seed = 20261214
+
+[estimate]
+seconds_per_atom_per_run = 5.0  # a guess, as stage 2
+
+[index]
+group_by = "T"
+row_by = "system"
+
+[views]
+by-temperature = "{T}/{system}"
+
+# Stage 2's protocol unchanged (../2026-12-12_pol-c0-neat-r0-nvt/study.toml): 20 ns NVT, the last 10 ns analysed;
+# the first 10 ns stand in for OPLS&Pol's 10 ns NPT, at a volume that is already theirs.
+[run_template]
+spec_version = "0.2.0"
+
+[run_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 20000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.momentum]
+remove_com_every = 100
+
+[run_template.thermostat]
+kind = "nose-hoover-chain"
+tau_ps = 0.2
+chain_length = 3
+
+[run_template.drude]
+temperature_K = 1.0
+tau_ps = 0.05
+
+# neighbor_skin_nm 0.1: the reference single point needs cutoff + skin <= half the cell (EC: 1.41 nm)
+[[run_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.2
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+neighbor_skin_nm = 0.1
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 500
+
+[run_template.output.trajectory]
+file = "trajectory.h5"
+every = 4000
+precision = "float32"
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 100000

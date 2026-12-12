@@ -1,0 +1,105 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to this file.
+# C0 / POL-D4, stage 1: NPT equilibration of the three neat solvents with the published OPLS&Pol model (R0).
+# Question, protocol, analysis and pass criterion: README.md. Stage 2 is ../2026-12-12_pol-c0-neat-r0-nvt,
+# the NVT arm at OPLS&Pol's printed density is ../2026-12-12_pol-c0-neat-r0-lit.
+#
+# NEEDS POL-D3p (NPT with Drude particles) and the merged bridge (ucmd-engine #5). Do not submit before both;
+# the [run_template.barostat] table below is revised to what D3p delivers before the first run (README §6).
+
+[study]
+created = "2026-12-12"
+question = "C0 (POL-D4) stage 1: NPT density of neat EC (20 C), EMC and DMC (25 C) with our implementation of the published OPLS&Pol (R0), 200 molecules, 10 ns, against OPLS&Pol's own SI Table 12"
+requested_by = "polarizability plan step D4 (docs/design/polarizability.md §6-7); author 2026-12-11: neat EC at 20 C"
+
+[systems]
+# Built by make_packages.sh from recipes/ (source opls-pol). Ready packages, because no engine minimizes a package
+# with Drude particles yet (`ucmd minimize` refuses them); README §3.
+packages = "packages/*.ucsys"
+
+[scan]
+# EC at 20 C (author, 2026-12-11), EMC and DMC at 298.15 K, the temperature of OPLS&Pol's neat runs (SI Figs. 23
+# and 32). temperature_C is the union, so that a driver without [scan.temperature_C_by_system] still knows the
+# run ids; submit with --runs (README §7).
+temperature_C = [20, 25]
+
+[scan.temperature_C_by_system]
+ec_200 = [20]
+emc_200 = [25]
+dmc_200 = [25]
+
+[protocol]
+seed = 20261212
+
+[estimate]
+# a guess (README §7): the 7036-atom LJ box ran 99 ns/day; Drude 1.39x; small boxes use the GPU less well
+seconds_per_atom_per_run = 2.5
+
+[index]
+group_by = "T"
+row_by = "system"
+grid = "density"
+
+[views]
+by-temperature = "{T}/{system}"
+
+# OPLS&Pol's protocol (main text, Methods; SI Note 11, LAMMPS input) where our spec can say it:
+# 1 fs; dual Nose-Hoover, atoms at T with 0.2 ps (200 fs), Drude relative motion at 1 K with 0.05 ps (50 fs)
+# (chain length 3 is ours: the SI prints none);
+# 1 atm; LJ and real-space Coulomb cut at 1.2 nm (12 A) with the LJ tail correction; PME to 1e-5 (their PPPM 1e-5).
+# Differences (README §3.3): no SHAKE on C-H (the bridge refuses constraints with Drude particles); our barostat
+# instead of their Nose-Hoover barostat; no separate thermostat of the molecular centres of mass (tgnpt/drude).
+[run_template]
+spec_version = "0.2.0"
+
+[run_template.run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 10000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.momentum]
+remove_com_every = 100
+
+[run_template.thermostat]
+kind = "nose-hoover-chain"
+tau_ps = 0.2
+chain_length = 3
+
+[run_template.drude]
+temperature_K = 1.0
+tau_ps = 0.05
+
+# Their Pdamp is 1000 fs (SI Note 11); the compressibility only sets the coupling strength of C-rescale.
+[run_template.barostat]
+kind = "c-rescale"
+pressure_bar = 1.01325
+tau_ps = 1.0
+compressibility_per_bar = 4.5e-5
+every = 50
+
+# neighbor_skin_nm 0.1: the reference single point needs cutoff + skin <= half the cell (EC: 1.41 nm)
+[[run_template.providers]]
+kind = "force-field"
+cutoff_nm = 1.2
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+neighbor_skin_nm = 0.1
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 1000
+
+[run_template.output.trajectory]
+file = "trajectory.h5"
+every = 10000
+precision = "float32"
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 100000
