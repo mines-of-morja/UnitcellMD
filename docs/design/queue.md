@@ -163,6 +163,13 @@ confirmed, and questions 3 and 5 now have answers.**
      GPU also needs a look after a hang.
    - What would change it: a data disk that mounts reliably on its own. Then install the server
      unit, and later the CPU worker; the GPU worker comes last.
+   - **2026-12-12:** the data disk now mounts on its own (fstab helper of 2026-12-11), and the
+     hand-started server and workers died in two reboots on 2026-12-11. The units in
+     `tools/queue/systemd/` were made safe to install for this case and are installed on the
+     workstation (enabled for the next boot, together with the GPU telemetry guard): nothing
+     starts before the workspace is on a writable mount (`ucmd-wait-workspace.sh`), a GPU worker
+     also waits for Docker, and a unit refuses to start while a hand-started copy of the same
+     process runs. The author decides whether this stays (`systemctl --user disable …` undoes it).
 5. **Clients while their owner works:** yes, at `nice` 10, with *Free this computer* and the
    thread control of §9.
 
