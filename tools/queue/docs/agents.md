@@ -30,9 +30,24 @@ author, say why in `--note`), `--after JOB...` (start only after those are *done
 predecessor never releases the job), `--title`, `--note`. Commands run in the repository root.
 
 `--needs` is the resource tag, never a machine: `gpu-hip-mixed` (OpenMM HIP, mixed precision),
-`gpu-hip-double` (double precision, e.g. the water pressure work), `cpu`, `cpu-light` (a short CPU job for the second
+`gpu-hip-double` (double precision, e.g. the water pressure work), `gpu-hip-mixed-pol` and `gpu-hip-double-pol` (HIP mixed or
+double with the engine and bridge that run polarizable Drude packages, spec 0.2.0; see below), `cpu`, `cpu-light` (a short CPU job for the second
 computer, so that it does not wait behind long `cpu` jobs). The dashboard (tab Queue)
 lists which workers provide which tags.
+
+### Polarizable (Drude) studies: `gpu-hip-double-pol`, `gpu-hip-mixed-pol`
+
+`gpu-hip-mixed` keeps the engine its running studies started with. A study whose packages have Drude particles (builder
+source `opls-pol`) needs ucmd-engine `main` from PR #5 on, which the GPU worker provides as `gpu-hip-double-pol` and
+`gpu-hip-mixed-pol` (machine profiles `machine-gpu-double-pol.toml`, `machine-gpu-mixed-pol.toml`; engine
+`~/.cache/ucmd-pol/ucmd`; bridge in the worktree `ucmd-engine-pol`, all from ucmd-engine `b3ad7b4`). **Use double:** the
+7036-atom R0 box fails the conformance energy in mixed precision (1.9·10⁻⁶ relative, limit 10⁻⁶; job `6d27`), and the
+run stops before its first step. Double passes (1.9·10⁻⁷).
+Its `study.toml` has `spec_version = "0.2.0"` and a `[run_template.drude]` table, and it starts from ready packages
+(`[systems] packages`), because `ucmd minimize` refuses Drude packages. Example:
+`studies/2026-12-12_pol-chain-smoke` (README there).
+
+    python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-chain-smoke --needs gpu-hip-double-pol --as <session>
 
 ## Rules
 

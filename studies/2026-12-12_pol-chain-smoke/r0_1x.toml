@@ -1,0 +1,41 @@
+# pol-chain smoke (2026-12-12): the 1 M LiPF6 EC:EMC 3:7 box of trial T2 / M1 (47 LiPF6, 168 EC, 332 EMC, 7036 atoms;
+# counts from Lehnert 2025 SI Table S1, ucmd-builder/examples/EC/boxes.csv) with the polarizable OPLS&Pol model as
+# published (source opls-pol, stage R0; docs/design/polarizability.md). Same composition and box edge as the builder's
+# own 7036-atom test (tests/test_opls_pol.py).
+format = "ucmd-build"
+version = "0.1"
+name = "r0_1x"
+description = "pol-chain smoke: R0 (OPLS&Pol) 1 M LiPF6 in EC:EMC 3:7 w/w, 7036 atoms"
+seed = 20261212
+
+[forcefield]
+source = "opls-pol"
+# OPLS&Pol prints no K_LJ for PF6- - PF6-; the author chose 1.0 (2026-12-11, docs/design/polarizability.md §8)
+unlisted_k_lj = [{species = ["PF6-","PF6-"], epsilon_scale = 1.0, reason = "author 2026-12-11: a reasonable scaling, unscaled OPLS-AA epsilon"}]
+
+[[component]]
+name = "Li"
+molecule = { smiles = "[Li+]" }
+count = 47
+
+[[component]]
+name = "PF6"
+molecule = { smiles = "F[P-](F)(F)(F)(F)F" }
+count = 47
+
+[[component]]
+name = "EC"
+molecule = { smiles = "O=C1OCCO1" }
+count = 168
+
+[[component]]
+name = "EMC"
+molecule = { library = "EMC", set = "opls-aa-carbonates" }
+count = 332
+
+[box]
+length_nm = 4.27
+
+[packing]
+method = "packmol"
+tolerance_nm = 0.2
