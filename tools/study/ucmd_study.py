@@ -117,7 +117,13 @@ def load_study(study_dir: Path) -> Study:
             raise SystemExit(f"{path.name}: does not match [systems] label {label.pattern!r}")
         study.systems.append(System(path.stem, path, m.groupdict(), ready))
     temperatures = doc["scan"]["temperature_C"]
-    tasks = [Task(s, float(t)) for s in study.systems for t in temperatures]
+    # optional: other temperatures for the systems it names, e.g. a neat liquid at the
+    # temperature of its reference value
+    by_system = doc["scan"].get("temperature_C_by_system", {})
+    unknown = sorted(set(by_system) - {s.name for s in study.systems})
+    if unknown:
+        raise SystemExit(f"[scan.temperature_C_by_system]: no such systems: {', '.join(unknown)}")
+    tasks = [Task(s, float(t)) for s in study.systems for t in by_system.get(s.name, temperatures)]
     priority = doc["scan"].get("priority", {})
 
     def rank(task: Task) -> tuple:

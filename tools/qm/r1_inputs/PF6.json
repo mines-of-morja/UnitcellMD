@@ -1,0 +1,133 @@
+{
+ "species": "PF6",
+ "charge": -1,
+ "elements": [
+  "P",
+  "F",
+  "F",
+  "F",
+  "F",
+  "F",
+  "F"
+ ],
+ "names": [
+  "P",
+  "F1",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6"
+ ],
+ "bonds": [
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   0,
+   5
+  ],
+  [
+   0,
+   6
+  ]
+ ],
+ "template_xyz_angstrom": [
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   1.606,
+   0.0,
+   0.0
+  ],
+  [
+   -1.606,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   1.606,
+   0.0
+  ],
+  [
+   0.0,
+   -1.606,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.606
+  ],
+  [
+   0.0,
+   0.0,
+   -1.606
+  ]
+ ],
+ "starts": [
+  {
+   "conformer": "template",
+   "xyz_angstrom": [
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     1.606,
+     0.0,
+     0.0
+    ],
+    [
+     -1.606,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.606,
+     0.0
+    ],
+    [
+     0.0,
+     -1.606,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.606
+    ],
+    [
+     0.0,
+     0.0,
+     -1.606
+    ]
+   ]
+  }
+ ],
+ "source": {
+  "template": "ucmd-builder/src/ucmd_builder/forcefields/opls-aa-carbonates/PF6.toml",
+  "template_sha256": "ee882e28633ecf09d6a0cbbe792bf3c363fdbe8c5f7ca68991f82a3775dee8ce",
+  "builder_git": "2731c6816ab10d639ea274dbb567df848a191fcb",
+  "note": "geometry-optimization starts only (pol_r1_inputs.py)"
+ }
+}
