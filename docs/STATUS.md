@@ -103,6 +103,17 @@ Last update: 2026-12-11.
   - Li⁺ job a557 hit an intermittent SVD failure in Psi4's SAPT(DFT) dispersion for bare Li⁺; the same input
     succeeded on a rerun. A failed level is now run once more and the retry recorded.
 
+- **2026-12-08 — AI-1c done: SAPT2+(3)δMP2 passes gate 2 against the core-consistent reference.**
+  [tools/qm/README.md](../tools/qm/README.md), AI-1c, Result.
+  - `cbs-cv` (Li 1s correlated) lies 1.21–1.28 kcal/mol below `cbs` on all four Li⁺ systems (job `…-f011`).
+  - Judged against it, SAPT2+(3)δMP2/aug-cc-pVTZ passes: largest deviation −0.46 kcal/mol (Li-PC, band 1.08),
+    EC − DMC −0.37 (limit 0.5). SAPT0, sSAPT0 and SAPT2+ fail.
+  - **The fitting level is not final.** AI-1b's rule picks a cheaper SAPT(DFT) variant if one passes. Its jobs are
+    unitcellmd-48's focal-point runs (`0e9d` → `62bd` → `d8e5`).
+    *(2026-12-09: AI-1b decided, no variant passes; SAPT2+(3)δMP2/aTZ is final, entry above.)*
+  - **Bug fixed:** the report named AI-1's level as soon as `cbs-cv` existed, with AI-1b only partly run. It now says
+    "pending" until every system has both SAPT(DFT) runs (test added).
+
 - **2026-12-08 — S0 decided, NaCl cancelled, SC-7 confirmation chained, Gates B1a/B2a closed (author: "cancel the NaCl
   runs, make the decisions to integrate S0 into the project. Run the EMC refit again and finish 4").** Decisions in
   [decisions/delegated-2026-12-08-s0.md](decisions/delegated-2026-12-08-s0.md), open to overrule.

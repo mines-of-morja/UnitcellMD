@@ -231,9 +231,13 @@ def gate2b(rows: list[dict], scheme: str = "cbs") -> dict:
     """AI-1b: the SAPT(DFT) variants under gate 2's bands. The cheapest passing variant by
     measured wall time (the "-disp" variant first at equal time: it has no fitted number)
     replaces AI-1's level if its total wall time over the same systems is lower, or if AI-1
-    chose none."""
+    chose none. Once any SAPT(DFT) run exists, nothing is chosen (`chosen` None) until both
+    runs exist for every judged system (`ai1b_complete`): the rule compares complete sets."""
     ai1 = gate2(rows, scheme=scheme)
     b = gate2(rows, AI1B_LEVELS, scheme=scheme)
+    judged = [r for r in rows if "cbs" in r["levels"]]
+    started = any(run in r["levels"] for r in rows for run in AI1B_RUNS)
+    ran = all(run in r["levels"] for r in judged for run in AI1B_RUNS)
     passing = [lv for lv in AI1B_LEVELS if b["levels"][lv]["pass"]]
     best = min(passing, key=lambda lv: (b["levels"][lv]["wall_s_total"], AI1B_LEVELS.index(lv)),
                default=None)  # fmt: skip
@@ -243,5 +247,8 @@ def gate2b(rows: list[dict], scheme: str = "cbs") -> dict:
         t_ai1 = None if chosen is None else ai1["levels"][chosen]["wall_s_total"]
         if t_ai1 is None or t_best < t_ai1:
             chosen = best
+    if started and not ran:
+        chosen = None
     return {"levels": b["levels"], "ai1_levels": ai1["levels"], "best": best,
-            "ai1_chosen": ai1["chosen"], "chosen": chosen, "complete": b["complete"]}  # fmt: skip
+            "ai1_chosen": ai1["chosen"], "chosen": chosen, "complete": b["complete"],
+            "ai1b_started": started, "ai1b_complete": ran}  # fmt: skip
