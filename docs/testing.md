@@ -308,6 +308,33 @@ ucmd-builder/start-gui.sh            # also with paths: runs, studies, .xyz, .ts
 | 5 | Tab *Queue*: *Connect* (http://127.0.0.1:8765) | resources, running runs and jobs; double-click a running run opens it; nothing can be changed there |
 | 6 | Open a package, *Run…* while the queue runs a CPU job | the GUI asks first |
 
+## 10. A polarizable (Drude) study through the queue (since 2026-12-12)
+
+The same chain as every fixed-charge study, with the R0 model (OPLS&Pol, builder source `opls-pol`, spec 0.2.0).
+Example and evidence: `studies/2026-12-12_pol-chain-smoke/README.md`.
+
+```sh
+# 1. the package (ready packages: `ucmd minimize` refuses Drude packages)
+ucmd-build build r0_1x.toml -o r0_1x.ucsys      # recipe: [forcefield] source = "opls-pol", unlisted_k_lj = [...]
+ucmd-spec validate r0_1x.ucsys                   # the 0.2.0 validator
+# 2. study.toml: [systems] packages = "packages/*.ucsys", spec_version = "0.2.0" and a Drude table:
+#    [run_template.drude]
+#    temperature_K = 1.0
+#    tau_ps = 0.05
+python3 tools/study/ucmd_study.py plan studies/<study>
+# 3. the GPU, in double precision (mixed fails the conformance energy of a Drude box)
+python3 tools/queue/ucmd_queue.py submit study <study> --needs gpu-hip-double-pol --as <you>
+# 4. analysis, as for any run
+ucmd-analysis/.venv/bin/ucmd-analyze transport studies/<study>/runs/<system>/<T>/out/trajectory.h5 --temperature-K 293.15
+```
+
+| Step | What to look at | Expected |
+|---|---|---|
+| 1 | `run.log` of the run | `conformance with ucmd …: energy …, forces …` (bridge against the Rust engine, Drude particles included), then the steps |
+| 2 | `out/thermo.tsv` | the last two columns `drude_temperature_K` (near 1 K) and `drude_max_distance_nm` (well below 0.02 nm) |
+| 3 | `out/trajectory.h5` | the atoms only (7036 for the 1 M box), no Drude particles |
+| 4 | `ucmd_queue.py stop JOB`, then `continue JOB` | the run goes on from its checkpoint, Drude state included, without a second relaxation |
+
 ## Coming next
 
 - **The barostat (E2.7)**, so that the density comes from NPT as in Lehnert's protocol.
