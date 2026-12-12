@@ -42,6 +42,15 @@ Last update: 2026-12-11.
   - **Consequence:** the Gruber viscosity analysis (job `ed34`) failed on it. Run output goes to the Linux disk for now:
     `studies/2026-12-08_m1-box-replicate` links to `~/ucmd-runs/`, and the GPU worker mounts that folder
     (`UCMD_OPENMM_MOUNTS`).
+  - **2026-12-12, inventory:** every file of the workspace (195 000) was read: **87 fail**, 85 `thermo.tsv` of 1–646 MB
+    and two Psi4 outputs, all written 2026-11-20 to 12-08 by appending; 85 of the 176 `thermo.tsv` above 1 MB. Git
+    objects, study packages and systems, trajectories and checkpoints read in full. `filefrag` fails on exactly the
+    unreadable files (likely cause: the driver cannot map heavily fragmented files). Affected among others: all three
+    Gruber viscosity runs, six V-1 runs, the Gruber 1 M NVT thermo files. The list and a rescue script for a boot
+    into 6.12 (`ntfs3`, not tested yet whether it reads them) are in the machine's disk notes, outside the repo.
+    `tools/study/runs_on_ext4.sh` moves a study to `~/ucmd-runs` before its first run; the study driver now keeps
+    `../` paths of a symlinked study (PR #62). The queue units are installed as systemd user units (enabled, start
+    at the next boot; they wait for a writable data disk).
   - **Queue:** server and both workers restarted. The M1 replicate (`183d`) continues from its checkpoint; HIP on the new
     kernel passes the conformance check (energy 1.4·10⁻⁷, forces 7.4·10⁻⁶).
 
