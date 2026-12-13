@@ -1,0 +1,134 @@
+[
+ {
+  "system": "Li-VC",
+  "name": "Li+ VC",
+  "geometry_source": "r1_li_minima_mp2_aug-cc-pvtz.json: MP2/aug-cc-pVTZ complex minimum (li_VC_start.xyz)",
+  "mp2_atz_e_int_cp_kcalmol": -46.081,
+  "geometry": "1 1\nLi   4.268548200838  -0.120974939518   0.013940757338\n--\n0 1\nC    1.276119560406  -0.037692908075   0.003166553746\nO    2.498723744991  -0.071369887925   0.007775807147\nO    0.492312535710  -1.108597232851   0.039781830291\nC   -0.819894287873  -0.646264999237   0.020335807277\nC   -0.783002318035   0.685628196187  -0.030276452393\nO    0.552590109974   1.074771347709  -0.038747417096\nH   -1.602646909511  -1.379710276580   0.045582401312\nH   -1.524205636499   1.460855700288  -0.061559287621\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+  "levels": {
+   "cbs-cv": {
+    "e_int_kcalmol": -48.0949,
+    "e_int_kjmol": -201.2291,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": 3.7143,
+     "hf_aug-cc-pvqz": -51.2239,
+     "corl_mp2_aug-cc-pvtz": 3.907,
+     "delta_ccsdt_aug-cc-pvdz": -0.4447,
+     "corl_mp2_cbs": 3.5737
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 120.3,
+     "aug-cc-pvtz": 27.2,
+     "aug-cc-pvdz ccsd(t)": 825.4
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 6,
+     "A": 0,
+     "B": 6
+    }
+   }
+  },
+  "psi4": "1.9.1",
+  "freeze_core": true
+ },
+ {
+  "system": "Li-PF6FACE",
+  "name": "Li+ PF6FACE",
+  "geometry_source": "r1_li_minima_mp2_aug-cc-pvtz.json: MP2/aug-cc-pVTZ complex minimum (li_PF6FACE_start.xyz)",
+  "mp2_atz_e_int_cp_kcalmol": -142.51,
+  "geometry": "1 1\nLi   1.355810824182   1.355828365542   1.355881705139\n--\n-1 1\nP   -0.065485986303  -0.065488478381  -0.065497904367\nF    1.614687852031   0.016261187939   0.016277906262\nF   -1.640467625601  -0.004153087131  -0.004185977943\nF    0.016247825322   1.614686724732   0.016270022381\nF   -0.004134067196  -1.640468978273  -0.004179307306\nF    0.016224025687   0.016229027665   1.614681036731\nF   -0.004110848122  -0.004122762094  -1.640475480896\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+  "levels": {
+   "cbs-cv": {
+    "e_int_kcalmol": -145.3834,
+    "e_int_kjmol": -608.2842,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": -0.8658,
+     "hf_aug-cc-pvqz": -144.1614,
+     "corl_mp2_aug-cc-pvtz": -0.5462,
+     "delta_ccsdt_aug-cc-pvdz": -0.1229,
+     "corl_mp2_cbs": -1.0991
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 124.5,
+     "aug-cc-pvtz": 34.5,
+     "aug-cc-pvdz ccsd(t)": 1644.3
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 11,
+     "A": 0,
+     "B": 11
+    }
+   }
+  },
+  "psi4": "1.9.1",
+  "freeze_core": true
+ },
+ {
+  "system": "Li-PF6EDGE",
+  "name": "Li+ PF6EDGE",
+  "geometry_source": "r1_li_minima_mp2_aug-cc-pvtz.json: MP2/aug-cc-pVTZ complex minimum (li_PF6EDGE_start.xyz)",
+  "mp2_atz_e_int_cp_kcalmol": -139.664,
+  "geometry": "1 1\nLi   1.821618818645   1.821430543714   0.000000000000\n--\n-1 1\nP   -0.064045861892  -0.064013218875   0.000000000000\nF    1.650698455401   0.027892807196   0.000000000000\nF   -1.640254321222   0.014842399032   0.000000000000\nF    0.028060567239   1.650719668891   0.000000000000\nF    0.014623779660  -1.640231630264   0.000000000000\nF    0.012492281085   0.012522715153   1.595791199633\nF    0.012492281085   0.012522715153  -1.595791199633\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+  "levels": {
+   "cbs-cv": {
+    "e_int_kcalmol": -142.5457,
+    "e_int_kjmol": -596.4112,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": -0.009,
+     "hf_aug-cc-pvqz": -142.1555,
+     "corl_mp2_aug-cc-pvtz": 0.2794,
+     "delta_ccsdt_aug-cc-pvdz": -0.1708,
+     "corl_mp2_cbs": -0.2194
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 127.2,
+     "aug-cc-pvtz": 33.4,
+     "aug-cc-pvdz ccsd(t)": 1771.8
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 11,
+     "A": 0,
+     "B": 11
+    }
+   }
+  },
+  "psi4": "1.9.1",
+  "freeze_core": true
+ },
+ {
+  "system": "Li-PF6VERTEX",
+  "name": "Li+ PF6VERTEX",
+  "geometry_source": "r1_li_minima_mp2_aug-cc-pvtz.json: MP2/aug-cc-pVTZ complex minimum (li_PF6VERTEX_start.xyz)",
+  "mp2_atz_e_int_cp_kcalmol": -124.003,
+  "geometry": "1 1\nLi   0.000000000000   0.000000000000   3.200575267162\n--\n-1 1\nP   -0.000000000000   0.000000000000  -0.241497078258\nF    0.000000000000   0.000000000000   1.544819070720\nF   -0.000000000000   0.000000000000  -1.821404344124\nF    0.000000000000  -1.600073683601  -0.127912007907\nF   -0.000000000000   1.600073683601  -0.127912007907\nF    1.600073686495   0.000000000000  -0.127912006142\nF   -1.600073686495  -0.000000000000  -0.127912006142\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+  "levels": {
+   "cbs-cv": {
+    "e_int_kcalmol": -126.3729,
+    "e_int_kjmol": -528.7442,
+    "parts_kcalmol": {
+     "corl_mp2_aug-cc-pvqz": 1.0983,
+     "hf_aug-cc-pvqz": -127.1153,
+     "corl_mp2_aug-cc-pvtz": 1.301,
+     "delta_ccsdt_aug-cc-pvdz": -0.2081,
+     "corl_mp2_cbs": 0.9505
+    },
+    "wall_s": {
+     "aug-cc-pvqz": 138.4,
+     "aug-cc-pvtz": 37.0,
+     "aug-cc-pvdz ccsd(t)": 1705.3
+    },
+    "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+    "frozen_orbitals": {
+     "AB": 11,
+     "A": 0,
+     "B": 11
+    }
+   }
+  },
+  "psi4": "1.9.1",
+  "freeze_core": true
+ }
+]
