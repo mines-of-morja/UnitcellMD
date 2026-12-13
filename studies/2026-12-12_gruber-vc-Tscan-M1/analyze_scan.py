@@ -1,0 +1,121 @@
+"""Analysis of the M1 temperature scan against Gruber 2026 SI1 at 1 M (written 2026-12-12, before any result).
+
+    python3 analyze_scan.py            # from the UnitcellMD root, as a queue command job after the scan
+
+Per run (this study: -20, 0, 45 C; plus the 25 C statics NPT runs s1-s3 of ../2026-12-03_gruber-ecdmcemc-vc-25C):
+- rho over the second half of the run (study driver `status`, index.json);
+- ion pairing with analyze_structure.py (skip 500 ps, stride 2);
+- D and Nernst-Einstein kappa with `ucmd-analyze transport` (skip 500 ps, T0 = set temperature; ADR 0020:
+  BAOAB holds the slow modes at T0). Langevin friction makes D 15-25 % low (ADR 0020), so D and kappa_NE are
+  lower bounds. Collective kappa from 1.5 ns is noise-dominated: it is reported but marked as such.
+Writes result/<run>_structure.json, result/<run>_transport_{formal,scaled}.json, result/summary.json, result/SUMMARY.md.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path.cwd()  # UnitcellMD
+STATICS = ROOT / "studies/2026-12-03_gruber-ecdmcemc-vc-25C"
+SI1 = ROOT.parent / "Lit/Gruber_2026_J._Electrochem._Soc._173_120518_SI1.csv"
+PY = ROOT / "ucmd-analysis/.venv/bin/python"
+ANALYZE = ROOT / "ucmd-analysis/.venv/bin/ucmd-analyze"
+RES = HERE / "result"
+
+
+def si1_at_1M() -> dict[float, dict]:
+    rows = {}
+    with SI1.open() as fh:
+        for line in fh:
+            if line.startswith(("#", "T_degC")) or not line.strip():
+                continue
+            f = next(csv.reader([line]))
+            if float(f[1]) != 1.0:
+                continue
+            num = lambda s: float(s) if s.strip() else None
+            rows[float(f[0])] = {"eta_mPas": num(f[2]), "rho_g_cm3": num(f[3]), "sigma_mS_cm": num(f[5]),
+                                 "sigma_std_mS_cm": num(f[6])}
+    return rows
+
+
+def run(cmd: list, out: Path) -> None:
+    if out.exists() and out.stat().st_size > 0:
+        return
+    err = out.with_suffix(".err")
+    with out.open("w") as fo, err.open("w") as fe:
+        rc = subprocess.call([str(c) for c in cmd], stdout=fo, stderr=fe)
+    if rc != 0:
+        out.unlink()
+        print(f"FAILED ({rc}): {' '.join(map(str, cmd))}; see {err}", file=sys.stderr)
+
+
+def main() -> int:
+    RES.mkdir(exist_ok=True)
+    subprocess.call([sys.executable, ROOT / "tools/study/ucmd_study.py", "status", HERE])
+    runs = []
+    for study in (HERE, STATICS):
+        idx = json.loads((study / "index.json").read_text())
+        for r in idx["runs"]:
+            if r["state"] != "done":
+                print(f"skip {study.name}/{r['id']}: {r['state']}", file=sys.stderr)
+                continue
+            t_c = float(r["T"][1:-1])
+            runs.append({"study": study.name, "id": r["id"], "dir": study / r["folder"], "T_C": t_c,
+                         "rho": r["density_g_cm3"], "T_on_K": r["summary"]["temperature_K"]["mean"]})
+    exp = si1_at_1M()
+    rows = []
+    for r in sorted(runs, key=lambda r: (r["T_C"], r["id"])):
+        tag = f"{r['id'].replace('/', '_')}"
+        traj = r["dir"] / "out/trajectory.h5"
+        s_out = RES / f"{tag}_structure.json"
+        run([PY, HERE / "analyze_structure.py", r["dir"], s_out, "--stride", "2", "--skip-ps", "500"], Path(str(s_out) + ".log"))
+        tr = {}
+        for charges in ("formal", "scaled"):
+            out = RES / f"{tag}_transport_{charges}.json"
+            run([ANALYZE, "transport", traj, "--skip-ps", "500", "--temperature-K", f"{r['T_C'] + 273.15}",
+                 "--charges", charges], out)
+            if out.exists():
+                tr[charges] = json.loads(out.read_text())
+        st = json.loads(s_out.read_text()) if s_out.exists() else None
+        free = None
+        if st:
+            comp = st["clusters"]["compositions"]
+            free = comp.get("1:0", {}).get("cation_fraction", {}).get("mean")
+        e = exp.get(r["T_C"], {})
+        g = lambda d, k: d.get(k, {}).get("mean") if d else None
+        rows.append({
+            "run": f"{r['study']}/{r['id']}", "T_C": r["T_C"], "T_on_K": r["T_on_K"],
+            "rho_md": r["rho"], "rho_exp": e.get("rho_g_cm3"),
+            "free_Li_fraction": free,
+            "D_Li": g(tr.get("formal"), "D_Li_m2_per_s"), "D_PF6": g(tr.get("formal"), "D_PF6_m2_per_s"),
+            "kappa_NE_formal_mS_cm": (g(tr.get("formal"), "kappa_NE_S_per_m") or 0) * 10 or None,
+            "kappa_NE_scaled_mS_cm": (g(tr.get("scaled"), "kappa_NE_S_per_m") or 0) * 10 or None,
+            "kappa_collective_scaled_mS_cm": (g(tr.get("scaled"), "kappa_S_per_m") or 0) * 10 or None,
+            "sigma_exp_mS_cm": e.get("sigma_mS_cm"), "eta_exp_mPas": e.get("eta_mPas"),
+        })
+    (RES / "summary.json").write_text(json.dumps(rows, indent=1))
+    f = lambda x, p: "–" if x is None else f"{x:.{p}f}"
+    lines = ["# M1 temperature scan vs Gruber 2026 SI1 (1 M), generated by analyze_scan.py", "",
+             "| run | T (°C) | ρ MD | ρ exp | Δρ % | free Li⁺ | D_Li (1e-11 m²/s) | D_PF6 | κ_NE formal | κ_NE scaled | κ coll. scaled (noisy) | σ exp (mS/cm) | η exp (mPa s) |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for w in rows:
+        d = None if not (w["rho_md"] and w["rho_exp"]) else 100 * (w["rho_md"] / w["rho_exp"] - 1)
+        lines.append(f"| {w['run']} | {w['T_C']:g} | {f(w['rho_md'], 4)} | {f(w['rho_exp'], 4)} | {f(d, 2)} | "
+                     f"{f(w['free_Li_fraction'], 3)} | {f(w['D_Li'] and w['D_Li'] * 1e11, 2)} | "
+                     f"{f(w['D_PF6'] and w['D_PF6'] * 1e11, 2)} | {f(w['kappa_NE_formal_mS_cm'], 2)} | "
+                     f"{f(w['kappa_NE_scaled_mS_cm'], 2)} | {f(w['kappa_collective_scaled_mS_cm'], 2)} | "
+                     f"{f(w['sigma_exp_mS_cm'], 2)} | {f(w['eta_exp_mPas'], 2)} |")
+    lines += ["", ("κ in mS/cm. D and κ_NE: BAOAB γ = 1/ps, 1.5 ns after 0.5 ns, no finite-size correction; lower bounds "
+              "(ADR 0020: friction lowers D by 15–25 %). ρ: second half of each run. 25 °C rows: 3 ns statics NPT."), ""]
+    (RES / "SUMMARY.md").write_text("\n".join(lines))
+    print("\n".join(lines))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
