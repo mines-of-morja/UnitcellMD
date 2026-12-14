@@ -37,7 +37,7 @@ Lehnert's TDF is twice Newman's (A1.7 §1; `thermodynamic_factor.py`). The prefa
 tied to Newman's TDF: with it, uncorrelated ideal ions (L⁰_ii = c D_i/(k_B T), L⁰₊₋ = 0, TDF = 1) give
 D± = 2 D₊ D₋/(D₊ + D₋), the Nernst–Hartley limit (Newman and Thomas-Alyea, Electrochemical Systems,
 3rd ed., 2004, dilute binary electrolyte [eq. no. to be checked]). With Lehnert's printed TDF the
-prefactor is k_B T, not 2 k_B T. The function takes the Newman TDF; converting Lehnert's value is the
+prefactor is k_B T, not 2 k_B T (mine, from the factor 2). The function takes the Newman TDF; converting Lehnert's value is the
 caller's job. The Nernst–Hartley test fixes this.
 
 ## 4. API and CLI
