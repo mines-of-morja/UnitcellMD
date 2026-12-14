@@ -3,6 +3,17 @@
 - **State:** draft for the author's approval, step 1 of mines-of-morja/ucmd-analysis#9 (label
   `needs-design`). Nothing implemented for A9; the shared spectral core is on ucmd-analysis branch
   jo/10-raman-core.
+- **Status 2026-12-14 (review in UnitcellMD#82, changes by Jo in ucmd-analysis `jo/82-a9-review-fixes`):**
+  - The charge current J gets no block-mean subtraction: it would remove about 2*tau/T_block of the
+    sigma(0) = kappa weight. The VDOS keeps its per-block mean subtraction (barycentre drift).
+  - Drude packages (spec 0.2.0) carry cores only, with the charges q' of the package: the IR is a
+    fixed-charge IR; the Drude motion is not in it.
+  - The VDOS ACF is built chunk-wise in two passes (section 8 as built); the whole series is never held.
+  - Open in the review, not changed here: the harmonic quantum-correction column (the review reads it as
+    applied twice; the code multiplies the classical alpha*n by x/(1-e^-x), the harmonic form of
+    section 2) needs a ledgered source from the author before it is touched.
+  - Tests as merged differ from section 9 (see there).
+
 - **Not reopened** (docs/decisions/delegated-2026-12-04.md, second set): placement in
   `ucmd-analysis`; the table carries both quantum-correction columns with the classical one as
   headline; the first segment is 50 ps with positions and velocities every 2 fs.
@@ -47,6 +58,11 @@ the reported quantity is α·n, not α (limit, §8).
 NM_IN_M / PS_IN_S). V in m³ from the mean box. α·n is reported in cm⁻¹. Derived alongside:
 σ(ν̃) = β·S_J(ν̃)/(6V) in SI S/m, i.e. α·n = σ/(c ε₀); its low-frequency end is the ionic
 conduction (§5).
+
+**Drift and Drude packages (status 2026-12-14).** The VDOS subtracts the per-block mean of sqrt(m)*v
+before the ACF; the current J does not (a block mean of J is part of the sigma(0) weight). A package
+with Drude particles (spec 0.2.0) holds cores only with the charges q'; the IR of such a run is the
+fixed-charge IR of those charges, not an IR that includes the Drude motion.
 
 **Constants.** All constants the core needs already exist in `constants.py` (added on
 jo/10-raman-core): `SPEED_OF_LIGHT_M_PER_S`, `PLANCK_CONSTANT_J_S`, `CM_IN_M` and
@@ -199,6 +215,14 @@ and group with the core's unbiased `autocorrelation` (a whole-block periodogram 
 the biased estimator and is not used). RAM budget: one block of velocities plus FFT workspace,
 peak < 4 GB of the 31 GB workstation.
 
+**As built (2026-12-14).** `spectra_from_h5md` reads the file twice. Pass 1 keeps J(t) per species and the
+block means of sqrt(m)*v per group. Pass 2 builds each block's unbiased VDOS ACF from the chunks
+(`_StreamingAcf`): per group it holds only the last n_lag - 1 frames of the running block, and the
+cross terms of a chunk with its past are one FFT cross-correlation summed over columns in batches of
+256. The result equals `autocorrelation(x - mean)` of every block (test for chunk sizes that split
+blocks and n_lag from 1 to the block length). With the default max lag of half a block the held
+frames are about one tenth of the series per group; the peak is not measured on a production file.
+
 ## 9. Tests (test-first; A9.1–A9.3 of the issue, plus units)
 
 All synthetic tests build `Trajectory` objects in memory (no H5MD needed), stored every
@@ -237,6 +261,14 @@ moved analytically) and stored every 2 fs.
   `harmonic_correction(1000, 298.15)` = 4.865 by hand (hc/k = 1.4387769 cm·K), and → 1 as
   ν̃ → 0. The SI conversion of a known synthetic C_J(0) into α·n reproduces a hand-computed
   cm⁻¹ value. Any change to a constant breaks this test.
+
+**Tests as merged (2026-12-14), against the list above.** A9.1 and the units test are as written.
+A9.2 is a bent harmonic triatomic with analytic velocities (lines against the mass-weighted Hessian
+within 2 cm-1, relative areas within 10 %), not an integrated SPC/Fw molecule. A9.3 as merged is the
+exact identity full = sum of self + cross per block; the neutral-only against full comparison above
+is not implemented. Added: the zero-frequency weight of J is kept (no mean subtraction), and the
+streaming ACF equals the in-memory one. The note's test list is the intended one; the merged one is
+the record until the differences are decided.
 
 ## 10. Risks and limits
 
