@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-12.
+Last update: 2026-12-14.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,24 @@ Last update: 2026-12-12.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-14 - the Gruber questions are decided; GRU-1 is written (Jo, delegated: issues assigned to Jo count as
+  the author's delegation).**
+  - **Decided (#88, #89):** #72 Q1-Q10 as recommended, written into [design/gruber-campaign.md](design/gruber-campaign.md)
+    section 10 (equation of state now, 25 C, 500/1000 carbonates, bands G1-G8 fixed before the first R1 run, A1 then A2
+    then B); #73 HIP double for all Drude production (mixed fails conformance, 1.9e-6 against 1e-6), so the GPU-day
+    totals of section 8 grow about 4x ([design/polarizability.md](design/polarizability.md) section 8); #77 C0 gates
+    rho +-0.007 g/cm3 and D +-20 % for EMC and DMC, EC at 298.15 K as a labelled extra. NPT is 3 ns, 5 ns where
+    eta_exp > 25 mPa s (section 6.1 now agrees with `plan_numbers.py`).
+  - **Merged since 12-12:** POL-R1 results (#85: snapshots, Li+ minima, cbs-cv, EC curve), plans for the M1 temperature
+    scan (#86), scipy in the oracle requirements (#87, closes open item 3 of 12-12).
+  - **Open pull requests, not merged:** ucmd-analysis `jo/gru1-point-pipeline` (`point.py`: all per-point analyses in
+    one dict; `campaign.py`: DCW, mass-action, Walden, K_a^MD, nu_e across points; 147 tests) and UnitcellMD
+    `jo/gru1-point-script` (`analyze_point.py`, `aggregate_points.py` in the campaign study). Merge ucmd-analysis first.
+    Not automated: the precision gate (MSD slope >= 0.9, GK plateau); nu_e from rho(c) is passed in by hand.
+  - **Waiting for people or hardware:** C0 jobs and R1 (the lead submits to the queue), #79 data rescue and #83 on the
+    workstation, #84 needs the PDFs. A10 assembly stays parked (D8 of polarizability.md); the IR harmonic quantum
+    correction has no source yet. `GRU-0` and `GRU-1` stay open in `tasks.toml` until the pull requests are merged.
 
 - **2026-12-12 — open branches integrated, Jo's work merged (author: "make good decisions that fit the project and push
   as much as possible, so we can merge into main and also merge Jo's work").**
