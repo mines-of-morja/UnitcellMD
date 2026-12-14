@@ -467,6 +467,20 @@ viscous points, 3.5–6.5 in the 1000-carbonate boxes.
   `2026-12-12_gruber-vc-Tscan-M1` (old composition) stays a separate first look, not a campaign point.
   *(Recommended: yes.)*
 
+### Answers (decided 2026-12-14, Jo (assignee of #72/#73/#77): the recommendations adopted)
+
+Q1 equation of state now, vapour pressure only as a separate design. Q2 one composition per nominal c, salt count from the
+measured density. Q3 25 C. Q4 EC 1.321 g/ml. Q5 500 carbonates for c >= 0.75 M, 1000 for c <= 0.5 M, plus the
+1000-carbonate size check at 1 M. Q6 bands G1-G8 as proposed (section 7), fixed before the first R1 run. Q7 run lengths as
+proposed; the rule for using A1's noise for A2-C is written into A2's README before A2 runs. Q8 TDF from the transport
+runs, the extension to 300 ns decided after set A. Q9 A1, A2, B, each reported before the next; C decided after B. Q10 M1
+control on A1 only; the M1 Green-Kubo eta at 1 M, 25 C is run again on the Linux disk (GRU-3, about 10 GPU hours).
+
+Not part of the answers, to be fixed before the first run: section 6.1 says NPT is 3 ns ("5 ns where eta_exp > 10 mPa s"),
+while `docs/research/gruber/plan_numbers.py` uses the longer NPT only where eta > 25 mPa s; the two disagree for 10 < eta <=
+25 mPa s. The author decides which one stands. Precision of the production runs: #73 (polarizability.md section 8): double,
+so the GPU-day totals of section 8 (computed with mixed speeds) grow about 4x.
+
 ## 11. Not decided here
 
 - No band, run length, box or composition is fixed; §4–§8 propose. No parameter of R1 is chosen; that is POL-D6.

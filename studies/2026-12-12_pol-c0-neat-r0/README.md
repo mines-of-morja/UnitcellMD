@@ -220,3 +220,5 @@ names exactly the C0 runs and works with both versions of the driver.
   the bridge (a new task). *(Recommended: accept the twin.)*
 - **Q4. EC in double precision** if HIP mixed fails its conformance check as the CPU platform does (precedent: SPC/Fw
   water, 2026-11-21)? *(Recommended: yes, for EC only.)*
+
+**Answers (decided 2026-12-14, Jo (assignee of #72/#73/#77): the recommendations adopted, #77).** Q1 yes: rho +-0.007 g/cm3 and D +-20 % for EMC and DMC. Q2 yes: EC at 298.15 K as a labelled extra, never a gate value. Q3 yes: start from the fixed-charge twin's minimization. Q4 yes: EC in double if HIP mixed fails its conformance check; EMC and DMC pass it.
