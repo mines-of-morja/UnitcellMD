@@ -205,6 +205,15 @@ now, so C0 can follow D3 within days.
 | K_LJ of PF₆⁻–PF₆⁻ in R0, which the paper does not print | "use a reasonable scaling": **1.0**, i.e. OPLS-AA's own ε, unscaled. Our assumption, not OPLS&Pol's number; every R0 result with LiPF₆ says so, and C1 tests how sensitive it is |
 | temperature of the neat EC run (C0) | 20 °C. EC melts near 36 °C, so this is a supercooled liquid: it has no measured density or D to compare with, and the paper does not print the temperature of its own EC numbers |
 
+### Precision of Drude production runs (#73; decided 2026-12-14, Jo (assignee of #72/#73/#77): recommendation adopted)
+
+Production runs of Drude packages use HIP double (`gpu-hip-double-pol`). Evidence: on the 7036-atom R0 box mixed fails the
+conformance energy (1.9e-6 against 1e-6, job 6d27; forces 1.7e-5 are within 2e-4), double passes (1.9e-7, forces 9.7e-8) at
+7.7-8.0 ns/day against 33 ns/day mixed (`studies/2026-12-12_pol-chain-smoke/README.md`, `ucmd-engine/validation/pol-d3-drude/REPORT.md`).
+A Drude-specific mixed tolerance would loosen a global criterion (ADR 0010) for one model and needs its own ADR; chasing
+the cause is unpromising (the near-cancellation of the +-2.7 e core and Drude charges, POL-D3 report section 6). Cost:
+about 4 times the mixed GPU time (about 11 GPU days for 3 x 30 ns at 8 ns/day, section 8 of the Gruber design).
+
 ## 9. Not decided here
 
 - No parameter is chosen and no band is fixed; §2 and §4 propose.
