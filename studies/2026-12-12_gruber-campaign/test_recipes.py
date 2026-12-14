@@ -6,7 +6,6 @@ import tomllib
 from pathlib import Path
 
 import pytest
-
 from make_recipes import SEEDS, plan, points, recipe, stem
 
 HERE = Path(__file__).resolve().parent
