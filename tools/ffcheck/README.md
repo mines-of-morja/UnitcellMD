@@ -7,7 +7,7 @@ layer 0.
 ```sh
 tools/ffcheck/build_packages.sh OUTDIR                     # Li⁺ + PF₆⁻ + one solvent, M0 and M1
 cd OUTDIR && ../tools/oracle/.venv/bin/python ../tools/ffcheck/li_binding.py *.ucsys > binding.json
-tools/oracle/.venv/bin/python -m pytest tools/ffcheck      # tests (oracle venv: OpenMM, numpy, pytest)
+tools/oracle/.venv/bin/python -m pytest tools/ffcheck      # tests (oracle venv: OpenMM, numpy, scipy, pytest)
 ```
 
 ## `li_binding.py`: gas-phase Li⁺–solvent binding energies
