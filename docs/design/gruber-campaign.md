@@ -228,7 +228,7 @@ temperature of the same packing (cooling and heating chains from 25 °C), so the
 So the pressure prediction is (i) the density at 1 atm, (ii) the pressure the model needs at the measured density, and
 (iii) the pressure tensor that η needs. The alternative reading, **vapour pressure**, is Q1.
 
-- **NPT:** 3 replicas × 3 ns at 1.01325 bar (5 ns where η_exp > 10 mPa s), Monte-Carlo barostat as in ADR 0020's
+- **NPT:** 3 replicas × 3 ns at 1.01325 bar (5 ns where η_exp > 25 mPa s), Monte-Carlo barostat as in ADR 0020's
   statics, with the Drude integrator that POL-D3p validates. ρ from the last 2 ns; error over replicas.
 - **Derived:** α_P = −∂ ln ρ/∂T at fixed c from the five temperatures; κ_T from the volume fluctuations
   ⟨δV²⟩/(k_B T ⟨V⟩) of the same runs (reported; no measurement).
@@ -476,10 +476,9 @@ proposed; the rule for using A1's noise for A2-C is written into A2's README bef
 runs, the extension to 300 ns decided after set A. Q9 A1, A2, B, each reported before the next; C decided after B. Q10 M1
 control on A1 only; the M1 Green-Kubo eta at 1 M, 25 C is run again on the Linux disk (GRU-3, about 10 GPU hours).
 
-Not part of the answers, to be fixed before the first run: section 6.1 says NPT is 3 ns ("5 ns where eta_exp > 10 mPa s"),
-while `docs/research/gruber/plan_numbers.py` uses the longer NPT only where eta > 25 mPa s; the two disagree for 10 < eta <=
-25 mPa s. The author decides which one stands. Precision of the production runs: #73 (polarizability.md section 8): double,
-so the GPU-day totals of section 8 (computed with mixed speeds) grow about 4x.
+NPT length (resolves the 10 vs 25 mPa s mismatch): 3 ns per replica, 5 ns where eta_exp > 25 mPa s, as in `plan_numbers.py`
+and the cost table of section 8 (decided 2026-12-14, Jo).
+Precision (#73): double, so the GPU-day totals of section 8 (computed with mixed speeds) grow about 4x.
 
 ## 11. Not decided here
 
