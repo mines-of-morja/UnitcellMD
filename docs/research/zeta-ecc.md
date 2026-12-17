@@ -7,7 +7,7 @@
   merge into main"). The proposed sensitivity run (next steps, item 2) is not approved by this merge.
 - **Reproduce:** `python3 docs/research/zeta-ecc/zeta_ecc.py` (stdlib only; every input is read from
   [summary/literature.json](summary/literature.json) by key). Tests:
-  `python3 -m unittest docs/research/zeta-ecc/test_zeta_ecc.py` (9 tests, all pass).
+  `python3 -m unittest docs/research/zeta-ecc/test_zeta_ecc.py` (12 tests, all pass; 9 until 2026-12-17).
 
 ## Question
 
@@ -37,6 +37,14 @@ that makes the 0.75 choice testable?
   refractive index, and give 1.7–2.2 as the typical range for organic materials. Our mixture ε_el = 1.92 lies inside it.
 - Kirby & Jungwirth quote ε = 1.78 and ζ = 0.75. That ε is a water-like index (n = 1.334), not a
   carbonate's. For these mixes n² ≈ 1.92 and ζ ≈ 0.72.
+
+### Gruber campaign temperatures (added 2026-12-17; an estimate, not a ledger value)
+
+The script also prints ζ_ECC of EC:DMC:EMC 30:35:35 vol % at −20, −5, 10, 25 and 45 °C: 0.711, 0.714, 0.718, 0.721,
+0.725. EMC and EC have no n_D(T) in the ledger, so every index is moved from its measured temperature with one assumed
+slope, DMC's (the spread of the ledger carbonates, −4.9 to −3.3 × 10⁻⁴ K⁻¹, moves ζ by −0.0015 to +0.0026 at −20 °C).
+Volume fractions are held at 30:35:35; salt and VC are left out. No run uses these values; see
+[trials/T5](trials/T5-charge-scaling.md), addendum of 2026-12-17.
 
 ## Decisions taken (2026-12-05 and 2026-12-07, under the project's rules; the author may overrule)
 

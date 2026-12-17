@@ -61,6 +61,43 @@ def dn_dT_from_ledger(entries: dict) -> float:
     return (nd["308.15"] - nd["298.15"]) / (308.15 - 298.15)
 
 
+# Temperatures of the Gruber campaign (docs/design/gruber-campaign.md section 5), in degC.
+GRUBER_TEMPERATURES_C = (-20.0, -5.0, 10.0, 25.0, 45.0)
+
+
+def slope_range_from_ledger(entries: dict) -> tuple[float, float]:
+    """Smallest and largest dn/dT (per K) of the carbonate pairs in the Comelli 2006 and 2010 records.
+
+    DMC, DEC and PC, each as the two-point slope of its record. These are the only n_D(T) pairs in
+    the ledger for carbonates; EMC and EC have none. Used only as the spread of an assumed slope.
+    """
+    pairs = [
+        ("nD_comelli2006_dmc_dec_pc", "298.15", "308.15"),
+        ("nD_comelli2010_dmc_dec_pc", "293.15", "313.15"),
+    ]
+    slopes = []
+    for key, t1, t2 in pairs:
+        for nd in entries[key]["value"]["nD"].values():
+            slopes.append((nd[t2] - nd[t1]) / (float(t2) - float(t1)))
+    return min(slopes), max(slopes)
+
+
+def zeta_gruber_solvent(
+    nd_ec_45: float, nd_dmc_25: float, nd_emc_25: float, t_c: float, slope: float
+) -> float:
+    """zeta_ECC (Lorentz-Lorenz) of EC:DMC:EMC 30:35:35 vol % at t_c degC, an estimate.
+
+    Every index is moved linearly from its ledger temperature (EC 45 C, DMC and EMC 25 C) with one
+    assumed slope (per K). The volume fractions are held at 30:35:35; salt and VC are left out.
+    """
+    parts = [
+        (nd_ec_45 + slope * (t_c - 45.0), 0.30),
+        (nd_dmc_25 + slope * (t_c - 25.0), 0.35),
+        (nd_emc_25 + slope * (t_c - 25.0), 0.35),
+    ]
+    return zeta_from_n(mix_lorentz_lorenz(parts))
+
+
 def ledger_inputs(entries: dict) -> dict:
     """Pull the n_D and density values this calculation uses, with their ledger keys."""
     dmc_keys = [
@@ -131,6 +168,18 @@ def main() -> None:
     n3_lin, n3_ll = mix_linear(parts3), mix_lorentz_lorenz(parts3)
     print("\nEC:DMC:EMC 30:35:35 vol %:")
     print(f"  zeta Lorentz-Lorenz {zeta_from_n(n3_ll):.4f}   linear n^2 {zeta_from_n(n3_lin):.4f}")
+
+    lo, hi = slope_range_from_ledger(entries)
+    print(
+        "\nEC:DMC:EMC 30:35:35 vol % at the Gruber campaign temperatures (ESTIMATE: EMC and EC have no"
+        "\n  n_D(T) in the ledger; one slope for all three, the DMC slope, in brackets the carbonate"
+        f"\n  spread {lo * 1e4:.1f} to {hi * 1e4:.1f} e-4 per K; volume fractions fixed; salt and VC left out):"
+    )
+    for t_c in GRUBER_TEMPERATURES_C:
+        z_mid = zeta_gruber_solvent(nd_ec_45, nd_dmc, nd_emc, t_c, slope)
+        z_a = zeta_gruber_solvent(nd_ec_45, nd_dmc, nd_emc, t_c, lo)
+        z_b = zeta_gruber_solvent(nd_ec_45, nd_dmc, nd_emc, t_c, hi)
+        print(f"  {t_c:5.0f} C  zeta {z_mid:.4f}  [{min(z_a, z_b):.4f} .. {max(z_a, z_b):.4f}]")
 
     print("\nPure solvents (25 C; EC index estimated as above):")
     for name, n in [("EC", nd_ec_25), ("EMC", nd_emc), ("DMC", nd_dmc)]:
