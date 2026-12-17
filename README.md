@@ -24,6 +24,9 @@ programs) to cluster campaigns with external QM or ML force providers (see
 
 ## What it does
 
+All capabilities in one list, each with its command, code location, status and documentation:
+[docs/CAPABILITIES.md](docs/CAPABILITIES.md).
+
 - **Systems:** periodic triclinic cells. The builder packs molecular liquids and electrolytes
   from a recipe (`build.toml`: components, force-field source, composition, box, seed) with
   Packmol. The same recipe and seed give the same package.
