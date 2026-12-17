@@ -24,5 +24,17 @@
 
 ## Result
 
-Not yet run. Queue job `j20261208-114657-183d` was submitted and is stopped (state on 2026-12-09); the
-packages are local (copied from `2026-11-28_box-size-1M-nvt1x`, ignored by git).
+**Runs: done.** Queue job `j20261208-114657-183d` finished on 2026-12-13 (state `done`). All three runs exit 0 and reach
+10 000 ps. Seeds 20525003, 20350389 and 20904400; engine `ucmd 0.0.0 (2ea7e826ccf5)`. Each trajectory has 2501 frames,
+one every 4 ps, all finite. The thermo files and checkpoints read in full (the run data is on ext4 under `~/ucmd-runs`,
+so the ntfs read errors do not apply). The packages and run data are local (ignored by git).
+
+**Analysis: queued, not yet run** (2026-12-17). CPU job `j20261217-210135-f4ae` runs `analyze.py` in this folder. That
+script only calls V-2's `run_metrics` and `per_size` unchanged, then applies the criterion above. Tests:
+`test_analyze.py`.
+
+    ucmd-analysis/.venv/bin/python studies/2026-12-08_m1-box-replicate/analyze.py \
+        studies/2026-12-08_m1-box-replicate/result-issue83.json --study studies/2026-12-08_m1-box-replicate
+
+Still to write here: D of Li⁺, PF₆⁻, EC and EMC (mean ± SE over the three runs), V-2 1x's values from
+`docs/research/finite-size/v2.json`, the difference in combined SEs, and the verdict.
