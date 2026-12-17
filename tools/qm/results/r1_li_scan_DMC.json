@@ -1,0 +1,375 @@
+{
+ "system": "DMC",
+ "design": "docs/design/POL-R1-qm-inputs.md §3",
+ "geometry_source": "li_binding_mp2_aug-cc-pvtz.json: m0_DMC_q1_li-carbonyl.xyz (MP2/aug-cc-pVTZ complex minimum)",
+ "anchor": "O3",
+ "partner_charge": 0,
+ "levels": {
+  "mp2cbs-cv": "HF/aQZ + MP2 corl. CBS(aTZ,aQZ), Li aug-cc-pwCVXZ 1s correlated, CP",
+  "delta": "CCSD(T) - MP2, aug-cc-pVDZ (Li aug-cc-pwCVDZ), CP"
+ },
+ "points": [
+  {
+   "key": "radial-0.25",
+   "orientation": "radial",
+   "offset_angstrom": -0.25,
+   "r_angstrom": 1.508377,
+   "geometry": "1 1\nLi    -2.1949835708     0.5051308271    -1.1135775003\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 3.5307,
+      "hf_aug-cc-pvqz": -41.2864,
+      "corl_mp2_aug-cc-pvtz": 3.9875,
+      "corl_mp2_cbs": 3.1973
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 223.3,
+      "aug-cc-pvtz": 46.3
+     },
+     "mp2cbs_kcalmol": -38.0891,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "radial-0.15",
+   "orientation": "radial",
+   "offset_angstrom": -0.15,
+   "r_angstrom": 1.608377,
+   "geometry": "1 1\nLi    -2.2823466106     0.5252329727    -1.1578900609\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 3.2621,
+      "hf_aug-cc-pvqz": -46.3166,
+      "corl_mp2_aug-cc-pvtz": 3.6027,
+      "corl_mp2_cbs": 3.0136
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 222.4,
+      "aug-cc-pvtz": 46.6
+     },
+     "mp2cbs_kcalmol": -43.3031,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    },
+    "delta": {
+     "parts_kcalmol": {
+      "delta_ccsdt_aug-cc-pvdz": -0.574
+     },
+     "wall_s": {
+      "aug-cc-pvdz ccsd(t)": 2372.5
+     },
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "radial-0.08",
+   "orientation": "radial",
+   "offset_angstrom": -0.08,
+   "r_angstrom": 1.678377,
+   "geometry": "1 1\nLi    -2.3435007385     0.5393044745    -1.1889088533\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 3.0537,
+      "hf_aug-cc-pvqz": -47.6274,
+      "corl_mp2_aug-cc-pvtz": 3.3316,
+      "corl_mp2_cbs": 2.851
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 236.3,
+      "aug-cc-pvtz": 46.5
+     },
+     "mp2cbs_kcalmol": -44.7765,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "radial+0.00",
+   "orientation": "radial",
+   "offset_angstrom": 0.0,
+   "r_angstrom": 1.758377,
+   "geometry": "1 1\nLi    -2.4133911703     0.5553861909    -1.2243589017\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "mp2cbs_kcalmol": -45.021,
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 2.8118,
+      "hf_aug-cc-pvqz": -47.6717,
+      "corl_mp2_aug-cc-pvtz": 3.0325,
+      "corl_mp2_cbs": 2.6507
+     },
+     "reused_from": "ai1_li.json"
+    },
+    "delta": {
+     "parts_kcalmol": {
+      "delta_ccsdt_aug-cc-pvdz": -0.5004
+     },
+     "reused_from": "ai1_li.json"
+    }
+   }
+  },
+  {
+   "key": "radial+0.10",
+   "orientation": "radial",
+   "offset_angstrom": 0.1,
+   "r_angstrom": 1.858377,
+   "geometry": "1 1\nLi    -2.5007542101     0.5754883365    -1.2686714623\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 2.5203,
+      "hf_aug-cc-pvqz": -46.3305,
+      "corl_mp2_aug-cc-pvtz": 2.6866,
+      "corl_mp2_cbs": 2.399
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 218.6,
+      "aug-cc-pvtz": 52.9
+     },
+     "mp2cbs_kcalmol": -43.9315,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "radial+0.25",
+   "orientation": "radial",
+   "offset_angstrom": 0.25,
+   "r_angstrom": 2.008377,
+   "geometry": "1 1\nLi    -2.6317987698     0.6056415548    -1.3351403031\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 2.1331,
+      "hf_aug-cc-pvqz": -42.7936,
+      "corl_mp2_aug-cc-pvtz": 2.2436,
+      "corl_mp2_cbs": 2.0524
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 220.6,
+      "aug-cc-pvtz": 46.1
+     },
+     "mp2cbs_kcalmol": -40.7412,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "radial+0.45",
+   "orientation": "radial",
+   "offset_angstrom": 0.45,
+   "r_angstrom": 2.208377,
+   "geometry": "1 1\nLi    -2.8065248494     0.6458458458    -1.4237654242\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 1.7343,
+      "hf_aug-cc-pvqz": -37.1799,
+      "corl_mp2_aug-cc-pvtz": 1.8007,
+      "corl_mp2_cbs": 1.6858
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 226.8,
+      "aug-cc-pvtz": 47.0
+     },
+     "mp2cbs_kcalmol": -35.4941,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    },
+    "delta": {
+     "parts_kcalmol": {
+      "delta_ccsdt_aug-cc-pvdz": -0.3137
+     },
+     "wall_s": {
+      "aug-cc-pvdz ccsd(t)": 2616.9
+     },
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   },
+   "heldout_delta": true
+  },
+  {
+   "key": "radial+0.75",
+   "orientation": "radial",
+   "offset_angstrom": 0.75,
+   "r_angstrom": 2.508377,
+   "geometry": "1 1\nLi    -3.0686139688     0.7061522824    -1.5567031059\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 1.3581,
+      "hf_aug-cc-pvqz": -29.351,
+      "corl_mp2_aug-cc-pvtz": 1.3908,
+      "corl_mp2_cbs": 1.3343
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 214.8,
+      "aug-cc-pvtz": 45.0
+     },
+     "mp2cbs_kcalmol": -28.0167,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "radial+1.25",
+   "orientation": "radial",
+   "offset_angstrom": 1.25,
+   "r_angstrom": 3.008377,
+   "geometry": "1 1\nLi    -3.5054291678     0.8066630100    -1.7782659087\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 1.0509,
+      "hf_aug-cc-pvqz": -19.9383,
+      "corl_mp2_aug-cc-pvtz": 1.0653,
+      "corl_mp2_cbs": 1.0404
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 213.6,
+      "aug-cc-pvtz": 44.4
+     },
+     "mp2cbs_kcalmol": -18.8979,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    },
+    "delta": {
+     "parts_kcalmol": {
+      "delta_ccsdt_aug-cc-pvdz": -0.1793
+     },
+     "wall_s": {
+      "aug-cc-pvdz ccsd(t)": 2189.6
+     },
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "radial+2.00",
+   "orientation": "radial",
+   "offset_angstrom": 2.0,
+   "r_angstrom": 3.758377,
+   "geometry": "1 1\nLi    -4.1606519662     0.9574291015    -2.1106101128\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 0.7929,
+      "hf_aug-cc-pvqz": -12.0722,
+      "corl_mp2_aug-cc-pvtz": 0.8015,
+      "corl_mp2_cbs": 0.7867
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 212.9,
+      "aug-cc-pvtz": 44.6
+     },
+     "mp2cbs_kcalmol": -11.2855,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  }
+ ],
+ "runs": [
+  {
+   "psi4": "1.9.1",
+   "image": "ucmd-psi4:1.9.1",
+   "image_id": "sha256:67fc357bf30a426b635073a5653528ed5a21821417bc27242da5197f9fe2689e",
+   "git_head": "c80d8b5a51c7759594eb7c1c3b6cfa45962ce289",
+   "threads": 12,
+   "argv": [
+    "--mp2-json",
+    "tools/qm/results/li_binding_mp2_aug-cc-pvtz.json",
+    "--system",
+    "DMC",
+    "--heldout-delta",
+    "0.45",
+    "--reuse",
+    "tools/qm/results/ai1_li.json",
+    "--out",
+    "tools/qm/results/r1_li_scan_DMC.json"
+   ],
+   "started": "2026-12-13T11:42:50+0000"
+  },
+  {
+   "psi4": "1.9.1",
+   "image": "ucmd-psi4:1.9.1",
+   "image_id": "sha256:67fc357bf30a426b635073a5653528ed5a21821417bc27242da5197f9fe2689e",
+   "git_head": "c80d8b5a51c7759594eb7c1c3b6cfa45962ce289",
+   "threads": 12,
+   "argv": [
+    "--mp2-json",
+    "tools/qm/results/li_binding_mp2_aug-cc-pvtz.json",
+    "--system",
+    "DMC",
+    "--heldout-delta",
+    "0.45",
+    "--reuse",
+    "tools/qm/results/ai1_li.json",
+    "--out",
+    "tools/qm/results/r1_li_scan_DMC.json"
+   ],
+   "started": "2026-12-13T14:13:38+0000"
+  }
+ ]
+}

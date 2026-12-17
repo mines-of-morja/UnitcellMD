@@ -1,0 +1,30 @@
+[
+ {
+  "package": "gruber_vc_T0_s2",
+  "T0_K": 273.15,
+  "dT_half_K": 4.88411462675115,
+  "T_set_K": 269.8939235821659,
+  "dT_half_from": "2026-12-13_gruber-vc-nvt-Tscan-M1"
+ },
+ {
+  "package": "gruber_vc_T0_s3",
+  "T0_K": 273.15,
+  "dT_half_K": 4.88411462675115,
+  "T_set_K": 269.8939235821659,
+  "dT_half_from": "2026-12-13_gruber-vc-nvt-Tscan-M1"
+ },
+ {
+  "package": "gruber_vc_T45_s2",
+  "T0_K": 318.15,
+  "dT_half_K": 5.635902537484614,
+  "T_set_K": 314.3927316416769,
+  "dT_half_from": "2026-12-13_gruber-vc-nvt-Tscan-M1"
+ },
+ {
+  "package": "gruber_vc_T45_s3",
+  "T0_K": 318.15,
+  "dT_half_K": 5.635902537484614,
+  "T_set_K": 314.3927316416769,
+  "dT_half_from": "2026-12-13_gruber-vc-nvt-Tscan-M1"
+ }
+]
