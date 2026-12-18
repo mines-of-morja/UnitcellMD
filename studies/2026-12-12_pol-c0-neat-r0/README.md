@@ -81,8 +81,11 @@ and angle strain, and the atoms were at 600–800 K after 10 fs. So:
 2. build its **fixed-charge twin**: the same recipe with `source = "library"`, `set = "opls-aa-carbonates"`. It has
    the same packing (same seed and templates; the positions are byte-identical, checked) and the same bonded terms;
 3. minimize the twin with `ucmd minimize` (FIRE to max |F| < 100 kJ/mol/nm; 110–200 steps);
-4. put the twin's minimized positions into the polarizable package (`tools/study/positions_from_package.py`, which
-   refuses packages whose atoms differ). The provenance of the package says so.
+4. put the twin's minimized positions into the polarizable package (`ucmd-build positions --match names`, which
+   refuses packages whose atoms differ and validates the result). The provenance of the package says so. The
+   packages of 2026-12-12 were made by the former `tools/study/positions_from_package.py`; the builder command,
+   which replaced it (#74), gives byte-identical positions and the same documents apart from provenance (checked
+   2026-12-17 on all three).
 
 The twin's charges and LJ differ from OPLS&Pol's; they only remove overlaps and strain before 10 ns of equilibration.
 Q3 asks the author to accept this. The run itself then relaxes the Drude particles before its first step (spec 0.2.0,

@@ -10,7 +10,7 @@
   the 7036-atom 1 M LiPF₆ EC:EMC 3:7 box of trial T2 / M1 (47 LiPF₆, 168 EC, 332 EMC; Lehnert 2025 SI Table S1),
   3708 Drude particles. K_LJ(PF₆⁻–PF₆⁻) = 1.0 is the author's choice of 2026-12-11 (polarizability.md §8), given in
   the recipe as `unlisted_k_lj` with that reason.
-- **Packages** (`make_packages.py`, data in `packages/`, not in git):
+- **Packages** (`make_packages.sh`, data in `packages/`, not in git; made on 2026-12-12 by the former `make_packages.py`, which `ucmd-build positions` replaced on 2026-12-17 with byte-identical output, #74):
   - `r0_m1start`: the R0 package with the positions and cell of `m1_1x_s1` (the NPT-mean-volume packing of V-2 1x,
     `2026-12-08_m1-box-replicate/packages/`, cell 4.2815 nm). **Why:** `ucmd minimize` refuses Drude packages, and
     Drude NPT does not exist yet (POL-D3p). The atoms are matched by element and bond graph (PF₆⁻'s atom order differs

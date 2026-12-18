@@ -214,6 +214,47 @@ A Drude-specific mixed tolerance would loosen a global criterion (ADR 0010) for 
 the cause is unpromising (the near-cancellation of the +-2.7 e core and Drude charges, POL-D3 report section 6). Cost:
 about 4 times the mixed GPU time (about 11 GPU days for 3 x 30 ns at 8 ns/day, section 8 of the Gruber design).
 
+### Start state of the first polarizable runs, C1 (#74; Proposed (Claude, 2026-12-17), awaiting author approval)
+
+*When approved, change this heading to "Decided (author, <date>)" and keep or edit the recommendation below.*
+
+**Question.** Which configuration starts C1 (R0, the 7036-atom 1 M LiPF₆ EC:EMC 3:7 box, 3 replicas)? No engine
+minimizes a package with Drude particles (`ucmd minimize` refuses them), Drude NPT is new (POL-D3p), and in its GPU check
+the R0 box went 1.195 → 1.165 → 1.178 g/cm³ in 50 ps without converging (ucmd-engine `validation/pol-d3p-npt/REPORT.md`
+§3). Every start therefore needs a long NPT equilibration; the start decides how safely the first steps run, how
+independent the replicas are, and what the R0 arm is compared with.
+
+**Options.**
+
+| | start | evidence | for | against |
+|---|---|---|---|---|
+| (a) | M1's packing at its NPT mean volume (`m1_1x_s1`, 1.195 g/cm³), PF₆⁻ atoms remapped (`ucmd-build positions --match graph`) | pol-chain smoke (`studies/2026-12-12_pol-chain-smoke/README.md`, Result): T_D ≤ 1.15 K, largest core–Drude distance 0.0114 nm; POL-D3p NPT ran from it | the gentlest start measured; no minimization step | carries M1's liquid structure (ions at ±0.75, Caleman EC) into R0, so the slow parts (Li⁺ shells, ion pairs) start biased toward the control arm; one M1 box per replica must exist (three do: `m1_1x_s1..s3`), and none exists for C3's other c, VC or the R1 compositions |
+| (b) | the R0 box as Packmol wrote it (1.205 g/cm³, closest pair 0.220 nm), not minimized | pol-chain smoke: survived 20 ps NVT, but T_D reached 1.54 K and the largest core–Drude distance 0.0190 nm | nothing to prepare | 0.019 nm is just under the 0.02 nm runaway bound that C0 uses as its health criterion (`studies/2026-12-12_pol-c0-neat-r0/README.md` §4); the unminimized neat-DMC box started at 42 kbar with atoms at 600–800 K after 10 fs (same README §3.1). One survival in one seed is thin |
+| (c) | **not in the issue:** C0's route. Build the R0 box and its fixed-charge twin (the same recipe with `source = "library"`, `set = "opls-aa-carbonates"`: same packing, same bonded terms), minimize the twin with `ucmd minimize`, put its positions into the R0 package (`ucmd-build positions --match names`) | decided for C0 (#77 Q3, 2026-12-14; C0 README §9). CPU smoke of C0's DMC box from it: T_D 0.3–0.7 K, largest core–Drude distance 0.0078 nm (C0 README §8). Not yet run on the 1 M box | one start protocol for every polarizable study; works for any recipe (C3's concentrations, VC, R1) with no fixed-charge campaign first; three packing seeds give three independent replicas, as T2 had for M1; the R0 arm and the M1 control both start from a minimized Packmol box, so they differ only in the model | the twin's charges and LJ are not R0's (they only remove overlaps, 100–800 FIRE steps); one CPU minimization per box (M1's 7036-atom box took 787 steps, about a minute, `m1_1x_s1` provenance); untested with ions and Drude particles |
+
+**Recommendation: (c), with (a) as the fallback.** This differs from the issue's recommendation (a). (a) was the right
+call on 2026-12-12, when C0's route did not exist; now the same route is decided for C0, and C1 is the first study of a
+campaign (C1–C4, R1, Gruber) whose later boxes have no M1 twin. Starting R0 from M1's equilibrated structure would also
+make the R0-vs-M1 comparison depend on how long the NPT stage erases M1's memory. (b) is not recommended: its one
+survival came within 5 % of the bound at which C0 calls a run unhealthy.
+
+**Check before the replicas (proposed):** the first C1 job runs its NPT from (c) and is judged with C0's health criteria
+(`drude_temperature_K` mean below 2 K, `drude_max_distance_nm` below 0.02 nm, no NaN; C0 README §4). If it fails, C1
+starts from (a) instead (`m1_1x_s1..s3`, one per replica) and the study README says so.
+
+**Not decided here** (C1's study README, before its first run): the NPT length and averaging window (C0 uses 10 ns and
+the last 5 ns, README §3–4; the M1 starts used 5 ns and the last 1 ns, `m1_1x_s1` provenance), the packing seeds, and
+whether the barostat may move a Drude particle with its core (open since POL-D3p).
+
+**Tool (done, #74):** the two overlapping tools, `tools/study/positions_from_package.py` (C0) and the smoke study's
+`make_packages.py`, are one builder command, `ucmd-build positions PACKAGE --from SOURCE -o OUT --note WHY
+[--match names|graph]` (ucmd-builder `src/ucmd_builder/positions.py`, tests `tests/test_positions.py`). It lives in the
+builder because the builder owns the initial system and validates every package it writes; it keeps PACKAGE's model,
+copies positions and cell, drops velocities, holds no Drude positions (the run relaxes them, spec §5.4) and refuses a
+copy that leaves a bond more than 0.02 nm from its r0. Rescaling to a mean volume stays in
+`tools/study/package_from_run.py` (it reads H5MD; h5py is kept out of the headless builder). On the real packages it
+reproduces C0's `ec/emc/dmc_200` and the smoke study's `r0_m1start` with byte-identical positions.
+
 ## 9. Not decided here
 
 - No parameter is chosen and no band is fixed; §2 and §4 propose.
