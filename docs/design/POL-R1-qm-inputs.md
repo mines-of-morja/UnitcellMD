@@ -116,6 +116,10 @@ on how H was split off.
   uniform field) against the QM A. Σα = A does not imply this, because Thole couples the dipoles.
 - **Li⁺:** α at M06-2X/aug-cc-pwCVTZ (finite field), reported against the printed 0.019 Å³. It enters no R1 term (K_LJ
   = 1 for Li⁺ pairs; no Li⁺ Drude particle).
+  *(2026-12-17, #76: superseded in part. OPLS&Pol gives Li⁺ a Drude core (SI Note 2, Eq. 17), and the builder refuses to
+  mix polarizable and fixed-charge molecules, so R1 needs one too. α_Li then enters q_D, the Thole screening and the
+  override fit. The proposal is to keep the Drude particle with our 0.0290 Å³ (polarizability.md §4, "R1 choices of
+  #76"). It awaits the author's approval.)*
 
 ### 2.4 Species, conformers and structures
 

@@ -117,6 +117,40 @@ Each stage is a parameter source of the builder (ADR 0008), so they can be compa
 - **The fixed-charge M1 model stays as the control arm** in every comparison table, so that the effect of polarization is
   measured, not assumed.
 
+### R1 choices of #76: Proposed (Claude, 2026-12-17), awaiting author approval
+
+**Nothing here is decided.** The R1 QM jobs ran on the choices of `tools/qm/README.md` §POL-R1 (taken as the design
+[POL-R1-qm-inputs.md](POL-R1-qm-inputs.md) recommends, because #57 was merged without answers). Issue #76 asks the
+author to confirm or change them. The evidence below comes from the finished results in `tools/qm/results/r1_*.json`,
+assembled with `tools/qm/pol_r1_params.py` into a scratch parameter file (not committed, because no choice is made).
+It is compared with OPLS&Pol as transcribed in `docs/research/opls-pol/parameters.json`. All pages are those of the
+Wang & Wu SI.
+
+| # | choice | proposal | evidence |
+|---|---|---|---|
+| 1 | Q1: D3(BJ) in the Psi4 image | confirm | done (`tools/qm/Dockerfile.d3`, installed with `--freeze-installed`). D3 enters the geometries only |
+| 1 | Q2: A, μ, α as means over 10 liquid snapshots | confirm | The snapshot means reproduce SI Table 9 (p. S24): A of EC 6.577 against 6.599 Å³ (−0.3 %), EMC 9.351 against 9.350, DMC 7.476 against 7.468. μ is 5.91, 1.03 and 0.98 D against 6.04, 0.98 and 1.08 D, each within the paper's SD. At the lowest minima, μ of EMC and DMC is 0.43 D (−56 %, −60 %). K_LJ by Eq. 14 for the five printed neutral pairs (Table 10): from the snapshots −0.1 to +2.1 % (EC–EC 0.461 against 0.452); from the minima up to +11.5 % (EC–EC 0.504). PF₆⁻ gets μ = 0.54 ± 0.23 D from the snapshots, while the paper prints 0. Through Eq. 14's c₁ term this moves K of a solvent–PF₆⁻ pair by less than 0.5 % |
+| 1 | Q3: PF₆⁻ charges | **changed:** our ESP fit **without** the hyperbolic restraint (P +1.139, F −0.357 e). Report CL&P (P +1.34, F −0.39) beside it | With the design's stage-1 restraint (a = 0.0005, §2.2 of the R1 design) the fit gives P +0.776, F −0.296, ESP RMS 8.0·10⁻⁴ au on the 750 Mantina points. With the restraint off: RMS 4.1·10⁻⁴. CL&P on the same points: 5.6·10⁻⁴. By O_h symmetry the fit has one free parameter, so the restraint is not needed to pin P. Here it moves P by 0.36 e and doubles the RMS. The carbonates are hardly affected (EC carbonyl O −0.530 with the restraint, −0.539 without). Not implemented: `pol_r1_params.py` needs a per-species restraint option. Computed with `pol_r1_common.resp_stage` |
+| 1 | Q4: the Li⁺–F override | confirm the amendment ("pairs with Li⁺, fitted only to QM"). Fit it only after Q3 and item 3 are settled | The override absorbs whatever the PF₆⁻ charges do at 1.9 Å. Refitting costs minutes and no QM |
+| 1 | PF₆⁻–PF₆⁻ K_LJ = 1.0 | confirm, as for R0 (author, 2026-12-11) | The paper prints no value (Table 10). Eq. 14 comes from CL&Pol, which scales ion–ion pairs; for two anions its c₀ term (Q² = 1) would give a strongly reduced K. C1 tests the sensitivity, as planned |
+| 1 | Q5–Q8 | Q5 (b) with (a) as the check; Q7 S first, P as fallback; Q8 superseded by the VC `--checks` (README choice 7): confirm. **Q6, see the note below** | — |
+| 2 | LJ in R1 | the base set (`opls-aa-carbonates`), with Dang's Li⁺ (σ 1.506 Å, ε 0.165 kcal/mol) as R0 and as the `qm-pol` source implements it | For EC, EMC, DMC and PF₆⁻ the base set's LJ **equals** SI Fig. 2 (`opls-pol/lj.json`) type by type: σ to 0.002 Å (F 3.12 against 3.118 read by eye), and ε identical after kJ → kcal. So the choice changes nothing for these four species. It decides only VC (base set only) and Li⁺. The issue text says "the Li⁺ of the base set", which would be Jensen & Jorgensen 2006 (σ 2.87 Å, ε 0.0005 kcal/mol). The source takes Dang (`qm-pol/source.toml`, `li_lj`). Dang keeps R0 and R1 comparable, and the overrides replace Li⁺–O(carbonyl) and Li⁺–F anyway |
+| 3 | Li⁺ Drude particle and α | keep the Drude particle, with our QM α = 0.0290 Å³ | **Literature:** free Li⁺ 0.192486 a.u. = 0.0285 Å³ (Hylleraas plus relativistic correction) and 0.1883(20) a.u. = 0.0279 Å³ (spectral analysis), both in Mitroy, Safronova & Clark, J. Phys. B 43, 202001 (2010), Table IV. Ours (M06-2X/aug-cc-pwCVTZ, `r1_minima_Li.json`) is +1.8 % and +4.0 % above them. OPLS&Pol's 0.019 Å³ (SI Table 9, p. S24; verified in #84) is 33 % below and has no stated source. CL&Pol uses 0.032 (as quoted in SI Table 11, p. S29). **Magnitude:** q_D = √(2K_D α / k_e) is 0.296 e (0.239 e at 0.019). In the field of a bare −1 e at the Li–P distance of the face minimum (2.46 Å), −½αE² is 0.13 kcal/mol (0.09 at 0.019), an undamped upper bound. So the choice of α moves Li⁺ binding by < 0.05 kcal/mol, against the L1 band of 0.5. **Numerics:** this is the smallest Drude charge of the model (F 1.1 e; P, α 2.46 Å³, 2.7 e, the near-cancelling pair of #73), and the displacement is about 0.016 Å, so it adds no precision problem. **Conflicts:** the builder refuses packages that mix polarizable and fixed-charge molecules (`ucmd_builder/forcefield/drude.py`, `resolve_package`), and OPLS&Pol gives Li⁺ a Drude core (SI Note 2, Eq. 17; Note 11). So R1 design §2.3 ("no Li⁺ Drude particle; it enters no R1 term") is wrong. α_Li enters q_D, the Thole screening of the Li⁺ pairs and the override fit |
+| 4 | ESP radii | Merz–Kollman for H, C, O; Mantina (P 1.80, F 1.47 Å) for PF₆⁻ | MK charges are closer to SI Table 7 than Mantina charges: EC RMS Δq 0.073 against 0.095 e, DMC 0.044 against 0.066 (max 0.116 and 0.103 with MK). Multiwfn's default radii (the paper's) are still unchecked |
+| 5 | EMC conformers | six starts: confirm. **New:** charges from a joint RESP over cc-g and cc-t instead of the lowest alone | All six starts give distinct minima. cc-g and cc-t lie 0.04 kcal/mol apart (M06-2X/aug-cc-pVTZ; Boltzmann 0.51 and 0.48); the other four are 3.0–3.4 kcal/mol higher (≤ 0.3 % each). RESP on cc-g alone and on cc-t alone differ by up to 0.07 e (carbonyl C 0.905 against 0.973, carbonyl O −0.556 against −0.606), so "the lowest" picks the charges by a coin toss. The joint fit already works in `resp_two_stage` (lists of conformers). `pol_r1_params.py` needs the selection |
+| 6 | Li⁺–PF₆⁻ curve on the face motif | confirm, no rerun | Face is lowest at both levels. MP2/aTZ E_int (CP): face −142.51, edge −139.66, vertex −124.00 kcal/mol. `cbs-cv`: −145.38, −142.55, −126.37 (`r1_li_minima_mp2_aug-cc-pvtz.json`, `r1_li_cbs_cv.json`). Edge and vertex serve as L6's held-out points |
+
+**Note on Q6 (bands).** The design wanted the bands fixed "before any R1 number exists", and R1 numbers now exist. On
+the reproduction checks of R1 design §6 they give:
+- **Pass:** A (±2 %) and K_LJ of the neutral pairs (±3 %).
+- **Miss:** q' (max |Δq| ≤ 0.05 e, RMS ≤ 0.03 e): EC 0.116/0.073, DMC 0.103/0.044 with MK radii. Lifting the restraint
+  narrows DMC to 0.066/0.030, but EC stays at 0.107/0.058.
+- **Miss:** the lumped heavy-atom α (each within 10 %). The α-V split gives carbonyl C 0.83 Å³ against 1.24 printed
+  (−33 %) and carbonyl O +18 %. CH₂ with its H is 1.80 against 1.76.
+
+The proposal: keep the bands as written and follow design §6's rule for a miss (diagnose, α-P cross-check, then the author
+chooses R1's or R0's value per quantity). Changing a band now would be fitting the criterion to the result.
+
 ## 5. Software work (the infrastructure, test-first)
 
 | piece | change | invariant or ADR touched |
