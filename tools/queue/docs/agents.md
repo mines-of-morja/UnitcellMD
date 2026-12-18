@@ -42,7 +42,12 @@ source `opls-pol`) needs ucmd-engine `main` from PR #5 on, which the GPU worker 
 `gpu-hip-mixed-pol` (machine profiles `machine-gpu-double-pol.toml`, `machine-gpu-mixed-pol.toml`; engine
 `~/.cache/ucmd-pol/ucmd`; bridge in the worktree `ucmd-engine-pol`, all from ucmd-engine `b3ad7b4`). **Use double:** the
 7036-atom R0 box fails the conformance energy in mixed precision (1.9·10⁻⁶ relative, limit 10⁻⁶; job `6d27`), and the
-run stops before its first step. Double passes (1.9·10⁻⁷).
+run stops before its first step. Double passes (1.9·10⁻⁷). The precision of Drude production is issue #73
+(`docs/design/polarizability.md` §8; until it is decided, use `gpu-hip-double-pol`).
+**No validated Drude NPT on these tags yet:** b3ad7b4 predates POL-D3p (ucmd-engine `eb50e42`). The bridge there
+refuses a pressure tensor with Drude particles, and its barostat runs without POL-D3p's check that every Drude particle
+moves with its core. A study that needs NPT or the tensor with Drude particles (C0 stage 1, the Gruber campaign) waits
+until the author updates the worker's engine and bridge.
 Its `study.toml` has `spec_version = "0.2.0"` and a `[run_template.drude]` table, and it starts from ready packages
 (`[systems] packages`), because `ucmd minimize` refuses Drude packages. Example:
 `studies/2026-12-12_pol-chain-smoke` (README there).
