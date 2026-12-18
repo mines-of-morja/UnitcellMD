@@ -170,6 +170,39 @@ confirmed, and questions 3 and 5 now have answers.**
      starts before the workspace is on a writable mount (`ucmd-wait-workspace.sh`), a GPU worker
      also waits for Docker, and a unit refuses to start while a hand-started copy of the same
      process runs. The author decides whether this stays (`systemctl --user disable …` undoes it).
+   - **Proposed (Claude, 2026-12-17), awaiting author approval (#78): always on, yes.** The server and
+     both workstation workers start at boot as systemd user units. The units ship in
+     `tools/queue/systemd/`, and the setup is in `tools/queue/docs/autostart.md`. This reverses the
+     2026-11-28 "no".
+     - **Why:**
+       - The queue had to be restarted by hand after each of three reboots on 2026-12-11, and the
+         GPU sat idle in between.
+       - The first boot with the installed units shows they work. On 2026-12-16 at 15:34 the server,
+         both workers and the GPU guard were up within 5 s, the GPU worker after waiting for Docker.
+         The workers took jobs the next morning, and nothing was started by hand.
+       - The 2026-11-28 reason is mostly gone. The disk mounts by UUID at a fixed path (fstab
+         helper), and a read-only or missing mount keeps every unit waiting. New run output goes to
+         the Linux disk (`runs_on_ext4.sh`), so a disk in doubt holds only the spool, logs and
+         index files.
+     - **Fixed with it (2026-12-17):**
+       - A bare `ucmd_queue.py work`, which serves the first `[[worker]]` and on the workstation
+         that is the GPU worker, was not seen by the unit's "started by hand" check. Two GPU workers
+         could have run.
+       - Each worker now also holds a lock per name, which catches the other order (a copy started
+         by hand while the unit runs).
+       - The Docker probe of the wait script is bounded to 20 s.
+     - **Not covered, accepted:**
+       - After a crash on kernel 7.x the NTFS disk mounts `rw` without a check, and the queue
+         starts on it.
+       - At a reboot the user manager is killed after 2 min, so a slow checkpoint may be cut. The
+         engine then writes its emergency checkpoint, and the job is queued again.
+       - The GPU after a hang is watched by the machine's telemetry and hang guard, not by the
+         queue.
+       - For a boot where the queue must stay off (maintenance, kernel 6.12 for the file rescue of
+         #79), disable the units before the reboot (autostart.md).
+     - **What would change it:** a crash on which the queue wrote into a damaged or wrong mount, or
+       a second GPU job started by a duplicate worker. Then go back to "by hand" with
+       `systemctl --user disable --now …`.
 5. **Clients while their owner works:** yes, at `nice` 10, with *Free this computer* and the
    thread control of §9.
 
@@ -210,7 +243,8 @@ never a command, and nothing is started from it. Tasks for outside contributors 
   submit, changed with `priority`; no preemption except cancel and the game pause (an urgent job
   waits for the running one, or the author cancels it); second computer unknown, the client setup
   is written for a Linux machine with SSH to the server; the server and workers are started by
-  hand, with example systemd user units in `tools/queue/systemd/` that nothing installs.
+  hand, with example systemd user units in `tools/queue/systemd/` that nothing installs (as of
+  2026-11-25; for the units since 2026-12-12 see §6 item 4).
 - **Known limits:** a worker that dies leaves its study driver running (it holds the study lock;
   the next worker removes a stale lock file only after the server has requeued the job, so check
   for a leftover driver); `command` jobs trust whoever has the token, so enable `allow_command`

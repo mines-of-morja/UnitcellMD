@@ -30,6 +30,51 @@ Last update: 2026-12-12.
 
 ## Current
 
+- **2026-12-17 — queue autostart proposed (#78); the rescue of the 87 unreadable files is prepared (#79).**
+  - **#78, proposed, awaiting author approval:** the queue starts at boot. The decision is in
+    [design/queue.md](design/queue.md) §6 item 4, the setup in `tools/queue/docs/autostart.md`.
+    - Evidence: the boot of 2026-12-16 15:34 brought up the server, both workers and the GPU guard
+      without a hand.
+    - Fixed: a bare `ucmd_queue.py work` (= the GPU worker) slipped past the unit's "started by hand"
+      check. Workers now also hold a lock per name (test added; `tools/queue` 75 tests). The Docker
+      probe is bounded to 20 s.
+    - To pick up the fix on the workstation, after the merge: copy the units again, run
+      `daemon-reload`, and restart the workers at a quiet moment.
+  - **#79, waits for the author (reboot):** boot 6.12.121 once and run the rescue script from the machine's disk notes.
+    6.12.121 is installed, and GRUB shows it under "Advanced options".
+    - A reviewed copy of the script reads with `O_NOATIME`, so not even an access time is written
+      to NTFS. It also counts NUL bytes and broken lines in each copy.
+    - Result (fill in):
+      - kernel ______, data disk on `ntfs3` rw/ro: ______
+      - files: ___ of 87 rescued (sha256 of two reads equal), ___ failed, ___ with NUL bytes or broken lines
+      - Gruber viscosity `2026-12-08_gruber-vc-viscosity-gk` s1–s3: ______
+      - V-1 (6 files): ______; Gruber 1 M NVT 25 °C (5 files): ______
+      - rescued copies under `~/ucmd-runs/rescued/` (SHA256SUMS, log `rescue-<time>.log`)
+    - **If files stay lost** (by study; the trajectories and checkpoints of every run read fine):
+      - `2026-12-08_gruber-vc-viscosity-gk`: no rerun. `2026-12-16_gruber-vc-viscosity-gk-T`
+        repeats 25 °C with the same protocol on ext4, which is GRU-3 / #72 Q10. The 25 °C value of
+        2026-12-08 (6.4 ± 1.4 mPa·s, 3 of 9 segments, cited in `research/summary_261212/novelty.md`
+        N6) is replaced by the new one.
+      - `2026-11-28_v1-viscosity-gk` (6 runs), `2026-11-28_v3-thermo-consistency`,
+        `2026-12-07_sc2-a15-gk-velocities`, `2026-12-07_sc7-step1a`: their results were computed
+        before 2026-12-11 and are in each study's `result/`. They stand. Only a re-analysis would
+        need a rerun.
+      - Gruber 1 M NVT 25 °C (`2026-12-03_gruber-vc-nvt-25C` s2, s3; `2026-12-04_…-25C-b` s1–s3)
+        and the probe `2026-12-03_gruber-novc-nvt-25C`: κ, D, structure and Stefan–Maxwell come
+        from the trajectories. Lost are the thermo checks of those runs (T_com, energy, pressure).
+        Recompute T_com from the trajectory if it has velocities. Otherwise these checks stay
+        unknown, and only `2026-12-03_gruber-vc-nvt-25C` s1 keeps its thermo file. No rerun is
+        needed for the values themselves.
+      - Density, ΔH_vap, timestep, box-size, water and calibration studies of 2026-11-20 to
+        12-07 (56 files, incl. sc7-step1b and its gas run): their analyses read thermo.tsv. The results were reported in this file when
+        each study ended, before 2026-12-11. No rerun is needed unless one is re-analysed. The
+        per-file list is in the machine's disk notes.
+      - `2026-11-29_engine-rerun` (9 of its runs): `compare.py` reads thermo.tsv, and there is no
+        `result.json` yet. The comparison is still open, and it needs these files or a rerun of the
+        9 runs, about the GPU time of the originals.
+      - `tools/qm/out/ai1_li.out`, `ai1_s66.out`: logs only. The numbers are in
+        `tools/qm/results/ai1_*.json`.
+
 - **2026-12-12 — open branches integrated, Jo's work merged (author: "make good decisions that fit the project and push
   as much as possible, so we can merge into main and also merge Jo's work").**
   - **UnitcellMD:** AI-1c result (#68); POL-R1 monomer results (#69: VC, EC, DMC, PF₆⁻ minima, VC snapshots; EMC is
