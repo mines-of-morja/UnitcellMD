@@ -9,7 +9,8 @@ left="${UCMD_WAIT_S:-900}"
 while :; do
   if [ -f "$ws/tools/queue/ucmd_queue.py" ] \
       && findmnt -no OPTIONS --target "$ws" | tr ',' '\n' | grep -qx rw; then
-    if [ "${UCMD_WAIT_DOCKER:-0}" != 1 ] || docker info > /dev/null 2>&1; then
+    # bounded: a hung Docker daemon must not hold the unit in its start phase
+    if [ "${UCMD_WAIT_DOCKER:-0}" != 1 ] || timeout 20 docker info > /dev/null 2>&1; then
       exit 0
     fi
   fi

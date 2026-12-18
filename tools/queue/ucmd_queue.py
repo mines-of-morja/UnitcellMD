@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import fcntl
 import json
 import os
 import re
@@ -641,12 +642,39 @@ def spool_of(cfg: dict) -> Spool:
     return Spool(expand(root) if root else REPO / "queue")
 
 
+def hold_worker_lock(root: Path, name: str):
+    """An exclusive `flock` per worker name on this machine, held for the life of the process.
+    Returns the open lock file, or None if another process serves this worker already (a
+    systemd unit and a copy started by hand, or two by hand). The kernel drops it at exit."""
+    lockdir = root / "locks"
+    lockdir.mkdir(parents=True, exist_ok=True)
+    fh = (lockdir / f"worker-{name}.lock").open("a")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.close()
+        return None
+    return fh
+
+
 def cmd_work(cfg: dict, name: str | None) -> int:
     entries = cfg.get("worker", [])
     entry = next((w for w in entries if name in (None, w.get("name"))), None)
     if entry is None:
         print(f"no [[worker]] {name or ''} in the config", file=sys.stderr)
         return 2
+    wname = entry.get("name", "worker")
+    if "/" in wname or wname.startswith("."):
+        print(f"bad worker name {wname!r}", file=sys.stderr)
+        return 2
+    lock = hold_worker_lock(spool_of(cfg).root, wname)
+    if lock is None:
+        print(
+            f"worker {wname} runs already on this machine (systemd unit or started by hand?): "
+            "not starting a second one",
+            file=sys.stderr,
+        )
+        return 3
     token = token_of(cfg, entry)
     if not token:
         print("no token: set [server] token (or UCMD_QUEUE_TOKEN)", file=sys.stderr)
@@ -667,7 +695,10 @@ def cmd_work(cfg: dict, name: str | None) -> int:
         study_progress,
         log=lambda m: print(f"{now_iso()}  {m}", flush=True),
     )
-    worker.serve()
+    try:
+        worker.serve()
+    finally:
+        lock.close()
     return 0
 
 
