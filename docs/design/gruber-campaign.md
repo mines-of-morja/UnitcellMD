@@ -217,7 +217,8 @@ Points beyond the proxy get NPT only (ρ, P, κ_T, α_P, ion pairs from statics 
 
 Common to all runs: R1 package from the builder (`qm-pol`), Drude particles start relaxed (ADR 0026, choice 8), dual
 Nosé–Hoover (cores at T, Drude motion at 1 K; Q5 of polarizability.md), 1 fs (ADR 0017), PME 10⁻⁵, cutoff 1.4 nm with
-the LJ tail, HIP mixed precision with the conformance check at start. Wall events of the Drude separation are counted
+the LJ tail, HIP mixed precision with the conformance check at start *(open: #73; mixed fails that check on the R0
+box, so until #73 is decided Drude runs use HIP double, `gpu-hip-double-pol`; cost in §8.1)*. Wall events of the Drude separation are counted
 (invariant 7). Every point gets a study README with question, protocol, analysis and criterion before its first run.
 Three independent packings per c; the other temperatures of the same c start from the end of the neighbouring
 temperature of the same packing (cooling and heating chains from 25 °C), so the three replicas stay independent.
@@ -412,6 +413,38 @@ viscous points, 3.5–6.5 in the 1000-carbonate boxes.
   call (nothing is deleted by an agent).
 - **CPU:** the analysis is minutes to an hour per point; the TDF and Stefan–Maxwell bootstraps are the largest.
 
+### 8.1 Cost with the measured Drude numbers (added 2026-12-17 by Claude, for #72 and #73)
+
+Two inputs of the table above have been measured since 2026-12-12, and both raise the cost:
+
+- **The Drude pressure tensor** (strain probe, 12 energies per tensor) takes 0.07 s in mixed and 0.14 s in double on the
+  7036-atom R0 box, against 9.3 ms (mixed) for the plain M1 box: 7.5× the plain tensor, not 1.39× (ucmd-engine
+  `validation/pol-d3p-npt/REPORT.md` §3, `validation/v1-pressure-tensor/REPORT.md` §2). With a tensor every 3 fs
+  (§6.3) the tensor, not the MD, sets the Green–Kubo speed.
+- **Drude MD in HIP double**, the only precision that passes the conformance check on that box so far: 7.7–8.0 ns/day
+  (`studies/2026-12-12_pol-chain-smoke`, jobs `977e`, `411a`), against the 33–71 ns/day assumed above for mixed.
+
+`plan_numbers.py` prints both (the table above is unchanged; the new block models a Green–Kubo run as MD plus one tensor
+every 3 fs, with the tensor time scaled linearly in the atom count). The same model gives 9.4–11.8 ns/day for the M1
+Green–Kubo runs, measured 7.3–8.4 (2026-12-08) and 9.6–12.5 ns/day (2026-12-16), so it is not pessimistic.
+
+| R1, GPU days (fast–slow) | 1 M, 25 °C point | A1 | A | B | C |
+|---|---|---|---|---|---|
+| table above (mixed, tensor 1.39 × plain) | 1.9–3.3 | 10.4–17.8 | 24.8–42.8 | 26.8–46.5 | 55–94 |
+| mixed, measured tensor | 2.9–4.4 | 17.4–25.4 | 41.1–60.5 | 43.9–65.1 | 92–134 |
+| mixed, measured tensor, NVT 3 × 20 ns | | 15.5–21.2 | 36.4–50.4 | 38.9–54.4 | 82–113 |
+| **double**, measured | 15.1–15.6 | 82.8–85.2 | 198–204 | 215–221 | 438–450 |
+| double, NVT 3 × 20 ns | | 65.5–67.2 | 157–161 | 171–175 | 350–359 |
+
+- In double one Green–Kubo run gets 1.6 ns/day at 1 M (500 carbonates), so 6 ns of Green–Kubo cost 3.7 GPU days per
+  point and 12 ns cost 7.5: more than the 90 ns of NVT.
+- **Set A with its controls in double is about 270 GPU days** (A about 200; the size check about 2 × a point, about 30;
+  the anchor extension up to 270 ns at 8.5 ns/day, about 30; the M1 control 7.5–12.8), i.e. about nine months of the
+  MI50, against the 40–70 days of §8. In mixed, with the measured tensor, about 60–90.
+- The double/mixed ratio of the MD (4.2–9 ×) compares a run of the whole chain with a timing script on a busy CPU; the
+  diagnosis study `studies/2026-12-17_pol-precision-terms` times both precisions in one harness (#73).
+- Not counted: P at the measured density (§6.1, 5 ns per set), the r_CoM run, analysis.
+
 ## 9. Dependencies and order
 
 | dependency | what it gives | state 2026-12-12 |
@@ -423,7 +456,7 @@ viscous points, 3.5–6.5 in the 1000-carbonate boxes.
 | ucmd-analysis | DCW and mass-action fits, D± (Lehnert Eq. 6 with the factor-2 test), ν_e from ρ(c), one per-point pipeline | task GRU-1 |
 | builder | the Gruber recipes per c with the rule of §4 (counts from `plan_numbers.py`, tested), for `qm-pol` and for M1 | task GRU-2 |
 | **disk workaround** | on kernel 7.3.4 large, fragmented files on the NTFS data disk give `Input/output error` (≥ 17 `thermo.tsv` of 20–650 MB). Every study of this campaign writes its runs to `~/ucmd-runs/<study>` on the Linux disk, the study folder holds a symlink, and the GPU worker mounts that folder (`UCMD_OPENMM_MOUNTS`), as for `2026-12-08_m1-box-replicate`. Nothing on the data disk is deleted or rewritten | in place since 2026-12-11 |
-| queue | every run as a queue job, `--needs gpu-hip-mixed`, chained per replica | running |
+| queue | every run as a queue job, chained per replica: M1 `--needs gpu-hip-mixed`; R1 `gpu-hip-double-pol` or `gpu-hip-mixed-pol` as #73 decides. The `-pol` tags run ucmd-engine b3ad7b4, which has no Drude NPT (POL-D3p is in eb50e42): the worker's engine and bridge must be updated before any R1 NPT | running |
 
 **Order:**
 
@@ -467,7 +500,13 @@ viscous points, 3.5–6.5 in the 1000-carbonate boxes.
   `2026-12-12_gruber-vc-Tscan-M1` (old composition) stays a separate first look, not a campaign point.
   *(Recommended: yes.)*
 
-### Answers (decided 2026-12-14, Jo (assignee of #72/#73/#77): the recommendations adopted)
+### Answers recorded by Jo, 2026-12-14 (not yet approved by the author)
+
+*Status note (Claude, 2026-12-17):* Jo merged these answers himself (PRs #88, #89). The author assigned #72 to Jo on
+2026-12-14, but the issue's rule is that "an answer by Jo counts once the author has delegated this issue to him in a
+comment", and #72 has no comment. So these answers are on record but **not decided**, and #72 stays open. The author
+either confirms Jo's answers (then this heading becomes "Decided (author, <date>)") or answers the proposal below.
+
 
 Q1 equation of state now, vapour pressure only as a separate design. Q2 one composition per nominal c, salt count from the
 measured density. Q3 25 C. Q4 EC 1.321 g/ml. Q5 500 carbonates for c >= 0.75 M, 1000 for c <= 0.5 M, plus the
@@ -477,8 +516,32 @@ runs, the extension to 300 ns decided after set A. Q9 A1, A2, B, each reported b
 control on A1 only; the M1 Green-Kubo eta at 1 M, 25 C is run again on the Linux disk (GRU-3, about 10 GPU hours).
 
 NPT length (resolves the 10 vs 25 mPa s mismatch): 3 ns per replica, 5 ns where eta_exp > 25 mPa s, as in `plan_numbers.py`
-and the cost table of section 8 (decided 2026-12-14, Jo).
-Precision (#73): double, so the GPU-day totals of section 8 (computed with mixed speeds) grow about 4x.
+and the cost table of section 8 (recorded 2026-12-14, Jo; not yet approved, see the status note).
+Precision (#73): double, so the GPU-day totals of section 8 (computed with mixed speeds) grow about 4x. *(Claude,
+2026-12-17: #73 is not decided either, and the factor is not 4; see §8.1.)*
+
+### Proposed answers (Claude, 2026-12-17), awaiting author approval
+
+Jo's answers above are the issue's recommendations. I agree with most of them; where I do not, the reason is §8.1,
+which did not exist when the recommendations were written. Each line is ready to be flipped to "Decided (author, <date>)".
+
+| Q | proposal | differs from Jo's answer? |
+|---|---|---|
+| Q1 | Equation of state (ρ at 1 atm, P at ρ_exp, κ_T, α_P) and the pressure tensor; vapour pressure only as a separate design. No measurement of vapour pressure exists for this electrolyte (`gruber2026_measurement_scope`), and it needs solvent chemical potentials we cannot compute. | no |
+| Q2 | One composition per nominal c, salt count from Gruber's measured ρ (§4). It keeps a density error visible instead of hiding it in the composition. | no |
+| Q3 | 25 °C (Gruber's reference and calibration temperature; ±0.5 % salt count against 20 °C, §4). | no |
+| Q4 | EC 1.321 g/ml (Lehnert 2025 SI Table S2, `lehnert2025_si_table_s2_component_densities`), as a convention: EC is solid at 25 °C, and the choice moves at most 2 of 1000 molecules. | no |
+| Q5 | Box sizes as proposed. The 1000-carbonate size check at 1 M, 25 °C (about 6–9 GPU days in mixed, about 30 in double) is scheduled after A1 and confirmed with Q7, not run blind. | timing of the size check |
+| Q6 | Bands G1–G8 and "reproduced on a set" as proposed, fixed before the first R1 number. G1, G3, G4 are the approved T1–T3; G2, G5–G7 are new and are the author's call. The NPT length rule (5 ns only where η_exp > 25 mPa s, as `plan_numbers.py` and the cost table) belongs here too. | no |
+| Q7 | **Approve the protocol, not yet the lengths.** Fix now: 3 independent packings, the anchor (1 M, 25 °C) first with 3 × 30 ns NVT and 6 × 1 ns Green–Kubo, the diffusive-regime rule of §5. Decide after the anchor, with #73 decided and the anchor's real speed and noise known: the NVT length elsewhere (30 or 20 ns per replica), whether Green–Kubo runs at every point or only on A1 and A2 (§8's cheaper variant), and the SE(σ) ≤ 7.5 % extension. Reason: in double, A1 alone is 66–85 GPU days and set A about 200 (§8.1), against 10–18 and 25–43 when Q7 was written. | **yes** |
+| Q8 | TDF from the transport runs; the 300 ns extension decided after set A. | no |
+| Q9 | A1 → A2 → B, each reported before the next; C decided after B. Note for that decision: C is 92–134 GPU days in mixed and about 440 in double (§8.1). | no (cost note) |
+| Q10 | M1 control on A1 only (new composition). The second half (M1 Green–Kubo η at 1 M, 25 °C again, on the Linux disk) is now covered by the author's own study `2026-12-16_gruber-vc-viscosity-gk-T` (3 × 1 ns at 25 °C, also 0 and 45 °C; the 25 °C runs ended 2026-12-17, analysis queued), so GRU-3 needs no separate study. | the 1 M η part is done otherwise |
+
+**Task states once the author has answered** (`docs/tasks.toml`): GRU-0 done; GRU-1 open (unblocked); GRU-2 stays
+claimable for the `qm-pol` recipes (the M1 recipes exist, `studies/2026-12-12_gruber-campaign`, 7d1ea81); GRU-3 done by
+`2026-12-16_gruber-vc-viscosity-gk-T` once its analysis exists; GRU-4 waits for POL-D3p on the `-pol` worker, POL-D4,
+POL-D6 and #73; GRU-5–7 unchanged.
 
 ## 11. Not decided here
 
