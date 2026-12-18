@@ -2130,6 +2130,40 @@
    "checked_vor": true,
    "note": "Corrects the reading that 'the SI cites Dang for the Li+ model': the attribution of the Li+ parameters to Dang is in the main text (ref. 61). The SI cites Dang only at the ion charge table, and its LJ table credits OPLS-AA. That the Li+ row of SI Fig. 2 (sigma 1.506 A, epsilon 0.165 kcal/mol) is Dang's is Wang & Wu's statement, not checked against Dang (dang1992_li_model_basis)."
   },
+  "wang2026_si_table9_li_polarizability": {
+   "quantity": "OPLS&Pol's polarizability of Li+ (atomic alpha and total A), A^3, and whether Li+ carries a Drude particle",
+   "value": {
+    "alpha_A3": [0.019, 0.0],
+    "A_A3": [0.019, 0.0],
+    "mu_D": [0, 0],
+    "CL&Pol_alpha_A3_as_quoted_by_Wang": 0.032,
+    "Li_has_Drude_particle": true
+   },
+   "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026), Supplementary Information",
+   "doi": "10.1038/s41524-026-02118-6",
+   "location": "SI p. S24, Supplementary Table 9, row 'Li+ | Li | 0.019 | 0.000 | 0.019 | 0.000 | 0 | 0' (columns alpha (A3) mean, SD; A (A3) mean, SD; mu (Debye) mean, SD); SI p. S29, Supplementary Table 11, row 'Li+ | Li | 0.019 | 0.032 | 0 | 0' (alpha this work, CL&Pol; mu this work, CL&Pol); SI Note 2, Eq. 17 and text p. S8: 'DC_Li denotes the DCs of Li+ ions' (Drude cores of Li+); SI Note 11 (pp. S69-S70): 'fix DRUDE all drude C C C ...' with atom type 1 = Li marked C (core); main text p. 3: K_LJ = 1 for Li+ pairs 'due to its negligible polarizability' (refs. 42, 61, 63, 64)",
+   "version_read": "VoR SI (PDF in ../Lit), pdftotext -layout, read 2026-12-17 (#84)",
+   "checked_vor": true,
+   "note": "Verified for #84: the value is printed as 0.019 A3, in both the alpha and the A column. The SI does not say where 0.019 comes from (Table 9 lists it among the parameters 'established in this work'; the main text maps A and mu 'adopting the workflow by Schroeder et al.', ref. 62). It is about 33 % below the free-ion value (mitroy2010_li_plus_static_polarizability: 0.0285 A3 theory, 0.0279 A3 spectroscopic). docs/research/opls-pol/parameters.json stores the Li atom alpha as null and A = 0.019; Table 9 prints 0.019 in both columns. Our M06-2X/aug-cc-pwCVTZ finite-field value is 0.0290 A3 (tools/qm/results/r1_minima_Li.json)."
+  },
+  "mitroy2010_li_plus_static_polarizability": {
+   "quantity": "static dipole polarizability alpha_0 of the free Li+ ion (ground state), atomic units (a0^3)",
+   "value": {
+    "theory_hylleraas_finite_mass_plus_relativistic_au": 0.192486,
+    "theory_RRPA_au": 0.1894,
+    "experiment_spectral_analysis_au": [0.1883, 0.002],
+    "in_A3_ours": {
+     "theory_hylleraas": 0.028523,
+     "experiment_SA": 0.027903
+    }
+   },
+   "source": "J. Mitroy, M. S. Safronova, C. W. Clark, J. Phys. B 43, 202001 (2010), review 'Theory and applications of atomic and ionic polarizabilities'; the values cited there: A. K. Bhatia, R. J. Drachman, Can. J. Phys. 75, 11 (1997) and W. R. Johnson, K. T. Cheng, Phys. Rev. A 53, 1375 (1996) (0.192486); W. R. Johnson, D. Kolb, K. Huang, At. Data Nucl. Data Tables 28, 333 (1983) (RRPA, review ref. 50); W. E. Cooke, T. F. Gallagher, R. M. Hill, S. A. Edelstein, Phys. Rev. A 16, 1141 (1977) (spectral analysis, review ref. 159)",
+   "doi": "10.1088/0953-4075/43/20/202001",
+   "location": "Table IV (arXiv:1004.3567v1 p. 17), Li+ column: '0.192486 b [156, 157] Th.' (footnote b: 'Finite mass Hylleraas calculation incorporating relativistic effects from an RCI calculation as an additive correction'), '0.1894 Th. RRPA [50]', '0.1883(20) [159] Expt. SA'",
+   "version_read": "preprint arXiv:1004.3567v1 (2010-04-20), read 2026-12-17 (#76)",
+   "checked_vor": false,
+   "note": "Our conversion to A3 with the CODATA 2018 Bohr radius (a0^3 = 0.148185 A3). Used in #76 only as a comparison for the Li+ alpha of the polarizable model (OPLS&Pol 0.019 A3, our QM 0.0290 A3); no model parameter is taken from it."
+  },
   "landesfeind2019_measurement_scope_ec_emc": {
    "quantity": "what Landesfeind & Gasteiger 2019 measured for LiPF6 in EC:EMC (3:7 w:w), at which states, what is tabulated, and how the fit uncertainties are stated",
    "value": {
@@ -2803,7 +2837,7 @@
    "location": "Eq. 2 (PDF p. 3), Eqs. 4, 5, 7 (PDF p. 4); Table I (PDF p. 7): 'A (offset) 1.285 +- 0.004', 'alpha / alpha_W (Walden exponent) 0.922 +- 0.004 | 0.834 +- 0.007', 'Ka / L mol-1 - | 0.040 +- 0.012', 'Lambda_inf / mS cm-1 M-1 (mPa s)^alpha_W - | 27.64 +- 0.23', 'RMSE / mS cm-1 0.236 | 0.233'; text PDF p. 7: 'gamma = 1.97 +- 0.11', 'A = 1.2853 +- 0.0041 and alpha = 0.9215 +- 0.0039', 'The three-point DCW fit (gamma = 2 fixed) yields A = 1.280 +- 0.008 and alpha = 0.926 +- 0.007; the mass-action fit yields Ka = 0.094 +- 0.014 L mol-1, Lambda_inf = 30.0 +- 0.2, and alpha_W = 0.861 +- 0.006', 'the fitted gamma = 1.33 +- 0.14', 'At 0.25 mol L-1, alpha_diss ~ 0.99 ...; at 3.00 mol L-1, it decreases to approximately 0.90', 'Temperature-resolved fits, however, yield no systematic variation with T, so a single global Ka is used'; PDF p. 6: 'fractional exponent alpha = 0.881 +- 0.003'; Eq. 1 without density correction 'R2 = 0.9915 and an RMSE of 0.039 log-units' (PDF p. 6)",
    "version_read": "VoR PDF in ../Lit, read 2026-12-12 (pdftotext text layer; Eqs. 2, 4, 5, 7 and Table I checked against page images rendered from the PDF)",
    "checked_vor": true,
-   "note": "Units and sign check (ours, 2026-12-12): evaluated on the 110 sigma points of SI1 with sigma in mS/cm, c in mol/L, eta in mPa s and rho in g/cm3, the printed full-dataset parameters give RMSE 0.0200 log units and 0.2358 mS/cm (DCW) and 0.2329 mS/cm (mass action), Table I's 0.020, 0.236 and 0.233. Ka and alpha_diss are parameters of a Walden-type fit, not a measurement of ion pairing; the full and three-point Ka differ by 2.9 combined standard errors. Per-temperature Ka values are not printed. The paper's sigma(c, T) of the fits uses the nominal c at every T."
+   "note": "Units and sign check (ours, 2026-12-12): evaluated on the 110 sigma points of SI1 with sigma in mS/cm, c in mol/L, eta in mPa s and rho in g/cm3, the printed full-dataset parameters give RMSE 0.0200 log units and 0.2358 mS/cm (DCW) and 0.2329 mS/cm (mass action), Table I's 0.020, 0.236 and 0.233. Ka and alpha_diss are parameters of a Walden-type fit, not a measurement of ion pairing; the full and three-point Ka differ by 2.9 combined standard errors. Per-temperature Ka values are not printed. The paper's sigma(c, T) of the fits uses the nominal c at every T. Rechecked 2026-12-17 (#84) against the rendered page images: Table I (PDF p. 7) prints only the full-dataset Ka = 0.040 +- 0.012 L mol-1; the three-point Ka = 0.094 +- 0.014 L mol-1 is in the text of PDF p. 7 (left column, three-point extrapolation), not in Table I. Eq. 5 (PDF p. 4) gives alpha_diss = 0.963 (Ka 0.040) and 0.920 (Ka 0.094) at 1.00 mol/L, and 0.990 at 0.25 and 0.902 at 3.00 mol/L for Ka 0.040, the values the text states (studies/2026-12-03_gruber-vc-nvt-25C/analyze_structure.py, alpha_diss)."
   },
   "gruber2026_measurement_scope": {
    "quantity": "what Gruber et al. 2026 measured on LiPF6 in EC:DMC:EMC 30:35:35 vol% + 1.5 wt% VC, and what they did not",

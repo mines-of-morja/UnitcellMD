@@ -643,7 +643,8 @@ composite gives the same keys and numbers as before, checked on Li⁺–water: �
    choice that covers VC from one family.*
 9. **Li⁺ Drude particle**: the design (§2.3) says Li⁺ gets none in R1, but the corrected plan (2026-12-11) gives Li⁺ one
    in R0, and the builder refuses to mix polarizable and non-polarizable molecules. *Recommended: Li⁺ keeps a Drude
-   particle with our QM α (M06-2X/aug-cc-pwCVTZ; smoke test 0.0290 Å³ against the printed 0.019).*
+   particle with our QM α (M06-2X/aug-cc-pwCVTZ; smoke test 0.0290 Å³ against the printed 0.019 Å³ of OPLS&Pol
+   SI Table 9, p. S24, verified in #84).*
 
 ### Smoke tests (2026-12-12, 4 threads, shared CPU; not evidence)
 

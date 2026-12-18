@@ -81,8 +81,9 @@ One functional form serves every parameter stage (§4). It is OPLS&Pol's form, w
       + Σ 4 ε_ij K_LJ,ij [(σ_ij/r)¹² − (σ_ij/r)⁶]   LJ, with the pair-specific scaling K_LJ
 
 - **Drude particles** on every non-hydrogen atom; hydrogens' α folded into their heavy atom. Li⁺ has one too
-  (α = 0.019 Å³; SI Note 2 and Note 11). *(Both corrected 2026-12-11; found by the D1 and D6 agents, checked against
-  the SI. No code had used the wrong values.)*
+  (α = 0.019 Å³, SI Table 9, p. S24; the Li⁺ Drude core: SI Note 2, Eq. 17, and the Note 11 input script).
+  *(Both corrected 2026-12-11; found by the D1 and D6 agents, checked against the SI. No code had used the wrong
+  values. The 0.019 Å³ and its page rechecked 2026-12-17, #84.)*
 - **Ions at ±1.** No charge scaling.
 - **Dynamics:** extended Lagrangian with a dual thermostat: cores at T, Drude relative motion at 1 K. A hard-wall limit
   on the Drude separation is counted, never silent (invariant 7: a wall event is logged with its count). Time step 1 fs,
