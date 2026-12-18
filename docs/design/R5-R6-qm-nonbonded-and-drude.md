@@ -1,8 +1,15 @@
 # R5/R6: Lennard-Jones from QM and Drude polarization (design note for ADR 0027; draft, 2026-12-05, Jo)
 
-- **Status:** design only. Nothing here is implemented, no parameter is chosen, no run is
-  submitted. Every parameter needs the author (CLAUDE.md). ADR 0027 itself is proposed, not
-  accepted.
+- **Status:** **accepted as the record of 2026-12-05, superseded** (author review, 2026-12-14,
+  UnitcellMD#82) by [AI-2](AI-2-qm-derived-force-field.md) §2.1 (S0: LJ + Drude, each LJ
+  coefficient fitted to its SAPT component), [polarizability.md](polarizability.md) and
+  [ADR 0026](../decisions/0026-drude-polarization-in-the-spec.md) (spec 0.2.0). Corrections
+  recorded by the author: (1) the CHARMM k_D = 1000 kcal mol⁻¹ Å⁻² (U = ½ k d²) is the same
+  spring as OPLS&Pol's K_D = 500 (U = K_D d²), not an alternative (§3, Q8.5; units.md §5);
+  (2) "IR J(t) includes the Drude motion" (§4) is not true under spec 0.2.0: trajectories are
+  cores-only with q′, so the IR is a fixed-charge IR. Q8.4 is overruled for R0/R1, which use
+  RESP q′ + Drude like OPLS&Pol, and stays open for R2. The text below is unchanged from the
+  draft (design only, nothing implemented, no parameter chosen there).
 - **Companions:** ADR 0027 (ab initio first, roadmap R1–R8, proposed 2026-12-05);
   [forcefield-strategy.md](../research/forcefield-strategy.md);
   [route-plan.md](../research/ion-model/route-plan.md) and its [README](../research/ion-model/README.md);

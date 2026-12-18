@@ -1,7 +1,17 @@
 # A10: Raman spectrum from QM polarizability derivatives (design note for ucmd-analysis#10; draft, 2026-12-05, Jo)
 
-- **State:** draft for the author's approval. Issue: mines-of-morja/ucmd-analysis#10, labels
-  `needs-design` and `blocked`. The named blockers are (a) the A9 spectra module (VDOS/IR, shared
+- **State:** **core accepted, assembly: changes requested and parked** (author review,
+  2026-12-14, UnitcellMD#82). Accepted: the spectral core (`spectra`, `raman`) and test A10.1.
+  The assembly (`raman_model.py`, §2–§5, §9) waits for D8 of
+  [polarizability.md](polarizability.md) and needs: fixed bound/free membership per block, with
+  mixed molecules dropped as G2 did (the merged code switches a molecule's whole α in and out
+  of the series per frame at every crossing of r_cut); permutation and conformer handling
+  (methyl rotation, EMC/DMC conformers) and the held-out M-lin check of
+  [polarizability-property.md](polarizability-property.md); one QM script for the model file
+  (`tools/qm/polarizability.py` and `tools/qm/raman_alpha.py` both write it). No CPU for the QM
+  derivatives before then: G2 showed the force field's bands neither sit at the experimental
+  positions nor shift on Li⁺ binding. Originally: draft of 2026-12-05 for
+  mines-of-morja/ucmd-analysis#10, labels `needs-design` and `blocked`. The named blockers are (a) the A9 spectra module (VDOS/IR, shared
   pipeline and data segment) and (b) Psi4 runs in the `tools/qm` Docker image at a QM level the
   author must confirm (§11, decision 1).
 - **Deviation, stated openly:** Jo implemented the *spectral core* (2026-12-05) as a draft PR on
