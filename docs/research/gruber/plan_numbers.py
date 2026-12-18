@@ -122,6 +122,77 @@ def transported(c: float, t: str) -> bool:
     return eta_exp(c, t) <= ETA_TRANSPORT_MAX or (c, t) == (3.0, "25")
 
 
+# ---- cost with the measured Drude numbers (added 2026-12-17; design §8.1, issues #72, #73) ----
+# point_days() above is the cost model of the design as written on 2026-12-12 and stays unchanged. Two of its inputs have
+# been measured since:
+# - Drude MD in HIP double on the 7036-atom R0 box (3708 Drude particles): 8.0 and 7.7 ns/day, jobs 977e and 411a
+#   (studies/2026-12-12_pol-chain-smoke/README.md, "Result"). Double is the only precision that passes the conformance
+#   check on that box (#73).
+# - (M1 Green-Kubo speeds of 2026-12-16, 12.5 and 9.6 ns/day: queue logs of jobs 6801 and 156e, used only as a check.)
+# - the Drude pressure tensor (strain probe) on the same box: 0.07 s per tensor in mixed, 0.14 s in double, against 9.3 ms
+#   and 22.2 ms for the plain 7036-atom M1 box (ucmd-engine validation/pol-d3p-npt/REPORT.md §3 and
+#   validation/v1-pressure-tensor/REPORT.md §2). The design had assumed 1.39 x the plain tensor.
+DRUDE_DOUBLE_7036 = (8.0, 7.7)  # ns/day, fast-slow
+TENSOR_S_7036 = {"plain-mixed": 0.0093, "mixed": 0.07, "double": 0.14}  # s per tensor at 7036 atoms
+TENSOR_EVERY_FS = 3.0  # design §6.3
+
+
+def gk_days_per_ns(md_ns_day: float, tensor_s_7036: float, n_atoms: int) -> float:
+    """GPU days per ns of a Green-Kubo run: the MD plus one tensor every TENSOR_EVERY_FS, the tensor time scaled
+    linearly with the atom count."""
+    tensors_per_ns = 1e6 / TENSOR_EVERY_FS
+    return 1 / md_ns_day + tensors_per_ns * tensor_s_7036 * n_atoms / 7036 / 86400
+
+
+def point_days_measured(c: float, t: str, precision: str, nvt_ns: float = NVT_NS) -> tuple[float, float]:
+    """GPU days (fast, slow) of one R1 point with the measured Drude tensor cost, in HIP mixed or double precision.
+    Mixed MD keeps the design's assumption (plain speed / 1.39); double MD uses the measured double speed."""
+    n_atoms = composition(c, box(c))["atoms"]
+    eta = eta_exp(c, t)
+    if precision == "double":
+        md_7036 = DRUDE_DOUBLE_7036
+    elif precision == "mixed":
+        md_7036 = tuple(s / DRUDE_COST for s in PLAIN_7036)
+    else:
+        raise ValueError(precision)
+    days = []
+    for s7 in md_7036:
+        md = s7 * 7036 / n_atoms
+        d = (NPT_NS if eta <= 25 else 15.0) / md
+        if transported(c, t):
+            d += nvt_ns / md + gk_ns(eta) * gk_days_per_ns(md, TENSOR_S_7036[precision], n_atoms)
+        days.append(d)
+    return days[0], days[1]
+
+
+def print_measured_cost() -> None:
+    """Design §8.1: the same sets with the measured Drude numbers, mixed and double."""
+    print("\nGPU days (fast-slow) with the measured Drude tensor and double speeds (design §8.1):")
+    n_m1 = 12975
+    gk_plain = [1 / gk_days_per_ns(s * 7036 / n_m1, TENSOR_S_7036["plain-mixed"], n_m1) for s in PLAIN_7036]
+    print(
+        f"  check of the tensor model on M1 (12 975 atoms, mixed): {gk_plain[1]:.1f}-{gk_plain[0]:.1f} ns/day predicted;"
+        " measured 7.3-8.4 (2026-12-08 runs) and 9.6-12.5 (2026-12-16 runs)"
+    )
+    for precision in ("mixed", "double"):
+        n7 = composition(1.0, box(1.0))["atoms"]
+        md = [s * 7036 / n7 for s in (DRUDE_DOUBLE_7036 if precision == "double" else
+                                      tuple(x / DRUDE_COST for x in PLAIN_7036))]  # fmt: skip
+        gk = [1 / gk_days_per_ns(m, TENSOR_S_7036[precision], n7) for m in md]
+        print(f"  {precision}: R1 at 1 M (500 carbonates): MD {md[1]:.1f}-{md[0]:.1f} ns/day,"
+              f" Green-Kubo {gk[1]:.1f}-{gk[0]:.1f} ns/day")  # fmt: skip
+        for nvt in (NVT_NS, 60.0):
+            parts = []
+            for name, s in (("A1", SET_A[:5]), ("A", SET_A), ("B", SET_B), ("C", SET_C)):
+                d = [point_days_measured(c, t, precision, nvt) for c, t in s]
+                parts.append(f"{name} {sum(x[0] for x in d):.1f}-{sum(x[1] for x in d):.1f}")
+            print(f"    NVT 3 x {nvt / 3:.0f} ns: " + "; ".join(parts))
+        size = point_days_measured(1.0, "25", precision)
+        n_big = composition(1.0, 1000)["atoms"]
+        print(f"    1 M, 25 C point: {size[0]:.2f}-{size[1]:.2f} days (500 carbonates; the 1000-carbonate size check"
+              f" about {n_big / n7:.1f} x that)")  # fmt: skip
+
+
 SET_A = [(1.0, t) for t in TEMPS] + [(c, "25") for c in (0.25, 0.5, 1.2, 2.0, 3.0)]
 SET_B = [(c, t) for c in (0.25, 1.2, 3.0) for t in TEMPS if (c, t) not in SET_A]
 SET_C = [(c, t) for c in CS for t in TEMPS if (c, t) not in SET_A + SET_B]
@@ -154,3 +225,4 @@ if __name__ == "__main__":
         )
     print("set C without transport:", [(c, t) for c, t in SET_C if not transported(c, t)])
     print("set B without transport:", [(c, t) for c, t in SET_B if not transported(c, t)])
+    print_measured_cost()
