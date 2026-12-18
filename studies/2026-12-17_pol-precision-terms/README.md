@@ -1,0 +1,91 @@
+# 2026-12-17 — Why does the Drude energy fail the conformance check in mixed precision? (issue #73, option c)
+
+**Status: prepared, not submitted.** Written before any run (publication rule). Two queue jobs, both small. Nothing
+here changes the model, a tolerance or a parameter. Submitting needs the author's go (#73).
+
+## 1. Question
+
+On the 7036-atom R0 box (1 M LiPF₆ EC:EMC 3:7, 3708 Drude particles) HIP mixed precision fails the start-up
+conformance check: energy 406265.0258 against the Rust engine's 406265.8033 kJ/mol, i.e. **0.78 kJ/mol absolute,
+1.9·10⁻⁶ relative** against the limit 10⁻⁶ of ADR 0010/0012; forces 1.7·10⁻⁵, within the mixed tolerance 2·10⁻⁴
+(job `6d27`, `studies/2026-12-12_pol-chain-smoke/README.md`). HIP double passes (1.9·10⁻⁷). The same happens for neat
+EC on OpenMM's CPU platform (2.1·10⁻⁶; `studies/2026-12-12_pol-c0-neat-r0/README.md` §7).
+
+1. **Which term of the model carries the 0.78 kJ/mol?** One force group per OpenMM force, PME reciprocal space apart.
+2. **Does it matter for dynamics?** Force error per term, and the error of ΔU in barostat-like volume moves (the Monte
+   Carlo barostat accepts on ΔU; an error of a sizeable fraction of k_BT would bias the density, G1 of the Gruber
+   design).
+3. **What does double really cost?** The 4× of #73 compares a double run of the full chain (7.7–8.0 ns/day) with a
+   mixed timing script on a busy CPU (33.5 ns/day, ucmd-engine `validation/pol-d3-drude` §5). This times both
+   precisions in the same harness.
+
+**Hypothesis (stated before the run):** the deviation is single-precision rounding of the PME exclusion correction of
+each core and its own Drude particle (charges of several e at 0.002–0.02 nm: #73 cites ±2.7 e, the bridge fixture
+has up to 4.1 e on a core; about 1.2·10³ kJ/mol per pair in the fixture, cancelled by the reciprocal sum), not an error of our Thole/Tang–Toennies kernels. Support so far:
+
+- the POL-D3 report (§6) expected about three lost digits from the near-cancelling charges;
+- a plumbing smoke test of `precision_terms.py` on the 28-particle bridge fixture `drude-ec2-lipf6.ucsys` (20 Drude
+  particles, CPU platform against Reference, 2026-12-17; seconds of CPU): every group agrees to 10⁻⁴ kJ/mol except
+  "PME direct space and exclusion corrections" (+25 031 kJ/mol, error +0.0025), which cancels against the reciprocal
+  group (−25 562 kJ/mol). **A smoke test of the script, not a result.** 0.0025 kJ/mol over 20 pairs is 1.3·10⁻⁴ per
+  pair; 0.78 kJ/mol over 3708 pairs is 2.1·10⁻⁴: if this per-pair scaling holds, the error is a systematic bias per
+  pair (it grows with N), not random rounding (which would grow with √N).
+
+## 2. Inputs
+
+- Configuration `reference`: the conformance single point of job `6d27`/`977e`
+  (`../2026-12-12_pol-chain-smoke/runs/r0_m1start/T20C/out/backend-reference/`: all particles displaced by 0.01 nm,
+  Drude particles included, so E = +4.06·10⁵ kJ/mol is mostly spring and bond strain).
+- Configuration `relaxed`: the package positions with the Drude particles relaxed, as a run starts (run energy about
+  −8.4·10⁴ kJ/mol, thermo row 0 of `977e`). **The relative energy criterion depends on the configuration:** the same
+  0.78 kJ/mol is 9·10⁻⁶ of the relaxed energy. This configuration shows the margin a production start would have,
+  in double too.
+- Model and settings: the run.toml of that run (cutoff 1.4 nm, PME 10⁻⁵, LJ tail), the system built by the bridge of
+  the worktree `ucmd-engine-pol` (b3ad7b4, the code the `-pol` queue tags run).
+
+## 3. Protocol (`precision_terms.py`, `run.sh`)
+
+| job | command (from the UnitcellMD root) | tag | platforms | time |
+|---|---|---|---|---|
+| CPU | `bash studies/2026-12-17_pol-precision-terms/run.sh cpu` | `cpu` | Reference, CPU (single-precision pair forces) | about 10–20 min |
+| GPU | `bash studies/2026-12-17_pol-precision-terms/run.sh gpu` | `gpu-hip-double-pol` | Reference, HIP mixed, HIP double; 5000 steps each for timing | about 10 min |
+
+    python3 tools/queue/ucmd_queue.py submit command --needs cpu --as <session> \
+        --title "#73 precision terms (CPU)" -- bash studies/2026-12-17_pol-precision-terms/run.sh cpu
+    python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-double-pol --as <session> \
+        --title "#73 precision terms (GPU)" -- bash studies/2026-12-17_pol-precision-terms/run.sh gpu
+
+The tag of the GPU job only selects the worker; the script makes its own contexts in both precisions. Per configuration
+and platform the script writes the energy and the largest force deviation from Reference of every force group, the
+conformance metrics against the Rust engine (configuration `reference`), the magnitudes that cancel (PME self energy,
+reciprocal part of the core–Drude pairs, NumPy float64), ΔU errors for relative volume changes ±5·10⁻⁴, ±10⁻³,
+±2·10⁻³ (molecules and their Drude particles translated rigidly with their scaled centres, as OpenMM's barostat does
+with these packages, ucmd-engine `validation/pol-d3p-npt` §1), and with `--timing-steps` ns/day of the run's
+`DrudeNoseHooverIntegrator`. Output `out/cpu/`, `out/gpu/` (JSON, small, not in git).
+
+## 4. Readings (fixed now)
+
+These are readings for the author's decision on #73, not acceptance criteria; the 1e-6 limit is not touched.
+
+1. **Located in PME** (≥ 80 % of |ΔE| of the mixed or CPU platform in the two NonbondedForce groups, and the core–Drude
+   reciprocal magnitude ≥ 10⁵ × |ΔE|): the deviation is OpenMM's single-precision handling of the large Drude charges,
+   not our kernels. Then either (a) double stays, or a remedy is designed: a numerically stable form of the core–own-
+   Drude exclusion correction in the bridge (whether OpenMM allows this without changing the model is that design's
+   first question), or the variant (b′) of polarizability.md §8 (energy check in a double context, run in mixed),
+   which needs an ADR amending ADR 0012 §2.
+2. **Located in our Thole/TT forces** (`CustomNonbondedForce: Thole/TT pairs`, `CustomBondForce: Thole/TT …`): a
+   formulation fix in `drude.py` (ucmd-engine), test-first, then the check again.
+3. **Dynamics:** force errors per group below the mixed tolerance 2·10⁻⁴, and |ΔU error| of every volume move below
+   0.1 k_BT, say that mixed is plausible for NVT and NPT. Then ADR 0012 §3's statistical comparison (NPT ρ, U, T, P,
+   RDF, drift; mixed against double on a Drude box) is the admission test, as it was for the plain model
+   (`validation/e37-precision`). If either fails, mixed is not pursued.
+4. **Speed:** if double is within 2× of mixed in the same harness, (a) costs less than #73 assumes and the campaign
+   numbers of `docs/research/gruber/plan_numbers.py` (§8.1 of the Gruber design) are recomputed with the measured
+   ratio.
+
+## 5. Not covered
+
+- The pressure tensor: measured already (mixed 5.3–13.7 bar against the analytic virial, double ≤ 0.24 bar;
+  `validation/pol-d3p-npt` §3); for the plain M1 box mixed is 2.2 bar (`validation/v1-pressure-tensor` §2).
+- The other boxes (neat EC, DMC, EMC of C0; the R1 Gruber boxes): the script takes any run.toml and reference
+  directory; C0's EC box is the obvious second input once its first run has written one.
