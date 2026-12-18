@@ -1,0 +1,43 @@
+{
+ "openmm": "8.6.1",
+ "N_atoms": 64,
+ "T_K": 300.0,
+ "P_bar": 1000.0,
+ "k_kjmol_nm2": 418400.0,
+ "V_ideal_nm3": 2.6922655499999997,
+ "rows": [
+  {
+   "rigid": true,
+   "T_drude_K": 1.0,
+   "steps": 100000,
+   "V_mean_nm3": 2.6942433290989594,
+   "V_block_err_nm3": 0.003266743929564565,
+   "V_over_ideal": 1.000734615164154,
+   "spring_energy_per_drude_over_kTd": 14.221922832937583,
+   "predicted_V_over_ideal": 1.0,
+   "predicted_V_over_ideal_equipartition": 1.0
+  },
+  {
+   "rigid": false,
+   "T_drude_K": 1.0,
+   "steps": 100000,
+   "V_mean_nm3": 5.282174711753282,
+   "V_block_err_nm3": 0.005619724449075074,
+   "V_over_ideal": 1.9619813178359327,
+   "spring_energy_per_drude_over_kTd": 9.771828407470093,
+   "predicted_V_over_ideal": 1.9632342899802364,
+   "predicted_V_over_ideal_equipartition": 1.9813333333333332
+  },
+  {
+   "rigid": false,
+   "T_drude_K": 300.0,
+   "steps": 100000,
+   "V_mean_nm3": 4.535206428826989,
+   "V_block_err_nm3": 0.005612847485896392,
+   "V_over_ideal": 1.6845316127255683,
+   "spring_energy_per_drude_over_kTd": 0.4588654486066634,
+   "predicted_V_over_ideal": 1.6834113978376775,
+   "predicted_V_over_ideal_equipartition": 1.0
+  }
+ ]
+}

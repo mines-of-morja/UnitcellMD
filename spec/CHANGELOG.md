@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1 — draft (proposed by Claude 2026-12-17, awaiting the author's approval; not tagged) ([ADR 0028](../docs/decisions/0028-barostat-and-drude-particles.md))
+
+Fills a gap that 0.2.0 left open (ADR 0026, "Not covered"). No key, schema or fixture changes:
+every 0.2.0 file stays valid and means the same, and a 0.2 reader already accepts
+`spec_version` 0.2.1 (system-package.md §9).
+
+- units: a barostat never changes a core–Drude vector; the Drude particle moves with its core.
+  `pressure_bar` and the tensor keep their definition; their difference from the pressure that
+  drives such a barostat is stated, with its zero mean (§4).
+- run-config: `[barostat]` with Drude particles points to that rule; a backend that cannot keep
+  it refuses the run (`E_UNSUPPORTED`).
+
 ## 0.2.0 — 2026-12-11 (approved by the author; tag `spec-v0.2.0`) ([ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md))
 
 Drude polarization of the OPLS&Pol form. Why 0.2.0 and not 0.1.4: this is new physics in the

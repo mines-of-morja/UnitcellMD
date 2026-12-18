@@ -179,6 +179,10 @@ max_distance_nm = 0.02       # optional hard wall; absent = no wall
 | `every` | steps between applications, default 10 |
 | `coupling` | `"isotropic"` (default) or `"anisotropic"` |
 
+With Drude particles (since 0.2.1; draft, proposed 2026-12-17, awaiting the author's approval):
+the barostat never changes a core–Drude vector (units.md §4). A backend that cannot keep that
+refuses the run (`E_UNSUPPORTED`).
+
 ### `[[providers]]` (one or more)
 
 Each table selects a force provider by `kind`. The engine sums the providers (`Composite`).
