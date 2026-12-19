@@ -170,7 +170,8 @@ confirmed, and questions 3 and 5 now have answers.**
      starts before the workspace is on a writable mount (`ucmd-wait-workspace.sh`), a GPU worker
      also waits for Docker, and a unit refuses to start while a hand-started copy of the same
      process runs. The author decides whether this stays (`systemctl --user disable …` undoes it).
-   - **Proposed (Claude, 2026-12-17), awaiting author approval (#78): always on, yes.** The server and
+   - **Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19), #78: always on, yes.** The author adopted
+     the recommendation of 2026-12-17. The server and
      both workstation workers start at boot as systemd user units. The units ship in
      `tools/queue/systemd/`, and the setup is in `tools/queue/docs/autostart.md`. This reverses the
      2026-11-28 "no".
