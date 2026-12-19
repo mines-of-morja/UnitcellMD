@@ -4,11 +4,12 @@
 #   ~/.config/systemd/user/ucmd-queue-worker@.service.d/local.conf   (all workers)
 #   ~/.config/systemd/user/ucmd-queue-worker@workstation-gpu.service.d/gpu.conf   (one worker;
 #   another file name than the template's, or it replaces that file),
+#   which for a GPU worker sets UCMD_WAIT_DOCKER=1 (wait for the Docker daemon at boot) and
 #   e.g. Environment=UCMD_OPENMM_MOUNTS=/home/<you>/ucmd-runs for a GPU worker whose studies
 #   link to another disk (tools/study/runs_on_ext4.sh)
 #   systemctl --user enable ucmd-queue-worker@workstation-gpu
 # A stop (systemctl --user stop ...) is graceful: the running study checkpoints and the job goes
-# back to the queue.
+# back to the queue. Setup, checks and undo: tools/queue/docs/autostart.md.
 [Unit]
 Description=UnitcellMD queue worker %i
 After=ucmd-queue-server.service
@@ -19,7 +20,10 @@ StartLimitIntervalSec=0
 Environment=UCMD_WORKSPACE=%h/UnitcellMD
 Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
 ExecStartPre=%h/.config/systemd/user/ucmd-wait-workspace.sh
-ExecStartPre=/bin/sh -c '! pgrep -u "$$(id -u)" -f "ucmd_queue.py [w]ork --worker %i( |$$)" > /dev/null || { echo "worker %i runs already (started by hand?)"; exit 1; }'
+# Refuse while this worker runs outside the unit. A bare `ucmd_queue.py work` serves the first
+# [[worker]] of the config, so it blocks every instance (the pattern cannot read the config).
+# The worker itself also holds a lock per name (<spool>/locks/), which catches the other order.
+ExecStartPre=/bin/sh -c '! pgrep -u "$$(id -u)" -f "ucmd_queue[.]py( .*)? [w]ork( +--worker[ =]%i)? *$$" > /dev/null || { echo "worker %i (or a bare work, which serves the first [[worker]]) runs already (started by hand?)"; exit 1; }'
 ExecStart=/bin/sh -c 'cd "$$UCMD_WORKSPACE" && exec /usr/bin/python3 tools/queue/ucmd_queue.py work --worker %i'
 TimeoutStartSec=20min
 Restart=on-failure

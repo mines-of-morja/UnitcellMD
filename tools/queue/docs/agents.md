@@ -87,9 +87,12 @@ what moved to a process group of its own, like a command under coreutils `timeou
 started a new session (`setsid`, like the container reaper of `ucmd-openmm-docker.sh`) has left the
 job on purpose and is not signalled.
 
-**Restarting the server** (a new `dashboard.html`, a changed config): stop it and start it again in one
-go, `kill PID; python3 tools/queue/ucmd_queue.py serve`. The workers keep their jobs if the server is
-back within two minutes. Do not free the workers for it: that stops their jobs.
+**Restarting the server** (a new `dashboard.html`, a changed config): on a machine where it runs as a
+systemd user unit (`systemctl --user is-active ucmd-queue-server`, see [autostart.md](autostart.md)),
+`systemctl --user restart ucmd-queue-server`. Do not start a second copy by hand. Otherwise stop it
+and start it again in one go, `kill PID; python3 tools/queue/ucmd_queue.py serve`. The workers keep
+their jobs if the server is back within two minutes. Do not free the workers for it: that stops their
+jobs.
 
 ## From another computer
 

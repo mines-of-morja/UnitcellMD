@@ -6,6 +6,8 @@
 #               Environment=UCMD_WORKSPACE=/path/to/UnitcellMD
 #             systemctl --user daemon-reload && systemctl --user enable ucmd-queue-server
 #   Without `loginctl enable-linger $USER` user units start at login, not at boot.
+#   Setup, checks and undo: tools/queue/docs/autostart.md. While the unit runs, restart the
+#   server with `systemctl --user restart ucmd-queue-server`, not by hand.
 # Safety (why the units were examples until 2026-12-12): nothing starts before the workspace is
 # on a writable mount (ucmd-wait-workspace.sh), and a unit refuses to start while a hand-started
 # copy of the same process runs (two servers on one port, or two workers of one name).

@@ -567,3 +567,28 @@ def test_a_command_job_cannot_be_submitted_over_http_even_with_the_token(env) ->
     )
     assert code == 409 and "command" in err["error"]
     assert env["spool"].jobs() == []
+
+
+def test_a_second_process_for_the_same_worker_name_is_refused(tmp_path, capsys) -> None:
+    """Two processes serving one [[worker]] would both claim jobs under one name: on the GPU
+    worker that is two jobs on one GPU. A bare `work` serves the first [[worker]], so it must
+    collide with `work --worker <that name>` (a systemd unit and a copy started by hand)."""
+    cfg = tmp_path / "queue.toml"
+    cfg.write_text(
+        f'[server]\nspool = "{tmp_path / "queue"}"\ntoken = "t"\n'
+        '[[worker]]\nname = "gpu"\n[[worker]]\nname = "cpu"\n'
+    )
+    held = q.hold_worker_lock(tmp_path / "queue", "gpu")
+    assert held is not None
+    # the bare form resolves to the first entry, "gpu", and is refused before it serves
+    assert q.main(["--config", str(cfg), "work"]) == 3
+    assert "gpu" in capsys.readouterr().err
+    assert q.main(["--config", str(cfg), "work", "--worker", "gpu"]) == 3
+    # another name is another lock
+    other = q.hold_worker_lock(tmp_path / "queue", "cpu")
+    assert other is not None
+    held.close()
+    again = q.hold_worker_lock(tmp_path / "queue", "gpu")
+    assert again is not None
+    again.close()
+    other.close()
