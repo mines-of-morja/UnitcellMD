@@ -8,12 +8,17 @@
   < 4 GB (§8); (4) state that for Drude packages (spec 0.2.0: cores-only trajectories with q′)
   the IR is a fixed-charge IR; (5) tests and API to one record (A9.2 and A9.3 as merged in
   ucmd-analysis#13 are not the tests of §9); (6) ledger the IR relation (§2, decision 9).
+  **Decided for (1) (Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19, under PyProgMo's delegation of that day; open to
+  overrule): the IR has one intensity column, classical = harmonic-corrected.** The separate "harmonic" column is
+  dropped, because it would repeat the same numbers. Raman keeps both columns. This refines item 2 of
+  delegated-2026-12-04.md for the IR. It changes if IR intensities are compared with an experiment: then a sourced
+  correction may come back as its own column.
   Jo's ucmd-analysis#14 (merged 2026-12-14) addresses (2), (4) in the code and part of (3); this
   note is not yet updated. Originally: draft of 2026-12-05, step 1 of
   mines-of-morja/ucmd-analysis#9; the code is in ucmd-analysis#13 (`ir_vdos.py`).
 - **Not reopened** (docs/decisions/delegated-2026-12-04.md, second set): placement in
   `ucmd-analysis`; the table carries both quantum-correction columns with the classical one as
-  headline; the first segment is 50 ps with positions and velocities every 2 fs.
+  headline *(for the IR refined 2026-12-19, see (1))*; the first segment is 50 ps with positions and velocities every 2 fs.
 - **Builds on:** the shared spectral core `ucmd_analysis.spectra` (`autocorrelation`, `taper`,
   `cosine_spectrum`, `harmonic_correction`, per-block mean/SEM via `uncertainty`). This note does
   not redefine it. Raman (`ucmd_analysis.raman`) is A10's business, not this note's.

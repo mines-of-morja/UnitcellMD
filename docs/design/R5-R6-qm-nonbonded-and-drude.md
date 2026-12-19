@@ -10,7 +10,8 @@
   cores-only with q′, so the IR is a fixed-charge IR. Q8.4 is overruled for R0/R1, which use
   RESP q′ + Drude like OPLS&Pol, and stays open for R2. The text below is unchanged from the
   draft (design only, nothing implemented, no parameter chosen there).
-- **Companions:** ADR 0027 (ab initio first, roadmap R1–R8, proposed 2026-12-05);
+- **Companions:** ADR 0027 (ab initio first, proposed 2026-12-05, accepted as amended 2026-12-19; its roadmap items
+  R5 and R6 are now AB-5 and AB-6);
   [forcefield-strategy.md](../research/forcefield-strategy.md);
   [route-plan.md](../research/ion-model/route-plan.md) and its [README](../research/ion-model/README.md);
   [polarizable-sources.md](../research/polarizable-sources.md);
