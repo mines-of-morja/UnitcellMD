@@ -205,7 +205,10 @@ now, so C0 can follow D3 within days.
 | K_LJ of PF₆⁻–PF₆⁻ in R0, which the paper does not print | "use a reasonable scaling": **1.0**, i.e. OPLS-AA's own ε, unscaled. Our assumption, not OPLS&Pol's number; every R0 result with LiPF₆ says so, and C1 tests how sensitive it is |
 | temperature of the neat EC run (C0) | 20 °C. EC melts near 36 °C, so this is a supercooled liquid: it has no measured density or D to compare with, and the paper does not print the temperature of its own EC numbers |
 
-### Precision of Drude production runs (#73; decided 2026-12-14, Jo (assignee of #72/#73/#77): recommendation adopted)
+### Precision of Drude production runs (#73)
+
+**Answer recorded by Jo, 2026-12-14** (kept as the record). #73 was assigned to Jo but carries no delegating comment, so
+it did not count as decided. The decision below agrees on HIP double and differs on looking for the cause.
 
 Production runs of Drude packages use HIP double (`gpu-hip-double-pol`). Evidence: on the 7036-atom R0 box mixed fails the
 conformance energy (1.9e-6 against 1e-6, job 6d27; forces 1.7e-5 are within 2e-4), double passes (1.9e-7, forces 9.7e-8) at
@@ -213,6 +216,42 @@ conformance energy (1.9e-6 against 1e-6, job 6d27; forces 1.7e-5 are within 2e-4
 A Drude-specific mixed tolerance would loosen a global criterion (ADR 0010) for one model and needs its own ADR; chasing
 the cause is unpromising (the near-cancellation of the +-2.7 e core and Drude charges, POL-D3 report section 6). Cost:
 about 4 times the mixed GPU time (about 11 GPU days for 3 x 30 ns at 8 ns/day, section 8 of the Gruber design).
+
+#### Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19)
+
+The author adopted Claude's recommendations of 2026-12-17, Q73.1–Q73.3 included.
+
+**Decision: (a) now as the interim rule, (c) before (a) becomes the campaign rule; (b) only in the form (b′) below,
+and only if (c) supports it.**
+
+1. **Interim, effective now:** every Drude run uses HIP double (`gpu-hip-double-pol`) until this section is
+   decided again. This is what ADR 0012 already implies, independently of the failed check: its §1 puts validation
+   runs (C0 is one) in double, and its §3 admits mixed for production only after a statistical comparison with double
+   on the same stack. That comparison exists for the plain model (`validation/e37-precision`), not for a Drude model.
+2. **Before the Gruber campaign's run lengths are fixed (#72 Q7), the cause is looked at (option c).** Jo's answer
+   calls this unpromising; the cost at stake justifies it. Two small queue jobs were submitted on 2026-12-19:
+   `studies/2026-12-17_pol-precision-terms` (CPU, about 10–20 min; GPU, about 10 min). They split the 0.78 kJ/mol by
+   force group, measure the force and barostat-ΔU errors that matter for dynamics, and time mixed and double in the
+   same harness. At stake: set A of the campaign is about 200 GPU days in double and 41–61 in mixed (Gruber design
+   §8.1), because the Drude pressure tensor and MD are much slower in double than §8 assumed.
+3. **(b′) instead of (b):** do not loosen the 10⁻⁶ energy limit. If (c) finds the deviation in the PME handling of the
+   large core–Drude charges, with forces and ΔU errors harmless, the check can keep 10⁻⁶ evaluated **in a double
+   context at start-up** (model identity at full precision, a few seconds), while the run steps in mixed and its forces
+   meet the mixed tolerance 2·10⁻⁴ (ADR 0012 §2). That changes ADR 0012 §2 ("within 1e-6 in energy for every
+   precision"), so it needs an ADR amendment, and mixed then still has to pass ADR 0012 §3's comparison on a Drude box
+   (NPT; the `-pol` tags have POL-D3p after the worker's next restart).
+4. **Why the relative energy criterion is fragile here:** the conformance configuration displaces every particle by
+   0.01 nm, Drude particles included, so its energy (+4.06·10⁵ kJ/mol) is mostly spring and bond strain. The same
+   0.78 kJ/mol is 9·10⁻⁶ of the relaxed start energy (about −8.4·10⁴ kJ/mol). The margin of double (1.9·10⁻⁷, i.e.
+   0.08 kJ/mol) is therefore also smaller on other boxes than the number suggests; the diagnosis measures both.
+
+**Answers:**
+- Q73.1: HIP double for all Drude runs as the interim rule, effective now: **yes.**
+- Q73.2: submit the two diagnosis jobs: **yes.** CPU part done 2026-12-19, GPU part queued (state and result: the
+  study README, §6).
+- Q73.3: if (c) supports it, (b′) may be written up as an ADR amending ADR 0012 §2, with a Drude-box statistical
+  comparison as its admission test: **yes.** The 10⁻⁶ limit itself does not change. The ADR needs its own approval.
+- Queue tag: `gpu-hip-double-pol`.
 
 ## 9. Not decided here
 

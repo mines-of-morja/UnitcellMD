@@ -1,9 +1,9 @@
 # C0 (POL-D4): neat EC, EMC and DMC with the published OPLS&Pol (R0), the reproduction gate (planned 2026-12-12)
 
 **Status: set up, not submitted. Nothing here is a result.** The protocol, the analysis and the pass criterion
-are fixed here before the first run (publication rule). Two numbers of the criterion are proposals that the
-author confirms before the first run (§5, Q1). Arm L can run once ucmd-engine #5 (the bridge's Drude backend)
-is merged. Stages 1 and 2 also need POL-D3p (NPT with Drude particles).
+are fixed here before the first run (publication rule). The two proposed numbers of the criterion (§5, Q1) were
+confirmed on 2026-12-19 (§9). Arm L can run now (ucmd-engine #5 is merged). Stages 1 and 2 also need a GPU worker
+with POL-D3p (NPT with Drude particles; §6).
 
 Three study folders belong to C0. This README is the plan for all three:
 
@@ -42,7 +42,8 @@ Second, reported but not part of the gate: the same numbers against experiment (
 - **Temperatures.** SI Figs. 23 and 32 (images, read 2026-12-12) put neat EMC and neat DMC at 298.15 K. Neat EC is in
   SI Table 3 (system 7), but no figure or table gives its temperature. So EC runs only at 20 °C, the author's choice
   (a supercooled liquid: EC melts near 36 °C; no measured ρ or D exist there). **EC therefore cannot enter the gate**
-  (§5); its numbers are reported next to OPLS&Pol's with this caveat. Q2 asks whether to add EC at 298.15 K.
+  (§5); its numbers are reported next to OPLS&Pol's with this caveat. EC at 298.15 K runs too, as a labelled extra
+  (Q2, decided 2026-12-19): never a gate value.
 - **Model:** the builder's source `opls-pol` (ucmd-builder main from 27f25bb): q′, α, K_LJ of SI Tables 7–10, the LJ
   table of SI Fig. 2, Drude springs K_D = 500 kcal mol⁻¹ Å⁻², Drude mass 0.4 amu, Thole a = 2.6 to 1.2 nm; bonded terms,
   masses and geometries of the library set `opls-aa-carbonates` (OPLS&Pol's own bonded values are in an image, SI
@@ -135,7 +136,7 @@ question at OPLS&Pol's own density, so a difference in D is not a difference in 
 - **Not in C0:** ΔH_vap (needs gas-phase Drude runs), η (needs the pressure tensor, POL-D3p) and ε (T8; the trajectory
   holds no Drude positions, so the induced dipoles are missing). They are follow-ups.
 
-## 5. Pass criterion (fixed now; two numbers to be confirmed, Q1)
+## 5. Pass criterion (fixed; Q1 confirmed 2026-12-19)
 
 The gate quantities are ρ (stage 1) and D (stage 2) of **EMC and DMC at 298.15 K**. OPLS&Pol print no uncertainty
 for SI Tables 12 and 13 and no number of runs, so "the paper's scatter" has to be made numeric:
@@ -153,7 +154,7 @@ for SI Tables 12 and 13 and no number of runs, so "the paper's scatter" has to b
 - **Inconclusive:** a value outside its interval by less than two standard errors, or a standard error larger than a
   quarter of the tolerance: the run is extended (same protocol), not judged.
 - **Arm L** uses the same D intervals as a first check (§3.2). Stage 2 is the gate value.
-- **EC** (20 °C): reported next to OPLS&Pol's 1.3158 g/cm³ and 0.3164·10⁻⁹ m²/s with the temperature caveat; no
+- **EC** (20 °C, and 25 °C as a labelled extra): reported next to OPLS&Pol's 1.3158 g/cm³ and 0.3164·10⁻⁹ m²/s with the temperature caveat; no
   verdict.
 
 ## 6. Before the first run
@@ -163,7 +164,8 @@ for SI Tables 12 and 13 and no number of runs, so "the paper's scatter" has to b
   `[run_template.barostat]` table of stage 1 is revised to it before the first run (no run exists yet, so this is
   allowed by rule 2 of `studies/README.md`). The bridge of ucmd-engine #5 already runs the stage-1 run.toml (smoke
   test, §8), but its NPT with Drude particles is not validated: that is D3p's task.
-- The author confirms Q1–Q4.
+- Q1–Q4 confirmed: done 2026-12-19 (§9).
+- For stages 1 and 2: the GPU worker restarted after 2026-12-19, so that its `-pol` tags run ucmd-engine `eb50e42`.
 
 ## 7. Running (by the lead; agents do not submit GPU jobs here)
 
@@ -174,23 +176,26 @@ The queue worker runs the root checkout's `tools/study/ucmd_study.py`, which doe
 `[scan.temperature_C_by_system]` yet; it would plan every system at 20 and 25 °C. **Always submit with `--runs`**, which
 names exactly the C0 runs and works with both versions of the driver.
 
-    # arm L, after ucmd-engine #5 is merged and the gpu-hip-mixed profile points at it
-    python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0-lit --needs gpu-hip-mixed \
+    # Tag (corrected 2026-12-17, Claude): Drude packages need the `-pol` tags (`gpu-hip-mixed` runs an engine without
+    # Drude support), and double (#73, Q4; tools/queue/docs/agents.md). Stage 1 also needs the GPU
+    # worker restarted after 2026-12-19 (its -pol tags then run ucmd-engine eb50e42 with POL-D3p).
+    # arm L
+    python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0-lit --needs gpu-hip-double-pol \
         --runs emc_200/T25C dmc_200/T25C --title "C0 arm L: neat EMC, DMC at OPLS&Pol's density (R0)" --as <session>
 
     # stage 1, after POL-D3p
-    python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0 --needs gpu-hip-mixed \
-        --runs ec_200/T20C emc_200/T25C dmc_200/T25C --title "C0 stage 1: NPT of neat EC, EMC, DMC (R0)" --as <session>
+    python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0 --needs gpu-hip-double-pol \
+        --runs ec_200/T20C ec_200/T25C emc_200/T25C dmc_200/T25C --title "C0 stage 1: NPT of neat EC, EMC, DMC (R0)" --as <session>
 
     # stage 2, after stage 1 is done: packages first, then the runs
     bash studies/2026-12-12_pol-c0-neat-r0-nvt/make_packages.sh
-    python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0-nvt --needs gpu-hip-mixed \
-        --runs ec_200/T20C emc_200/T25C dmc_200/T25C --title "C0 stage 2: NVT of neat EC, EMC, DMC (R0)" --as <session>
+    python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0-nvt --needs gpu-hip-double-pol \
+        --runs ec_200/T20C ec_200_T25C/T25C emc_200/T25C dmc_200/T25C --title "C0 stage 2: NVT of neat EC, EMC, DMC (R0)" --as <session>
 
 - **EC and mixed precision:** on the OpenMM CPU platform (single-precision pair forces) the EC box fails the
   conformance check, energy 2.1·10⁻⁶ relative against the limit 10⁻⁶ (forces pass); on the Reference platform it
   agrees to 3.8·10⁻¹⁰. EMC and DMC pass on the CPU platform. If `ec_200/T20C` fails the check on HIP mixed too, it is
-  refused (nothing runs) and needs `gpu-hip-double` (Q4).
+  refused (nothing runs) and needs `gpu-hip-double-pol`. *(Decided 2026-12-19, Q4: all of C0 runs in double.)*
 - **Cost (a guess; the first run measures it):** the 7036-atom LJ box ran 99 ns/day on the MI50 and the complete
   Drude model costs 1.39× (ucmd-engine #5). Small boxes use the GPU less well; at 50–150 ns/day arm L takes 6–20 GPU
   hours (2 × 20 ns), stage 1 5–15 h (3 × 10 ns), stage 2 10–30 h (3 × 20 ns). Disk: about 0.2 GB per 20 ns run.
@@ -212,7 +217,7 @@ names exactly the C0 runs and works with both versions of the driver.
   - stage 1, `ec_200/T20C`: refused by the conformance check on the CPU platform (energy 2.1·10⁻⁶, §7); Reference
     platform: energy 3.8·10⁻¹⁰, forces 1.1·10⁻¹³.
 
-## 9. Questions for the author
+## 9. Questions (answered 2026-12-19, see the end)
 
 - **Q1. Tolerances of §5:** ρ ±0.007 g/cm³ (OPLS&Pol's MAE against experiment) and D ±20 % (the T6 band), since the
   SI prints no uncertainty? *(Recommended: yes.)*
@@ -224,4 +229,28 @@ names exactly the C0 runs and works with both versions of the driver.
 - **Q4. EC in double precision** if HIP mixed fails its conformance check as the CPU platform does (precedent: SPC/Fw
   water, 2026-11-21)? *(Recommended: yes, for EC only.)*
 
-**Answers (decided 2026-12-14, Jo (assignee of #72/#73/#77): the recommendations adopted, #77).** Q1 yes: rho +-0.007 g/cm3 and D +-20 % for EMC and DMC. Q2 yes: EC at 298.15 K as a labelled extra, never a gate value. Q3 yes: start from the fixed-charge twin's minimization. Q4 yes: EC in double if HIP mixed fails its conformance check; EMC and DMC pass it.
+**Answers recorded by Jo, 2026-12-14** (kept as the record; #77 carries no comment delegating it to Jo, so they did
+not count as decided. The decision below agrees on Q1–Q3 and differs on Q4). Q1 yes: rho +-0.007 g/cm3 and D +-20 % for EMC and DMC. Q2 yes: EC at 298.15 K as a labelled extra, never a gate value. Q3 yes: start from the fixed-charge twin's minimization. Q4 yes: EC in double if HIP mixed fails its conformance check; EMC and DMC pass it.
+
+**Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).** The author adopted Claude's recommendations
+of 2026-12-17.
+
+- **Q1: yes.** ρ ±0.007 g/cm³ is OPLS&Pol's own mean absolute error against experiment (main text, Fig. 4c); D ±20 %
+  is the approved T6 band (polarizability.md §8, 2026-12-09). The SI prints no uncertainty, so nothing tighter is
+  sourced. Same as Jo's answer.
+- **Q2: yes, as a labelled extra, never a gate value.** Same as Jo's answer. Implemented 2026-12-19 (no run
+  exists, so `studies/README.md` rule 2 allows it): `ec_200 = [20, 25]` in this study. Stage 2 starts each temperature
+  from its own stage-1 volume, so there the 25 °C run is a system of its own, `ec_200_T25C`. §7 lists both runs; about
+  +30 % cost.
+- **Q3: yes, start from the fixed-charge twin's minimization** (§3.1; same as Jo's answer). A Drude minimizer would be
+  a new bridge task, and 10 ns of NPT relax what the twin leaves.
+- **Q4: double for all three liquids, not only EC** (differs from Jo's answer). Reasons: (1) ADR 0012 §1 puts
+  validation runs in double, and C0 is the reproduction gate; (2) mixed is not admitted for Drude packages yet (ADR 0012
+  §3 needs a statistical comparison with double, which exists only for the plain model), so a gate in mixed would test
+  something production may never use; (3) EMC and DMC pass the CPU platform's check with little margin (DMC 5.5·10⁻⁷,
+  §8), and HIP mixed has not been tried on them; (4) the cost is small. Estimate, to be replaced by the first run:
+  scaling the R0 box's 7.7–8.0 ns/day (10 744 particles) linearly to 3200–4400 particles gives about 20–27 ns/day, so
+  arm L (2 × 20 ns) takes about 2 GPU days and C0 with the EC extra (about 170 ns) about 6–9; small boxes use the GPU
+  less well, so this is a lower bound. If #73 later admits mixed, C0 is not repeated.
+- **Tag:** `gpu-hip-double-pol` (§7, corrected). Arm L can be submitted now; stage 1 waits for the
+  restart of the GPU worker (§6).

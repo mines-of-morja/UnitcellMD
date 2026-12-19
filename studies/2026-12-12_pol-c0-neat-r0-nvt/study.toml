@@ -6,7 +6,7 @@
 
 [study]
 created = "2026-12-12"
-question = "C0 (POL-D4) stage 2: 20 ns NVT of neat EC (20 C), EMC and DMC (25 C), OPLS&Pol R0, at the mean NPT volume of stage 1; self-diffusion D against OPLS&Pol's SI Table 13"
+question = "C0 (POL-D4) stage 2: 20 ns NVT of neat EC (20 C; 25 C as an extra), EMC and DMC (25 C), OPLS&Pol R0, at the mean NPT volume of stage 1; self-diffusion D against OPLS&Pol's SI Table 13"
 requested_by = "polarizability plan step D4 (docs/design/polarizability.md §6-7); author 2026-12-11: neat EC at 20 C"
 
 [systems]
@@ -19,6 +19,7 @@ temperature_C = [20, 25]  # the union; see stage 1 and README §7
 
 [scan.temperature_C_by_system]
 ec_200 = [20]
+ec_200_T25C = [25]  # the labelled extra (Q2, 2026-12-19), from the 25 C volume of stage 1; never a gate value
 emc_200 = [25]
 dmc_200 = [25]
 
