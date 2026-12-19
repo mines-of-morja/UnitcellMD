@@ -61,6 +61,9 @@ Last update: 2026-12-19.
     - L7: the cluster reference energies are being computed (`j20261219-145646-a1fd`, CPU).
     - #82: the VDOS subtracts each atom's block mean, although the note asks for the system's centre of mass only. Jo or the
       author decides. The remaining review points of A9 and A10 are in their design notes.
+    - Jo's branches without a pull request: `jo/gru1-point-script` (the per-point script GRU-1 still needs),
+      `jo/82-a9-a11-notes` (a design entry for A11, and an A9 update that touches the same lines as the A9 status of #82)
+      and `jo/status-12-14` (a status entry that calls #72, #73 and #77 decided; today's entry replaces that point).
     - ADR numbers: 0027 and 0028 are taken. ADR 0023 and 0025 are still proposed.
     - Left over: temporary `tmp_pack` files in the data disk's git folders. Not touched; whether to delete them is the author's call, after the rescue.
   - **#79, result and fallback:**
