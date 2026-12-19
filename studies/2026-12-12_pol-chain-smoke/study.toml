@@ -8,7 +8,7 @@ requested_by = "author, 2026-12-12 (run dynamics on the target electrolyte with 
 
 [systems]
 # r0_packed: the builder's R0 box as written (r0_1x.toml, Packmol, not minimized);
-# r0_m1start: the same package with the positions and cell of M1's V-2 1x start (make_packages.py)
+# r0_m1start: the same package with the positions and cell of M1's V-2 1x start (make_packages.sh, ucmd-build positions --match graph)
 packages = "packages/*.ucsys"
 
 [scan]
