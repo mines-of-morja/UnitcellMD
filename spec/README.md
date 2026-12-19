@@ -1,8 +1,9 @@
 # UnitcellMD specification
 
-Version **0.2.0**, approved 2026-12-11 (Drude polarization,
-[ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md)), git tag `spec-v0.2.0`.
-See [CHANGELOG.md](CHANGELOG.md).
+Version **0.2.1**, approved 2026-12-19 (barostats and Drude particles,
+[ADR 0028](../docs/decisions/0028-barostat-and-drude-particles.md)); the git tag `spec-v0.2.1` follows
+the merge. 0.2.0 (Drude polarization, [ADR 0026](../docs/decisions/0026-drude-polarization-in-the-spec.md))
+has the tag `spec-v0.2.0`. See [CHANGELOG.md](CHANGELOG.md).
 Changes need the author's approval and a new version. This is the contract between
 `ucmd-builder`, `ucmd-engine`, `ucmd-analysis` and every force provider: the components share
 these files and protocols, and nothing else.

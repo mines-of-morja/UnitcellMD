@@ -177,6 +177,19 @@ author's review.
 - energy conservation of the extended Lagrangian with the thermostats off;
 - the Drude temperature staying near 1 K in a production-length run, and wall events counted.
 
+### Barostat and pressure tensor with Drude particles (#75)
+
+**Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).** The author adopted the
+recommendation of 2026-12-17. Pressure tensors of Drude packages (Green–Kubo viscosity, T2) are computed in double precision only. The
+decision of #73 already puts every Drude production run on `gpu-hip-double-pol`, and the bridge's tensor probe uses the
+run's precision, so this adds no cost. Evidence: on three configurations of the 7036-atom R0 box the tensor is
+≤ 0.24 bar off the engine's analytic virial in HIP double and 5.3–13.7 bar off in HIP mixed, on a virial of up to
+57 000 bar (ucmd-engine `validation/pol-d3p-npt/REPORT.md` §3). The mixed error is rounding noise, about 1 % of the
+off-diagonal standard deviation (520–570 bar), so it would add little to a Green–Kubo integral; it is still above the
+1 bar per component that V-1 fixed for the comparison with the CPU engine ([V-1-viscosity-gpu.md](V-1-viscosity-gpu.md), decided 2026-11-28), and a mixed-precision tensor would need that criterion
+changed, which needs a decision of its own. The barostat rule and the molecular-pressure deviation of the same issue are in
+[ADR 0028](../decisions/0028-barostat-and-drude-particles.md).
+
 ## 6. Dynamics campaign (after the software gates)
 
 | run | system | what it answers | estimate |

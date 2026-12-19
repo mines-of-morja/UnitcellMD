@@ -24,7 +24,7 @@ repo ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 | What is it, how do I try it | [README.md](../README.md), step by step in [testing.md](testing.md) |
 | What is done, what runs, what is open | [STATUS.md](STATUS.md) |
 | Roadmap and acceptance criteria | [PLAN.md](../PLAN.md) |
-| File formats, units, provider contract | [spec/](../spec/README.md) (version 0.2.0) |
+| File formats, units, provider contract | [spec/](../spec/README.md) (version 0.2.1) |
 | Why something is the way it is | [decisions/](decisions/) (ADRs), [design/](design/) (one note per task) |
 | Rules for contributors and agents | [CONTRIBUTING.md](../CONTRIBUTING.md), [CLAUDE.md](../CLAUDE.md) |
 | Simulations and their results | [studies/](../studies/README.md) |

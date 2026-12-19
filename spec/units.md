@@ -122,6 +122,20 @@ Derived values, for checking implementations:
     virial run over all particles, cores and Drude particles alike, so they are the exact
     mechanical ones of the extended system.
   - The molecular pressure counts a Drude particle in the group of its atom.
+  - **Barostats (since 0.2.1,
+    [ADR 0028](../docs/decisions/0028-barostat-and-drude-particles.md)).** A barostat never
+    changes a core–Drude vector d_i = r_D,i − r_c,i: a move of the volume or the cell shape
+    displaces each Drude particle exactly as its core. Whatever a backend scales (atoms, their
+    centres of mass, molecule centres), an atom and its Drude particle move as one unit, and only
+    such units count as scaled (they are at the temperature T).
+    - The pressure conjugate to such a move is that of the scaled units, e.g. the molecular
+      pressure above. `pressure_bar` and the pressure tensor keep their definition (all
+      particles, every position strained). The tensors differ by
+      Σ_i (μ_i u_i ⊗ u_i + d_i ⊗ F_d,i)/V, where F_d,i = −∂E/∂d_i at a fixed centre of mass of
+      the atom. That difference vanishes in the adiabatic limit (F_d → 0, u → 0), and its
+      average is zero up to a term of the Drude thermostat.
+    - A backend whose barostat would change a core–Drude vector refuses a run with Drude
+      particles and `[barostat]` (`E_UNSUPPORTED`). The run log names what the barostat scales.
   - Constraints act on cores.
 - **Conserved quantity** of thermostatted or barostatted dynamics: H = K + E_pot plus the
   integrated work done by the thermostat and barostat (their "bath energy"). Reported as
