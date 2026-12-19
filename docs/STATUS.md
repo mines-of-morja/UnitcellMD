@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-12.
+Last update: 2026-12-19.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,74 @@ Last update: 2026-12-12.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-19 — the open issues are decided. Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).**
+  Every decision, its reason and what would change it: [delegated-2026-12-19.md](decisions/delegated-2026-12-19.md). It
+  separates what the author adopted from what Claude chose under the author's delegation.
+  - **Decided:** #72 (campaign: only the anchor point is committed), #73 (Drude runs in HIP double; diagnosis started),
+    #74 (start state of C1), #75 (ADR 0028, spec 0.2.1), #76 (R1 choices), #77 (C0 gate), #78 (queue starts at boot), #80
+    (ADR 0027 accepted as amended), #82 (one IR intensity column), #10 and #11 (T5 and T6 superseded). #83 and #84 are
+    done: the M1 replicate does not reproduce V-2's D of EMC (+6.0 %, 2.7 combined SE; the other three species agree).
+  - **Engine of the `-pol` queue tags:** configured for ucmd-engine `eb50e42` (Drude NPT and pressure tensor). The bridge
+    suite passes on it (128 tests). It takes effect at the next restart of the GPU worker.
+  - **#73 diagnosis:** the CPU part is done. On OpenMM's CPU platform 99–100 % of the energy deviation is in PME direct space,
+    not in our Thole kernels. Volume moves are within the limit set before the run; the forces of the relaxed
+    configuration are not (6.4·10⁻⁴ against 2·10⁻⁴). The GPU part (`j20261219-145501-a50c`) decides for HIP mixed.
+  - **Open, the author's:**
+    1. **#79, the 87 unreadable files:** one boot of kernel 6.12.121 with the queue switched off
+       (`tools/queue/docs/autostart.md`), then the reviewed rescue script from the machine's disk notes. GRUB shows the
+       kernel under "Advanced options". The result goes into the block below.
+    2. **After the merge of #78:** copy the changed units again, `daemon-reload`, and restart the workers at a quiet
+       moment. The same restart activates the new `-pol` engine.
+    3. **Tag `spec-v0.2.1`** after the merge of ADR 0028 (ADR 0018: the author tags).
+    4. **Review of R1** (POL-D6) once its parameters are complete.
+    5. **The M1 viscosity analysis of 2026-12-16** (`j20261217-193041-2a38`) waits for jobs that are marked failed, so it
+       will not start by itself. Runs of that study at 0, 25 and 45 °C ended with exit 0 but at step 999 999 of 1 000 000.
+       Someone has to accept the missing step and submit the analysis again without `--after`. GRU-3 closes with it.
+    6. **CLAUDE.md** calls `tools/qm` "validation only", but it becomes a parameter source with R1 (ADR 0027).
+  - **Open, the work:**
+    - R1: the r_CoM run (K_LJ of the solvent–PF₆⁻ pairs), the Li⁺ override fit, the diagnosis of the missed q′ and α
+      bands, `r1_params.json`.
+    - C0: arm L can be submitted now; stages 1 and 2 after the restart of the GPU worker.
+    - L7: the cluster reference energies are being computed (`j20261219-145646-a1fd`, CPU).
+    - #82: the VDOS subtracts each atom's block mean, although the note asks for the system's centre of mass only. Jo or the
+      author decides. The remaining review points of A9 and A10 are in their design notes.
+    - Jo's branches without a pull request: `jo/gru1-point-script` (the per-point script GRU-1 still needs),
+      `jo/82-a9-a11-notes` (a design entry for A11, and an A9 update that touches the same lines as the A9 status of #82)
+      and `jo/status-12-14` (a status entry that calls #72, #73 and #77 decided; today's entry replaces that point).
+    - ADR numbers: 0027 and 0028 are taken. ADR 0023 and 0025 are still proposed.
+    - Left over: temporary `tmp_pack` files in the data disk's git folders. Not touched; whether to delete them is the author's call, after the rescue.
+  - **#79, result and fallback:**
+    - Result (fill in):
+      - kernel ______, data disk on `ntfs3` rw/ro: ______
+      - files: ___ of 87 rescued (sha256 of two reads equal), ___ failed, ___ with NUL bytes or broken lines
+      - Gruber viscosity `2026-12-08_gruber-vc-viscosity-gk` s1–s3: ______
+      - V-1 (6 files): ______; Gruber 1 M NVT 25 °C (5 files): ______
+      - rescued copies under `~/ucmd-runs/rescued/` (SHA256SUMS, log `rescue-<time>.log`)
+    - **If files stay lost** (by study; the trajectories and checkpoints of every run read fine):
+      - `2026-12-08_gruber-vc-viscosity-gk`: no rerun. `2026-12-16_gruber-vc-viscosity-gk-T`
+        repeats 25 °C with the same protocol on ext4, which is GRU-3 / #72 Q10. The 25 °C value of
+        2026-12-08 (6.4 ± 1.4 mPa·s, 3 of 9 segments, cited in `research/summary_261212/novelty.md`
+        N6) is replaced by the new one.
+      - `2026-11-28_v1-viscosity-gk` (6 runs), `2026-11-28_v3-thermo-consistency`,
+        `2026-12-07_sc2-a15-gk-velocities`, `2026-12-07_sc7-step1a`: their results were computed
+        before 2026-12-11 and are in each study's `result/`. They stand. Only a re-analysis would
+        need a rerun.
+      - Gruber 1 M NVT 25 °C (`2026-12-03_gruber-vc-nvt-25C` s2, s3; `2026-12-04_…-25C-b` s1–s3)
+        and the probe `2026-12-03_gruber-novc-nvt-25C`: κ, D, structure and Stefan–Maxwell come
+        from the trajectories. Lost are the thermo checks of those runs (T_com, energy, pressure).
+        Recompute T_com from the trajectory if it has velocities. Otherwise these checks stay
+        unknown, and only `2026-12-03_gruber-vc-nvt-25C` s1 keeps its thermo file. No rerun is
+        needed for the values themselves.
+      - Density, ΔH_vap, timestep, box-size, water and calibration studies of 2026-11-20 to
+        12-07 (56 files, incl. sc7-step1b and its gas run): their analyses read thermo.tsv. The results were reported in this file when
+        each study ended, before 2026-12-11. No rerun is needed unless one is re-analysed. The
+        per-file list is in the machine's disk notes.
+      - `2026-11-29_engine-rerun` (9 of its runs): `compare.py` reads thermo.tsv, and there is no
+        `result.json` yet. The comparison is still open, and it needs these files or a rerun of the
+        9 runs, about the GPU time of the originals.
+      - `tools/qm/out/ai1_li.out`, `ai1_s66.out`: logs only. The numbers are in
+        `tools/qm/results/ai1_*.json`.
 
 - **2026-12-12 — open branches integrated, Jo's work merged (author: "make good decisions that fit the project and push
   as much as possible, so we can merge into main and also merge Jo's work").**
