@@ -1,7 +1,7 @@
 # 2026-12-17 — Why does the Drude energy fail the conformance check in mixed precision? (issue #73, option c)
 
-**Status: prepared, not submitted.** Written before any run (publication rule). Two queue jobs, both small. Nothing
-here changes the model, a tolerance or a parameter. Submitting needs the author's go (#73).
+**Status: submitted 2026-12-19** (decision Q73.2, `docs/design/polarizability.md` §8). Written before any run
+(publication rule). Two queue jobs, both small. Nothing here changes the model, a tolerance or a parameter.
 
 ## 1. Question
 
@@ -41,7 +41,8 @@ has up to 4.1 e on a core; about 1.2·10³ kJ/mol per pair in the fixture, cance
   0.78 kJ/mol is 9·10⁻⁶ of the relaxed energy. This configuration shows the margin a production start would have,
   in double too.
 - Model and settings: the run.toml of that run (cutoff 1.4 nm, PME 10⁻⁵, LJ tail), the system built by the bridge of
-  the worktree `ucmd-engine-pol` (b3ad7b4, the code the `-pol` queue tags run).
+  the worktree `ucmd-engine-pol-eb50e42` (ucmd-engine `main` with POL-D3p, the code the `-pol` queue tags switch to;
+  its Drude model is that of b3ad7b4, which wrote the reference: only the pressure probe and the barostat check differ).
 
 ## 3. Protocol (`precision_terms.py`, `run.sh`)
 
