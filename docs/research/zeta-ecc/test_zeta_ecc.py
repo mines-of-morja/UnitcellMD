@@ -17,8 +17,10 @@ from zeta_ecc import (
     lorentz_lorenz,
     mix_linear,
     mix_lorentz_lorenz,
+    slope_range_from_ledger,
     volume_fractions,
     zeta_from_n,
+    zeta_gruber_solvent,
 )
 
 
@@ -82,6 +84,30 @@ class LedgerWiring(unittest.TestCase):
         self.assertAlmostEqual(x["nD_EMC_25C"][0], 1.3754, places=4)
         self.assertAlmostEqual(x["nD_EC_318K"][0], 1.4172, places=4)
         self.assertGreater(x["rho_EC_318K"], 1300.0)
+
+
+class GruberTemperatures(unittest.TestCase):
+    def test_zero_slope_gives_the_25_c_mixture(self):
+        # With no temperature slope the estimate is the plain 30:35:35 Lorentz-Lorenz mixture.
+        n_ec, n_dmc, n_emc = 1.42, 1.366, 1.375
+        expected = zeta_from_n(mix_lorentz_lorenz([(n_ec, 0.30), (n_dmc, 0.35), (n_emc, 0.35)]))
+        self.assertAlmostEqual(
+            zeta_gruber_solvent(n_ec, n_dmc, n_emc, -20.0, 0.0), expected, places=12
+        )
+
+    def test_zeta_rises_with_temperature(self):
+        # A negative dn/dT lowers the index on heating, so zeta = 1/n rises.
+        args = (1.4172, 1.3663, 1.3754)
+        z_cold = zeta_gruber_solvent(*args, -20.0, -4.3e-4)
+        z_warm = zeta_gruber_solvent(*args, 45.0, -4.3e-4)
+        self.assertGreater(z_warm, z_cold)
+
+    def test_slope_spread_brackets_the_dmc_slope(self):
+        entries = load_entries(LEDGER)
+        lo, hi = slope_range_from_ledger(entries)
+        self.assertLessEqual(lo, dn_dT_from_ledger(entries))
+        self.assertGreaterEqual(hi, dn_dT_from_ledger(entries))
+        self.assertLess(hi, 0.0)
 
 
 if __name__ == "__main__":
