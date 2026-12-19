@@ -1,6 +1,6 @@
 # Monte Carlo barostat with cold Drude oscillators (2026-12-17, issue #75)
 
-- **Label:** exploration, evidence for [ADR 0028](../../decisions/0028-barostat-and-drude-particles.md) (proposed). A tiny
+- **Label:** exploration, evidence for [ADR 0028](../../decisions/0028-barostat-and-drude-particles.md). A tiny
   CPU check on OpenMM's Reference platform, no queue job.
 - **Question:** may a barostat scale core–Drude vectors? LAMMPS `fix tgnpt/drude` does, OpenMM's default
   MonteCarloBarostat does not, and OpenMM ≥ 8.6 can be switched to do it (`setScaleMoleculesAsRigid(False)`).

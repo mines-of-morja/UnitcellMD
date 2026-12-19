@@ -179,7 +179,8 @@ max_distance_nm = 0.02       # optional hard wall; absent = no wall
 | `every` | steps between applications, default 10 |
 | `coupling` | `"isotropic"` (default) or `"anisotropic"` |
 
-With Drude particles (since 0.2.1; draft, proposed 2026-12-17, awaiting the author's approval):
+With Drude particles (since 0.2.1,
+[ADR 0028](../docs/decisions/0028-barostat-and-drude-particles.md)):
 the barostat never changes a core–Drude vector (units.md §4). A backend that cannot keep that
 refuses the run (`E_UNSUPPORTED`).
 

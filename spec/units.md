@@ -122,7 +122,7 @@ Derived values, for checking implementations:
     virial run over all particles, cores and Drude particles alike, so they are the exact
     mechanical ones of the extended system.
   - The molecular pressure counts a Drude particle in the group of its atom.
-  - **Barostats (since 0.2.1; draft, proposed 2026-12-17, awaiting the author's approval,
+  - **Barostats (since 0.2.1,
     [ADR 0028](../docs/decisions/0028-barostat-and-drude-particles.md)).** A barostat never
     changes a core–Drude vector d_i = r_D,i − r_c,i: a move of the volume or the cell shape
     displaces each Drude particle exactly as its core. Whatever a backend scales (atoms, their

@@ -1,7 +1,8 @@
-# 0028 — Barostats and Drude particles (spec 0.2.1 draft)
+# 0028 — Barostats and Drude particles (spec 0.2.1)
 
-- **Status:** **Proposed (Claude, 2026-12-17), awaiting author approval.** Issue #75. Nothing here is decided. The
-  number 0028 was free on 2026-12-17; renumber at merge if another ADR took it.
+- **Status:** accepted. **Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19)**,
+  issue #75. The author adopted the recommendation of 2026-12-17, Q28.1–Q28.4 included. The tag `spec-v0.2.1` is the
+  author's step after the merge (ADR 0018).
 - **Context:**
   - Spec 0.2.0 does not say how a barostat treats core–Drude separations (ADR 0026, "Not covered").
   - The OpenMM bridge (ucmd-engine #6/#7, POL-D3p) moves each Drude particle with its core's molecule, checks this at
@@ -10,8 +11,8 @@
   - OPLS&Pol's published densities, our reproduction target R0, were made with LAMMPS `fix tgnpt/drude` (Wang et al.,
     npj Comput. Mater. 12, 248 (2026), SI Note 11: `fix NPT all tgnpt/drude temp 333.15 333.15 200 1.0 50 iso 1.0 1.0
     1000`). What that fix does was not checked in #75 until now.
-- **Proposed decision:** the text is in [units.md](../../spec/units.md) §4 and [run-config.md](../../spec/run-config.md)
-  `[barostat]` (draft 0.2.1).
+- **Decision:** the text is in [units.md](../../spec/units.md) §4 and [run-config.md](../../spec/run-config.md)
+  `[barostat]` (0.2.1).
   1. **A barostat never changes a core–Drude vector.** A volume or shape move displaces each Drude particle exactly as
      its core. Whatever a backend scales (atoms, atomic centres of mass, molecule centres), an atom and its Drude
      particle are one unit, and only such units count as scaled.
@@ -22,8 +23,7 @@
      run log names what the barostat scales.
   4. Version **0.2.1**: no key, schema or fixture changes, and every 0.2.0 file means the same. ADR 0018 keeps patch
      versions for documentation. This one also adds a rule for backends, but 0.2.0 said nothing on the point, and no
-     file changes meaning. The validator's `SPEC_VERSION` moves only when the author approves; it already accepts
-     0.2.x.
+     file changes meaning. The validator is 0.2.1 too; it already accepted 0.2.x.
 
 ## What other codes do (checked 2026-12-17)
 
@@ -111,13 +111,13 @@ dynamics anyway.
 units.md §4 defines W_mol about centres of mass. OpenMM differentiates under a scaling of geometric centres C_G, so
 its `pressure_molecular_bar` differs per state by Σ_G (C_G − R_G)·F_G/(3V). Both are valid barostat pressures (the MC
 move is exact for any per-molecule reference point, because the Jacobian is the same), so the means agree; single
-states do not. A 0.4 amu Drude particle counts in the centroid like a heavy atom. Proposed: keep it as a recorded
+states do not. A 0.4 amu Drude particle counts in the centroid like a heavy atom. Decided (Q28.3): it stays a recorded
 backend deviation (ucmd-engine `bridge/README.md`), not a spec change: the column is for monitoring, and averages are
 what the spec promises.
 
 ## Precision of the tensor
 
-Recorded as a proposal in [polarizability.md](../design/polarizability.md), next to #73's decision: Drude production
+Recorded in [polarizability.md](../design/polarizability.md) §5: Drude production
 tensors in double (≤ 0.24 bar vs 5–14 bar in mixed), which #73's `gpu-hip-double-pol` already implies.
 
 ## Consequences
@@ -130,10 +130,9 @@ tensors in double (≤ 0.24 bar vs 5–14 bar in mixed), which #73's `gpu-hip-do
 - Not covered: whether C-rescale with Drude particles needs more than rule 1 (when the engine gets Drude dynamics), and
   a temperature group for molecular centres of mass (ADR 0026, still open).
 
-## Questions for the author
+## Questions and answers (2026-12-19)
 
-- **Q28.1** Rule 1 (core–Drude vectors never scaled) in spec 0.2.1? *(Recommended: yes.)*
-- **Q28.2** Version 0.2.1 rather than 0.3.0? *(Recommended: 0.2.1; no file changes meaning.)*
-- **Q28.3** The centroid molecular pressure of OpenMM as a recorded backend deviation, not a refusal? *(Recommended:
-  yes.)*
-- **Q28.4** Drude tensors in double only (polarizability.md)? *(Recommended: yes, it follows from #73.)*
+- **Q28.1** Rule 1 (core–Drude vectors never scaled) in spec 0.2.1? **Yes.**
+- **Q28.2** Version 0.2.1 rather than 0.3.0? **0.2.1**; no file changes meaning.
+- **Q28.3** The centroid molecular pressure of OpenMM as a recorded backend deviation, not a refusal? **Yes.**
+- **Q28.4** Drude tensors in double only (polarizability.md §5)? **Yes**, it follows from #73.
