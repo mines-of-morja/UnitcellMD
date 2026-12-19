@@ -1,24 +1,27 @@
 # 0027 — Ab initio first: all model parameters from quantum chemistry, experiment only as held-out validation
 
-- **Status:** proposed 2026-12-05 — discussed with the author (Moritz Limbacher, GitHub
-  PyProgMo) on 2026-12-05, per Jo; needs the author's sign-off in the PR.
-  2026-12-17: proposed answers to Q27.1–Q27.8 and a proposed status (amend, then accept) are at the end of this file
-  (Claude, for #80), awaiting the author's decision. Not accepted.
+- **Status:** accepted as amended. **Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19)**,
+  issue #80. The author adopted the recommendation "amend, then accept" and the answers to Q27.1–Q27.8. Proposed by Jo
+  on 2026-12-05 after a discussion with the author. The text below is the amended one; the last section lists what was
+  changed and why. The version as proposed is in git (`20ef6f4`).
 - **Number:** proposed as 0024 on `jo/ab-initio-goal`; renumbered 0027 when merged (2026-12-12), because
   0024 had gone to [the ζ ADR](0024-zeta-from-refractive-index.md) in the meantime. Its questions Q24.x are now Q27.x.
   Dated records written before the merge (`docs/research/session-2026-12-05-jo.md`,
   `tools/ffcheck/results/li_pair_fit.json`) keep "ADR 0024" and mean this ADR.
-- **Amends:** ADR 0009, ADR 0014; the layer table of `docs/research/forcefield-strategy.md` §3;
-  one exclusion of its §5 (machine-learned potentials); the Q7 trigger logic and the adopted Q9
-  bands of `docs/decisions/delegated-2026-12-04.md`; `docs/research/ion-model/route-plan.md`
-  §3A and §5 (its fit-side references and bands become validation); trials T5 and T6 (T5's ζ
-  source; T6 stage 2 fits at the production charges and ζ); SC-7 (the EMC refit) and IM-A0
-  (`docs/design/IM-A0-li-lj-and-charges.md`).
+- **Relation to other records:** no text of an accepted ADR changes. M1 (ADR 0009 + 0014) is the frozen control arm
+  (`delegated-2026-12-07-board.md` D4). This ADR amends the layer table of `docs/research/forcefield-strategy.md` §3 and
+  one exclusion of its §5 (machine-learned potentials), and `docs/research/ion-model/route-plan.md` §3A and §5 (its
+  fit-side references and bands become validation). SC-7 (the EMC refit) is stopped (Q27.5). Trials T5 and T6 belong to
+  the fixed-charge track and are decided in #10 and #11.
+- **Strictness rule:** Q-AI.1 of [delegated-2026-12-05.md](delegated-2026-12-05.md). This ADR cites it and does not
+  restate it differently.
 
 ## Context
 
 The first scientific target (PLAN.md §1) is the MD part of Lehnert 2025: κ and t₊ of LiPF₆ in
-EC:EMC from Onsager coefficients. The strategy so far (predictive-first, our label for the
+EC:EMC from Onsager coefficients. Since 2026-12-12 the first prediction target is the Gruber
+electrolyte, LiPF₆ in EC:DMC:EMC with VC ([gruber-campaign.md](../design/gruber-campaign.md), #72).
+The strategy until 2026-12-05 (predictive-first, our label for the
 rules of forcefield-strategy.md §2) keeps transport (κ, t₊, D±) out of every fit. But the lower
 layers are still fitted to experiment: ρ(T) and ΔH_vap are fit targets (strategy §3, layer 1),
 and ζ = 0.75 was taken from Lehnert's SI Table S3 (ADR 0009), where it was fitted to κ (T5,
@@ -32,12 +35,12 @@ What enters the model from experiment today, and its ab-initio replacement:
 
 | Input today | What it is | Where recorded | Ab-initio replacement |
 |---|---|---|---|
-| Solvent LJ and bonded terms (EMC, DMC, PC, MP, FEC) | OPLS-AA from LigParGen 3.0.1; OPLS-AA was historically fitted to liquid ρ and ΔH_vap | ADR 0009 | LJ/dispersion from QM dimer scans (SAPT or DFT-D; method to decide, R5). The hardest part. |
+| Solvent LJ and bonded terms (EMC, DMC, PC, MP, FEC) | OPLS-AA from LigParGen 3.0.1; OPLS-AA was historically fitted to liquid ρ and ΔH_vap | ADR 0009 | LJ/dispersion from QM dimer scans (level: Q27.4; AB-5). The hardest part. |
 | Solvent charges | 1.14·CM1A-LBCC, semi-empirical, scaled | ADR 0009 | RESP-type fit to the QM electrostatic potential (Psi4; Bayly et al. 1993, J. Phys. Chem. 97, 10269 — [to be ledgered]) |
 | EC LJ and bonded terms | OPLS-AA atom types of Caleman 2012 (M1) | ADR 0014 | the same QM route as the other solvents |
-| ζ = 0.75 | Lehnert 2025 SI Table S3; fitted to κ | ADR 0009 | ζ = 1/n, n from Lorentz–Lorenz of the QM polarizability at the model's own density (R2); or no ζ with Drude polarization (R6) |
-| Planned ζ_ECC = 1/n_D | n_D measured (n_D ≈ 1.38–1.42, ζ ≈ 0.70–0.73; values to be sourced) | strategy M3, T5 | the same formula, n from QM α instead of a measured n_D |
-| Li⁺ LJ | JJ06 (fitted to experimental ion data); candidate σ 1.506 Å, ε 0.165 kcal/mol of Wang & Wu (from Dang; made for polarizable water; read by eye from an SI figure, Dang's original not read — A0.2) | ADR 0009; IM-A0 §2 | Li⁺–solvent and Li⁺–PF₆⁻ pair terms fitted to QM binding curves (DF-MP2/aug-cc-pVTZ exists in tools/qm; it reproduces Olguin 2016's own MP2/aug-cc-pVTZ values to 0.35 kcal/mol on EC and 0.03 on DMC, and lies within 0.6 kcal/mol of their G4 values: 0.05 on EC, 0.63 on DMC) |
+| ζ = 0.75 | Lehnert 2025 SI Table S3; fitted to κ | ADR 0009 | no ζ: ions at ±1 with Drude polarization (AB-6). ζ = 1/n from QM α stays a reported number (AB-2, ADR 0025) |
+| ζ_ECC = 1/n_D = 0.721 | n_D measured | ADR 0024 (accepted); strategy M3, T5 | the same formula, n from QM α instead of a measured n_D |
+| Li⁺ LJ | JJ06 (fitted to experimental ion data); candidate σ 1.506 Å, ε 0.165 kcal/mol of Wang & Wu (from Dang; made for polarizable water; read by eye from an SI figure, Dang's original not read — A0.2) | ADR 0009; IM-A0 §2 | Li⁺–solvent and Li⁺–PF₆⁻ pair terms fitted to QM binding curves (DF-MP2/aug-cc-pVTZ exists in tools/qm; it reproduces Olguin 2016's own MP2/aug-cc-pVTZ values to 0.35 kcal/mol on EC and 0.03 on DMC, and lies within 0.6 kcal/mol of their G4 values: 0.05 on EC, 0.63 on DMC). Jo's fits (session-2026-12-05-jo.md §3): in a fixed-charge model the pair term alone has to absorb the missing induction (ε ≈ 41–44 kJ/mol), which points to polarization |
 | PF₆⁻ | CL&P database (Kaminski & Jorgensen) | ADR 0009 | charges and LJ from the same QM route |
 | SC-7, the EMC refit | fitted to experimental ρ and ΔH_vap | docs/tasks.toml, task SC-7 | replaced by a QM-parameter route for EMC |
 | Route-A fit-side references | DRS EC-per-Li⁺ (Self 2024), neutron Li–O (Kameda 2007) | route-plan §3A, §5 | no longer fit targets; held-out validation |
@@ -49,20 +52,34 @@ itself still proposed for the author's review).
 
 ## Decision
 
-a) **No parameter may be fitted to experimental data.** Every parameter cites a QM calculation
-   of this project, with method, basis, code and version recorded (CLAUDE.md: every parameter
-   cites a source; the source becomes our own QM).
+a) **The predictive model takes no experimental number in any parameter** (Q-AI.1). Every parameter cites a QM
+   calculation with method, basis, code and version recorded (CLAUDE.md: every parameter cites a source).
+   - **One exception:** a declared method calibration under Q-AI.1's four conditions (declared, fixed in advance, on
+     disjoint systems, the uncalibrated result beside it). It is limited as polarizability.md Q4 records: neat-solvent ρ
+     and ΔH_vap only, and only after an R1 miss; never electrolyte κ, η or t₊.
+   - **The label "ab initio"** is kept for a model whose every parameter is QM: stage R2
+     ([AI-2](../design/AI-2-qm-derived-force-field.md)). Stage R1 is called "QM-recalibrated, mixed origin"
+     ([POL-R1](../design/POL-R1-qm-inputs.md) §1).
+   - **Allowed inputs that are not our QM:** constants; the state point, including a composition fixed from a measured
+     density (gruber-campaign.md §4 rule 3); the QM method; the functional form with its published form constants
+     adopted unchanged (K_D, Thole a, Tang–Toennies b and c, Eq. 14's c₀ and c₁, the Drude mass: POL-R1 §1). Each is
+     labelled in the AI-0 origin audit.
+   - **Outside a):** test fixtures (Rahman argon, SPC/Fw water), the control arm M1, and reproduction gates against a
+     published model's own numbers (C0, #77). These are checks, not fits.
 b) **Experiment is held-out validation only:** ρ, ΔH_vap, n_D, η, κ, D±, t₊, TDF and Raman
    band ratios. Pass criteria are stated before the runs, as the trials do (T2, T5, T6). The
    bands of route-plan §5 (ρ ±0.5 %, V_φ ±3 cm³/mol, Li–O ±0.05 Å, EC per Li⁺ inside the DRS
    estimate's error) become validation bands, not fit targets. The Gruber 2026 ternary data
    stay the held-out prediction test (route-plan Q8).
-c) **The QM level per quantity is fixed in advance and recorded**, as T6 stage 1 already does
-   for the clusters (functional chosen against MP2 before the run). Psi4 stays pinned as in
-   tools/qm (Psi4 1.9.1, Docker image `ucmd-psi4:1.9.1`).
+c) **One QM level per quantity, named and fixed in advance.** The polarizable model uses the levels of POL-R1 §2.1
+   (choices decided in #76). `resp.py` and the α defaults of `polarizability.py` are not a second production source;
+   they serve as cross-checks and for Raman. Psi4 stays pinned at 1.9.1, including the `-d3` image variant
+   (`tools/qm/Dockerfile.d3`: Psi4, libint and libxc unchanged).
 d) **The classical engine and the analysis stay.** The changes are in parameter generation
-   (tools/qm, ucmd-builder) and possibly polarization (route C). No architecture invariant and
-   no spec format is touched by this decision itself.
+   (tools/qm, ucmd-builder) and in the polarizable model (spec 0.2.0, ADR 0026, approved separately). No
+   architecture invariant and no spec format is touched by this decision itself.
+e) **It is the destination, not a gate.** The order is R0 (published OPLS&Pol) → R1 (our monomer and Li⁺ QM) → R2 (every
+   parameter from QM), as approved on 2026-12-09. Nothing of R2 has to be ready before the Gruber campaign's set A.
 
 ## Consequences
 
@@ -75,18 +92,11 @@ d) **The classical engine and the analysis stay.** The changes are in parameter 
 - **forcefield-strategy.md:** layer-1 data (ρ(T), ΔH_vap) move from fit target to validation.
   M2's RESP charges plus a small LJ refit against ρ and ΔH_vap becomes RESP charges plus
   QM-derived LJ. Principle 2 (transport is test data) extends to all experimental data.
-- **SC-7** (EMC refit to ρ and ΔH_vap, design approved 2026-11-28): replacing its fit part by
-  a QM-parameter route for EMC is conditional on question Q27.5 below, whose default is to
-  finish the approved EMC refit as the last experimental fit, so that the baseline the
-  ab-initio set is compared with exists.
-- **T5:** ζ from a measured n_D becomes ζ from QM α (Lorentz–Lorenz at the model's own
-  density). The wait for n_D sources (UnitcellMD#3) ends.
-- **IM-A0:** the cited Li⁺ LJ (Wang & Wu, from Dang) is a baseline diagnostic only. The Li–O
-  term of the ab-initio model comes from the QM curves (T6 stage 1), not from a cited water
-  model.
-- **Q7** (delegated-2026-12-04): polarization moves from "trigger-based" to "candidate from the
-  start", because the QM α is computed anyway (R1). The trigger file stays as the record of the
-  fixed-charge baseline's measured failures.
+- **SC-7** (EMC refit to ρ and ΔH_vap): stopped. Its solve left the map (s_σ 0.972 < 0.98), and it is superseded for the
+  polarizable model. The result stays as evidence for polarization (polarizability.md §1). No experimental fit follows,
+  except a calibration declared under a).
+- **IM-A0:** the cited Li⁺ LJ (Wang & Wu, from Dang) stays the Li⁺ LJ of R0 and R1 (#76); R1's Li⁺–O(carbonyl) and
+  Li⁺–F terms come from our QM curves (POL-R1 §3).
 - **forcefield-strategy.md §5:** machine-learned potentials are no longer excluded; their cost
   (10²–10³×) is stated at each use.
 - The evidence already collected (T2, V-1, V-2, M4-0, SC-4) stays valid: it was produced with
@@ -94,52 +104,43 @@ d) **The classical engine and the analysis stay.** The changes are in parameter 
 
 ## Roadmap
 
-Ordered. The repo in brackets is where the work lands.
+The items are called AB-1 to AB-8. (The proposal called them R1–R8, but "R1" already means two other things: the stage R1
+of polarizability.md and route R1 of ab-initio-direction.md.) Each item points to where the work lives.
 
-- **R1 — QM polarizability tool** [tools/qm]: static α per molecule and ∂α/∂x per mode from
-  Psi4. ∂α/∂x also feeds the Raman intensities of A10 (its polarizability-derivative file is
-  already assigned to tools/qm, delegated-2026-12-04, A10 item 3).
-- **R2 — ζ_ab-initio:** n from Lorentz–Lorenz of the QM α at the model's own simulated density;
-  ζ = 1/n. One run per candidate, as M3 planned.
-- **R3 — RESP charges per molecule** [tools/qm]: fit to the Psi4 electrostatic potential, one
-  recorded QM level. Replaces LigParGen charges for all solvents.
-- **R4 — Li⁺–solvent and Li⁺–PF₆⁻ pair terms** [tools/qm + tools/ffcheck]: fitted to the QM
-  binding curves, differences and distances first (route-plan §3A keeps its rule: QM targets
-  are differences, not absolute binding energies; the fixed-charge under-binding is 12–18
-  kcal/mol, forcefield-strategy.md §8 and route-plan §1).
-- **R5 — LJ from QM dimers:** method to decide (SAPT, or DFT-D on the functional that passes
-  T6 stage 1). The hardest part; SAPT cost [to be checked].
-- **R6 — Drude (route C) as an ADR of its own.** M4-0 gives the starting experience: the Drude
-  layer added 3.5–3.9 kcal/mol alike for EC, EMC, DMC (6 with Thole on excluded pairs); the
-  solvent discrimination sat in the charges (M4-drude-diagnostic.md §8).
-- **R7 — validation campaign:** ρ, ΔH_vap, η, κ, D±, t₊, TDF against held-out experiment, with
-  criteria fixed before the runs.
-- **R8 — D± in ucmd-analysis** [ucmd-analysis]: needed for the full Newman set. The analysis
-  already has κ, and t₊ in the COM/SOL/VOL frames (ADR 0013), TDF from S(k→0), η by Green–Kubo
-  (V-1) and Stefan–Maxwell coefficients (merged 2026-12-04); D± is being added on branch
-  `jo/a11-salt-diffusion` (as of 2026-12-05, per Jo).
+| item | proposed as | what | lives in | state 2026-12-19 |
+|---|---|---|---|---|
+| **AB-1** α | R1 | α per molecule; ∂α/∂x per mode for Raman | model α: POL-R1 §2.3; Raman: `tools/qm/polarizability.py` (A10) | model α computed; Raman tool exists |
+| **AB-2** ζ from QM α | R2 | n from Lorentz–Lorenz of the QM α, ζ = 1/n | ADR 0025 (proposed), `zeta_ab_initio.py` | not run; a reported number only (Q27.3) |
+| **AB-3** RESP | R3 | charges from the QM electrostatic potential | POL-R1 §2.2 (`pol_r1_*`); `resp.py` as a cross-check | ESP done; choices decided (#76); not yet in `r1_params.json` |
+| **AB-4** Li⁺ pairs | R4 | Li⁺–solvent and Li⁺–PF₆⁻ terms from QM binding curves | R1: POL-R1 §3 on the five curves; R2: AI-2 §2.1. `li_pair_fit.py` stays a fixed-charge diagnostic | curves done, fit not run |
+| **AB-5** LJ from QM | R5 | LJ and dispersion from QM dimers | stage R2: AI-2 §2.1 and §3; `dimers.py`, `lj_fit.py` | deferred until after R1 (Q27.4) |
+| **AB-6** Drude | R6 | explicit polarization | polarizability.md, ADR 0026, POL-D3, POL-D3p | done; no further ADR |
+| **AB-7** validation | R7 | held-out experiment, criteria fixed first | T1–T8 (polarizability.md §2), G1–G8 (gruber-campaign.md §7) | bands fixed; runs wait for POL-D4 and POL-D6 |
+| **AB-8** D± | R8 | salt diffusion, for the full Newman set | ucmd-analysis A11 (#13) | merged |
+
+No AB item gates step D7 of polarizability.md or the Gruber set A, except what stage R1 already needs.
 
 ## Risks
 
 - **Ab initio does not guarantee accuracy.** QM-derived fixed-charge models often get η and κ
   wrong by factors. The repo's own number: the current model's η is ×4.2 at the electrolyte
-  point and ×2.8 for pure EMC (V-1, delegated-2026-12-04). The honest outcome of R7 may be
+  point and ×2.8 for pure EMC (V-1, delegated-2026-12-04). The honest outcome of AB-7 may be
   "ab initio + polarization needed".
 - **Gas-phase versus condensed-phase charges.** An ESP fit is a gas-phase property; in the
   liquid the polarization is partly counted twice. OPLS&Pol needed K_LJ factors to remove the
-  polarization folded into OPLS-AA's LJ (polarizable-sources.md §1a). A QM-derived LJ (R5)
+  polarization folded into OPLS-AA's LJ (polarizable-sources.md §1a). A QM-derived LJ (AB-5)
   avoids that specific double counting; the charge side stays open.
 - **Choice of QM level.** Each quantity needs its level fixed before the number exists
   (decision c); the T6 stage-1 check (three functionals against MP2) is the precedent.
-- **SAPT cost** for the dimer scans of R5 [to be checked].
+- **SAPT cost** of AB-5's dimer scans: about a CPU-year for the full sets at the decided level (AI-2 §3).
 - **Li⁺ charge transfer** is absent from fixed-charge and Drude models alike; whether it
   matters for carbonate transport is not measured in this repo [to be checked].
 - **MLIP cost for ns transport** stays 10²–10³× (forcefield-strategy.md §5); MLIPs are a
   validation instrument, not the production engine.
 
-## Questions for the author
+## Questions as asked on 2026-12-05
 
-Each with the default I would take; none is taken without a yes.
+Answered in "Answers" below. The defaults are Jo's of that day; the R numbers are the proposal's.
 
 - **Q27.1, the goal:** ab-initio-first as the stated goal of the project, with PLAN.md §1
   gaining one sentence at its next revision? Default: yes, as in this ADR.
@@ -163,44 +164,36 @@ Each with the default I would take; none is taken without a yes.
 
 ## What would change it
 
-- The author's sign-off is missing or amended in the PR: this ADR is proposed, not accepted.
-- R7 shows the QM-derived model outside the validation bands by factors, and R6 (Drude) closes
-  them: the goal stands, the fixed-charge form of it does not.
-- R5 finds no QM dimer method that reproduces even the sign of the solvent cohesion at a bearable
+- AB-7 shows the QM-derived model outside the validation bands by factors with Drude polarization:
+  the goal stands, but the model form has to change.
+- AB-5 finds no QM dimer method that reproduces even the sign of the solvent cohesion at a bearable
   cost: LJ from QM is re-scoped, and the decision returns to the author.
 
-## Proposed answers (Claude, 2026-12-17), awaiting author decision
+## Amendment record and answers
 
-*Written for issue #80. This section decides nothing. The status above stays "proposed" until the author (PyProgMo)
-signs off, amends or rejects, or delegates #80 in a comment. Every statement cites where it was read; no parameter is
-chosen.*
+**Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).** The author adopted the recommendation of
+2026-12-17 (written by Claude for #80). Every statement cites where it was read; no parameter is chosen.
 
-### Proposed status: amend, then accept
+### Why amended, and not accepted or rejected as proposed
 
-- **The goal is already the author's.** "Ab initio prediction" is the author's decision of 2026-12-05 (STATUS.md,
-  "Decisions by the author"). PLAN.md §1 already carries the sentence Q27.1 asks for. An ADR is the right place to fix
-  it, so rejection would lose the only ADR-level record.
-- **But the text was written on 2026-12-05 and is stale on six points.** Each was decided or measured after Jo wrote
-  it (table below). As written, decision a) contradicts the approved iteration-2 plan
-  ([polarizability.md](../design/polarizability.md), approved 2026-12-09) and the decided Gruber campaign (#72).
-  Its Q27.3–Q27.5 defaults are overtaken.
-- **It duplicates the agents' framework of the same day** ([ab-initio-direction.md](../research/ab-initio-direction.md),
-  Q-AI.1–Q-AI.4 in [delegated-2026-12-05.md](delegated-2026-12-05.md)), and the strictness rules differ. The two records
-  should say one thing: the ADR cites Q-AI.1 and does not restate it differently.
-- **Taken literally it would stall set A** (next subsection). Amended, it states the destination (every parameter from
-  QM) without gating the campaign on QM the campaign does not need.
+- **The goal was already the author's** (2026-12-05; STATUS.md, "Decisions by the author"; PLAN.md §1 has the sentence
+  Q27.1 asks for). Rejecting the ADR would have lost its only ADR-level record.
+- **The text was stale on the points below.** Its decision a) contradicted the approved iteration-2 plan and the Gruber
+  campaign, and three of its defaults were overtaken (Q27.3–Q27.5).
+- **It duplicated** [ab-initio-direction.md](../research/ab-initio-direction.md) and Q-AI.1 with a different strictness.
+- **Taken literally it would have stalled set A** (see below).
 
-### What changed since 2026-12-05
+### What had changed between 2026-12-05 and 2026-12-17
 
-| ADR text | state on 2026-12-17 | source |
+| text as proposed | state on 2026-12-17 | source |
 |---|---|---|
 | a): no parameter fitted to experiment, no exception | Q-AI.1 allows a declared method calibration (declared, fixed in advance, on disjoint systems, uncalibrated result beside it). polarizability.md Q4 (recorded): neat ρ and ΔH_vap only, only after an R1 miss; never electrolyte κ, η, t₊ | delegated-2026-12-05.md Q-AI.1; polarizability.md §8 |
-| R6: Drude "as an ADR of its own" | built and approved. Plan 2026-12-09, spec 0.2.0 / ADR 0026 2026-12-11, bridge POL-D3 and D3p merged; Drude production runs in HIP double (#73) | polarizability.md §8; ADR 0026; STATUS 2026-12-12 |
+| R6: Drude "as an ADR of its own" | built and approved. Plan 2026-12-09, spec 0.2.0 / ADR 0026 2026-12-11, bridge POL-D3 and D3p merged; Drude runs in HIP double (#73) | polarizability.md §8; ADR 0026; STATUS 2026-12-12 |
 | R5 and Q27.4: DFT-D dimer scans, SAPT cost "to be checked" | AI-1b (2026-12-09): only SAPT2+(3)δMP2/aTZ passes gate 2, and the full dimer sets would take about a CPU-year. polarizability.md Q6: the cheaper scheme is decided after R1 | tools/qm/README.md "AI-1b Outcome"; AI-2 §3; polarizability.md §1, §8 |
 | R2 and Q27.3: ζ_ab-initio before Drude | M3 dropped (Q7); ions are at ±1 in the Drude model. ζ_ECC = 0.721 (ADR 0024, accepted). ζ from QM α is ADR 0025 (proposed) | polarizability.md §8 Q7; ADR 0024; ADR 0025 |
 | SC-7 and Q27.5: "finish the approved refit", "the baseline" | The solve left the map (s_σ 0.972 < 0.98). Choosing the next map point is a new decision that no one has taken. SC-7 is superseded for the polarizable model. The frozen baseline is M1; SC-7's EMC would be a separate candidate | STATUS 2026-12-09; `studies/2026-12-07_sc7-step1a/README.md` "Confirmation" item 1; polarizability.md §9; delegated-2026-12-07-board.md D4 |
-| Context: first target Lehnert EC:EMC | First prediction target: the Gruber electrolyte (with VC); campaign Q1–Q10 decided 2026-12-14 (#72) | gruber-campaign.md §10 |
-| R3/R1 tools at ωB97X-D/aug-cc-pVDZ defaults | The model's charges and α come from POL-R1: B3LYP5/def2-TZVP ESP with RESP, M06-2X/aug-cc-pVTZ α. QM done for EC, DMC, EMC, VC, PF₆⁻, Li⁺ (minima, snapshots, Li⁺ minima, `cbs-cv`, five Li⁺ curves). Not done yet: the override fit, r_CoM, `r1_params.json`, and the review of the POL-R1 choices (#76) | POL-R1-qm-inputs.md §2.1; tools/qm/README.md §POL-R1; PR #85; commit c9a1fc9 |
+| Context: first target Lehnert EC:EMC | First prediction target: the Gruber electrolyte (with VC); campaign Q1–Q10 decided 2026-12-19 (#72) | gruber-campaign.md §10 |
+| R3/R1 tools at ωB97X-D/aug-cc-pVDZ defaults | The model's charges and α come from POL-R1: B3LYP5/def2-TZVP ESP with RESP, M06-2X/aug-cc-pVTZ α. QM done for EC, DMC, EMC, VC, PF₆⁻, Li⁺ (minima, snapshots, Li⁺ minima, `cbs-cv`, five Li⁺ curves). Not done yet: the override fit, r_CoM, `r1_params.json`, and the author's review of R1 (the choices of #76 are decided since 2026-12-19) | POL-R1-qm-inputs.md §2.1; tools/qm/README.md §POL-R1; PR #85; commit c9a1fc9 |
 | R8: D± on a branch | merged (ucmd-analysis #13) | STATUS 2026-12-12 |
 
 ### The campaign question: does "ab initio first" make set A wait, or is it the only route to VC?
@@ -212,7 +205,7 @@ chosen.*
   - an r_CoM run of about 0.05 GPU days.
 
   All of this is monomer and Li⁺ QM, and most of it is done (table above). No dimer LJ scan is among them.
-- **Read literally, a) forbids R1.** R1 keeps the OPLS-AA bonded terms and LJ of the base set ("no R1 result may be
+- **Read literally, a) as proposed forbade R1.** R1 keeps the OPLS-AA bonded terms and LJ of the base set ("no R1 result may be
   called ab initio": POL-R1 §1, "What R1 is not"; gruber-campaign.md §3). Set A would then wait for R5:
   - at the decided level, about a CPU-year (AI-2 §3);
   - with DFT-D, about one CPU week of scans (tools/qm/README.md, "R5 workflow", an estimate), at a level that has not
@@ -226,63 +219,29 @@ chosen.*
   - R1 has VC's RESP, α and the Li⁺–VC curve (`r1_minima_VC.json`, `r1_li_scan_VC.json`).
 
   So VC needs QM-derived **monomer** inputs. It does not need QM-derived LJ.
-- **Reading that fits the project:** QM where the campaign needs it now (charges, α, Li⁺ pairs), staged R0 → R1 → R2.
+- **The reading adopted:** QM where the campaign needs it now (charges, α, Li⁺ pairs), staged R0 → R1 → R2.
   The full ab initio model (QM LJ and bonded terms, R2 = AI-2) is the destination. Its QM runs on the CPU in parallel
   and enters later as an arm at the anchor points. This is the order the author approved on 2026-12-09.
 
-### Proposed amendments
+### What was amended
 
-1. **Decision a).** Replace it with Q-AI.1 by reference. The predictive model takes no experimental number in any
-   parameter, except a declared calibration under Q-AI.1's four conditions, limited as polarizability.md Q4 records.
-   - Only a model whose every parameter is QM (stage R2, AI-2) is called **ab initio**.
-   - R1 is labelled "QM-recalibrated, mixed origin" (POL-R1 §1).
-   - Test fixtures (Rahman argon, SPC/Fw) and the control arm M1 are outside a).
-2. **Allowed non-QM inputs** (Q-AI.1):
-   - constants;
-   - the state point, including a composition fixed from a measured density (gruber-campaign.md §4 rule 3, #72 Q2);
-   - the QM method;
-   - the functional form, including published form constants adopted unchanged: K_D, Thole a, Tang–Toennies b and c,
-     Eq. 14's c₀ and c₁, and the Drude mass (POL-R1 §1, row "unchanged"). Each is labelled in the AI-0 origin audit.
+1. Decision a): Q-AI.1 by reference, the label "ab initio" only for stage R2, the list of allowed non-QM inputs.
+2. Decision c): one named level per quantity, the POL-R1 levels.
+3. Decision e) is new: the destination, not a gate.
+4. The roadmap: R1–R8 renamed AB-1 to AB-8, each mapped to where the work lives.
+5. The "Amends" list: M1 frozen, no text of an accepted ADR changed; the Q7-trigger consequence and the amendments of
+   T5 and T6 dropped; SC-7 stopped.
+6. The context: the Gruber target, ADR 0024 and 0025 in the ζ rows, Jo's pair-fit result in the Li⁺ row.
 
-   Reproduction gates against a published model's own numbers (C0, #77) are checks, not fits.
-3. **Roadmap.** Rename R1–R8 to AB-1…AB-8. "R1" already names three different things: POL stage R1 (#76),
-   ab-initio-direction route R1, and this ADR's α tool. Map each item to where the work already lives:
+**Left for the author:** the command table of CLAUDE.md calls `tools/qm` "validation only". Once the source `qm-pol` reads
+`r1_params.json`, `tools/qm` is a parameter source under ADR 0008. CLAUDE.md is not edited here.
 
-   | item | lives in | state |
-   |---|---|---|
-   | AB-1 α | model α: POL-R1 §2.3. ∂α/∂x for Raman: `polarizability.py` (A10) | model α computed; Raman tool exists |
-   | AB-2 ζ from QM α | ADR 0025 (proposed), `zeta_ab_initio.py` | not run |
-   | AB-3 RESP | POL-R1 §2.2 (`pol_r1_*`); `resp.py` as a cross-check only | ESP done; charges not yet in `r1_params.json` |
-   | AB-4 Li⁺ pairs | R1: POL-R1 §3 overrides on the five curves; R2: AI-2 §2.1. `li_pair_fit.py` stays a fixed-charge diagnostic (Fit B needs ε ≈ 41–44 kJ/mol: session-2026-12-05-jo.md §3) | curves done, fit not run |
-   | AB-5 LJ from QM | stage R2 = AI-2 §2.1/§3; `dimers.py`, `lj_fit.py` | deferred (polarizability.md Q6; Q27.4) |
-   | AB-6 Drude | polarizability.md, ADR 0026, POL-D3/D3p | done; no further ADR |
-   | AB-7 validation | T1–T8 (polarizability.md §2), G1–G8 (gruber-campaign.md §7) | bands fixed; runs wait for D4, D6 |
-   | AB-8 D± | ucmd-analysis A11 (#13) | merged |
-
-   No AB item gates step D7 or Gruber set A, except what R1 already needs.
-4. **The "Amends" list.**
-   - Replace "amends ADR 0009, ADR 0014" with: "M1 (ADR 0009 + 0014) is the frozen control arm (D4); no text of an
-     accepted ADR changes."
-   - Drop the Q7-trigger consequence, which the 2026-12-09 plan overtook.
-   - Drop the amendments of T5 and T6. Both belong to the fixed-charge track, and whether to close them is for #10
-     and #11.
-   - SC-7 as in Q27.5.
-5. **Decision c).** One level per quantity, named. The polarizable model uses the POL-R1 levels (pending #76).
-   `resp.py` and the α defaults of `polarizability.py` are not a second production source. Psi4 stays pinned at 1.9.1,
-   including the `-d3` image variant (Dockerfile.d3: Psi4, libint and libxc unchanged).
-6. **Context.**
-   - The first target becomes the Gruber campaign.
-   - The ζ row cites ADR 0024 (0.721) and ADR 0025.
-   - The Li⁺ row adds Jo's R4 result (pair terms alone absorb the missing induction, which points to polarization).
-7. **For the author, not edited here.** The CLAUDE.md command table calls `tools/qm` "validation only". Once
-   `qm-pol` reads `r1_params.json`, `tools/qm` is a parameter source under ADR 0008.
-
-### Q27.1–Q27.8
+### Answers Q27.1–Q27.8
 
 - **Q27.1 (goal): yes.** It has been the author's decision since 2026-12-05, and PLAN.md §1 already has the sentence.
-  Accept it as the destination, with amendments 1–3, so that it does not gate the campaign.
-- **Q27.2 (charges): yes, RESP** for all solvents and PF₆⁻, as POL-R1 §2.2 implements it (#76 Q3: our RESP for PF₆⁻,
-  CL&P reported beside it), at POL-R1's recorded level. Gas-phase charges fit a model whose polarization is explicit
+  It is the destination and does not gate the campaign (decision e).
+- **Q27.2 (charges): yes, RESP** for all solvents and PF₆⁻, as POL-R1 §2.2 implements it (#76 Q3: for PF₆⁻ our ESP
+  fit without the restraint, CL&P reported beside it), at POL-R1's recorded level. Gas-phase charges fit a model whose polarization is explicit
   (AI-2 §3). MBIS or others come in only if RESP fails POL-R1's checks.
 - **Q27.3 (ζ before Drude): no, overtaken.** Drude is built and approved, and M3 was dropped (polarizability.md Q7).
   Keep ζ from QM as a number: compute it from R1's molecular α by ADR 0025's route and report it beside 0.721 and 0.75.
@@ -301,7 +260,7 @@ chosen.*
 - **Q27.5 (SC-7): no, not as a precondition.** Its solve left the map, and the next map point is a decision nobody
   has taken. The baseline is M1, frozen (D4), not SC-7's EMC, and SC-7 is superseded for the polarizable model.
   Record SC-7 as stopped, with its result as evidence for polarization (polarizability.md §1). After that, no
-  experimental fits except a declared calibration (amendment 1). If the author wants a better fixed-charge baseline
+  experimental fits except a declared calibration (decision a). If the author wants a better fixed-charge baseline
   for the software paper (Q-AI.4), resuming SC-7 is a separate decision.
 - **Q27.6 (held-out set): yes.** This agrees with #72. Gruber's measured ρ(c, 25 °C) sets the salt count. That
   defines the state point, which Q-AI.1 allows, and is not a fit. Gruber's DCW and mass-action models are compared
@@ -319,19 +278,17 @@ chosen.*
   - A new heavy dependency (ML model stack, DFT training data) needs the author (CLAUDE.md).
   - The i-PI path rests on ADR 0023, which is still proposed.
 
-### Conflicts with other open decisions
+### Links to other decisions
 
 - **#76 (POL-R1):**
-  - Item 2 (the base set's LJ, the only one that covers VC) is compatible only with amendment 1 or Q27.7. Strict a)
-    would forbid it.
+  - Item 2 (the base set's LJ, the only one that covers VC) is compatible with decision a) as amended and with
+    Q27.7.
   - Item 3 (Li⁺ α from our QM, 0.0290 Å³ against the printed 0.019; #84) agrees with the ADR.
-- **#72, #73:** set A on R1 is decided. Running it in double makes the GPU the constraint, so AB-5's CPU work should
+- **#72, #73:** set A is planned on R1; only its anchor point is committed so far. Running it in double makes the GPU the constraint, so AB-5's CPU work should
   run alongside it, not before it.
-- **#77:** C0 compares R0 with OPLS&Pol's printed numbers. That is a reproduction gate, allowed under amendment 2.
-- **#10 (T5), #11 (T6):** the ADR "amends" them, but the approved plan has left the fixed-charge track. Recommend
-  deciding their closure there.
+- **#77:** C0 compares R0 with OPLS&Pol's printed numbers. That is a reproduction gate, allowed by decision a).
+- **#10 (T5), #11 (T6):** both superseded by the polarizable route (decided 2026-12-19 in their trial notes).
 - **ADR 0025 (proposed):** it overlaps AB-2; merge as in Q27.3.
 - **ADR 0023 (proposed):** Q27.8 depends on it.
 - **#82 (Jo's R5/R6 note):** R6 is overtaken by polarizability.md and ADR 0026; R5 is AB-5, deferred with Q27.4.
-- **delegated-2026-12-05 / -12-07-board (Q-AI.1–4, D4):** cite them, don't restate them. If the author keeps a)
-  strict, Q-AI.1 and polarizability.md Q4 must be amended too.
+- **delegated-2026-12-05 / -12-07-board (Q-AI.1–4, D4):** cited, not restated.
