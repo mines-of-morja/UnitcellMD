@@ -39,6 +39,7 @@ repo ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 | Force-field sources as plug-ins: `library` (OPLS-AA carbonates, SPC/Fw water, Rahman argon) | `ucmd-build sources`, `ucmd-build library` | `B` | validated | [ADR 0008](decisions/0008-pluggable-force-field-sources.md), [ADR 0009](decisions/0009-working-horse-force-field.md) |
 | Polarizable OPLS&Pol (Drude sites, spec 0.2.0) for EC, EMC, DMC, Li⁺, PF₆⁻ | source `opls-pol` | `B` | tested | [B README](https://github.com/mines-of-morja/ucmd-builder#force-field-sources-are-plug-ins), [ADR 0026](decisions/0026-drude-polarization-in-the-spec.md) |
 | GROMACS `.top`/`.itp` import (LigParGen, ATB, ACPYPE, OpenFF, CHARMM-GUI) | source `gromacs-top` | `B` | tested | [B README](https://github.com/mines-of-morja/ucmd-builder#force-field-sources-are-plug-ins) |
+| Positions and cell of another package into a package of the same atoms (start states of Drude packages) | `ucmd-build positions PKG --from SRC -o OUT` | `B: src/ucmd_builder/positions.py` | tested | [polarizability.md §10](design/polarizability.md) |
 | Package check, extended-XYZ export for viewers | `ucmd-build check`, `ucmd-build xyz` | `B` | tested | [B README](https://github.com/mines-of-morja/ucmd-builder#recipes) |
 | GUI: build, 3D view, run with the engine, live plots, results, queue | `ucmd-builder/start-gui.sh` | `B` | tested | [B README](https://github.com/mines-of-morja/ucmd-builder#the-gui), designs [B2a](design/B2a.md), [B2c](design/B2c.md), [B2d](design/B2d.md) |
 | Crystals, Wigner sampling, LAMMPS export | | | planned | [PLAN.md](../PLAN.md) (B1b) |
@@ -88,7 +89,7 @@ Every number carries a block error; output is JSON. Full option list: [A README]
 | Capability | Call | Code | Status | Details |
 |---|---|---|---|---|
 | Studies: many systems × conditions, one folder per question, generated index | `python3 tools/study/ucmd_study.py plan\|run\|status STUDY` | `tools/study/` | tested | [studies/README.md](../studies/README.md), [ADR 0011](decisions/0011-study-layout.md) |
-| Package from the end of a run at its mean volume; positions from another package | `tools/study/package_from_run.py`, `positions_from_package.py` | `tools/study/` | tested | docstrings |
+| Package from the end of a run at its mean volume | `tools/study/package_from_run.py` | `tools/study/` | tested | docstrings |
 | Move a study's data to an ext4 disk, symlink in place | `tools/study/runs_on_ext4.sh STUDY` | `tools/study/` | tested | script header |
 | Result tables shown in the GUI | `tools/study/ucmd_table.py` | `tools/study/` | tested | [design B2c](design/B2c.md) |
 | Job queue: GPU and CPU workers, priorities, dependencies, dashboard on port 8765 | `python3 tools/queue/ucmd_queue.py jobs\|submit\|…` | `tools/queue/` | tested | [design queue](design/queue.md), [agents.md](../tools/queue/docs/agents.md), [connect.md](../tools/queue/docs/connect.md), [ADR 0019](decisions/0019-queue-client-trust.md) |

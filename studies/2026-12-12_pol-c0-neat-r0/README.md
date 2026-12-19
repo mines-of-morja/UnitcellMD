@@ -88,7 +88,7 @@ and angle strain, and the atoms were at 600–800 K after 10 fs. So:
    2026-12-17 on all three).
 
 The twin's charges and LJ differ from OPLS&Pol's; they only remove overlaps and strain before 10 ns of equilibration.
-Q3 asks the author to accept this. The run itself then relaxes the Drude particles before its first step (spec 0.2.0,
+Accepted 2026-12-19 (Q3, §9). The run itself then relaxes the Drude particles before its first step (spec 0.2.0,
 ADR 0026 choice 8).
 
 Stage 2's packages are the last frame of each stage-1 run, scaled isotropically to the mean volume of its last 5 ns
