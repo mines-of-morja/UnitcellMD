@@ -10,7 +10,9 @@ Reads, per species of the target (EC, DMC, EMC, VC, Li, PF6; design docs/design/
 - `r1_li_overrides.json`, if present: the fitted Li⁺ pair overrides (design §3.4).
 
 Writes `r1_params.json`, the file the builder's `qm-pol` source reads:
-- per species and template atom: q' (two-stage RESP on the lowest minimum, design §2.2) and α
+- per species and template atom: q' (two-stage RESP on the lowest minimum, design §2.2, except for
+  the two choices of UnitcellMD#76: PF₆⁻ without the hyperbolic restraint, EMC jointly over its two
+  nearly degenerate minima; CHARGE_CONFORMERS and UNRESTRAINED below) and α
   (α-V split of the molecular A, design §2.3; per atom and lumped onto the heavy atoms);
 - per species: A, μ (mean and SD over the descriptor structures), the multi-conformer RESP and the
   ESP fit quality as reported quantities;
@@ -44,13 +46,28 @@ import pol_r1_common as c
 FORMAT = "ucmd-qm-pol-params"
 FORMAT_VERSION = 1
 IONS = {"Li": 1, "PF6": -1}
+# The two charge choices of UnitcellMD#76 (docs/design/polarizability.md §4, "R1 choices of #76"):
+# EMC's two lowest minima lie 0.04 kcal/mol apart but give charges up to 0.07 e apart, so both
+# enter one fit. PF₆⁻ has one free charge by symmetry; the restraint moves P by 0.36 e and doubles
+# the ESP error, so it is off there. Every other species: the lowest minimum, restrained.
+CHARGE_CONFORMERS = {"EMC": ("cc-g", "cc-t")}
+UNRESTRAINED = frozenset({"PF6"})
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def resp_for(m: dict, names: list[str], radii: str) -> dict:
+def charge_conformers(sp: str, m: dict) -> list[str]:
+    """The minima whose ESP the species' charges are fitted to."""
+    names = list(CHARGE_CONFORMERS.get(sp, (m["lowest"],)))
+    missing = [n for n in names if n not in m["unique"]]
+    if missing:
+        raise SystemExit(f"{sp}: the charges need the minima {names}, but {missing} are not among {m['unique']}")
+    return names
+
+
+def resp_for(m: dict, names: list[str], radii: str, restrained: bool = True) -> dict:
     el, bonds, q = m["elements"], m["bonds"], m["charge"]
     confs = m["conformers"]
     use = radii if all(radii in confs[n]["esp"]["sets"] for n in names) else "mantina2009"
@@ -61,9 +78,9 @@ def resp_for(m: dict, names: list[str], radii: str) -> dict:
         return np.array(e["xyz_angstrom"]), np.array(s["points_angstrom"]), np.array(s["esp_au"])
 
     xs, ps, vs = zip(*(data(n) for n in names), strict=True)
-    fit = c.resp_two_stage(el, bonds, list(xs), list(ps), list(vs), q)
+    fit = c.resp_two_stage(el, bonds, list(xs), list(ps), list(vs), q, restrained)
     rms = [c.esp_rms(x, p, v, fit["charges"]) for x, p, v in zip(xs, ps, vs, strict=True)]
-    return {"radii": use, "conformers": names, "charges": fit["charges"], "stage1": fit["stage1"],
+    return {"radii": use, "conformers": names, "restrained": restrained, "charges": fit["charges"], "stage1": fit["stage1"],
             "classes": fit["classes"], "esp_rms_au": rms}  # fmt: skip
 
 
@@ -102,8 +119,9 @@ def species_entry(sp: str, results: Path, free: dict, radii: str, mode: str, inp
     alphas = np.array([c.alpha_volume_split(ai, el, ri, free) for ai, ri in zip(a, ratios, strict=True)])
     alpha = (w[:, None] * alphas).sum(axis=0)
     lumped = c.lump_hydrogens(alpha, el, m["bonds"])
-    resp = resp_for(m, [m["lowest"]], radii)
-    multi = resp_for(m, m["unique"], radii) if len(m["unique"]) > 1 else None
+    restrained = sp not in UNRESTRAINED
+    resp = resp_for(m, charge_conformers(sp, m), radii, restrained)
+    multi = resp_for(m, m["unique"], radii, restrained) if len(m["unique"]) > 1 else None
     q = resp["charges"]
 
     def mean(x):
@@ -119,7 +137,7 @@ def species_entry(sp: str, results: Path, free: dict, radii: str, mode: str, inp
                   for n, e, qi, ai, li in zip(names, el, q, alpha, lumped, strict=True)],
         "A_A3": mean(a), "A_sd_A3": sd(a), "mu_D": mean(mu), "mu_sd_D": sd(mu),
         "mu_rms_D": float(np.sqrt((w * mu**2).sum())), "n_structures": len(rows),
-        "descriptors": origin, "resp": {k: resp[k] for k in ("radii", "conformers", "esp_rms_au")},
+        "descriptors": origin, "resp": {k: resp[k] for k in ("radii", "conformers", "restrained", "esp_rms_au")},
         "resp_multi_conformer": None if multi is None else
             {"conformers": multi["conformers"], "charges": multi["charges"], "esp_rms_au": multi["esp_rms_au"]},
         "class": "qm-ours",
@@ -187,7 +205,8 @@ def main() -> int:
         "generated": {"by": "tools/qm/pol_r1_params.py", "git_head": head, "date": time.strftime("%Y-%m-%d")},
         "smoke": any(json.loads((a.results / f"r1_minima_{sp}.json").read_text()).get("smoke") for sp in a.species),
         "choices": {"radii": a.radii, "descriptors": a.descriptors, "alpha_split": "alpha-V (MBIS volumes)",
-                    "charges": "two-stage RESP on the lowest minimum, B3LYP5/def2-TZVP ESP"},
+                    "charges": "two-stage RESP on the lowest minimum, B3LYP5/def2-TZVP ESP; "
+                               "EMC jointly over cc-g and cc-t; PF6 without the restraint (UnitcellMD#76)"},
         "units": {"q": "e", "alpha": "angstrom^3", "mu": "debye", "r": "angstrom"},
         "inputs": inputs, "species": species, "k_lj": k_lj, "missing_k_lj": missing,
     }  # fmt: skip
