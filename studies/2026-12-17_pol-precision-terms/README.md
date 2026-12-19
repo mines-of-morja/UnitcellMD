@@ -1,6 +1,6 @@
 # 2026-12-17 — Why does the Drude energy fail the conformance check in mixed precision? (issue #73, option c)
 
-**Status: submitted 2026-12-19** (decision Q73.2, `docs/design/polarizability.md` §8). Written before any run
+**Status: CPU part done, GPU part queued (2026-12-19)** (decision Q73.2, `docs/design/polarizability.md` §8; result §6). Written before any run
 (publication rule). Two queue jobs, both small. Nothing here changes the model, a tolerance or a parameter.
 
 ## 1. Question
@@ -90,3 +90,33 @@ These are readings for the author's decision on #73, not acceptance criteria; th
   `validation/pol-d3p-npt` §3); for the plain M1 box mixed is 2.2 bar (`validation/v1-pressure-tensor` §2).
 - The other boxes (neat EC, DMC, EMC of C0; the R1 Gruber boxes): the script takes any run.toml and reference
   directory; C0's EC box is the obvious second input once its first run has written one.
+
+## 6. Result (CPU part, 2026-12-19; the GPU part is queued)
+
+Jobs: CPU `j20261219-145501-4878` (done), GPU `j20261219-145501-a50c` (queued behind the M1 runs of 2026-12-16). Below,
+"CPU" is OpenMM's CPU platform (single-precision pair forces) against OpenMM's Reference platform (double). **It is not HIP
+mixed.**
+
+| | configuration `reference` | configuration `relaxed` |
+|---|---|---|
+| ΔE, all terms | +0.1094 kJ/mol | +0.1131 kJ/mol |
+| of which PME direct space and exclusion corrections | +0.1109 | +0.1132 |
+| PME reciprocal space | −0.0026 | +0.0001 |
+| largest other term | +0.0021 (Thole/TT pairs) | −0.0005 (LJ) |
+| ΔE relative to the energy of the configuration | 2.7·10⁻⁷ | 1.3·10⁻⁶ |
+| largest force deviation, relative to the largest force | 9.6·10⁻⁶ | **6.4·10⁻⁴** (all of it in PME direct space) |
+
+- The Reference platform agrees with the Rust engine to 3·10⁻¹⁰ in energy and 5·10⁻¹⁴ in forces.
+- The reciprocal energy of the core–own-Drude pairs is −5.02·10⁶ kJ/mol, 4.6·10⁷ times the deviation.
+- ΔU error of the six volume moves: at most 0.046 k_BT (limit of §4: 0.1 k_BT).
+
+**Readings (§4), for this platform:**
+- **1 applies: located in PME.** The two NonbondedForce groups carry 99 % and 100 % of ΔE. Our Thole/TT kernels
+  (reading 2) are not the cause.
+- **3 is met for ΔU and missed for the forces.** In the relaxed configuration, where a run starts, the force deviation
+  is 6.4·10⁻⁴, above the mixed tolerance of 2·10⁻⁴. The conformance configuration does not show this, because its
+  largest force is dominated by the displaced springs.
+- **What this does not say:** HIP mixed deviated by −0.78 kJ/mol on the same box (job `6d27`), seven times more and with
+  the other sign. So neither the size of the error nor the force result may be carried over. The GPU part decides
+  reading 3 for HIP mixed. If it misses the forces too, mixed is not pursued and the campaign stays in double.
+- The speed ratio (reading 4) also needs the GPU part.

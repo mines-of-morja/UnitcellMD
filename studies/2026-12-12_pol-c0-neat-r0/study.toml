@@ -8,7 +8,7 @@
 
 [study]
 created = "2026-12-12"
-question = "C0 (POL-D4) stage 1: NPT density of neat EC (20 C), EMC and DMC (25 C) with our implementation of the published OPLS&Pol (R0), 200 molecules, 10 ns, against OPLS&Pol's own SI Table 12"
+question = "C0 (POL-D4) stage 1: NPT density of neat EC (20 C; 25 C as an extra), EMC and DMC (25 C) with our implementation of the published OPLS&Pol (R0), 200 molecules, 10 ns, against OPLS&Pol's own SI Table 12"
 requested_by = "polarizability plan step D4 (docs/design/polarizability.md §6-7); author 2026-12-11: neat EC at 20 C"
 
 [systems]
@@ -17,13 +17,13 @@ requested_by = "polarizability plan step D4 (docs/design/polarizability.md §6-7
 packages = "packages/*.ucsys"
 
 [scan]
-# EC at 20 C (author, 2026-12-11), EMC and DMC at 298.15 K, the temperature of OPLS&Pol's neat runs (SI Figs. 23
+# EC at 20 C (author, 2026-12-11) and at 25 C as a labelled extra, never a gate value (Q2, 2026-12-19); EMC and DMC at 298.15 K, the temperature of OPLS&Pol's neat runs (SI Figs. 23
 # and 32). temperature_C is the union, so that a driver without [scan.temperature_C_by_system] still knows the
 # run ids; submit with --runs (README §7).
 temperature_C = [20, 25]
 
 [scan.temperature_C_by_system]
-ec_200 = [20]
+ec_200 = [20, 25]
 emc_200 = [25]
 dmc_200 = [25]
 
