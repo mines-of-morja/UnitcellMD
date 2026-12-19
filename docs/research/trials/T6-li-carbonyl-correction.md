@@ -29,7 +29,7 @@ Strategy M3, step 3 (`docs/research/forcefield-strategy.md` §8), after T2 (ADR 
 **What exists.**
 - Stage 1a: the functional, ωB97M-V//ωB97X-D (Results below). Stage 1b: the five ωB97X-D/def2-SVP cluster geometries
   (run record 2026-11-25; no frequencies, so n = 4 may be a saddle point).
-- **The ωB97M-V/def2-TZVPD cluster single points never started.** They have been on the author's hold since 2026-11-24;
+- **The ωB97M-V/def2-TZVPD cluster single points never started.** They were on the author's hold from 2026-11-24 until 2026-12-19;
   the sensitivity scan then made T6 a side result by its rule (σ_Li not resolved, −0.09 ± 0.14 in ln κ_NE). Jo (#11,
   2026-12-05) notes that this scan probed JJ06's tiny ε, i.e. soft repulsion, and says nothing about a hard Li–O wall.
 - **IM-A0 A0.1 (#25, PR #28):** along the line where Li–O(EC) = 1.76 Å, no Li⁺ (σ, ε) moves EC − EMC: −0.14 … −0.15
@@ -53,13 +53,14 @@ fits Li⁺–O(carbonyl) pair overrides to our QM binding curves in the Drude mo
 (one shared Li⁺–O pair, like A) and **P** (one per solvent, like B). Its proposed rule (POL-R1 §3.4; Q6 bands and Q7
 are open) is: S if it meets every band of §3.5 on all five solvents, the held-out PC and VC included; otherwise P. That
 choice would be made on QM bands, not on the liquid shell. POL-R1's check L7 compares "Li⁺(S)₄ clusters against T6 (ωB97M-V/def2-TZVPD)". **Those energies do not exist:**
-only the geometries do. The M1 control keeps JJ06 uncorrected (Q-A0.1 of
+only the geometries do *(2026-12-19: the single points are released and queued, answer 2)*. The M1 control keeps JJ06 uncorrected (Q-A0.1 of
 [delegated-2026-12-05](../../decisions/delegated-2026-12-05.md); gruber-campaign.md §10, Q10).
 
-**Proposed status (Claude, 2026-12-17), awaiting author approval:**
-- **Stages 2 and 3: superseded** by POL-R1's S/P choice on the production route (if the author keeps that rule). They
+**Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).** The author adopted the recommended
+status:
+- **Stages 2 and 3: superseded** by POL-R1's S/P choice on the production route (rule kept, #76). They
   are not parked, because nothing that is planned waits for them.
-- **Stage 1: kept as a QM reference.** It becomes POL-R1's L7 cluster check if the author releases the single points.
+- **Stage 1: kept as a QM reference.** It becomes POL-R1's L7 cluster check; the single points are released (answer 2).
 
 **Revive stages 2–3 if any of these happens:**
 1. R1 misses its bands and the author returns to a fixed-charge production model.
@@ -68,11 +69,18 @@ only the geometries do. The M1 control keeps JJ06 uncorrected (Q-A0.1 of
 The order would then be: a solvent model that passes T4 → ζ fixed (T5 revived) → stage 2 at that ζ → A0.3 → stage 3.
 In the light of A0.1, option A would then be a distance-only correction, and the plan should say so before stage 2.
 
-**Questions for the author:**
-1. Confirm the status and close #11?
-2. Release the ωB97M-V/def2-TZVPD single points of the five clusters (Amendment 5: counterpoise for n = 0 and 4 only,
-   about one CPU day, estimate), so that L7 has its reference? Or drop the cluster line from L7?
-3. Retire the 25 November σ_Li scan as evidence on Li–O repulsion, as Jo proposes?
+**Answers.** (1) was recommended and adopted; (2)–(4) were open choices that Claude made under the author's delegation of
+2026-12-19 (open to overrule):
+
+1. Status confirmed; the pull request with this record closes #11 when the author merges it.
+2. **The single points are released** (Amendment 5: counterpoise for n = 0 and 4 only). Queue job
+   `j20261219-145646-a1fd`, CPU, priority −1, about one CPU day (estimate). *Why:* it is the only check of R1 at four-fold
+   coordination, the geometries exist, and the CPU is free. L7 is report-only, so the result cannot move a band. *What
+   would change it:* CPU work that gates R1 itself; then the job yields.
+3. **The 25 November σ_Li scan is retired as evidence on a hard Li–O wall.** It probed JJ06's tiny ε, i.e. a soft
+   repulsion (Jo, #11). It stays on record for what it measured.
+4. **A0.3 of IM-A0** (the liquid run with the cited Li⁺ LJ) is parked: it waited for SC-7's EMC, and SC-7 is stopped
+   (ADR 0027, Q27.5).
 
 ## Plan (fixed 2026-11-22, before any calculation of this trial)
 

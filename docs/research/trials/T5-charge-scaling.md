@@ -24,11 +24,11 @@ ions in polar solvents; whether it carries over to carbonates is the open point 
   (ADR 0025, proposed). **No planned run uses ζ_ECC.**
 - **What survives:** ADR 0024's numbers (0.721 at 25 °C for both solvent mixes; the Gruber temperatures below), and
   Q-AI.3 of [delegated-2026-12-05](../../decisions/delegated-2026-12-05.md): "explicit polarization replaces ζ …; the
-  model's own n_D becomes a test", for the QM-derived route. No iteration-2 document carries that test yet
-  (Question 2 below).
+  model's own n_D becomes a test", for the QM-derived route. Its home since 2026-12-19: answer 2 below.
 
-**Proposed status (Claude, 2026-12-17), awaiting author approval: superseded.** Not "parked", because nothing that is
-planned waits for it. Closing #10 with this record is the author's step (trials rule 7). **Revive if any of these
+**Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19): superseded.** The author adopted the
+recommendation of 2026-12-17. Not "parked", because nothing that is
+planned waits for it. The pull request with this record closes #10 when the author merges it (trials rule 7). **Revive if any of these
 happens**, with the plan below unchanged unless a new section says otherwise:
 
 1. R1 misses T3 (κ, ions at ±1) outside its ±15 % band and the author goes back to a fixed-charge production model.
@@ -39,10 +39,17 @@ happens**, with the plan below unchanged unless a new section says otherwise:
 3. SC-7 gets a passing refit and the author continues the fixed-charge M2 line. That is the release condition of
    2026-12-07.
 
-**Questions for the author:** (1) Confirm "superseded" and close #10? (2) Does Q-AI.3's "the model's own n_D is a test"
-still hold for the polarizable model (R0/R1)? If yes, it needs a home and a band fixed before the run (polarizability.md §2 or POL-R1 §6); the
-reference would be the ledger mixture n_D, 1.387 at 25 °C (from ζ_ECC 0.721 for 30:35:35, salt and VC left out).
-(3) If revived for the Gruber solvent: one ζ for all temperatures (25 °C), or ζ_ECC(T) (below)?
+**Answers.** (1) was recommended and adopted by the author; (2) and (3) were open choices that Claude made under the
+author's delegation of 2026-12-19 (open to overrule):
+
+1. Superseded; #10 closes.
+2. Q-AI.3's n_D check holds for the polarizable model as a **reported number without a band**: ε∞ and n_D from the
+   model's molecular α (Lorentz–Lorenz at the model's own density), beside the ledger mixture value 1.387 at 25 °C (from
+   ζ_ECC 0.721 for 30:35:35; salt and VC left out). It is reported with the C1 and campaign results. No band, because no
+   source gives the scatter for such a mixture. *What would change it:* a measured n_D of the mixture.
+3. If T5 is revived for the Gruber solvent: one ζ for all temperatures, the 25 °C value, as the main arm; ζ_ECC(T) as a
+   sensitivity estimate. One ζ keeps the model the same at every T. *What would change it:* a measured n_D(T) of EC and
+   EMC.
 
 ## Status (2026-12-07)
 
@@ -126,5 +133,5 @@ ledger carbonates (−4.9 to −3.3 × 10⁻⁴ K⁻¹) in brackets. Volume frac
   their measured temperatures; DMC freezes near 4 °C, so at −20 and −5 °C its index is that of a supercooled liquid, as
   in the mixture. Only the 45 °C EC value and the 25 °C DMC/EMC values are measured.
 - Over the campaign range ζ_ECC changes by about 0.014 (2 %), worth about 7 % in κ_NE by the exponent above. A
-  fixed-charge run over T would have to say whether ζ is held at its 25 °C value or follows T; that is the author's
-  choice (Question 3 above) and is not taken here.
+  fixed-charge run over T would have to say whether ζ is held at its 25 °C value or follows T; answer 3 above
+  takes the 25 °C value.
