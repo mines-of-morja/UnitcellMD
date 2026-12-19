@@ -1,6 +1,8 @@
 # POL-D6, stage R1: the QM inputs of the recalibrated polarizable model (design)
 
-- **Status:** proposal, 2026-12-11 (begun 2026-12-09), for the author's approval. Design only: no QM job is submitted,
+- **Status:** Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19):
+  Q1–Q8 (§7) and the choices of #76 are answered in polarizability.md §4, "R1 choices of #76". Where that section
+  differs from the text below (§2.2 charges of PF₆⁻ and EMC, §2.3 Li⁺), it holds. Written as a proposal on 2026-12-11. Design only: no QM job is submitted,
   no parameter exists. The first deliverable of task POL-D6 (`docs/tasks.toml`); the second (the `qm-pol` builder
   source) follows after approval and after the jobs below.
 - **Reads with:** [polarizability.md](polarizability.md) (the approved plan; R1 in §4, step D6 in §7, Q4 in §8),
@@ -116,10 +118,10 @@ on how H was split off.
   uniform field) against the QM A. Σα = A does not imply this, because Thole couples the dipoles.
 - **Li⁺:** α at M06-2X/aug-cc-pwCVTZ (finite field), reported against the printed 0.019 Å³. It enters no R1 term (K_LJ
   = 1 for Li⁺ pairs; no Li⁺ Drude particle).
-  *(2026-12-17, #76: superseded in part. OPLS&Pol gives Li⁺ a Drude core (SI Note 2, Eq. 17), and the builder refuses to
+  *(#76: superseded in part. OPLS&Pol gives Li⁺ a Drude core (SI Note 2, Eq. 17), and the builder refuses to
   mix polarizable and fixed-charge molecules, so R1 needs one too. α_Li then enters q_D, the Thole screening and the
-  override fit. The proposal is to keep the Drude particle with our 0.0290 Å³ (polarizability.md §4, "R1 choices of
-  #76"). It awaits the author's approval.)*
+  override fit. Decided 2026-12-19 (PyProgMo and Claude Opus 5.5,
+  `claude-opus-5-5`): Li⁺ keeps its Drude particle, with our 0.0290 Å³; polarizability.md §4, "R1 choices of #76".)*
 
 ### 2.4 Species, conformers and structures
 
@@ -356,7 +358,7 @@ before R1 is used.
 - **never** electrolyte κ, η or t₊; they stay tests;
 - the uncalibrated R1 result is always reported next to the calibrated one (Q-AI.1).
 
-## 7. Open questions for the author
+## 7. Questions (answered 2026-12-19, polarizability.md §4)
 
 - **Q1. D3 in the QM image.** Add conda-forge `simple-dftd3` (the `s-dftd3` program, LGPL-3.0; small, no system package)
   so that geometries use the paper's B3LYP-D3(BJ) exactly? *(Recommended: yes. Without it, geometries are B3LYP without

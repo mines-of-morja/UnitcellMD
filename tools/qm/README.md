@@ -600,13 +600,13 @@ polarizability.md §8 holds none for them. Every one is taken as the design reco
 new fixed-charge runs with R1 charges with the M1 trajectories as the check, and PF₆⁻–PF₆⁻ = 1.0 (author, 2026-12-11),
 Q6 the proposed bands, Q7 variant S first, P as fallback, Q8 yes.
 
-**#76 (Proposed (Claude, 2026-12-17), awaiting author approval).** The table in
+**#76: Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).** The table in
 [polarizability.md §4, "R1 choices of #76"](../../docs/design/polarizability.md) checks every choice of this section against
 the finished results and the literature. In short:
-- confirm Q1, Q2, Q4, Q5, Q7, Q8, PF₆⁻–PF₆⁻ = 1.0, choices 1, 3, 8 and 9 below, and the face motif;
-- **two changes:** PF₆⁻ charges from the ESP fit without the RESP restraint (P +1.139 instead of +0.776 e; the
+- confirmed: Q1, Q2, Q4, Q5, Q7, Q8, PF₆⁻–PF₆⁻ = 1.0, choices 1, 3, 8 and 9 below, and the face motif;
+- **two changes, both implemented in `pol_r1_params.py`:** PF₆⁻ charges from the ESP fit without the RESP restraint (P +1.139 instead of +0.776 e; the
   restraint doubles the ESP RMS), and EMC charges from a joint RESP over cc-g and cc-t, which lie 0.04 kcal/mol apart;
-- Q6: the q' and lumped-α reproduction bands are already missed, and the bands should stay as written.
+- Q6: the q' and lumped-α reproduction bands are missed. The bands stay as written, and the misses are recorded as misses.
 
 ### Files
 
@@ -636,7 +636,7 @@ composite gives the same keys and numbers as before, checked on Li⁺–water: �
 3. **EMC conformers**: the design names four but not on which side "cis-trans" is trans; six starts are run (cc, ct
    methyl-trans, tc ethyl-trans, each with the ethyl C–O–C–C trans or gauche), deduplicated by heavy-atom RMSD < 0.1 Å
    and |ΔE| < 1e-5 hartree. (#76: all six are distinct minima; cc-g and cc-t are 0.04 kcal/mol apart, and their
-   single-conformer RESP charges differ by up to 0.07 e. Proposed: a joint RESP over both.)
+   single-conformer RESP charges differ by up to 0.07 e. Decided: a joint RESP over both.)
 4. **RESP stage 1** equivalences all topologically equivalent atoms except the CH₂/CH₃ groups, which stage 2 refits
    (Bayly 1993 as summarized in the design); hydrogens are never restrained.
 5. **Dipole origin**: the centre of mass (matters only for PF₆⁻ off its minimum).
