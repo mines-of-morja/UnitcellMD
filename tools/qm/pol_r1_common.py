@@ -216,10 +216,12 @@ def resp_two_stage(
     pts_list: Sequence[np.ndarray],
     esp_list: Sequence[np.ndarray],
     total_charge: float,
+    restrained: bool = True,
 ) -> dict:
     """Design §2.2: stage 1 restrains the heavy atoms with a = 0.0005, the CH2/CH3 groups unequivalenced;
     stage 2 refits the CH2/CH3 groups (a = 0.001 on their carbons) with the other charges frozen.
-    Topologically equivalent atoms are equal in the result."""
+    Topologically equivalent atoms are equal in the result. With restrained = False both stages run
+    without the hyperbolic restraint (PF₆⁻ in R1, UnitcellMD#76)."""
     n = len(elements)
     topo = topological_classes(elements, bonds)
     ch = set(ch_groups(elements, bonds))
@@ -227,11 +229,12 @@ def resp_two_stage(
     # stage 1: equivalence for atoms outside CH groups; each CH-group atom on its own
     g1 = [topo[i] if i not in ch else max(topo) + 1 + i for i in range(n)]
     q1 = resp_stage(xyz_list, pts_list, esp_list, total_charge, g1, [True] * n, None,
-                    np.where(heavy, RESP_A1, 0.0))  # fmt: skip
+                    np.where(heavy, RESP_A1 if restrained else 0.0, 0.0))  # fmt: skip
     if not ch:
         return {"charges": q1.tolist(), "stage1": q1.tolist(), "classes": topo}
     free = [i in ch for i in range(n)]
-    restr = np.array([RESP_A2 if (i in ch and elements[i] == "C") else 0.0 for i in range(n)])
+    a2 = RESP_A2 if restrained else 0.0
+    restr = np.array([a2 if (i in ch and elements[i] == "C") else 0.0 for i in range(n)])
     q2 = resp_stage(xyz_list, pts_list, esp_list, total_charge, topo, free, q1, restr)
     return {"charges": q2.tolist(), "stage1": q1.tolist(), "classes": topo}
 

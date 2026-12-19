@@ -234,3 +234,61 @@ def test_interpolate_delta():
     assert c.interpolate_delta([-0.15, 0.0, 1.25], [-0.6, -0.5, -0.1], -0.25) == -0.6
     assert c.interpolate_delta([-0.15, 0.0, 1.25], [-0.6, -0.5, -0.1], 2.0) == -0.1
     assert c.interpolate_delta([0.0, -0.15, 1.25], [-0.5, -0.6, -0.1], 0.625) == pytest.approx(-0.3)
+
+
+# --- the two charge choices of UnitcellMD#76, on the finished QM results ---------------------------
+RESULTS = HERE / "results"
+
+
+def r1_entry(sp: str) -> dict:
+    import pol_r1_params as p
+
+    free = {e: v["alpha_iso_au"] for e, v in json.loads((RESULTS / "r1_free_atoms.json").read_text())["atoms"].items()}
+    return p.species_entry(sp, RESULTS, free, "mk", "snapshots", {})
+
+
+def test_unrestrained_two_stage_resp_recovers_point_charges():
+    """With restrained=False no charge is pulled towards zero: exact data give back the charges."""
+    q_true = np.array([0.9, -0.6, -0.4, 0.2, 0.2, -0.4, 0.025, 0.025, 0.025, 0.025])
+    pts = c.mk_points(EC_XYZ, [c.MK_RADII_ANGSTROM[e] for e in EC_EL])
+    esp = esp_of(EC_XYZ, pts, q_true)
+    free = c.resp_two_stage(EC_EL, EC_BONDS, [EC_XYZ], [pts], [esp], 0.0, restrained=False)
+    assert np.max(np.abs(np.array(free["charges"]) - q_true)) < 1e-6
+    held = c.resp_two_stage(EC_EL, EC_BONDS, [EC_XYZ], [pts], [esp], 0.0)
+    assert np.max(np.abs(np.array(held["charges"]) - q_true)) > 1e-4
+
+
+def test_pf6_charges_are_the_plain_esp_fit():
+    """P +1.139, F −0.357 e (polarizability.md §4): one free charge, the restraint is off."""
+    e = r1_entry("PF6")
+    q = {a["element"]: a["q_e"] for a in e["atoms"]}
+    assert q["P"] == pytest.approx(1.139, abs=1e-3) and q["F"] == pytest.approx(-0.357, abs=1e-3)
+    assert sum(a["q_e"] for a in e["atoms"]) == pytest.approx(-1.0, abs=1e-5)
+    assert e["resp"]["restrained"] is False
+    m = json.loads((RESULTS / "r1_minima_PF6.json").read_text())
+    import pol_r1_params as p
+
+    held = p.resp_for(m, [m["lowest"]], "mk")
+    assert max(held["esp_rms_au"]) > 1.8 * max(e["resp"]["esp_rms_au"])
+
+
+def test_emc_charges_are_the_joint_fit_of_the_two_low_minima():
+    """The joint charges lie between the two single fits; the carbonates keep the restraint."""
+    import pol_r1_params as p
+
+    e = r1_entry("EMC")
+    assert e["resp"]["conformers"] == ["cc-g", "cc-t"] and e["resp"]["restrained"] is True
+    m = json.loads((RESULTS / "r1_minima_EMC.json").read_text())
+    single = [np.array(p.resp_for(m, [n], "mk")["charges"]) for n in ("cc-g", "cc-t")]
+    joint = np.array([a["q_e"] for a in e["atoms"]])
+    co = max(range(len(joint)), key=lambda i: joint[i])  # the carbonyl C
+    assert min(s[co] for s in single) < joint[co] < max(s[co] for s in single)
+    assert joint.sum() == pytest.approx(0.0, abs=1e-5)
+    assert len(r1_entry("EC")["resp"]["conformers"]) == 1
+
+
+def test_a_missing_charge_conformer_is_an_error():
+    import pol_r1_params as p
+
+    with pytest.raises(SystemExit):
+        p.charge_conformers("EMC", {"lowest": "cc-g", "unique": ["cc-g"]})

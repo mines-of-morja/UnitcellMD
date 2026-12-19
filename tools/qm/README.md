@@ -600,6 +600,14 @@ polarizability.md §8 holds none for them. Every one is taken as the design reco
 new fixed-charge runs with R1 charges with the M1 trajectories as the check, and PF₆⁻–PF₆⁻ = 1.0 (author, 2026-12-11),
 Q6 the proposed bands, Q7 variant S first, P as fallback, Q8 yes.
 
+**#76: Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).** The table in
+[polarizability.md §4, "R1 choices of #76"](../../docs/design/polarizability.md) checks every choice of this section against
+the finished results and the literature. In short:
+- confirmed: Q1, Q2, Q4, Q5, Q7, Q8, PF₆⁻–PF₆⁻ = 1.0, choices 1, 3, 8 and 9 below, and the face motif;
+- **two changes, both implemented in `pol_r1_params.py`:** PF₆⁻ charges from the ESP fit without the RESP restraint (P +1.139 instead of +0.776 e; the
+  restraint doubles the ESP RMS), and EMC charges from a joint RESP over cc-g and cc-t, which lie 0.04 kcal/mol apart;
+- Q6: the q' and lumped-α reproduction bands are missed. The bands stay as written, and the misses are recorded as misses.
+
 ### Files
 
 | file | where it runs | what |
@@ -622,11 +630,13 @@ composite gives the same keys and numbers as before, checked on Li⁺–water: �
 1. **MK radii.** The design names Singh & Kollman's shells, not the radii. H, C, N, O use the Merz–Kollman values
    (1.20, 1.50, 1.50, 1.40 Å); Singh & Kollman 1984 is not in `../Lit` and is still to be read. That set has no F and
    P, so PF₆⁻ uses Mantina et al. 2009 (qcelemental, in the image). The ESP is stored on both point sets, so the other
-   choice costs no QM. *Recommended: MK for the carbonates, Mantina for PF₆⁻.*
+   choice costs no QM. *Recommended: MK for the carbonates, Mantina for PF₆⁻.* (#76: MK charges are closer to the
+   paper's SI Table 7, RMS Δq EC 0.073 against 0.095 e, DMC 0.044 against 0.066.)
 2. **Which conformer is "lowest"**: by the M06-2X/aug-cc-pVTZ energy (the better level), not the geometry level.
 3. **EMC conformers**: the design names four but not on which side "cis-trans" is trans; six starts are run (cc, ct
    methyl-trans, tc ethyl-trans, each with the ethyl C–O–C–C trans or gauche), deduplicated by heavy-atom RMSD < 0.1 Å
-   and |ΔE| < 1e-5 hartree.
+   and |ΔE| < 1e-5 hartree. (#76: all six are distinct minima; cc-g and cc-t are 0.04 kcal/mol apart, and their
+   single-conformer RESP charges differ by up to 0.07 e. Decided: a joint RESP over both.)
 4. **RESP stage 1** equivalences all topologically equivalent atoms except the CH₂/CH₃ groups, which stage 2 refits
    (Bayly 1993 as summarized in the design); hydrogens are never restrained.
 5. **Dipole origin**: the centre of mass (matters only for PF₆⁻ off its minimum).
@@ -640,10 +650,14 @@ composite gives the same keys and numbers as before, checked on Li⁺–water: �
 8. **LJ in qm-pol**: the design says R1 keeps "OPLS-AA bonded and LJ of our packages". The source takes the base set's
    LJ (LigParGen for the carbonates, VC included; CL&P for PF₆⁻) and Dang's Li⁺ LJ as R0. R0 itself uses SI Fig. 2's
    LJ; whether R1 should keep Fig. 2 where it exists is a question. *Recommended: the base set throughout, the only
-   choice that covers VC from one family.*
+   choice that covers VC from one family.* (#76: for EC, EMC, DMC and PF₆⁻ the base set's LJ equals SI Fig. 2's type by
+   type, so the choice only matters for VC. The Li⁺ is Dang's in both cases, not the base set's Jensen & Jorgensen Li⁺.)
 9. **Li⁺ Drude particle**: the design (§2.3) says Li⁺ gets none in R1, but the corrected plan (2026-12-11) gives Li⁺ one
    in R0, and the builder refuses to mix polarizable and non-polarizable molecules. *Recommended: Li⁺ keeps a Drude
-   particle with our QM α (M06-2X/aug-cc-pwCVTZ; smoke test 0.0290 Å³ against the printed 0.019).*
+   particle with our QM α (M06-2X/aug-cc-pwCVTZ; smoke test 0.0290 Å³ against the printed 0.019 Å³ of OPLS&Pol
+   SI Table 9, p. S24, verified in #84).* (#76: the free-ion value is 0.192486 a.u. = 0.0285 Å³, Mitroy, Safronova &
+   Clark 2010, Table IV, so ours is +1.8 % and the printed 0.019 is −33 %. q_D is 0.296 e, the smallest Drude charge
+   of the model, so it adds no #73-type precision problem. The α choice moves Li⁺ binding by < 0.05 kcal/mol.)
 
 ### Smoke tests (2026-12-12, 4 threads, shared CPU; not evidence)
 
