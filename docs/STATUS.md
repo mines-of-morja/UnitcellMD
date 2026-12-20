@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-19.
+Last update: 2026-12-20.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,22 @@ Last update: 2026-12-19.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-20 — queue: mail reports and a list of failed jobs (for the unattended Christmas run).**
+  - **Mails:** a Notifications tab on the dashboard (address, on/off, test button). Each finished job sends a PDF report
+    and a PDF outlook of how long CPU and GPU stay busy. The sender account is set up once on the server machine and
+    kept outside the repository ([notifications.md](../tools/queue/docs/notifications.md), design §9a).
+  - **Failed jobs** stay on "Failed, to look at" until a decision is recorded (`ucmd_queue.py failed`, `triage JOB
+    ok|requeue|issue|close`); nothing is requeued automatically (design §9b, [agents.md](../tools/queue/docs/agents.md)).
+  - **Decided on the failed jobs:** the GK runs T0_s1–s3 (2 M steps) and T25_s1–s3, T45_s1 are complete; the check in
+    `run.sh` expected the last thermo row at `steps − 1`, but rows come every 3 steps (fixed). So item 5 of 2026-12-19
+    is done: `j20261217-193041-2a38` ran on 2026-12-20. The SAPT DMC-DMC probe ran out of memory (18.4 GB asked, 14 GB
+    allowed): closed, it becomes the first cluster job (HPC-0). 18 failures from before 2026-12-17 were closed without
+    a new look.
+  - **HPC-0:** EC-EC at SAPT2+(3)dMP2/aTZ took 95.6 core-h (736 basis functions, 12.9 GB), against about 40 core-h per
+    dimer assumed in the compute request. Tasks HPC-0 to HPC-6 are now in `docs/tasks.toml`.
+  - **Open, the author's:** after the merge, move the checkout the queue runs from to `main` at a quiet moment; the
+    server already runs this code from its working tree.
 
 - **2026-12-19 — the open issues are decided. Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).**
   Every decision, its reason and what would change it: [delegated-2026-12-19.md](decisions/delegated-2026-12-19.md). It
