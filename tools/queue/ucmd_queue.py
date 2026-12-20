@@ -161,13 +161,14 @@ def inspect_studies(studies_dir: Path, procs: dict[int, str], errors: list[str])
             continue
         runs = study_runs(d, errors)
         driver = None
-        lock = d / "driver.pid"
-        try:
-            pid = int(lock.read_text().strip())
+        for lock in (d / "logs" / "driver.pid", d / "driver.pid"):  # the second: older drivers
+            try:
+                pid = int(lock.read_text().strip())
+            except (OSError, ValueError):
+                continue
             if pid_alive(pid, procs):
                 driver = pid
-        except (OSError, ValueError):
-            pass
+                break
         counts = collections.Counter(r["state"] for r in runs)
         out.append(
             {

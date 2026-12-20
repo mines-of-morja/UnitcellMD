@@ -69,6 +69,11 @@ def test_a_live_driver_makes_the_run_running_and_the_rest_next(collector) -> Non
     studies = q.inspect_studies(collector.studies_dir, procs, errors)
     scan = next(s for s in studies if s["name"] == "2026-01-01_scan")
     assert scan["driver_pid"] == os.getpid()
+    (study / "driver.pid").unlink()  # drivers since 2026-12-21 keep the lock in logs/
+    (study / "logs").mkdir(exist_ok=True)
+    (study / "logs" / "driver.pid").write_text(str(os.getpid()))
+    again = q.inspect_studies(collector.studies_dir, procs, errors)
+    assert next(s for s in again if s["name"] == "2026-01-01_scan")["driver_pid"] == os.getpid()
     nxt = q.build_next(studies, [])
     assert [(n["run"], n["state"]) for n in nxt] == [("c/T1", "pending"), ("d/T1", "stopped")]
     assert [n["rank"] for n in nxt] == [1, 2]

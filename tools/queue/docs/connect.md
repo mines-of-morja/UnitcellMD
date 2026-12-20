@@ -35,6 +35,16 @@ folder is in the design, `docs/design/queue.md`, and not built.)
 
        sshfs <user>@<server>:<path to UnitcellMD>/studies <clone>/studies
 
+   **Safer: share a study read-only apart from its results.** The study's scripts (`analyze.py`,
+   `run.sh`, ...) are run later on the server; a client that can change them can run code there.
+   The server can give the client its own account, locked into a folder (SSH `ChrootDirectory` +
+   `ForceCommand internal-sftp`), where the studies folder is mounted read-only and only the
+   shared study's `runs/`, `systems/` and `logs/` are mounted writable on top. The client's worker
+   then needs `write_index = false` (step 5); afterwards the server rebuilds the index with
+   `python3 tools/study/ucmd_study.py status studies/<study>`. With links into another disk
+   (`runs_on_ext4.sh`) mount with `-o follow_symlinks`, and start the worker with `umask 002`, so
+   the server can still change and delete what the client wrote.
+
 5. `~/.config/ucmd/queue.toml` on the client:
 
        [[worker]]
@@ -42,6 +52,7 @@ folder is in the design, `docs/design/queue.md`, and not built.)
        server   = "{{SERVER_URL}}"
        token    = "<the LAN token>"
        provides = ["cpu"]            # tags this machine can serve: cpu, gpu-hip-mixed, ...
+       # write_index = false         # with the read-only share of step 4
        nice     = 10
        # allow_command = true        # only on machines you trust: runs argv lists from jobs
 

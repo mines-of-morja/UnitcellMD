@@ -2,6 +2,10 @@
 
     ucmd_queue.py work [--worker NAME] [--config FILE]
 
+A worker with `write_index = false` writes only a study's `runs/`, `systems/` and `logs/` (the
+study driver's `--no-index`) and reads run states without writing the index: for a studies folder
+that is shared with it read-only apart from those folders. The server machine rebuilds the index.
+
 One job at a time. The worker asks the server for the best job it can do; it never receives a
 command to execute, only data: a `study` job runs this clone's `tools/study/ucmd_study.py` on a
 study folder (`--only` the named runs), a `command` job (only if this worker is set to allow it)
@@ -351,6 +355,8 @@ class Worker:
             cmd += ["--ucmd", os.path.expanduser(settings["ucmd"])]
         if job.get("runs"):
             cmd += ["--only", *job["runs"]]
+        if not self.writes_index():
+            cmd += ["--no-index"]
         (study / "logs").mkdir(exist_ok=True)
         return cmd, env, self.repo, study / "logs" / f"worker-{job['id']}.log", study
 
@@ -389,15 +395,24 @@ class Worker:
             return self.finish(jid, "failed", code, f"exit {code}; not done: {bad or 'none run'}")
         self.finish(jid, "done" if code == 0 else "failed", code, f"exit {code}")
 
+    def writes_index(self) -> bool:
+        """False for a studies folder shared read-only apart from runs/, systems/ and logs/."""
+        return bool(self.cfg.get("write_index", True))
+
     def run_states(self, study: Path, runs: list[str] | None) -> dict[str, str]:
-        """State of each requested run (all of the plan if none are named), from a fresh index."""
-        subprocess.run(
-            [sys.executable, str(self.repo / "tools/study/ucmd_study.py"), "status", str(study)],
-            check=False,
-            capture_output=True,
-        )
+        """State of each requested run (all of the plan if none are named), from a fresh index
+        (printed instead of written if this worker does not write the index)."""
+        driver = str(self.repo / "tools/study/ucmd_study.py")
+        status = [sys.executable, driver, "status", str(study)]
         try:
-            listed = json.loads((study / "index.json").read_text())["runs"]
+            if self.writes_index():
+                subprocess.run(status, check=False, capture_output=True)
+                listed = json.loads((study / "index.json").read_text())["runs"]
+            else:
+                out = subprocess.run(
+                    [*status, "--json"], check=False, capture_output=True, text=True
+                ).stdout
+                listed = json.loads(out)["runs"]
         except (OSError, ValueError, KeyError):
             return {r: "unknown" for r in runs or ["(index unreadable)"]}
         out = {r["id"]: r["state"] for r in listed if runs is None or r["id"] in runs}

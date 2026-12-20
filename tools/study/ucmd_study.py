@@ -2,8 +2,9 @@
 
     python3 tools/study/ucmd_study.py plan   STUDY_DIR      # the runs, their order, the cost
     python3 tools/study/ucmd_study.py run    STUDY_DIR [--ucmd PATH] [--max-runs N] [--only ID...] [--nice N]
-                                             [--stall-minutes M] [--retry-failed]
+                                             [--stall-minutes M] [--retry-failed] [--no-index]
     python3 tools/study/ucmd_study.py status STUDY_DIR      # rebuild INDEX.md, views/, CATALOG.md
+    python3 tools/study/ucmd_study.py status STUDY_DIR --json   # the index on stdout; writes nothing
     python3 tools/study/ucmd_study.py stop   STUDY_DIR      # graceful: the engine checkpoints
 
 A study is a folder with a `study.toml` (the plan). The driver builds every system with
@@ -11,6 +12,11 @@ A study is a folder with a `study.toml` (the plan). The driver builds every syst
 It is a thin orchestrator: it calls the components' command-line programs and reads only
 spec'd files (run.toml, the thermo table). It is resumable: finished runs are skipped, stopped
 runs continue from their checkpoint (`ucmd run --restart`).
+
+What a run writes: `runs/`, `systems/` and `logs/` (with the lock `logs/driver.pid`), and the
+index (`index.json`, `INDEX.md`, `views/`, `../CATALOG.md`). With `--no-index` it writes only the
+first three, so a study can be shared with another computer read-only except those folders; the
+index is then rebuilt with `status` on the machine that owns the study.
 
 Standard library only (Python ≥ 3.11).
 """
@@ -370,6 +376,7 @@ class Driver:
         self.child: subprocess.Popen | None = None
         self.stop_requested = False
         self.stalled = False  # the last call was ended by the watchdog
+        self.write_index = True  # False: only runs/, systems/ and logs/ are written (--no-index)
         self.log_path = study.dir / "logs" / "driver.log"
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -591,14 +598,11 @@ class Driver:
         return status["state"]
 
     def run(self, max_runs: int | None, retry_failed: bool, only: list[str] | None = None) -> int:
-        lock = self.study.dir / "driver.pid"
-        if lock.exists():
-            pid = int(lock.read_text().strip() or 0)
-            try:
-                os.kill(pid, 0)
-                raise SystemExit(f"a driver is already running for this study (pid {pid})")
-            except ProcessLookupError:
-                pass
+        pid = live_driver(self.study)
+        if pid is not None:
+            raise SystemExit(f"a driver is already running for this study (pid {pid})")
+        lock = lock_paths(self.study)[0]
+        lock.parent.mkdir(exist_ok=True)
         lock.write_text(f"{os.getpid()}\n")
         signal.signal(signal.SIGTERM, self.request_stop)
         signal.signal(signal.SIGINT, self.request_stop)
@@ -620,16 +624,43 @@ class Driver:
                 state = self.run_task(task)
                 done_now += state == "done"
                 self.log(f"{task.id}: {state}")
-                write_index(self.study)
+                if self.write_index:
+                    write_index(self.study)
                 if state == "stalled":
                     # a hung GPU or driver: the next runs would hang the same way
                     self.log("stopping the study after a stall; `run` again continues it")
                     break
         finally:
-            write_index(self.study)
+            if self.write_index:
+                write_index(self.study)
             lock.unlink(missing_ok=True)
             self.log("driver end")
         return 0
+
+
+def lock_paths(study: Study) -> tuple[Path, Path]:
+    """The driver's lock file, and where drivers before 2026-12-21 kept it (still honoured, so
+    that an old driver that is still running is not run over)."""
+    return study.dir / "logs" / "driver.pid", study.dir / "driver.pid"
+
+
+def live_driver(study: Study) -> int | None:
+    """The pid of a living driver of this study, from its lock file; None if there is none."""
+    for lock in lock_paths(study):
+        try:
+            pid = int(lock.read_text().strip())
+        except (OSError, ValueError):
+            continue
+        if pid <= 0:
+            continue
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            continue  # stale: the driver died without removing it
+        except PermissionError:
+            pass  # alive, but another user's
+        return pid
+    return None
 
 
 # -- the index: INDEX.md, index.json, views/, ../CATALOG.md ---------------------------------------
@@ -701,12 +732,28 @@ def fmt(summary: dict, key: str, digits: int = 0) -> str:
     return f"{v['mean']:.{digits}f} ± {v['sd']:.{digits}f}" if v else "–"
 
 
-def write_index(study: Study) -> dict:
-    records = collect(study)
-    write_views(study, records)
+def index_data(study: Study, records: list[dict], with_size: bool = True) -> dict:
+    """The content of index.json. Without `with_size` the folder is not walked (no `bytes`)."""
     counts: dict[str, int] = {}
     for r in records:
         counts[r["state"]] = counts.get(r["state"], 0) + 1
+    index = {
+        "study": study.name,
+        "updated": now(),
+        "question": study.doc.get("study", {}).get("question", ""),
+        "counts": counts,
+        "runs": records,
+    }
+    if with_size:
+        index["bytes"] = folder_size(study.dir)
+    return index
+
+
+def write_index(study: Study) -> dict:
+    records = collect(study)
+    write_views(study, records)
+    index = index_data(study, records)
+    counts = index["counts"]
     done = [r for r in records if r["state"] == "done" and r.get("wall_s")]
     known = [r["atoms"] for r in records if r["atoms"]]
     typical = sum(known) / len(known) if known else 0  # for systems not built yet
@@ -716,17 +763,9 @@ def write_index(study: Study) -> dict:
         eta = f"about {remaining_atoms * s_per_atom / 3600:.0f} h left at the measured speed"
     else:
         eta = "no finished run yet to measure the speed"
-    size = folder_size(study.dir)
+    size = index["bytes"]
     total = len(records)
     meta = study.doc.get("study", {})
-    index = {
-        "study": study.name,
-        "updated": now(),
-        "question": meta.get("question", ""),
-        "counts": counts,
-        "bytes": size,
-        "runs": records,
-    }
     write_json(study.dir / "index.json", index)
 
     temperatures = study.doc["scan"]["temperature_C"]
@@ -755,6 +794,7 @@ def write_index(study: Study) -> dict:
         "├── index.json          the same, machine-readable (generated)",
         "├── systems/<system>/   recipe.toml (copy), built.ucsys, minimize.toml, minimized.ucsys,",
         "│                       build.log, minimize.log, status.json",
+        "├── logs/               driver.log, worker logs, driver.pid while a driver runs",
         "├── runs/<system>/<T>/  run.toml, run.log, status.json,",
         "│                       out/ thermo.tsv, trajectory.h5, checkpoint.ucchk",
         "├── views/              symbolic links only: the same runs sorted differently",
@@ -896,11 +936,10 @@ def cmd_plan(study: Study) -> int:
 
 
 def cmd_stop(study: Study) -> int:
-    lock = study.dir / "driver.pid"
-    if not lock.exists():
+    pid = live_driver(study)
+    if pid is None:
         print("no driver is running for this study")
         return 1
-    pid = int(lock.read_text().strip())
     os.kill(pid, signal.SIGTERM)
     print(f"sent SIGTERM to the driver (pid {pid}); the engine writes a checkpoint and stops")
     return 0
@@ -930,10 +969,21 @@ def main(argv: list[str] | None = None) -> int:
         default=30.0,
         help="end a run whose thermo table and log stay unchanged this long; 0: never",
     )
+    ap.add_argument(
+        "--no-index",
+        action="store_true",
+        help="run: write only runs/, systems/ and logs/ (a study shared read-only otherwise)",
+    )
+    ap.add_argument(
+        "--json", action="store_true", help="status: print the index as JSON and write nothing"
+    )
     args = ap.parse_args(argv)
     study = load_study(args.study)
     if args.command == "plan":
         return cmd_plan(study)
+    if args.command == "status" and args.json:
+        print(json.dumps(index_data(study, collect(study), with_size=False), indent=2))
+        return 0
     if args.command == "status":
         index = write_index(study)
         print(f"{study.dir / 'INDEX.md'}: {index['counts']}, {human(index['bytes'])}")
@@ -946,6 +996,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"not in the plan of {study.dir.name}: {', '.join(unknown)}")
     engine, builder = find_executables(args.ucmd)
     driver = Driver(study, engine, builder, args.nice, args.stall_minutes)
+    driver.write_index = not args.no_index
     return driver.run(args.max_runs, args.retry_failed, args.only)
 
 
