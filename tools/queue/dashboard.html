@@ -52,6 +52,8 @@ button.act { font: inherit; font-size: 12px; padding: 2px 9px; margin: 2px 2px 0
 button.act:hover { border-color: var(--acc); }
 button.act.on { background: var(--acc); border-color: var(--acc); color: var(--card); }
 button.act.danger { color: var(--bad); }
+input[type=email] { font: inherit; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--fg); }
 .doc { max-width: 800px; }
 .doc h1 { font-size: 18px; margin: 16px 0 8px; }
 .doc h2 { margin-top: 20px; }
@@ -265,7 +267,9 @@ function jobs(list) {
         ? `<div class="sub">${esc(p.run)} ${(100 * p.step / p.steps).toFixed(1)} %</div>` : "";
       return `<tr><td class="mono">${esc(j.id)}</td>
         <td><b>${esc(j.title)}</b><div class="sub mono">${esc(what.slice(0, 120))}</div>${prog}
-          ${j.note ? `<div class="sub">${esc(j.note)}</div>` : ""}</td>
+          ${j.note ? `<div class="sub">${esc(j.note)}</div>` : ""}
+          ${j.triage ? `<div class="sub">looked at: <b>${esc(j.triage.verdict)}</b>, ${esc(j.triage.note)}
+            ${esc(j.triage.issue || "")}</div>` : ""}</td>
         <td>${tag(j.state === "queued" && j.held ? "stopped" : j.hold_requested ? "stopping"
               : j.cancel_requested ? "stopping" : j.state)}${j.claimed_by ? `<div class="sub">${esc(j.claimed_by)}</div>` : ""}
           ${j.requeued ? `<div class="sub">requeued ${j.requeued}×</div>` : ""}</td>
@@ -274,8 +278,19 @@ function jobs(list) {
     }).join("") + "</table>";
 }
 
+// Failed jobs nobody has decided on yet; the decision is made on the command line (tab For agents).
+function failedJobs(list) {
+  if (!list || !list.length) return "";
+  return `<h2>Failed, to look at (${list.length})</h2><table><tr><th>job</th><th>what</th><th>failed</th></tr>` +
+    list.map((j) => `<tr><td class="mono">${esc(j.id)}${j.attempt > 1 ? `<div class="sub">attempt ${j.attempt}</div>` : ""}</td>
+      <td><b>${esc(j.title)}</b><div class="sub mono">${esc((j.study || (j.argv || []).join(" ")).slice(0, 120))}</div></td>
+      <td>${tag("failed", j.note)}<div class="sub">${esc(new Date(j.finished).toLocaleString())}</div></td></tr>`).join("") +
+    `</table><p class="sub">An agent or you: <code>ucmd_queue.py failed</code> shows the logs,
+     <code>ucmd_queue.py triage JOB ok|requeue|issue|close --note WHY</code> decides.</p>`;
+}
+
 function queueTab(d) {
-  return `<h2>Computers</h2>${workers(d.workers)}<h2>Jobs</h2>${jobs(d.jobs)}
+  return `<h2>Computers</h2>${workers(d.workers)}${failedJobs(d.failed)}<h2>Jobs</h2>${jobs(d.jobs)}
     <p class="sub">Stop: the job writes a checkpoint and waits until Continue. Kill: the job ends for good.
     Free this computer: its job stops and goes back to the queue, and it gets no new one. A button takes up
     to 15 s to reach a computer.</p>`;
@@ -329,6 +344,7 @@ function node(d, local) {
     <div class="sub">${local ? esc(d.node) + " · " : ""}state of ${esc(d.time)}</div>${errs}
     <h2>Resources</h2>${resources(d.resources)}
     <h2>Running now</h2>${runningNow(d)}
+    ${failedJobs(d.failed)}
     <h2>Next</h2>${nextUp(d)}
     <h2>Tasks (docs/tasks.toml)</h2>${tasks(d.tasks)}
     <h2>Queue scripts</h2>${queues(d.queues)}
@@ -336,7 +352,51 @@ function node(d, local) {
     <h2>Log</h2><div class="card"><pre>${esc((d.events || []).join("\n"))}</pre></div></div>`;
 }
 
-const TABS = [["overview", "Overview"], ["queue", "Queue"], ["connect", "Connect a computer"],
+// Tab Notifications: address and switch live on the server; the mail account (with its password) is set
+// on the command line only and never passes through this page.
+const when = (ts) => ts ? new Date(ts * 1000).toLocaleString() : "never";
+async function notifyTab() {
+  const r = await fetch("/api/notifications", {cache: "no-store"});
+  const n = await r.json();
+  if (!r.ok) return `<div class="card err">${esc(n.error || r.status)}</div>`;
+  const state = !n.enabled ? tag("stopped", "off")
+    : n.account_problem || n.error ? tag("failed", "on, but mails do not go out") : tag("active", "on");
+  return `<div class="doc"><h2>Mail for finished jobs</h2>
+    <div class="card"><div class="row"><label for="n-email">Send to</label>
+      <input id="n-email" type="email" class="grow" placeholder="name@example.org" value="${esc(n.email)}">
+      ${act("Save", {act: "n-save"})}</div>
+      <div class="row" style="margin-top:8px"><label><input id="n-on" type="checkbox" ${n.enabled ? "checked" : ""}>
+      Send a mail for every job that finishes</label> ${state}</div></div>
+    <div class="card"><div class="row">${act("Send test mail", {act: "n-test"})}
+      <span class="sub grow" id="n-result">reports the last finished GPU job and the last finished CPU job;
+      works with the switch off</span></div></div>
+    <h2>State</h2><div class="card">
+      <div>Sent from: ${n.account ? esc(n.account) : `<span class="err">${esc(n.account_problem)}</span>`}</div>
+      <div>Last mail: ${esc(when((n.last_sent || {}).ts))}
+        <span class="sub">${esc((n.last_sent || {}).subject || "")}</span></div>
+      ${n.waiting ? `<div>Not mailed yet: ${n.waiting} job(s)</div>` : ""}
+      ${n.error ? `<div class="err">Last attempt failed: ${esc(n.error)}; next try ${esc(when(n.next_try_ts))}</div>` : ""}
+    </div></div>` + (docCache.notifications ||= await docTab("notifications"));
+}
+
+// Saves what the form shows; true if the server took it.
+async function notifySave(enabled) {
+  const email = document.getElementById("n-email").value;
+  return Boolean(await post("/api/notifications", {email, enabled}));
+}
+
+async function notifyAction(what) {
+  const on = document.getElementById("n-on").checked;
+  if (what === "n-save") { if (await notifySave(on)) refresh(); return; }
+  const out = document.getElementById("n-result");
+  out.textContent = "sending …";
+  const sent = await notifySave(on) && await post("/api/notifications/test", {});
+  if (sent) await refresh();
+  const line = document.getElementById("n-result");
+  if (line) line.textContent = sent ? `sent to ${sent.to}: ${sent.jobs.join(" and ")}` : "not sent";
+}
+
+const TABS = [["overview", "Overview"], ["queue", "Queue"], ["notifications", "Notifications"], ["connect", "Connect a computer"],
               ["agents", "For agents"]];
 let tab = (location.hash || "#overview").slice(1);
 if (!TABS.some((t) => t[0] === tab)) tab = "overview";
@@ -356,6 +416,7 @@ async function refresh() {
     let html;
     if (d.starting) html = "starting …";
     else if (tab === "queue") html = queueTab(d);
+    else if (tab === "notifications") html = await notifyTab();
     else if (tab === "connect" || tab === "agents") {
       if (!docCache[tab]) docCache[tab] = await docTab(tab);
       html = docCache[tab];
@@ -384,11 +445,13 @@ function token(forget) {
 
 async function post(path, body) {
   const t = token();
-  if (!t) return;
+  if (!t) return null;
   const r = await fetch(path, {method: "POST", body: JSON.stringify(body),
     headers: {"Content-Type": "application/json", "Authorization": "Bearer " + t}});
-  if (r.status === 401) { token(true); window.alert("The server refused the token; try again."); return; }
-  if (!r.ok) window.alert((await r.json().catch(() => ({}))).error || "refused: " + r.status);
+  if (r.status === 401) { token(true); window.alert("The server refused the token; try again."); return null; }
+  const answer = await r.json().catch(() => ({}));
+  if (!r.ok) { window.alert(answer.error || "refused: " + r.status); return null; }
+  return answer;
 }
 
 document.getElementById("nodes").addEventListener("click", async (event) => {
@@ -397,6 +460,7 @@ document.getElementById("nodes").addEventListener("click", async (event) => {
   const {act: what, job, worker, value, title} = b.dataset;
   if (what === "cancel" && !window.confirm(`Kill "${title}"? It will not continue.`)) return;
   try {
+    if (what.startsWith("n-")) return await notifyAction(what);
     if (job) await post(`/api/jobs/${job}/${what}`, {});
     else if (what === "threads") await post(`/api/workers/${worker}/control`, {threads: Number(value)});
     else await post(`/api/workers/${worker}/control`, {paused: what === "free"});
@@ -406,9 +470,16 @@ document.getElementById("nodes").addEventListener("click", async (event) => {
   refresh();
 });
 
+document.getElementById("nodes").addEventListener("change", async (event) => {
+  if (event.target.id !== "n-on") return;
+  if (!await notifySave(event.target.checked)) event.target.checked = !event.target.checked;
+  else refresh();
+});
+
 drawTabs();
 refresh();
-setInterval(() => { if (tab !== "connect" && tab !== "agents") refresh(); }, 5000);
+// the other tabs are texts or a form: redrawing would wipe what is being typed
+setInterval(() => { if (tab === "overview" || tab === "queue") refresh(); }, 5000);
 </script>
 </body>
 </html>

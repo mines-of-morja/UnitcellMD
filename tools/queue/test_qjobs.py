@@ -201,3 +201,76 @@ def test_bad_worker_controls_are_refused(spool, kw) -> None:
 def test_worker_names_cannot_escape_the_spool(spool) -> None:
     with pytest.raises(qj.JobError):
         spool.set_control("../x", paused=True)
+
+
+# --- failed jobs wait for a decision -----------------------------------------------------------
+
+
+def failed_job(s: qj.Spool, title: str = "bad") -> dict:
+    job = s.submit(kind="study", needs="gpu-hip-mixed", study="s", title=title, first=True)
+    assert s.claim(GPU)["id"] == job["id"]
+    return s.finish(job["id"], "gpu-a", "failed", 1, "exit 1")
+
+
+def test_a_failed_job_is_listed_until_decided_and_only_once(tmp_path):
+    s = qj.Spool(tmp_path)
+    job = failed_job(s)
+    assert [j["id"] for j in s.failed()] == [job["id"]]
+    with pytest.raises(qj.JobError, match="say why"):
+        s.triage(job["id"], "close", "  ")
+    s.triage(job["id"], "close", "not needed", by="me")
+    assert s.failed() == [] and s.get(job["id"])["triage"]["by"] == "me"
+    with pytest.raises(qj.JobError, match="already decided"):
+        s.triage(job["id"], "requeue", "again")
+
+
+def test_ok_releases_the_jobs_that_wait_and_close_does_not(tmp_path):
+    s = qj.Spool(tmp_path)
+    a, b = failed_job(s, "a"), failed_job(s, "b")
+    child = s.submit(kind="study", needs="gpu-hip-mixed", study="c", after=[a["id"], b["id"]])
+    s.triage(a["id"], "ok", "output complete")
+    s.triage(b["id"], "close", "no")
+    assert s.get(child["id"])["after"] == [b["id"]] and s.claim(GPU) is None
+    c = failed_job(s, "c")
+    child2 = s.submit(kind="study", needs="gpu-hip-mixed", study="d", after=[c["id"]])
+    s.triage(c["id"], "ok", "output complete")
+    assert s.claim(GPU)["id"] == child2["id"]
+
+
+def test_requeue_makes_a_fresh_copy_that_waiting_jobs_wait_for(tmp_path):
+    s = qj.Spool(tmp_path)
+    job = failed_job(s)
+    child = s.submit(kind="study", needs="gpu-hip-mixed", study="c", after=[job["id"]])
+    new = s.get(s.triage(job["id"], "requeue", "power cut", by="me")["triage"]["successor"])
+    assert new["state"] == "queued" and new["retry_of"] == job["id"] and new["attempt"] == 2
+    assert new["study"] == "s" and new["exit"] is None and new["triage"] is None
+    assert s.get(child["id"])["after"] == [new["id"]]
+    assert s.claim(GPU)["id"] == new["id"]
+    s.finish(new["id"], "gpu-a", "done", 0, "")
+    assert s.claim(GPU)["id"] == child["id"]
+
+
+def test_requeue_ends_after_three_attempts(tmp_path):
+    s = qj.Spool(tmp_path)
+    job = failed_job(s)
+    for _ in range(2):
+        new = s.triage(job["id"], "requeue", "again")["triage"]["successor"]
+        s.claim(GPU)
+        job = s.finish(new, "gpu-a", "failed", 1, "")
+    with pytest.raises(qj.JobError, match="open an issue"):
+        s.triage(job["id"], "requeue", "again")
+    with pytest.raises(qj.JobError, match="link"):
+        s.triage(job["id"], "issue", "broken")
+    s.triage(job["id"], "issue", "broken", issue="https://example.org/1")
+    assert s.failed() == []
+    fixed = s.submit(kind="study", needs="gpu-hip-mixed", study="s2")
+    s.triage(job["id"], "requeue", "fixed", successor=fixed["id"])  # an issue can be decided again
+
+
+def test_only_failed_jobs_are_triaged(tmp_path):
+    s = qj.Spool(tmp_path)
+    job = s.submit(kind="study", needs="cpu", study="s")
+    with pytest.raises(qj.JobError, match="not failed"):
+        s.triage(job["id"], "ok", "x")
+    with pytest.raises(qj.JobError, match="verdict"):
+        s.triage(job["id"], "maybe", "x")

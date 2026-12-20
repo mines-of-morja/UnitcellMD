@@ -267,6 +267,35 @@ does not, it can even be fully used". Therefore:
 - **Not covered:** the share of the GPU, memory, and anything outside the worker's job (WSL itself);
   an owner without access to the server stops the worker process.
 
+## 9a. Mails about finished jobs (author's request, 2026-12-20)
+
+For the holidays: a mail per finished job with two PDFs, the job report and an outlook of how long
+each computer stays busy. User page: `tools/queue/docs/notifications.md` (tab Notifications).
+
+- **Where:** `qreport.py` (PDFs and estimates, pure functions) and `qnotify.py` (what is due, the
+  mail). A thread of the server reads the spool every 20 s; workers and jobs know nothing of it.
+- **State:** `queue/notify.json` (address, switch, ids already mailed). A job counts as reported only
+  after the mail server took the mail, so an outage or a restart loses none.
+- **API:** `GET`/`POST /api/notifications`, `POST /api/notifications/test`; the usual token rules.
+- **The mail password** is only in `~/.config/ucmd/smtp.toml` (mode 600), written by `ucmd_queue.py
+  notify setup`; it never passes through the page or the API.
+- **Not covered:** a mail when the computer, the server or a worker dies (nothing is left to send it).
+
+## 9b. Failed jobs get a list of their own (author's request, 2026-12-20)
+
+A failed job without a decision (`triage` in its record) is on the list *Failed, to look at*. An agent
+or a person reads the log and decides: `ok` (the output is complete), `requeue`, `issue` or `close`;
+the guide is in `tools/queue/docs/agents.md`.
+
+- **The list is not a folder:** it is every job with state `failed` and no `triage`, so it cannot
+  disagree with the spool, and the workers need no change.
+- **Nothing is requeued automatically.** A requeue is a new job (`retry_of`, `attempt`), three attempts
+  at most; the failed record and its log stay.
+- **Jobs that wait for the failed one:** `ok` releases them, `requeue` makes them wait for the new job,
+  `issue` and `close` leave them blocked.
+- **Only on the server machine** (CLI on the spool); there is no HTTP call for it, since a requeue
+  starts a command. Not built: an agent that is started by a failure.
+
 ## 10. Clients that are not fully trusted, and clients over the Internet (open; author's question 2026-11-27)
 
 Today a client is trusted completely. Its SSH key gives SFTP without a folder limit (read and write of

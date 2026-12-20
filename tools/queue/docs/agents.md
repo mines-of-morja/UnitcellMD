@@ -94,6 +94,34 @@ and start it again in one go, `kill PID; python3 tools/queue/ucmd_queue.py serve
 their jobs if the server is back within two minutes. Do not free the workers for it: that stops their
 jobs.
 
+## Failed jobs: look, then decide
+
+A job that fails goes by itself onto a list of its own (dashboard: *Failed, to look at*) and stays
+there until somebody has decided. Nothing is requeued automatically.
+
+    python3 tools/queue/ucmd_queue.py failed          # each one with its log, and what it blocks
+
+1. Read the whole log, not only its end, and look at the output files. A failed job may be complete
+   (a wrong check in its script); a job that is *done* is not your subject here.
+2. Look whether it is known: `docs/tasks.toml`, the open issues, a later job with the same command.
+3. Decide, with the cause in `--note`:
+
+Decisions:
+
+    ucmd_queue.py triage JOB ok      --note "..."     # the output is complete; waiting jobs may start
+    ucmd_queue.py triage JOB requeue --note "..."     # an outside cause that is gone (reboot, disk, GPU hang)
+    ucmd_queue.py triage JOB requeue --by-job NEW --note "..."   # you submitted NEW with other settings
+    ucmd_queue.py triage JOB issue   --issue URL --note "..."    # a real error in code or method
+    ucmd_queue.py triage JOB close   --note "..."     # not needed any more, or done elsewhere
+
+- **Requeue** only if you can name what is different this time. The same job can run three times at
+  most. Jobs that waited for the failed one then wait for the new one.
+- **Issue:** for an error that a rerun cannot cure. Search for an existing one first. The repository is
+  public: no paths of this machine, no names, no unpublished results. Give the job id, the cause, the
+  lines of the log that show it, and how to reproduce it.
+- Do not change physical parameters, tolerances or criteria to make a job pass; ask the author. The
+  same holds for more memory or threads than the computer has to spare while other jobs run.
+
 ## From another computer
 
 On a machine that is not the server, put this in `~/.config/ucmd/queue.toml` and use the same

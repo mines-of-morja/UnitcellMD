@@ -3,7 +3,7 @@
 Who may do what (docs/design/queue.md §1a):
   - GET (page, state, jobs, docs): this machine without a token; any other machine with the token.
   - POST (submit, cancel, hold, resume, claim, heartbeat, finish, release, worker
-    controls): only with the token, from anywhere,
+    controls, notifications): only with the token, from anywhere,
     and only as `Content-Type: application/json` (a web page cannot send that to this server
     without a preflight, which is never answered). Without a configured token every POST is
     refused (503).
@@ -88,7 +88,9 @@ def render_doc(name: str, server_url: str, token_set: bool) -> str | None:
     )
 
 
-def make_handler(cache, page: bytes, spool: Spool | None, registry: Registry, token: str | None):
+def make_handler(
+    cache, page: bytes, spool: Spool | None, registry: Registry, token: str | None, notifier=None
+):
     class Handler(BaseHTTPRequestHandler):
         # -- plumbing ----------------------------------------------------------------------
         def _send(self, code: int, body: bytes, ctype: str) -> None:
@@ -130,6 +132,11 @@ def make_handler(cache, page: bytes, spool: Spool | None, registry: Registry, to
                 self._json(200, cache.snapshot())
             elif path == "/api/jobs":
                 self._json(200, {"jobs": spool.jobs() if spool else []})
+            elif path == "/api/notifications" and notifier is not None:
+                try:
+                    self._json(200, notifier.view())
+                except JobError as exc:
+                    self._json(409, {"error": str(exc)})
             elif path.startswith("/docs/") and path.endswith(".md"):
                 text = render_doc(path[6:-3], self._server_url(), bool(token))
                 if text is None:
@@ -180,6 +187,12 @@ def make_handler(cache, page: bytes, spool: Spool | None, registry: Registry, to
                     "argv", "after", "submitted_by", "note",
                 )  # fmt: skip
                 return spool.submit(**{k: v for k, v in body.items() if k in allowed})
+            if parts == ["api", "notifications"] and notifier is not None:
+                return notifier.configure(
+                    **{k: v for k, v in body.items() if k in ("email", "enabled")}
+                )
+            if parts == ["api", "notifications", "test"] and notifier is not None:
+                return notifier.send_test()
             if parts == ["api", "claim"]:
                 worker = body["worker"]
                 registry.seen(worker)

@@ -23,6 +23,8 @@ KINDS = ("study", "command")
 ACTIVE = ("claimed", "running")
 FINISHED = ("done", "failed", "cancelled")
 HEARTBEAT_TIMEOUT_S = 120.0
+VERDICTS = ("ok", "requeue", "issue", "close")  # what a look at a failed job can decide
+MAX_ATTEMPTS = 3  # the same job is not requeued for ever: then it needs an issue
 
 NAME = re.compile(r"^[\w.\-]+$")
 RUN_ID = re.compile(r"^[\w.\-+]+/[\w.\-+]+$")
@@ -30,6 +32,10 @@ RUN_ID = re.compile(r"^[\w.\-+]+/[\w.\-+]+$")
 
 class JobError(ValueError):
     """A request that cannot be honoured (unknown job, wrong state, bad field)."""
+
+
+def new_id() -> str:
+    return f"j{datetime.now(UTC).strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
 
 
 def _now() -> tuple[str, float]:
@@ -123,7 +129,7 @@ class Spool:
                 priority = max(queued + [priority]) + 1
             iso, ts = _now()
             job = {
-                "id": f"j{datetime.now(UTC).strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}",
+                "id": new_id(),
                 "kind": kind,
                 "title": title or (study if kind == "study" else " ".join(argv or [])[:60]),
                 "needs": needs,
@@ -316,6 +322,73 @@ class Spool:
             if job["state"] in FINISHED:
                 raise JobError(f"{job_id} is already {job['state']}")
             job.update(held=False, hold_requested=False, note="")
+            self._write(job)
+            return job
+
+    # -- failed jobs: they wait here until somebody has looked (docs/design/queue.md §9b) ------
+    def failed(self) -> list[dict]:
+        """Failed jobs nobody has decided on yet, oldest first."""
+        out = [j for j in self.jobs() if j["state"] == "failed" and not j.get("triage")]
+        return sorted(out, key=lambda j: j["finished"] or "")
+
+    def triage(
+        self, job_id: str, verdict: str, note: str, *, by: str = "", issue: str = "",
+        successor: str | None = None,
+    ) -> dict:  # fmt: skip
+        """Records the decision on a failed job and takes it off the list.
+
+        ok       the work is complete, only the job was reported as failed: jobs that wait for
+                 it may start
+        requeue  run it again: a copy is queued (or `successor`, a job submitted by hand with
+                 other settings), and jobs that wait for the failed one wait for that one
+        issue    a real error, tracked in `issue` (a link); can be decided again later
+        close    not needed any more, or replaced elsewhere; jobs that wait for it stay blocked
+        """
+        if verdict not in VERDICTS:
+            raise JobError(f"the verdict must be one of {VERDICTS}")
+        if not note.strip():
+            raise JobError("say why (note): the cause, and what was checked")
+        if verdict == "issue" and not issue:
+            raise JobError("the verdict 'issue' needs the link of the issue")
+        with self.locked():
+            job = self.get(job_id)
+            if job["state"] != "failed":
+                raise JobError(f"{job_id} is {job['state']}, not failed")
+            old = job.get("triage")
+            if old and old["verdict"] != "issue":
+                raise JobError(f"{job_id} is already decided: {old['verdict']} ({old['note']})")
+            iso, ts = _now()
+            if verdict == "requeue" and successor:
+                if successor == job_id:
+                    raise JobError("a job cannot replace itself")
+                self.get(successor)  # must exist
+            elif verdict == "requeue":
+                attempt = job.get("attempt", 1) + 1
+                if attempt > MAX_ATTEMPTS:
+                    raise JobError(f"{job_id} failed {attempt - 1} times: open an issue instead")
+                successor = new_id()
+                self._write(
+                    {
+                        **job,
+                        **dict.fromkeys(("claimed_by", "claimed_at", "heartbeat", "heartbeat_ts",
+                                         "progress", "finished", "exit", "triage")),
+                        "id": successor, "state": "queued", "submitted": iso, "submitted_ts": ts,
+                        "submitted_by": by or job["submitted_by"], "after": [], "requeued": 0,
+                        "cancel_requested": False, "held": False, "hold_requested": False,
+                        "note": f"again after {job_id}: {note}", "retry_of": job_id,
+                        "attempt": attempt,
+                    }
+                )  # fmt: skip
+            else:
+                successor = None
+            if verdict in ("ok", "requeue"):
+                for j in self.jobs():
+                    if j["state"] == "queued" and job_id in j["after"]:
+                        rest = [a for a in j["after"] if a != job_id]
+                        j["after"] = rest + [successor] if successor else rest
+                        self._write(j)
+            job["triage"] = {"verdict": verdict, "note": note, "by": by, "at": iso,
+                             "issue": issue or None, "successor": successor}  # fmt: skip
             self._write(job)
             return job
 
