@@ -80,7 +80,7 @@ error propagation.
     ucmd-analysis/.venv/bin/python studies/2026-12-21_emc-openmm-crosscheck/analyze.py --root . \
         --ref-runs ~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs --out result.json
 
-## 5. Readings (proposed; the author confirms on the issue before the result is read)
+## 5. Readings (confirmed by the author on 2026-12-21, before any run)
 
 | Reading | Condition | Meaning |
 |---|---|---|
@@ -89,7 +89,7 @@ error propagation.
 | **C** | \|r − 1\| > 0.10 and > 2 SE | The engine is suspected. Force-field conclusions from M1's transport are on hold until the difference is explained. |
 
 - The 2 SE rule is the one T3 used.
-- The 10 % boundary is proposed here; it is not from a source. The question it answers is whether the engine could
+- The 10 % boundary is our choice, confirmed by the author with the readings; it is not from a source. The question it answers is whether the engine could
   account for a factor of 2.5–4, so its exact value matters little.
 - **Expected resolution**, measured on V-1's arm with this `analyze.py` on 2026-12-21, before any reference run:
   - D_EMC = 3.98, 3.91 and 3.97·10⁻¹⁰ m²/s, mean 3.952·10⁻¹⁰ ± 0.6 % (SE over runs);
@@ -108,3 +108,26 @@ error propagation.
           bash ../UnitcellMD-wtff/studies/2026-12-21_emc-openmm-crosscheck/run.sh s1
 
 - **Data:** on ext4, under `~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs/` (studies/README.md).
+
+## 7. Problem found and fixed before the runs (2026-12-21): the thermostat target did not fit this integrator
+
+**With the first commands, all three runs were expected to fail validity condition 2.** The jobs (`j20261221-091408-efa7`,
+`-f81c`, `j20261221-091409-c797`) were cancelled before they started.
+
+- **Why:** V-1's target, 294.121 K = T₀ − (2/3)·ΔT_half with ΔT_half = 6.04 K, is for a thermostat that holds the on-step
+  kinetic energy, as ucmd's does (ADR 0020). `NoseHooverIntegrator` is a "middle" leapfrog integrator and holds the
+  half-step kinetic energy. That one lies ΔT_half/3 above the temperature of the slow modes.
+- **Effect on EMC (calculated):** T_com = 294.12 − 6.04/3 = 292.1 K, 6 K below T₀. The band is 0.5 K or 2 SE, about 1 to
+  1.5 K here. D would be roughly 12–19 % low for an activation energy of 15–25 kJ/mol (an assumed range). Without
+  condition 2 that would have looked like reading C.
+- **Check** (`check_thermostat.py`, OpenMM 8.5 of the run image, CPU, 250 ps each; a toy liquid with T₀ = 298.15 K and
+  ΔT_half = 4.9–5.0 K):
+
+  | target | T_half-step | T_com measured | T_com expected (target − ΔT_half/3) |
+  |---|---|---|---|
+  | T₀ − (2/3)·ΔT_half, as first queued | 294.62 ± 0.45 K | 293.39 ± 0.61 K | 293.2 K |
+  | T₀ + (1/3)·ΔT_half | 299.62 ± 0.33 K | 297.43 ± 0.60 K | 298.1 K |
+
+- **Changed, approved by the author on 2026-12-21:** target T₀ + (1/3)·ΔT_half = 300.16 K in `run.sh`, for this arm only.
+  T₀, the model, the validity conditions and the readings stay. Queued again as `j20261221-203704-2679`, `-5976` and
+  `-d7f8`.

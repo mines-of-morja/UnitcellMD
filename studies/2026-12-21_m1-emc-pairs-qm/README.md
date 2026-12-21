@@ -37,8 +37,9 @@ separately. The bonded terms cancel (largest residual 2·10⁻¹⁴ kJ/mol).
 - **Level:** SAPT2+/aug-cc-pVDZ with density fitting, through `tools/qm/ai1_ladder.sapt` (AI-1's settings), giving
   E_int and its components elst, exch, ind, disp.
 - **Why this level:**
-  - **Accuracy:** on AI-1's S66 systems it lies +0.6 to +8.1 % from our CCSD(T)/CBS. It underbinds every one of them,
-    the dispersion-bound ethene–pentane included.
+  - **Accuracy:** on AI-1's S66 systems it lies +0.9 to +8.1 % from our CCSD(T)/CBS. It underbinds every one of them,
+    the dispersion-bound ethene–pentane included. It missed AI-1's gate 2 on one of them (S66-4: +0.57 kcal/mol, band
+    0.5), so it is a diagnostic level here, not a fitting level.
   - **Against SAPT0/jun-cc-pVDZ:** SAPT0 is −5 to −10 % on the polar systems and +45 % on ethene–pentane, too rough
     for a question about the dispersion part. It also runs on the same pairs (as `qm_sapt0.json`), for the record only.
   - **Against the decided fitting level, SAPT2+(3)δMP2/aug-cc-pVTZ:** it does not fit this workstation for 30-atom
@@ -92,3 +93,14 @@ The other 11 pairs need up to 43 h, so they are queue jobs (`cpu`), not runs by 
 | M1 | −18.9 | −5.5 | −13.4 |
 | SAPT2+/aug-cc-pVDZ | −14.8 | −8.7 | −6.1 |
 | SAPT0/jun-cc-pVDZ (for the record) | −9.6 | −7.0 | −2.6 |
+
+**SAPT0/jun-cc-pVDZ, all 12 pairs** (job `j20261221-171358-ff6e`, 2026-12-21; mean over the pairs, kJ/mol). For the record
+only: §3 calls this level too rough for the question, and it misses dispersion most. **No reading is taken from it.**
+
+| | total | Coulomb / elst + ind | LJ / exch + disp |
+|---|---|---|---|
+| M1 | −10.5 | −2.8 | −7.7 |
+| SAPT0/jun-cc-pVDZ | −5.8 | −7.2 | +1.5 |
+
+**When running `report`:** it prints a reading for any level and any number of pairs. The reading counts only for
+SAPT2+/aug-cc-pVDZ with `"n": 12`.
