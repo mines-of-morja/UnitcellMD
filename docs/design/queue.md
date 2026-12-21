@@ -296,6 +296,26 @@ the guide is in `tools/queue/docs/agents.md`.
 - **Only on the server machine** (CLI on the spool); there is no HTTP call for it, since a requeue
   starts a command. Not built: an agent that is started by a failure.
 
+## 9c. A pause freezes CPU command jobs instead of stopping them (author's request, 2026-12-21)
+
+Psi4 has no checkpoint: a stopped SAPT2+(3)δMP2 point (hours) started again from zero. Now a pause
+(*Free this computer*, `usersrc/pause_queue.sh`, the game pause) **freezes** a command job on a CPU
+tag where it is, and unpausing lets it go on.
+
+- **How:** SIGSTOP to the job's process group, then `docker pause` for the containers labelled
+  `ucmd.queue.job=<job id>` (`tools/qm/run_psi4.sh` sets the label from `UCMD_QUEUE_JOB`, which the
+  worker puts into a command job's environment). Thaw in the reverse order.
+- **What it costs:** nothing of the work; the job's memory stays in use while frozen (14–20 GB for a
+  SAPT2+(3)δMP2 dimer). The job stays `running` and keeps its heartbeat; its `progress` says
+  `{"frozen": why, "since": …}`.
+- **Unchanged:** study jobs and GPU tags still stop with a checkpoint (a suspended GPU job would keep
+  the device memory). Cancel, hold and a changed thread count thaw the job first, then stop it.
+  A tag can choose with `on_pause = "freeze"` or `"stop"` in the worker config.
+- **Reboot:** a reboot ends a frozen job; the server requeues it after two minutes without heartbeat.
+  Scripts that write each finished point and skip it on a rerun lose only the current point.
+- **Not covered:** containers started without the label (another wrapper, or a job started before
+  2026-12-21) are not paused, only their client process; such a job keeps its CPU while frozen.
+
 ## 10. Clients that are not fully trusted, and clients over the Internet (open; author's question 2026-11-27)
 
 Today a client is trusted completely. Its SSH key gives SFTP without a folder limit (read and write of

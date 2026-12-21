@@ -41,8 +41,8 @@ Last update: 2026-12-21.
     is done: `j20261217-193041-2a38` ran on 2026-12-20. The SAPT DMC-DMC probe ran out of memory (18.4 GB asked, 14 GB
     allowed): closed, it becomes the first cluster job (HPC-0). 18 failures from before 2026-12-17 were closed without
     a new look.
-  - **HPC-0:** EC-EC at SAPT2+(3)dMP2/aTZ took 95.6 core-h (736 basis functions, 12.9 GB), against about 40 core-h per
-    dimer assumed in the compute request. Tasks HPC-0 to HPC-6 are now in `docs/tasks.toml`.
+  - **HPC-0:** EC-EC at SAPT2+(3)dMP2/aTZ took 21,512 s with 16 threads on 8 physical cores, about 48 core-h (736 basis
+    functions, 12.9 GB), against about 40 core-h per dimer assumed in the compute request. Tasks HPC-0 to HPC-6 are now in `docs/tasks.toml`.
   - **Open, the author's:** after the merge, move the checkout the queue runs from to `main` at a quiet moment; the
     server already runs this code from its working tree.
 

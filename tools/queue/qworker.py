@@ -29,6 +29,7 @@ from pathlib import Path
 POLL_S = 15.0
 HEARTBEAT_S = 15.0
 STOP_WAIT_S = 180.0
+DOCKER_TIMEOUT_S = 60.0
 
 
 class ServerError(RuntimeError):
@@ -139,6 +140,66 @@ class Worker:
         self.study_in_progress: Path | None = None
         self.control: dict = {"paused": False, "threads": None}
         self.job_threads: int | None = None
+        self.frozen: dict | None = None  # while a paused job is frozen: why, since, its id
+
+    def freezes(self, job: dict) -> bool:
+        """On a pause, is this job frozen in place (True) or stopped and released (False)?
+
+        A frozen job is suspended where it is: SIGSTOP to every process of its session and `docker pause` for
+        the containers labelled with its id (tools/qm/run_psi4.sh). The CPU is free at once, its
+        memory stays in use, and on unpause it continues without losing anything. That is the way
+        for work that has no checkpoint (a Psi4 calculation). Default: command jobs on a CPU tag.
+        Study jobs and GPU tags are stopped as before: the engine writes a checkpoint, and a
+        suspended GPU job would still hold the device memory. A tag can choose with
+        `on_pause = "freeze"` or `"stop"` in the worker config."""
+        mode = self.tag_settings(job["needs"]).get("on_pause")
+        if mode in ("freeze", "stop"):
+            return mode == "freeze" and job["kind"] == "command"
+        return job["kind"] == "command" and job["needs"].startswith("cpu")
+
+    def job_containers(self, jid: str) -> list[str]:
+        """Containers (running or paused) that a job started with the label ucmd.queue.job."""
+        try:
+            r = subprocess.run(
+                ["docker", "ps", "-q", "--filter", f"label=ucmd.queue.job={jid}"],
+                capture_output=True, text=True, timeout=DOCKER_TIMEOUT_S, check=False,
+            )  # fmt: skip
+        except (OSError, subprocess.TimeoutExpired):
+            return []
+        return r.stdout.split() if r.returncode == 0 else []
+
+    def docker(self, verb: str, ids: list[str]) -> None:
+        if not ids:
+            return
+        try:
+            subprocess.run(
+                ["docker", verb, *ids], capture_output=True, timeout=DOCKER_TIMEOUT_S, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            self.log(f"worker {self.name}: docker {verb} failed: {exc}")
+
+    def freeze(self, jid: str, why: str) -> None:
+        """Suspend the running job: first its processes (so that it starts nothing new), then
+        its containers."""
+        if self.child is None or self.child.poll() is not None or self.frozen:
+            return
+        signal_session(self.child.pid, signal.SIGSTOP)
+        ids = self.job_containers(jid)
+        self.docker("pause", ids)
+        since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self.frozen = {"frozen": why, "since": since, "containers": len(ids), "job": jid}
+        self.log(f"worker {self.name}: froze {jid} ({why}; {len(ids)} container(s))")
+
+    def thaw(self) -> None:
+        """Let a frozen job go on: its containers first, then its processes."""
+        if not self.frozen:
+            return
+        jid = self.frozen["job"]
+        self.docker("unpause", self.job_containers(jid))
+        if self.child is not None:
+            signal_session(self.child.pid, signal.SIGCONT)
+        self.frozen = None
+        self.log(f"worker {self.name}: thawed {jid}")
 
     def threads(self) -> int | None:
         """CPU threads for the next job: the dashboard's choice, else this config's, else None
@@ -170,6 +231,7 @@ class Worker:
         it on itself (see signal_orphans for what it leaves behind)."""
         if self.child is None or self.child.poll() is not None:
             return
+        self.thaw()  # a suspended process cannot act on SIGTERM, a paused container gets nothing
         self.stopping = True
         if self.study_in_progress is not None:
             subprocess.run(
@@ -250,6 +312,8 @@ class Worker:
             self.study_in_progress = study_dir
             cancelled = False
             last = 0.0
+            freeze_ok = self.freezes(job)
+            thawed = False
             while self.child.poll() is None:
                 time.sleep(1.0)
                 if self.stop_requested:
@@ -258,12 +322,17 @@ class Worker:
                     continue
                 last = time.time()
                 why = self.paused()
-                if why:
+                if why and not freeze_ok:
                     released = why
                     self.stop_child()
                     break
                 try:
-                    prog = self.progress(study_dir) if study_dir else None
+                    if self.frozen:
+                        prog = {k: v for k, v in self.frozen.items() if k != "job"}
+                    elif thawed:
+                        prog, thawed = {}, False  # clears the "frozen" mark of the job record
+                    else:
+                        prog = self.progress(study_dir) if study_dir else None
                     answer = self.api.post(
                         f"/api/jobs/{jid}/heartbeat", {"worker": self.identity(), "progress": prog}
                     )
@@ -280,16 +349,24 @@ class Worker:
                     break
                 if answer.get("hold"):
                     released = "stopped by request"
-                elif self.control.get("paused"):
+                elif self.control.get("paused") and not freeze_ok:
                     released = "the computer was freed"
                 elif self.threads() != self.job_threads:
                     released = f"to continue with {self.threads()} threads"
                 if released:
                     self.stop_child()
                     break
+                if freeze_ok:
+                    pause = why or ("the computer was freed" if self.control.get("paused") else None)
+                    if pause and not self.frozen:
+                        self.freeze(jid, pause)
+                        last = 0.0  # report the freeze with the next heartbeat, in a second
+                    elif not pause and self.frozen:
+                        self.thaw()
+                        thawed, last = True, 0.0
             self.wait_child()
         code = self.child.returncode
-        self.child, self.study_in_progress = None, None
+        self.child, self.study_in_progress, self.frozen = None, None, None
         self.report(job, code, cancelled, released)
 
     def signal_orphans(self) -> None:
@@ -358,6 +435,7 @@ class Worker:
         if not self.cfg.get("allow_command"):
             return "this worker does not run command jobs"
         env = self.environment(job["needs"])
+        env["UCMD_QUEUE_JOB"] = job["id"]  # tools/qm/run_psi4.sh labels its container with it (freeze)
         return list(job["argv"]), env, self.repo, self.logs / f"{job['id']}.log", None
 
     # -- reporting ---------------------------------------------------------------------------
