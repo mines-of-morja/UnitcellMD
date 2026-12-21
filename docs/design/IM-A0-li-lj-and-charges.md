@@ -6,6 +6,13 @@
   document adds one finding (M4-0) to them and proposes the cheapest next steps. It replaces neither.
 - **Order is unchanged:** SC-7 (EMC refit) and V-1 on the refit solvent come first (route-plan §2, Q7 reading of 2026-12-04). Everything below that touches a liquid waits for them.
 
+- **2026-12-21, after [ADR 0027](../decisions/0027-ab-initio-first.md) (accepted as amended 2026-12-19):**
+  - SC-7 is stopped (Q27.5), so the order above no longer holds. A0.3 is parked
+    ([delegated-2026-12-19.md](../decisions/delegated-2026-12-19.md) B6).
+  - A0.4 no longer sends the charge question to SC-7: the solvent charges come from our QM ([POL-R1](POL-R1-qm-inputs.md) §2.2).
+  - The Li⁺ LJ of Wang & Wu is the Li⁺ LJ of R0 and R1; Li⁺–O(carbonyl) and Li⁺–F in R1 come from our QM curves. M1 keeps JJ06.
+  - The route-plan bands used in §3 and §4 are validation bands.
+
 ## 1. What M4-0 found, as it bears on route A
 
 Gas-phase Li⁺ binding, Li on the carbonyl O, relaxed complexes (kcal/mol; full table, tests and limits in `tools/ffcheck/README.md`):

@@ -136,6 +136,7 @@ Ratio model / measured. Empty means not computed.
 5. **Bookkeeping, as its own PR (F1 is decided):** mark the parts of older documents that ADR 0027 overturned
    (`forcefield-strategy.md`, `SC-7-emc-refit.md`, `ion-model/route-plan.md`, `IM-A0`, `trials/README.md` rule 2), bring the
    ADR index up to date (it ends at 0012), and settle ADR 0025, which is still "proposed".
+   *Done 2026-12-21, except ADR 0025: no recorded decision accepts it, so it stays "proposed" until the author decides.*
 
 **Missing tools:** a score script that fills §6 from the result files and `targets.json`; LJ scaling as a recipe option
 (today each study edits packages with its own script); a torsion-scan tool.

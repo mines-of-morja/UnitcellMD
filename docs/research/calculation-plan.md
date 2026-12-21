@@ -55,6 +55,9 @@
 | C4 | Finite size: 1 M, 20 °C in a box 2× larger, 1 replica | Yeh–Hummer correction of D; box independence of κ | 1 × 26 h | ⬜ |
 | C5 | EMC:FEC 19:1 at 0.5, 1.0, 1.5, 2.0 M, 20 °C (needs its own ζ, FEC parameters from B) | the shifted κ maximum of the EC-free electrolyte | 12 × 13 h | ⬜ |
 
+> **2026-12-21 ([ADR 0027](../decisions/0027-ab-initio-first.md), decision a and Q27.5):** C1 is superseded, and so is C5's
+> "own ζ" where it means a fit: ζ is not fitted to κ. M1 keeps ζ = 0.75 as the frozen control; the predictive model has ions at ±1.
+
 ## Stage D: explanations (what the measurements cannot see)
 
 | ID | Analysis or calculation | Question | Tool |

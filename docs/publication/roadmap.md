@@ -97,6 +97,8 @@ percent precision):
 
 - **SC-7** (EMC refit to ρ and ΔH_vap; studies `2026-12-07_sc7-*`) continues as M2. It does not change option A's baseline,
   and it is the first step of option C.
+  *(2026-12-21: stopped since 2026-12-19, [ADR 0027](../decisions/0027-ab-initio-first.md) Q27.5. Option C as written needs
+  the author to resume it.)*
 - The ab initio route (AI-1, AI-2) continues on the CPU and takes no GPU time from PUB-2 without the author.
 - **Keep the software paper possible for May 2027:** public releases from PUB-1.2, issues and pull requests, documentation,
   users other than the author.
