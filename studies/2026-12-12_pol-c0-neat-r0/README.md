@@ -104,6 +104,8 @@ question at OPLS&Pol's own density, so a difference in D is not a difference in 
 - **EMC and DMC only.** EC's printed density belongs to a temperature that is not printed, and EC at 20 °C has no
   printed density.
 - Arm L is the first check: if its D fails the criterion of §5, the result is reported before stages 1 and 2 run.
+- **Author's decision, 2026-12-21, before arm L ran:** stages 1 and 2 may start without waiting for the author if arm L
+  meets the criterion. `gate.py` decides this as a queue job (§7); anything but a clear pass stops the chain.
 
 ### 3.3 Known differences from OPLS&Pol (stated with every result)
 
@@ -182,6 +184,10 @@ names exactly the C0 runs and works with both versions of the driver.
     # arm L
     python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0-lit --needs gpu-hip-double-pol \
         --runs emc_200/T25C dmc_200/T25C --title "C0 arm L: neat EMC, DMC at OPLS&Pol's density (R0)" --as <session>
+
+    # Submitted 2026-12-21 as one chain with --after: arm L -> gate.py arm-l -> stage 1 -> gate.py density
+    # -> make_packages.sh -> stage 2. A gate that does not pass exits non-zero, and the jobs behind it keep waiting.
+    # gate.py checks §4's health limits, beta (at six lags, even in ln t, over the fit window) and §5's rules.
 
     # stage 1, after POL-D3p
     python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-c0-neat-r0 --needs gpu-hip-double-pol \
