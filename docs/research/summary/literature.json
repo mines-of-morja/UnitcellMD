@@ -2869,6 +2869,31 @@
    "version_read": "VoR SI PDF in ../Lit, read 2026-12-12 (pdftotext text layer)",
    "checked_vor": true,
    "note": "Secondary (manufacturer) values without temperature; EC is solid below about 36 C, so its 1.321 refers to some liquid or nominal state. Used for the vol% -> mole ratio of the Gruber boxes (docs/design/gruber-campaign.md section 3), where a 0.5 % change of any of them moves a solvent count by at most 2 molecules of 1000. Same numbers as docs/lehnert2025-si-notes.md and studies/2026-12-03_gruber-ecdmcemc-vc-25C/composition.py."
+  },
+  "joll2024_eq9_ir_absorption": {
+   "quantity": "relation: IR absorption coefficient times refractive index of a periodic MD cell from the autocorrelation of the time derivative of the total cell dipole (SI units), as used in ucmd-analysis ir_vdos.py (A9)",
+   "value": {
+    "eq_9": "alpha(w) n(w) = pi/(3 V c eps0 kB T) * (1/2pi) * Integral_{-inf}^{inf} dt e^{-iwt} <Mdot(0) Mdot(t)>",
+    "eq_4": "Mdot = dM/dt = Sum over atoms and components of (dM/dr) v (atomic polar tensors times nuclear velocities)"
+   },
+   "source": "K. Joll, P. Schienbein, K. M. Rosso, J. Blumberger, Nat. Commun. 15, 8192 (2024), open access (CC BY 4.0)",
+   "doi": "10.1038/s41467-024-52491-3",
+   "location": "Eq. (9), p. 6 (section 'Field-dependent IR spectra'); Eq. (4), p. 3",
+   "version_read": "VoR PDF from nature.com, read 2026-12-21, Eq. (9) from the page image",
+   "checked_vor": true,
+   "note": "For fixed atomic charges the polar tensor is q_a times the unit matrix, so Mdot = J = Sum q_a v_a, and Eq. (9) is the relation of design A9 section 2, beta S_J/(6 c eps0 V) with the two-sided S_J. Checked 2026-12-21 on a synthetic series: Eq. (9) and ir_from_velocities agree to rounding. The formula is stated by the paper, not derived there; the paper does not discuss a quantum correction beside it (see chen2008_eq1_ir_harmonic_approximation)."
+  },
+  "chen2008_eq1_ir_harmonic_approximation": {
+   "quantity": "relation: the same quantity from the classical dipole autocorrelation in the harmonic approximation (HA) for the quantum correction, Gaussian units",
+   "value": {
+    "eq_1": "alpha(w) n(w) = (2 pi w^2 beta)/(3 c V) * Integral_{-inf}^{inf} dt e^{-iwt} <M(0) M(t)>, <...> the classical ensemble average"
+   },
+   "source": "W. Chen, M. Sharma, R. Resta, G. Galli, R. Car, Phys. Rev. B 77, 245114 (2008)",
+   "doi": "10.1103/PhysRevB.77.245114",
+   "location": "arXiv:0804.3428v1, Eq. (1), p. 3: 'the so-called harmonic approximation (HA) which follows by replacing the Kubo-transformed quantum correlation function with the classical one'; 'In the harmonic regime HA is exact'",
+   "version_read": "preprint arXiv:0804.3428v1 (2008-04-22), read 2026-12-21, Eq. (1) from the page image; the VoR was not read",
+   "checked_vor": false,
+   "note": "Source for 'classical = harmonic-corrected' of the IR (UnitcellMD#82, delegated-2026-12-19 B3): the beta w^2 <MM>_cl expression already is the harmonic-corrected one, so no further factor beta hbar w/(1 - exp(-beta hbar w)) belongs on it. With 4 pi -> 1/eps0 and w^2 <MM>(w) = <Mdot Mdot>(w) it equals Eq. (9) of joll2024_eq9_ir_absorption (checked numerically 2026-12-21). The paper cites Ramirez et al. 2004 for the comparison of correction factors; that paper was not read."
   }
  }
 }
