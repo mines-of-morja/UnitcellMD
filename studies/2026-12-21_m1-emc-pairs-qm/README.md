@@ -72,8 +72,8 @@ the average many-body polarization of the liquid, so it should overbind gas-phas
 
 ## 5. Running
 
-Cost: the timing run on pair 1 sets the plan. The full set runs by hand at nice 19, because the queue is down on
-2026-12-21 (the author's note on #105).
+**Cost:** pair 1 took 3.9 h at SAPT2+/aug-cc-pVDZ (12 threads, nice 19, partly beside another CPU job) and 86 s at SAPT0.
+The other 11 pairs need up to 43 h, so they are queue jobs (`cpu`), not runs by hand.
 
     python3 studies/2026-12-21_m1-emc-pairs-qm/pairs_qm.py pick --root ROOT --frames D2_FRAMES --out OUT/pairs.json
     tools/oracle/.venv/bin/python studies/2026-12-21_m1-emc-pairs-qm/pairs_qm.py ff --root ROOT --pairs OUT/pairs.json --out OUT/ff.json
@@ -82,3 +82,13 @@ Cost: the timing run on pair 1 sets the plan. The full set runs by hand at nice 
     python3 studies/2026-12-21_m1-emc-pairs-qm/pairs_qm.py report --ff OUT/ff.json --qm OUT/qm_sapt2+.json --out OUT/result.json
 
 `qm` reads the pairs inside the image, so they are copied into the study's `out/`, which git ignores.
+
+## 6. Status
+
+**Pair 1 of 12** (`emc_s2a_t550_m183_m275`), kJ/mol. One pair is not judged; the readings of §4 need all 12.
+
+| | total | Coulomb / elst + ind | LJ / exch + disp |
+|---|---|---|---|
+| M1 | −18.9 | −5.5 | −13.4 |
+| SAPT2+/aug-cc-pVDZ | −14.8 | −8.7 | −6.1 |
+| SAPT0/jun-cc-pVDZ (for the record) | −9.6 | −7.0 | −2.6 |

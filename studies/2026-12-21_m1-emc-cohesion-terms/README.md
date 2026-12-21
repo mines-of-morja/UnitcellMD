@@ -72,5 +72,6 @@ Computed the same day, about 25 min on one CPU core (`result.json` under
   excess over SC-7's target.
 
 **Reading.** Even with unscaled CM1A-LBCC charges, M1's EMC would stay about 9 kJ/mol too cohesive at this
-structure, unless the structure relaxes a great deal. Most of the over-cohesion sits in the LJ part. D3 tests this
-against SAPT pair energies.
+structure. So the charge factor alone cannot explain the excess, and the LJ part, which holds 72 % of the energy, is
+the main suspect. This split shows where the energy sits, not which term is wrong: that needs a reference for each part
+(D3, SAPT pair energies).

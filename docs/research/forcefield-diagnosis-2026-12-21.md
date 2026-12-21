@@ -21,7 +21,8 @@ analysis, or from the force field? If it comes from the force field, which part?
 - **Engine and analysis:** all evidence so far says they reproduce the model faithfully. One independent check is still
   missing; it is queued (§3).
 - **Force field:** the deviation is mostly in the solvent.
-  - Pure EMC, with no salt, is already 2.8× too viscous and 30 % too cohesive.
+  - Pure EMC, with no salt, is already 2.8× too viscous and 31 % too cohesive. DMC is 32 % too cohesive as well.
+  - 72 % of M1's EMC cohesion is LJ. The 1.14 charge factor carries only 27 % of the excess (D2).
   - The salt adds a further factor of about 1.5.
 - **Transport:** within errors, the slow transport and its steep temperature dependence are one viscosity effect.
 - **Direction:** the route that addresses this is decided: ADR 0027 and R1. The discussion is therefore about what R1
@@ -35,7 +36,7 @@ analysis, or from the force field? If it comes from the force field, which part?
 | **Engine: integration, thermostat** | energy drift; wrong temperature of the slow modes; dynamics that differ from an independent integrator | T_com lies within 0.5 K of T₀ in every transport run checked (ADR 0020; V-1, 12-13, 12-16). Argon matches OpenMM (E1.12). Water's Green–Kubo η agrees with Wu 2006 (V-1 condition 1). **Not yet done:** the same model run by an independent integrator. → [cross-check study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md), three GPU jobs queued. |
 | **Analysis** | observables that disagree with each other | D comes from positions; η comes from the pressure tensor. These are independent paths, and both say "too slow". At 45 °C they agree quantitatively: the Walden ratios are r_σ = 1.90 against r_η = 2.49, and they are consistent within errors (summary 12-20). |
 | **Statistics** | large scatter between seeds | η has an error of 12–15 %, against a deviation of 150–320 %. t₊ and the Li⁺–PF₆⁻ friction are statistics-limited, but they are not part of the viscosity question. |
-| **Force field** | errors that persist when everything above is right | Pure EMC: η ×2.8 and ΔH_vap +30 % (below). |
+| **Force field** | errors that persist when everything above is right | Pure EMC: η ×2.8 and ΔH_vap +31 % (below). |
 
 **Cross-check readings (proposed, for the author):**
 - **A:** D_EMC from plain OpenMM equals ours within 2 SE.
@@ -64,7 +65,7 @@ The resolution is about 2–5 %. Only C would change this document.
 
 **EMC**
 - **Viscosity:** pure LigParGen EMC is 1.80 ± 0.13 mPa s at 25 °C, against 0.65 (×2.8; V-1, `studies/2026-11-28_v1-viscosity-gk`).
-- **Cohesion:** ΔH_vap is 53.17 ± 0.04 kJ/mol, against SC-7's target of 40.5 ± 1.0. That is 30 % over-cohesive (SC-7
+- **Cohesion:** ΔH_vap is 53.17 ± 0.04 kJ/mol, against SC-7's target of 40.5 ± 1.0. That is 31 % over-cohesive (SC-7
   step 0, 2026-11-27).
 - **Density:** about 2–3 % too high with the tail correction (ADR 0009 amendment).
 - **Reading:** the over-cohesion and the over-viscosity point the same way. A density that is nearly right is compatible
@@ -74,14 +75,18 @@ The resolution is about 2–5 %. Only C would change this document.
 - ΔH_vap is +5.6 % (ADR 0014): much closer than EMC.
 
 **DMC**
-- STATUS has no cohesion number for it. Its calibration was queued under SC-7, which ADR 0027 later stopped.
-- DMC is 35 % by volume of the Gruber solvent, so this gap matters.
+- ΔH_vap is 50.23 ± 0.03 kJ/mol, against 38.0 ± 0.2 (NIST table, not in the ledger): +12.2 kJ/mol, or +32 %
+  (`studies/2026-11-27_dmc-dhvap-calibration`).
+- EMC's excess is +12.7 kJ/mol. That study's reading, fixed before its runs: the over-cohesion is shared by the
+  LigParGen carbonate types. DMC and EMC use the same LJ types.
+- Together they are 70 % by volume of the Gruber solvent.
 
-**Inference, not tested.** The likely carriers are the LigParGen 1.14·CM1A-LBCC charges and the OPLS LJ of the alkyl
-carbonate.
-- The 1.14 factor is meant to mimic condensed-phase polarization in a fixed-charge model. It makes the solvent's
-  dipole–dipole attraction stronger at every temperature.
-- Which of the two dominates (charges or LJ) has not been measured.
+**Which term carries it (D2, 2026-12-21, `studies/2026-12-21_m1-emc-cohesion-terms`)**
+- EMC's intermolecular energy per molecule is −14.64 ± 0.04 kJ/mol Coulomb and −37.89 ± 0.04 kJ/mol LJ.
+- LigParGen's 1.14 charge factor adds 3.4 kJ/mol at fixed structure, 27 % of the excess. Without it, EMC would still be
+  about 9 kJ/mol too cohesive.
+- **Reading:** the LJ part is the main suspect. D2 shows where the energy sits. It does not show which term is wrong;
+  that takes a reference for each part (D3).
 
 ### 5.2 The salt adds about ×1.5
 
@@ -136,19 +141,20 @@ re-fitting ζ or the EMC charges to transport was ruled out: that would hide the
 | # | Diagnostic | Cost | What it separates |
 |---|---|---|---|
 | D1 | **Engine cross-check** (queued: `studies/2026-12-21_emc-openmm-crosscheck`) | 3 GPU jobs of about 1 h | engine against force field |
-| D2 | **Per-term cohesion of M1's EMC:** the LJ and Coulomb parts of the liquid's intermolecular energy from existing V-1 frames (oracle `energy_terms`) and from gas-phase molecules | CPU, minutes | which term carries the 30 % (charges or LJ). It needs a reference split; see D3. |
-| D3 | **M1 against QM dimer energies:** EMC–EMC and EMC–EC dimers sampled from the liquid, compared with the QM (SAPT) dimer energies of the R1 work, where they exist for these pairs | CPU; QM already in R1 | how much and where M1 over-binds solvent pairs |
-| D4 | **DMC and the Gruber solvent blend without salt:** ΔH_vap of pure DMC, and η of EC:DMC:EMC without LiPF₆ | about 1 GPU day | the solvent's share of Gruber's ×2.7 at 25 °C, against the salt's (needs a measured η of the blend; to be found) |
+| D2 | **Per-term cohesion of M1's EMC. Done 2026-12-21:** 72 % LJ; the 1.14 factor carries 27 % of the excess (§5.1) | done | where the cohesion sits |
+| D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). 1 of 12 pairs done, the rest queued | up to 43 h CPU | whether M1 over-binds solvent pairs, and in which part |
+| D4 | **The Gruber solvent blend without salt:** η of EC:DMC:EMC without LiPF₆. ΔH_vap of DMC is already known (§5.1). On hold: it needs a measured η, and the author decided against a new literature search | about 1 GPU day | the solvent's share of Gruber's ×2.7 at 25 °C, against the salt's |
 | D5 | **R1 on the same held-out tests before the anchor:** pure EMC ΔH_vap and η, then the 1 M EC:EMC η | a few GPU days in double | whether R1 fixes 5.1 and 5.2 before 15 GPU days go into the anchor |
 
 D2 and D3 compare with experiment and QM only. No parameter is fitted from them (ADR 0027).
 
 ## 8. Questions for the author
 
-1. **Cross-check readings A/B/C** (§3; the study's README §5): confirm them, in particular the 10 % boundary, before
-   the result is read.
-2. **D2–D5:** which of them should run, and should D5 come before the R1 anchor run?
-3. **D4 needs a measured viscosity of the salt-free Gruber solvent** (EC:DMC:EMC 30:35:35 vol %). Is one known to you,
-   or should we search the literature?
-4. **The summary's wording:** "M1 is too viscous because of its solvent, mainly EMC". Is it right to state this as the
-   project's current reading, with D1 still pending?
+**Answered on 2026-12-21 (#105):** "go ahead"; use the literature we already have; rather more first-principles
+computations.
+1. **Cross-check readings A/B/C** are taken as confirmed, as written.
+2. **D2 and D3** go first. D5 waits for the R1 parameters and the GPU queue.
+3. **No new literature search.** D4's blend viscosity is on hold.
+
+**Open:** is "M1 is too viscous because of its solvent, mainly the linear carbonates EMC and DMC" the project's current
+reading, with D1 and D3 still pending?
