@@ -457,7 +457,7 @@ Green–Kubo runs, measured 7.3–8.4 (2026-12-08) and 9.6–12.5 ns/day (2026-1
 | ucmd-analysis | DCW and mass-action fits, D± (Lehnert Eq. 6 with the factor-2 test), ν_e from ρ(c), one per-point pipeline | task GRU-1 |
 | builder | the Gruber recipes per c with the rule of §4 (counts from `plan_numbers.py`, tested), for `qm-pol` and for M1 | task GRU-2 |
 | **disk workaround** | on kernel 7.3.4 large, fragmented files on the NTFS data disk give `Input/output error` (≥ 17 `thermo.tsv` of 20–650 MB). Every study of this campaign writes its runs to `~/ucmd-runs/<study>` on the Linux disk, the study folder holds a symlink, and the GPU worker mounts that folder (`UCMD_OPENMM_MOUNTS`), as for `2026-12-08_m1-box-replicate`. Nothing on the data disk is deleted or rewritten | in place since 2026-12-11 |
-| queue | every run as a queue job, chained per replica: M1 `--needs gpu-hip-mixed`; R1 `gpu-hip-double-pol` (#73). The `-pol` tags are configured for ucmd-engine `eb50e42` (Drude NPT, POL-D3p) since 2026-12-19; the worker uses it after its next restart | running |
+| queue | every run as a queue job, chained per replica: M1 `--needs gpu-hip-mixed`; R1 `gpu-hip-double-pol` (#73). The `-pol` tags are configured for ucmd-engine `eb50e42` (Drude NPT, POL-D3p) since 2026-12-19; the GPU worker uses it since its restart on 2026-12-21 | running |
 
 **Order:**
 

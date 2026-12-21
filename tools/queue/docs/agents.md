@@ -45,9 +45,9 @@ source `opls-pol`) needs ucmd-engine `main` from PR #5 on, which the GPU worker 
 run stops before its first step. Double passes (1.9·10⁻⁷). Double is the rule for every Drude run until mixed is
 admitted (#73, decided 2026-12-19; `docs/design/polarizability.md` §8).
 **Drude NPT and the pressure tensor** need POL-D3p, which `eb50e42` has. The configuration was switched from `b3ad7b4` on
-2026-12-19, but a worker reads it only when it starts. Before you submit C0 stage 1 or any other Drude NPT or tensor run,
-check that the GPU worker was restarted after that date. `b3ad7b4` refuses the tensor and runs the barostat without
-POL-D3p's check that every Drude particle moves with its core.
+2026-12-19, and the GPU worker has it since its restart on 2026-12-21 (a worker reads its configuration only when it
+starts). No job has run on the new build yet, so read the start check of the first one. `b3ad7b4` refuses the
+tensor and runs the barostat without POL-D3p's check that every Drude particle moves with its core.
 Its `study.toml` has `spec_version = "0.2.0"` and a `[run_template.drude]` table, and it starts from ready packages
 (`[systems] packages`), because `ucmd minimize` refuses Drude packages. Example:
 `studies/2026-12-12_pol-chain-smoke` (README there).

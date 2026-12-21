@@ -293,7 +293,7 @@ and only if (c) supports it.**
    context at start-up** (model identity at full precision, a few seconds), while the run steps in mixed and its forces
    meet the mixed tolerance 2·10⁻⁴ (ADR 0012 §2). That changes ADR 0012 §2 ("within 1e-6 in energy for every
    precision"), so it needs an ADR amendment, and mixed then still has to pass ADR 0012 §3's comparison on a Drude box
-   (NPT; the `-pol` tags have POL-D3p after the worker's next restart).
+   (NPT; the `-pol` tags have POL-D3p since the GPU worker's restart on 2026-12-21).
 4. **Why the relative energy criterion is fragile here:** the conformance configuration displaces every particle by
    0.01 nm, Drude particles included, so its energy (+4.06·10⁵ kJ/mol) is mostly spring and bond strain. The same
    0.78 kJ/mol is 9·10⁻⁶ of the relaxed start energy (about −8.4·10⁴ kJ/mol). The margin of double (1.9·10⁻⁷, i.e.
