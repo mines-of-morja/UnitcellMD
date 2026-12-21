@@ -30,6 +30,15 @@ Last update: 2026-12-21.
 
 ## Current
 
+- **2026-12-21 — GPU work queued for the holidays: the rest of C0 and the M1 control, each behind a gate job.**
+  - **Author's go (2026-12-21):** C0 stages 1 and 2 may start without the author if arm L passes; the M1 control of
+    set A1 may start once the engine check (#105 D1) passes. Both are decided by queue jobs, not by a session.
+  - **C0:** arm L → `gate.py arm-l` → stage 1 → `gate.py density` → packages → stage 2. The gates apply README §4 and §5
+    unchanged; anything but a clear pass exits non-zero and leaves the rest waiting.
+  - **M1 control A1** (`studies/2026-12-21_gruber-m1-control-A1`): 1 M at -20, -5, 10, 25, 45 °C, 3 packings, NPT 3 ns,
+    NVT 30 ns, Green–Kubo 6 × 1–2 ns per point, design §6. Its gate runs D1's `analyze.py` and passes only on
+    reading A. Priority -1: it fills the GPU only when nothing else is ready. 7.5–12.8 GPU days.
+  - **Together** about 15–23 GPU days behind the jobs already queued, into the first half of January.
 - **2026-12-21 — force-field iteration: plan approved, torsions checked for the first time.**
   - **Approved by the author, F1–F4 as recommended:** [forcefield-iteration.md](design/forcefield-iteration.md) lists the variants, their
     scorecard against experiment, what QM can check, and five gates from cheap to expensive. It extends ADR 0027 and
