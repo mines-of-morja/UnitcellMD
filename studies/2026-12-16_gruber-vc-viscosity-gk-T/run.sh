@@ -28,7 +28,10 @@ if [ -n "$(git -C "$ENGINE" status --porcelain -- bridge crates)" ]; then
 fi
 d="$HERE/runs/${SMOKE:+smoke-}$RUN"
 mkdir -p "$d"
-if [ -f "$d/out/thermo.tsv" ] && [ "$(tail -1 "$d/out/thermo.tsv" | cut -f1)" -ge "$((steps - 1))" ]; then
+# thermo has a row every 3 steps, counted from 0: the last row of a complete run is the largest multiple of 3 below
+# `steps` (999999 of 1000000, but 1999998 of 2000000)
+last_row=$(((steps - 1) / 3 * 3))
+if [ -f "$d/out/thermo.tsv" ] && [ "$(tail -1 "$d/out/thermo.tsv" | cut -f1)" -ge "$last_row" ]; then
   echo "$RUN: already done"; exit 0
 fi
 cat > "$d/run.toml" <<TOML
@@ -109,7 +112,7 @@ status=0
 tail -2 "$d/run.log"
 last=$(tail -1 "$d/out/thermo.tsv" | cut -f1)
 echo "$RUN: $(date -Is) exit $status, last step $last of $steps"
-if [ "$last" -ge "$((steps - 1))" ]; then   # thermo counts from 0: the last row is steps-1
+if [ "$last" -ge "$last_row" ]; then
   echo "$RUN: done"
   exit 0
 fi

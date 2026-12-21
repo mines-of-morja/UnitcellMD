@@ -4,6 +4,8 @@
     ucmd_queue.py state                                # the dashboard state as JSON, once
     ucmd_queue.py work [--worker NAME]                 # a worker: take jobs from the server
     ucmd_queue.py submit study|command ... | jobs | cancel JOB | priority JOB N
+    ucmd_queue.py failed | triage JOB VERDICT --note W # failed jobs nobody has looked at (docs/agents.md)
+    ucmd_queue.py notify setup | report                # mails about finished jobs (docs/notifications.md)
 
 The page only shows; jobs are changed with the CLI or the token-protected HTTP API
 (tools/queue/docs/agents.md). The dashboard reads status.json / thermo.tsv of the studies, the
@@ -22,6 +24,7 @@ import fcntl
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import threading
@@ -33,7 +36,10 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qjobs import ACTIVE, FINISHED, JobError, Spool
+from qjobs import ACTIVE, FINISHED, VERDICTS, JobError, Spool
+from qnotify import Notifier, NotifyError, Reporter, last_finished
+from qnotify import setup as notify_setup
+from qreport import log_path, log_tail
 from qserver import Registry, make_handler
 from qworker import Api, ServerError, Worker
 
@@ -553,6 +559,7 @@ class Cache:
                 doc.setdefault("errors", []).append(f"job spool: {exc}")
             finished = [j for j in jobs if j["state"] in FINISHED][-15:]
             doc["jobs"] = [j for j in jobs if j["state"] not in FINISHED] + finished
+            doc["failed"] = [j for j in jobs if j["state"] == "failed" and not j.get("triage")]
             doc["workers"] = self.registry.snapshot(self.spool)
             holders = {
                 j["study"]: j["claimed_by"] for j in jobs if j["state"] in ACTIVE and j["study"]
@@ -594,6 +601,30 @@ def study_progress(study: Path) -> dict | None:
             "time_ps": row[1] if row else None,
         }
     return None
+
+
+def study_work(study: Path) -> list[dict]:
+    """Every run of a study with its length, how far it is and how long it took (for qreport)."""
+    density = {}
+    try:
+        density = {r["id"]: r.get("density_g_cm3") for r in read_json(study / "index.json")["runs"]}
+    except (OSError, ValueError, KeyError):
+        pass  # a study without an index has no densities to show
+    out = []
+    for r in study_runs(study, []):
+        entry = {"id": r["id"], "state": r["state"], "density_g_cm3": density.get(r["id"])}
+        d = r["dir"] or study / "runs" / r["id"]
+        entry["steps"] = run_steps(d / "run.toml")
+        try:
+            status = read_json(d / "status.json")
+            entry.update({k: status.get(k) for k in ("wall_s", "summary")})
+        except (OSError, ValueError):
+            pass  # not started
+        row = last_thermo_row(d / "out" / "thermo.tsv")
+        if row:
+            entry.update(step=row[0], time_ps=row[1])
+        out.append(entry)
+    return out
 
 
 def make_guard(wcfg: dict, cfg: dict):
@@ -833,6 +864,71 @@ def cmd_client(cfg: dict, args) -> int:
     return 0
 
 
+def cmd_failed(cfg: dict, args) -> int:
+    """The failed jobs nobody has decided on, with what is needed to decide."""
+    spool = spool_of(cfg)
+    studies = Collector(cfg).studies_dir
+    failed = spool.failed()
+    if args.json:
+        print(json.dumps(failed, indent=2))
+        return 0
+    for j in failed:
+        print(job_line(j))
+        print(f"  {j['title']}  (by {j['submitted_by'] or '?'}, attempt {j.get('attempt', 1)})")
+        if j["argv"]:
+            print(f"  command: {shlex.join(j['argv'])}")
+        print(f"  ran {j['claimed_at']} to {j['finished']} on {j['claimed_by']}; {j['note']}")
+        log = log_path(j, spool.root, studies)
+        print(f"  log: {log}")
+        for line in log_tail(log, args.lines):
+            print(f"    | {line}")
+        waits = [
+            x["title"] for x in spool.jobs() if x["state"] == "queued" and j["id"] in x["after"]
+        ]
+        if waits:
+            print(f"  blocks: {'; '.join(waits)}")
+        print()
+    print(f"{len(failed)} failed job(s) to look at" if failed else "no failed job to look at")
+    return 0
+
+
+def cmd_triage(cfg: dict, args, who: str) -> int:
+    spool = spool_of(cfg)
+    for job_id in args.jobs:
+        try:
+            job = spool.triage(job_id, args.verdict, args.note, by=who, issue=args.issue or "",
+                               successor=args.by_job)  # fmt: skip
+        except JobError as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 1
+        new = job["triage"]["successor"]
+        print(f"{job_id}: {args.verdict}" + (f", now {new}" if new else ""))
+    return 0
+
+
+def smtp_file(cfg: dict) -> Path:
+    own = cfg.get("notify", {}).get("smtp_file")
+    return expand(own) if own else DEFAULT_CONFIG.parent / "smtp.toml"
+
+
+def cmd_notify(cfg: dict, args) -> int:
+    if args.action == "setup":
+        return notify_setup(smtp_file(cfg))
+    url = f"http://127.0.0.1:{cfg.get('server', {}).get('port', 8765)}"
+    spool = spool_of(cfg)
+    state = Api(url, "").get("/api/state")  # workers and speeds are known to the server only
+    reporter = Reporter(spool, Collector(cfg).studies_dir, lambda: state, study_work)
+    jobs = spool.jobs()
+    finished = [j for kind in ("gpu", "cpu") if (j := last_finished(jobs, kind))]
+    subject, body, pdfs = reporter.mail(finished, test=True)
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name, data in pdfs.items():
+        (args.out / name).write_bytes(data)
+        print(f"wrote {args.out / name}")
+    print(f"\n{subject}\n\n{body}")
+    return 0
+
+
 def serve(cfg: dict, args) -> int:
     server_cfg = cfg.get("server", {})
     bind = args.bind or server_cfg.get("bind", "127.0.0.1")
@@ -850,7 +946,13 @@ def serve(cfg: dict, args) -> int:
     cache.refresh()
     threading.Thread(target=cache.loop, daemon=True).start()
     page = (HERE / "dashboard.html").read_bytes()
-    server = ThreadingHTTPServer((bind, port), make_handler(cache, page, spool, registry, token))
+    reporter = Reporter(spool, collector.studies_dir, cache.snapshot, study_work)
+    notifier = Notifier(spool, smtp_file(cfg), reporter)
+    handler = make_handler(cache, page, spool, registry, token, notifier)
+    server = ThreadingHTTPServer((bind, port), handler)
+    threading.Thread(
+        target=notifier.loop, args=(lambda m: print(f"{now_iso()}  {m}", flush=True),), daemon=True
+    ).start()
     mode = "token set" if token else "no token: read-only"
     print(f"queue server on http://{bind}:{port}  ({mode}; Ctrl-C to stop)")
     try:
@@ -914,6 +1016,21 @@ def main(argv: list[str] | None = None) -> int:
     client(p)
     p.add_argument("job")
     p.add_argument("value", type=int)
+    p = sub.add_parser("failed", help="failed jobs nobody has decided on, with the end of the log")
+    p.add_argument("--lines", type=int, default=15, help="lines of the log (default 15)")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("triage", help="decide on failed jobs: ok, requeue, issue or close")
+    p.add_argument("jobs", nargs="+", metavar="JOB")
+    p.add_argument("verdict", choices=VERDICTS)
+    p.add_argument("--note", required=True, help="the cause, and what was checked")
+    p.add_argument("--issue", metavar="URL", help="for 'issue': its link")
+    p.add_argument("--by-job", metavar="JOB", help="for 'requeue': this job replaces it")
+    p.add_argument("--as", dest="as_", help="who decides (a session name)")
+    p = sub.add_parser("notify", help="mails about finished jobs: the account, a report to look at")
+    actions = p.add_subparsers(dest="action", required=True)
+    actions.add_parser("setup", help="ask for the mail account, test the login, save it")
+    r = actions.add_parser("report", help="write the two PDFs of a test mail; sends nothing")
+    r.add_argument("--out", type=Path, default=Path("."), help="folder (default: here)")
     args = ap.parse_args(argv)
     if args.command in ("jobs", "cancel", "priority", "stop", "continue", "worker"):
         args.as_ = None
@@ -923,6 +1040,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "serve":
         return serve(cfg, args)
+    if args.command in ("failed", "triage"):
+        if cfg.get("client", {}).get("server"):
+            print("failed jobs are looked at on the server machine", file=sys.stderr)
+            return 2
+        if args.command == "failed":
+            return cmd_failed(cfg, args)
+        return cmd_triage(cfg, args, args.as_ or os.environ.get("UCMD_QUEUE_AS", ""))
+    if args.command == "notify":
+        try:
+            return cmd_notify(cfg, args)
+        except (NotifyError, ServerError) as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 1
     if args.command == "work":
         return cmd_work(cfg, args.worker)
     return cmd_client(cfg, args)

@@ -171,3 +171,24 @@ def test_the_task_file_of_the_repository_is_valid() -> None:
     errors: list[str] = []
     assert q.read_tasks(q.REPO / "docs" / "tasks.toml", errors)
     assert errors == []
+
+
+def test_failed_and_triage_on_the_command_line(tmp_path: Path, capsys) -> None:
+    cfg = tmp_path / "queue.toml"
+    cfg.write_text(f'[server]\nspool = "{tmp_path}/q"\n[node]\nstudies_dir = "{tmp_path}"\n')
+    spool = q.Spool(tmp_path / "q")
+    job = spool.submit(kind="command", needs="cpu", title="probe", argv=["run", "a b"])
+    worker = {"name": "w", "provides": ["cpu"], "allow_command": True}
+    spool.claim(worker)
+    spool.finish(job["id"], "w", "failed", 1, "exit 1")
+    (tmp_path / "q/logs").mkdir()
+    (tmp_path / f"q/logs/{job['id']}.log").write_text("Not enough memory\n")
+    run = lambda *a: q.main(["--config", str(cfg), *a])
+    assert run("failed") == 0
+    out = capsys.readouterr().out
+    assert "Not enough memory" in out and "run 'a b'" in out and "1 failed job(s)" in out
+    assert run("triage", job["id"], "close", "--note", "too big here", "--as", "me") == 0
+    assert run("triage", job["id"], "close", "--note", "twice") == 1
+    capsys.readouterr()
+    run("failed")
+    assert "no failed job" in capsys.readouterr().out

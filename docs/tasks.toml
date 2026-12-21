@@ -658,3 +658,99 @@ after = ["GRU-6"]
 goal = "The remaining concentrations at the five temperatures (full sigma, eta, rho surfaces) and about 300 ns at 25 C for 0.5, 1 and 2 M for a TDF to about 5-10 % (design Q8, Q9)."
 deliverable = "A decision note with the measured speed and noise from A and B, then the studies."
 acceptance = "Author's decision on scope first; then as GRU-4. 55-94 GPU days (C) + 11-24 (TDF)."
+
+# --- HPC: quantum chemistry on LRZ CoolMUC-4 (CPU only), dynamics at home (author, 2026-12-17) ---
+# Plan: the cluster computes the QM data of the polarizable model; fitting, packages and all MD stay on the workstation.
+# The fitting level is SAPT2+(3)dMP2/aug-cc-pVTZ (AI-1b outcome 2026-12-09, tools/qm/README.md on main).
+
+[[task]]
+id = "HPC-0"
+title = "Measure the cost of one carbonate dimer at SAPT2+(3)dMP2/aTZ (wall time, memory, thread scaling)"
+state = "claimed"
+claimed_by = "hpc-prep"
+priority = 4
+needs = "cpu"
+author = false
+goal = "Replace the scaled estimate (about 40 core-h per dimer) in the HPC request by measured numbers."
+deliverable = "tools/qm/results/sapt_cost_probe.json from tools/qm/sapt_cost_probe.py: DMC-DMC and EC-EC at 16 threads, DMC-DMC at 8 threads."
+acceptance = "Timing only; the snapshot geometries fit nothing. Reported with the number of basis functions and peak memory."
+progress = "2026-12-18: EC-EC measured (queue job j20261217-133701-bf13): 736 basis functions, 21512 s wall at 16 threads = 95.6 core-h, peak 12.9 GB; the request assumed about 40 core-h per dimer. DMC-DMC failed for memory (queue job j20261217-133700-0b58, closed 2026-12-20): Psi4 asks 18.4 GB for 828 basis functions, 14 GB allowed here."
+waits_for = "DMC-DMC at 16 and 8 threads: the first cluster test job (needs more than 14 GB)."
+
+[[task]]
+id = "HPC-1"
+title = "Rewrite the compute request: CPU only, Psi4 only, staged"
+state = "open"
+claimed_by = ""
+priority = 4
+needs = "none"
+author = true
+after = ["HPC-0"]
+goal = "A request the host group can forward: stage 1 benchmark and DMC pilot, stage 2 the full dimer sets with VC, core-h from HPC-0's measurements; no GPU, no trajectory analysis."
+deliverable = "The Claude Doc 'Compute requirements: MD of Li-ion battery electrolytes on Bavarian HPC', revised."
+acceptance = "Every core-h figure traces to a measured wall time; estimates are labelled; the author sends it."
+
+[[task]]
+id = "HPC-2"
+title = "Ask LRZ / the host group: Apptainer, Psi4 module, conda, Slurm limits, storage"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = true
+after = ["HPC-1"]
+goal = "Know before the first job whether Psi4 comes from a module, a conda environment or an Apptainer image, and the wall-time and array limits."
+deliverable = "The answers, recorded in docs/research/ (a short note)."
+acceptance = "Author's contact; nothing is installed on the cluster before the answers."
+
+[[task]]
+id = "HPC-3"
+title = "Psi4 for the cluster: Apptainer image (or conda recipe) from tools/qm/Dockerfile(.d3), tested at home"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "cpu"
+author = false
+after = ["HPC-2"]
+goal = "The same Psi4 1.9.1 build (pinned libint 2.9, libxc 6) on the cluster as at home, so that home and cluster numbers agree."
+deliverable = "tools/qm/apptainer/ with the definition file; a check that S66-1 cbs and one SAPT2+(3)dMP2 point reproduce the home values to 1e-6 hartree."
+acceptance = "Reproduction of home results, not just a run."
+
+[[task]]
+id = "HPC-4"
+title = "Slurm array driver for dimer sets (resumable, one JSON per geometry)"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+after = ["AI-2"]
+goal = "Run thousands of independent SAPT points as Slurm job arrays; a resubmitted task skips finished points; results come home as small JSON."
+deliverable = "tools/qm/slurm/ (array template, packing several 16-thread tasks per 112-core node, collection script); dry run at home without Slurm."
+acceptance = "Scheduler code only here (invariant 11 / ADR 0002 spirit); no cluster paths in tools/qm or in results."
+
+[[task]]
+id = "HPC-5"
+title = "Dimer geometry generator and the DMC-DMC pilot set (AI-2 S2) at home first"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "cpu"
+author = false
+after = ["AI-2"]
+goal = "Quasi-random orientations x distances (0.8-2.0 x contact) per pair class, as AI-2 section 2; about 20 points at home to check the pipeline before the cluster set."
+deliverable = "The generator in tools/qm or tools/abinitio, with tests; 20 DMC-DMC points at SAPT0/jun-cc-pVDZ at home (pipeline only: the fitting level needs more than 14 GB, see HPC-0)."
+acceptance = "Geometries reproducible from a seed; the 20 points use the same code path as the cluster run."
+
+[[task]]
+id = "HPC-6"
+title = "Fit code for the SAPT-based terms (AI-2 S2 fit), tested on the pilot set"
+state = "open"
+claimed_by = ""
+priority = 3
+needs = "none"
+author = false
+after = ["HPC-5"]
+goal = "Fit exchange, electrostatic and dispersion terms per AI-2 section 3 from the dimer data; held-out test."
+deliverable = "tools/abinitio/ fitting module with tests and a fit report for DMC-DMC."
+acceptance = "No experimental number enters a parameter (Q-AI.1); residuals and the held-out error reported."

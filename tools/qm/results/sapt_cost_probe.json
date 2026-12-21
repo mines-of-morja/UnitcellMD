@@ -1,0 +1,15 @@
+[
+ {
+  "dimer": "EC-EC",
+  "atoms": 20,
+  "level": "sapt2+(3)dmp2",
+  "threads": 16,
+  "memory_set": "14 GB",
+  "nbf": 736,
+  "wall_s": 21512.2,
+  "core_h": 95.61,
+  "peak_rss_gb": 12.92,
+  "e_int_kcalmol": -0.9428,
+  "psi4": "1.9.1"
+ }
+]
