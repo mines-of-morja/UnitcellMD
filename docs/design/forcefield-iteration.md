@@ -1,7 +1,7 @@
 # Force-field iteration: what QM checks, what may be adjusted, in which order
 
-- **Status:** proposal, 2026-12-21, for the author's decision (§7, issue #111). Nothing here is approved, and no parameter value is
-  proposed.
+- **Status:** approved by the author on 2026-12-21: F1–F4 as recommended (§7, issue #111). No parameter value is proposed or
+  approved here.
 - **What this file is:** the one place that says which force-field variants exist, how each compares with experiment, and
   what is tried next. Reasons and details stay in the linked documents.
 - **Rules it follows:** [ADR 0027](../decisions/0027-ab-initio-first.md) (parameters from QM, experiment as held-out
@@ -96,7 +96,7 @@ gate goes no further.
 | SC-7 | M1 with EMC's LJ fitted to ρ and ΔH_vap | M1 | stopped by ADR 0027; the solve lies outside its map, never confirmed |
 | **R0** | OPLS&Pol as published, polarizable; no VC | – | built; neat EMC and DMC (C0) queued |
 | **R1** | our QM charges, polarizabilities and Li⁺ pairs in R0's form | R0 | QM almost complete; parameter file missing |
-| R1-t | R1 with QM torsions for EMC and DMC | R1 | proposed here (F2) |
+| R1-t | R1 with QM torsions for EMC and DMC | R1 | only if R1 fails the conformer check (F2) |
 | R2 | every parameter from QM ([AI-2](AI-2-qm-derived-force-field.md)) | R1 | design |
 
 **Caution when comparing R1 with M1.** R0 and R1 build EC from LigParGen's LJ and bonded terms, M1 from Caleman's. For EC,
@@ -115,9 +115,11 @@ Ratio model / measured. Empty means not computed.
 
 ρ, η, σ: Gruber electrolyte, 1 M, 25 °C.
 
-## 7. Decisions for the author
+## 7. Decisions
 
-| # | question | recommendation |
+**The author took all four recommendations on 2026-12-21.** The right column is therefore the decision.
+
+| # | question | recommendation, now decided |
 |---|---|---|
 | **F1** | May we adjust more than ADR 0027 allows, for example to viscosity or conductivity? | **No, keep the ADR.** The error is visible in the neat solvents, so it can be worked on there, and the electrolyte stays a real test. A "yes" needs an amendment of ADR 0027 first |
 | **F2** | R1 keeps M1's torsions, which miss QM. Change R1, or add a variant? | **Finish R1 as designed, repeat the conformer check with its charges, and if it still fails, add R1-t.** That way each step changes one thing. R1-t needs a QM torsion scan of EMC and DMC (a new small tool; cost not measured yet) |
@@ -131,7 +133,7 @@ Ratio model / measured. Empty means not computed.
 3. **R1 to its parameter file:** first explain the charge and polarizability misses, then fit the Li⁺ pairs, because that fit
    would absorb any error left in the charges.
 4. **R1 through gates 1 to 3**, then the electrolyte point.
-5. **Bookkeeping, proposed as its own PR after F1:** mark the parts of older documents that ADR 0027 overturned
+5. **Bookkeeping, as its own PR (F1 is decided):** mark the parts of older documents that ADR 0027 overturned
    (`forcefield-strategy.md`, `SC-7-emc-refit.md`, `ion-model/route-plan.md`, `IM-A0`, `trials/README.md` rule 2), bring the
    ADR index up to date (it ends at 0012), and settle ADR 0025, which is still "proposed".
 
@@ -143,7 +145,7 @@ viscosity of the Gruber solvent without salt.
 
 ## 9. Where to discuss
 
-- **The plan and F1–F4:** issue #111.
+- **The plan:** issue #111 (F1–F4 decided 2026-12-21, §7).
 - **The diagnosis of M1:** #105, until D1–D3 are read.
 - **One contested choice:** its own `discussion` issue, with the test fixed before the run, as in the trials.
 - **Decisions** go into this file, or into an ADR if they change ADR 0027, and into the dated decision log.

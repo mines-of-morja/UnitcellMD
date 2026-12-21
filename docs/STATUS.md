@@ -30,14 +30,15 @@ Last update: 2026-12-21.
 
 ## Current
 
-- **2026-12-21 — force-field iteration: plan proposed, torsions checked for the first time.**
-  - **Proposal, not approved:** [forcefield-iteration.md](design/forcefield-iteration.md) lists the variants, their
+- **2026-12-21 — force-field iteration: plan approved, torsions checked for the first time.**
+  - **Approved by the author, F1–F4 as recommended:** [forcefield-iteration.md](design/forcefield-iteration.md) lists the variants, their
     scorecard against experiment, what QM can check, and five gates from cheap to expensive. It extends ADR 0027 and
-    does not change it. The author's questions F1–F4 are in issue #111.
+    does not change it. In short: no fit to viscosity or conductivity; R1 is finished as designed, checked against the
+    conformers and run on neat EMC and DMC before the electrolyte; DMC and EC pairs against QM follow D3 (issue #111).
   - **Result:** M1 misses the QM conformer gaps of EMC and DMC by 6 to 16 kJ/mol (limit 4.2, fixed before the run); mostly
     the C–O–C–O torsion term. R1 keeps that term. It probably does not explain the over-cohesion. Evidence:
     `studies/2026-12-21_m1-conformers-qm/README.md`; energies reproduced by `ucmd singlepoint` to 10⁻¹³ kJ/mol.
-  - **Next:** the author's answers; D1 and D3 (#105); C0.
+  - **Next:** D1 and D3 (#105) and C0, all in the queue.
 - **2026-12-21 — a remote worker can work on a studies folder that is read-only apart from the results.**
   A client with write access to the whole studies folder could change scripts (`analyze.py`, `run.sh`) that
   are run later on the server. Now the study driver writes only `runs/`, `systems/` and `logs/` with
