@@ -109,10 +109,10 @@ error propagation.
 
 - **Data:** on ext4, under `~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs/` (studies/README.md).
 
-## 7. Problem found before the runs (2026-12-21): the thermostat target does not fit this integrator
+## 7. Problem found and fixed before the runs (2026-12-21): the thermostat target did not fit this integrator
 
-**With the queued commands, all three runs are expected to fail validity condition 2.** No run has started. The scripts
-are not changed here, because the queued jobs execute them.
+**With the first commands, all three runs were expected to fail validity condition 2.** The jobs (`j20261221-091408-efa7`,
+`-f81c`, `j20261221-091409-c797`) were cancelled before they started.
 
 - **Why:** V-1's target, 294.121 K = T₀ − (2/3)·ΔT_half with ΔT_half = 6.04 K, is for a thermostat that holds the on-step
   kinetic energy, as ucmd's does (ADR 0020). `NoseHooverIntegrator` is a "middle" leapfrog integrator and holds the
@@ -125,8 +125,9 @@ are not changed here, because the queued jobs execute them.
 
   | target | T_half-step | T_com measured | T_com expected (target − ΔT_half/3) |
   |---|---|---|---|
-  | T₀ − (2/3)·ΔT_half, as queued | 294.62 ± 0.45 K | 293.39 ± 0.61 K | 293.2 K |
+  | T₀ − (2/3)·ΔT_half, as first queued | 294.62 ± 0.45 K | 293.39 ± 0.61 K | 293.2 K |
   | T₀ + (1/3)·ΔT_half | 299.62 ± 0.33 K | 297.43 ± 0.60 K | 298.1 K |
 
-- **Proposed change, open:** target T₀ + (1/3)·ΔT_half = 300.16 K in `run.sh`, for this arm only. T₀, the model, the
-  validity conditions and the readings stay. The three jobs have to wait until this is decided.
+- **Changed, approved by the author on 2026-12-21:** target T₀ + (1/3)·ΔT_half = 300.16 K in `run.sh`, for this arm only.
+  T₀, the model, the validity conditions and the readings stay. Queued again as `j20261221-203704-2679`, `-5976` and
+  `-d7f8`.
