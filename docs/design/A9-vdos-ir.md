@@ -14,8 +14,8 @@
   | 6 | ledger the IR relation | **done**: `joll2024_eq9_ir_absorption`, `chen2008_eq1_ir_harmonic_approximation` (§2) |
 
   **Also open, for Jo or the author:** the VDOS subtracts each atom's own block-mean velocity, for barycentre
-  drift. Removing that drift needs only the system's centre-of-mass velocity. With the default window this removes about half of g(ν̃ → 0),
-  the diffusive part (ucmd-analysis#16).
+  drift. Removing that drift needs only the system's centre-of-mass velocity. With the default window the per-atom
+  subtraction removes about half of g(ν̃ → 0), the diffusive part (ucmd-analysis#16).
 
   **Decided for (1) (Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19, under PyProgMo's delegation of that day; open to
   overrule): the IR has one intensity column, classical = harmonic-corrected.** The separate "harmonic" column is
@@ -152,7 +152,8 @@ period (A8 §4). With the default 5 blocks of 10 ps, the nominal grid spacing is
 - **Ions.** The ionic charge current contains σ(ω→0): the DC conductivity lives at the
   low-frequency end of the `full` spectrum, underneath the molecular bands. Two consequences:
   1. **Free consistency check (not automated; compare by hand):** the low-ν̃ limit of the σ(ν̃)
-     column of `full` is the Green–Kubo κ of `green_kubo.py` (`onsager_green_kubo`, scaled charges) computed from the same data.
+     column of `full` is the Green–Kubo κ of `green_kubo.py` (`onsager_green_kubo`, scaled charges)
+     computed from the same data.
      Agreement is expected by construction and the Drude width (~1/(2πcτ), τ of order ps, mine) is
      of the order of the resolution, so the check is neither independent nor sharp — same caveat
      as A1.5 §1.
