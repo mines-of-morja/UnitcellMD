@@ -2,8 +2,11 @@
 # Pause the compute queue on this machine, e.g. before a reboot.
 #
 # For each local worker (the [[worker]] names in ~/.config/ucmd/queue.toml) it sets "freed":
-# the running job is stopped gracefully (checkpoint) and returned to the queue, and no new job
-# is started. Then it waits for the next heartbeat and for the jobs to be released, and prints
+# no new job is started, and the running job
+#   - GPU and study jobs: is stopped gracefully (checkpoint) and returned to the queue;
+#   - CPU command jobs (Psi4, analysis): is frozen in place (processes suspended, container
+#     `docker pause`d). The CPU is free at once; memory stays in use; on unpause the job goes on
+#     where it was. Psi4 has no checkpoint, so a stop would throw its calculation away. Then it waits for the next heartbeat and for the jobs to be released, and prints
 # a summary. Run it yourself in a console:
 #
 #     ./usersrc/pause_queue.sh
@@ -81,30 +84,43 @@ def control_ok(name):
 
 
 def held_jobs():
-    out = []
+    """(still running, frozen in place) jobs of this machine's workers."""
+    out, frozen = [], []
     for f in sorted((spool / "jobs").glob("*.json")):
         try:
             j = json.loads(f.read_text())
         except (OSError, ValueError):
             continue
         if j.get("state") in ("running", "claimed") and j.get("claimed_by") in workers:
-            out.append(f"{j.get('id')} ({j.get('state')} on {j.get('claimed_by')})")
-    return out
+            line = f"{j.get('id')} on {j.get('claimed_by')}: {j.get('title', '')[:70]}"
+            if (j.get("progress") or {}).get("frozen"):
+                frozen.append(line)
+            else:
+                out.append(line)
+    return out, frozen
 
 
 while True:
     flags = {w: control_ok(w) for w in workers}
-    held = held_jobs()
-    status = (tuple(sorted(flags.items())), tuple(held))
+    held, frozen = held_jobs()
+    status = (tuple(sorted(flags.items())), tuple(held), tuple(frozen))
     if status != last:
         for w in workers:
             print(f"  {w}: pause {'confirmed' if flags[w] else 'not yet written'}")
         print(f"  jobs still held by this machine: {len(held)}")
         for h in held:
             print(f"    - {h}")
+        if frozen:
+            print(f"  jobs frozen in place (CPU free, memory still in use): {len(frozen)}")
+            for h in frozen:
+                print(f"    - {h}")
         last = status
     if all(flags.values()) and not held:
         print("OK: all local workers are paused and no job of this machine is running.")
+        if frozen:
+            print("   Frozen jobs continue where they are on unpause and lose nothing. A reboot ends")
+            print("   them: they go back to the queue by themselves and start their current")
+            print("   calculation again (scripts that skip finished points lose only that one).")
         sys.exit(0)
     if time.time() > deadline:
         print("FAIL: after the wait, not everything is paused/released:")
@@ -121,8 +137,9 @@ rc=$?
 
 if [ "$rc" -eq 0 ]; then
     say ""
-    say "Paused. The jobs are back in the queue (they continue from their checkpoints)."
-    say "You can reboot now. After the reboot run:  ./usersrc/unpause_queue.sh"
+    say "Paused. GPU and study jobs are back in the queue (they continue from their checkpoints);"
+    say "CPU command jobs, if any, are frozen in place (see above)."
+    say "Continue with:  ./usersrc/unpause_queue.sh  (also after a reboot)"
 else
     say ""
     say "NOT confirmed. Do not reboot yet; see the lines above."

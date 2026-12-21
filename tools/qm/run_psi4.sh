@@ -13,7 +13,10 @@ image="${UCMD_PSI4_IMAGE:-ucmd-psi4:1.9.1}"
 image_id="$(docker image inspect -f '{{.Id}}' "$image" 2>/dev/null || true)"
 head="$(git rev-parse HEAD 2>/dev/null || true)"
 dirty="$(git status --porcelain --untracked-files=no -- tools/qm 2>/dev/null | wc -l)"
+# The label lets the queue worker find this container and `docker pause` it when the queue is
+# paused (UCMD_QUEUE_JOB is set by the worker; tools/queue/qworker.py, Worker.freezes).
 exec docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e USER=psi4 \
+    --label "ucmd.queue.job=${UCMD_QUEUE_JOB:-none}" \
     -e UCMD_PSI4_IMAGE="$image" -e UCMD_PSI4_IMAGE_ID="$image_id" \
     -e UCMD_GIT_HEAD="$head" -e UCMD_GIT_DIRTY="$dirty" \
     -v "$root:/work" -w /work "$image" python "$@"

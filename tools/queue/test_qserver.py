@@ -515,13 +515,90 @@ def test_stop_releases_a_running_job_and_it_waits_for_continue(env, monkeypatch)
 
 def test_freeing_the_computer_stops_the_job_and_takes_no_new_one(env, monkeypatch) -> None:
     monkeypatch.setattr(qworker, "HEARTBEAT_S", 0.0)
-    j = env["spool"].submit(kind="command", needs="cpu", argv=SLEEP)
-    worker = make_worker(env, allow_command=True)
+    j = env["spool"].submit(kind="command", needs="gpu-x", argv=SLEEP)
+    worker = make_worker(env, allow_command=True, provides=["gpu-x"])
     _when_running(env, j["id"], lambda: env["spool"].set_control("w1", paused=True))
     worker.step()
     job = env["spool"].get(j["id"])
     assert job["state"] == "queued" and job["held"] is False and "freed" in job["note"], job
     assert worker.step() is False  # still paused
+
+
+# A CPU command job counts to 40 in 0.1 s steps; frozen, its count must stand still.
+def _counter(path) -> list[str]:
+    code = (
+        "import pathlib, time;"
+        f"p = pathlib.Path({str(path)!r});"
+        "[(p.write_text(str(i)), time.sleep(0.1)) for i in range(40)]"
+    )
+    return [sys.executable, "-c", code]
+
+
+def _wait(cond, seconds: float = 15.0) -> bool:
+    import time
+
+    end = time.time() + seconds
+    while time.time() < end:
+        if cond():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def test_freeing_the_computer_freezes_a_cpu_command_and_unpausing_continues_it(env, monkeypatch) -> None:
+    import time
+
+    monkeypatch.setattr(qworker, "HEARTBEAT_S", 0.0)
+    count = env["tmp"] / "count.txt"
+    j = env["spool"].submit(kind="command", needs="cpu", argv=_counter(count))
+    worker = make_worker(env, allow_command=True)
+    monkeypatch.setattr(worker, "job_containers", lambda jid: [])
+    seen = {}
+
+    def scenario():
+        assert _wait(lambda: count.exists() and count.read_text() not in ("", "0"))
+        env["spool"].set_control("w1", paused=True)
+        assert _wait(lambda: (env["spool"].get(j["id"]).get("progress") or {}).get("frozen"))
+        first = count.read_text()
+        time.sleep(0.8)
+        seen["frozen"] = (first, count.read_text())
+        seen["state"] = env["spool"].get(j["id"])["state"]
+        env["spool"].set_control("w1", paused=False)
+
+    _later(scenario)
+    assert worker.step() is True
+    job = env["spool"].get(j["id"])
+    assert seen["frozen"][0] == seen["frozen"][1], seen  # nothing moved while frozen
+    assert seen["state"] == "running"  # frozen, not released: it keeps its place
+    assert job["state"] == "done" and count.read_text() == "39", job  # and it finished
+    assert not job["progress"].get("frozen")
+
+
+def test_a_frozen_job_can_still_be_cancelled(env, monkeypatch) -> None:
+    monkeypatch.setattr(qworker, "HEARTBEAT_S", 0.0)
+    j = env["spool"].submit(kind="command", needs="cpu", argv=SLEEP)
+    worker = make_worker(env, allow_command=True)
+    monkeypatch.setattr(worker, "job_containers", lambda jid: [])
+
+    def scenario():
+        assert _wait(lambda: env["spool"].get(j["id"])["state"] == "running")
+        env["spool"].set_control("w1", paused=True)
+        assert _wait(lambda: (env["spool"].get(j["id"]).get("progress") or {}).get("frozen"))
+        env["spool"].cancel(j["id"])
+
+    _later(scenario)
+    worker.step()
+    assert env["spool"].get(j["id"])["state"] == "cancelled"
+
+
+def test_a_tag_can_ask_for_stop_instead_of_freeze(env, monkeypatch) -> None:
+    monkeypatch.setattr(qworker, "HEARTBEAT_S", 0.0)
+    j = env["spool"].submit(kind="command", needs="cpu", argv=SLEEP)
+    worker = make_worker(env, allow_command=True, tags={"cpu": {"on_pause": "stop"}})
+    _when_running(env, j["id"], lambda: env["spool"].set_control("w1", paused=True))
+    worker.step()
+    job = env["spool"].get(j["id"])
+    assert job["state"] == "queued" and "freed" in job["note"], job
 
 
 def test_a_changed_thread_count_restarts_the_job_with_the_new_one(env, monkeypatch) -> None:

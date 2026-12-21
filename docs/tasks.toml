@@ -674,8 +674,8 @@ author = false
 goal = "Replace the scaled estimate (about 40 core-h per dimer) in the HPC request by measured numbers."
 deliverable = "tools/qm/results/sapt_cost_probe.json from tools/qm/sapt_cost_probe.py: DMC-DMC and EC-EC at 16 threads, DMC-DMC at 8 threads."
 acceptance = "Timing only; the snapshot geometries fit nothing. Reported with the number of basis functions and peak memory."
-progress = "2026-12-18: EC-EC measured (queue job j20261217-133701-bf13): 736 basis functions, 21512 s wall at 16 threads = 95.6 core-h, peak 12.9 GB; the request assumed about 40 core-h per dimer. DMC-DMC failed for memory (queue job j20261217-133700-0b58, closed 2026-12-20): Psi4 asks 18.4 GB for 828 basis functions, 14 GB allowed here."
-waits_for = "DMC-DMC at 16 and 8 threads: the first cluster test job (needs more than 14 GB)."
+progress = "2026-12-18: EC-EC measured (queue job j20261217-133701-bf13): 736 basis functions, 21,512 s wall with 16 threads on 8 physical cores (Ryzen 7 2700X, 2 threads per core) = about 48 core-h; the core_h of 95.6 in the JSON counts hardware threads. Peak 12.9 GB. The request assumed about 40 core-h per dimer. DMC-DMC failed for memory (queue job j20261217-133700-0b58, closed 2026-12-20): Psi4 asks 18.4 GB for 828 basis functions, 14 GB allowed here."
+waits_for = "DMC-DMC at 16 and 8 threads on the cluster: it needs more than the 14 GB this workstation can spare (AI-1 used 20 GB)."
 
 [[task]]
 id = "HPC-1"
