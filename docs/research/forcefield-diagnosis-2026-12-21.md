@@ -88,6 +88,20 @@ The resolution is about 2–5 %. Only C would change this document.
 - **Reading:** the LJ part is the main suspect. D2 shows where the energy sits. It does not show which term is wrong;
   that takes a reference for each part (D3).
 
+**Evidence against a simple "the LJ is wrong"**
+- M0's EC has the same LJ σ and ε as EMC (checked in the reference packages), yet its ΔH_vap is only 1.7 % too high
+  (ADR 0014). So these types do not over-bind in every molecule.
+- Two explanations are open: in EC a too-weak Coulomb part may cancel a too-strong LJ part, or the fault is specific to
+  the linear carbonates. EC–EC pairs as a control for D3 would separate them (proposed as F4 in #111).
+
+**Conformers (study `2026-12-21_m1-conformers-qm`, PR #112)**
+- M1 misses the QM energy gaps between the conformers of EMC and DMC by 6 to 16 kJ/mol. The cis-trans error is mostly
+  the C–O–C–O torsion. M1 also favours EMC's stretched ethyl conformer by 8 kJ/mol, through the Coulomb term.
+- So the bonded terms are a second suspect. That study infers that they do not explain the over-cohesion, because M1 makes
+  the polar conformers too rare. Their effect on the viscosity is untested.
+- **For D3:** its pairs carry M1's own conformers. M1 and SAPT are compared at the same geometry, so the comparison is
+  fair, but the sample is M1's liquid, not the real one.
+
 ### 5.2 The salt adds about ×1.5
 
 η rises from ×2.8 (pure EMC) to ×4.2 (1 M EC:EMC 3:7, 20 °C; V-1). So ion–solvent and ion–ion interactions add about a
