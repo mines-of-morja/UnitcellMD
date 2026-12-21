@@ -17,8 +17,9 @@ for f in "$PKG/system.json" "$V1RUN/out/backend-reference/reference.json" "$V1RU
          "$ROOT/tools/oracle/oracle.py"; do
   [ -f "$f" ] || { echo "missing $f (run from the UnitcellMD root)" >&2; exit 2; }
 done
-# the same thermostat target as the V-1 run (ADR 0020: T0 - (2/3) dT_half)
-TSET=$(python3 -c 'import json,sys; print(repr(json.load(open(sys.argv[1]))["T_set_K"]))' "$V1RUN/temperatures.json")
+# V-1's target T0 - (2/3) dT_half is for a thermostat that holds the on-step kinetic energy (ADR 0020). OpenMM's
+# NoseHooverIntegrator holds the half-step one, so the same T0 of the slow modes needs T0 + (1/3) dT_half = 300.16 K.
+TSET=$(python3 -c 'import json,sys; t = json.load(open(sys.argv[1])); print(repr(t["T0_K"] + (t["T0_K"] - t["T_set_K"]) / 2))' "$V1RUN/temperatures.json")
 STEPS=600000; PLATFORM=HIP; PRECISION=mixed
 OUTBASE="${UCMD_RUNS_DIR:-$HOME/ucmd-runs}/2026-12-21_emc-openmm-crosscheck/runs"
 OUT="$OUTBASE/$RUN"

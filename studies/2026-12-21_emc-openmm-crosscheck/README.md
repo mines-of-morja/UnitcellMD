@@ -26,8 +26,10 @@ from it.
 
 **Same model and state as V-1's EMC arm**
 - Packages `emc_s{1,2,3}_0p5`: 500 EMC, 7500 atoms, SC-1's mean volume.
-- 1 fs, Nosé–Hoover chain of 3 with 1/τ = 1 ps⁻¹, at the target of the V-1 run (`temperatures.json`, T_set =
-  294.121 K, ADR 0020).
+- 1 fs, Nosé–Hoover chain of 3 with 1/τ = 1 ps⁻¹. The target is T₀ + (1/3)·ΔT_half = 300.16 K, so that the molecule
+  centres sit at T₀ = 298.15 K as in V-1. V-1's own target is T₀ − (2/3)·ΔT_half = 294.121 K (`temperatures.json`,
+  ADR 0020): ucmd's thermostat holds the on-step kinetic energy, OpenMM's integrator the half-step one.
+  *Changed 2026-12-21 before any run, approved by the author; the first version used 294.121 K here too.*
 - Centre-of-mass motion removed every 100 steps.
 - PME 10⁻⁵, LJ truncated at 1.4 nm.
 - The LJ tail is a constant at fixed volume and is left out of the forces.
