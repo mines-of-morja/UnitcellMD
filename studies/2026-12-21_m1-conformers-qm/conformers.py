@@ -1,6 +1,6 @@
 """Conformer energy gaps of M1's EMC and DMC against the QM minima of POL-R1 (see README.md).
 
-    tools/oracle/.venv/bin/python conformers.py OUT/EMC.ucsys OUT/DMC.ucsys [-o result.json]
+tools/oracle/.venv/bin/python conformers.py OUT/EMC.ucsys OUT/DMC.ucsys [-o result.json]
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from openmm import unit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
-from oracle import load_topology, molecular_system  # noqa: E402
+from oracle import load_topology, molecular_system
 
 # CODATA 2018: E_h N_A in kJ/mol
 HARTREE_KJMOL = 4.3597447222071e-18 * 6.02214076e23 / 1e3
@@ -27,7 +27,7 @@ LOST_DEG = 30.0
 MINIMIZER_TOLERANCE = 1e-6  # kJ/mol/nm
 
 
-def dihedral_deg(p: np.ndarray, i: int, j: int, k: int, l: int) -> float:  # noqa: E741
+def dihedral_deg(p: np.ndarray, i: int, j: int, k: int, l: int) -> float:
     b0, b1, b2 = p[i] - p[j], p[k] - p[j], p[l] - p[k]
     b1 = b1 / np.linalg.norm(b1)
     v, w = b0 - (b0 @ b1) * b1, b2 - (b2 @ b1) * b1
@@ -52,7 +52,7 @@ def heavy_torsions(bonds, elements) -> list[tuple[int, int, int, int]]:
         for k in sorted(nb[j])
         if j < k
         for i in sorted(nb[j] - {k})
-        for l in sorted(nb[k] - {j})  # noqa: E741
+        for l in sorted(nb[k] - {j})
         if i != l
     ]
 

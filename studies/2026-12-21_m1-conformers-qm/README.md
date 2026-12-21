@@ -32,5 +32,45 @@ to the viscosity.
 
 ```sh
 ucmd-builder/.venv/bin/ucmd-build build studies/2026-12-21_m1-conformers-qm/EMC.toml -o OUT/EMC.ucsys   # and DMC
-tools/oracle/.venv/bin/python studies/2026-12-21_m1-conformers-qm/conformers.py OUT/EMC.ucsys OUT/DMC.ucsys
+tools/oracle/.venv/bin/python studies/2026-12-21_m1-conformers-qm/conformers.py OUT/EMC.ucsys OUT/DMC.ucsys -o result.json
 ```
+
+## Result (2026-12-21): reading B
+
+Numbers: [result.json](result.json) (OpenMM 8.6.1, less than 1 s on one core). ΔE in kJ/mol.
+
+| molecule | conformer | M1 | QM (M06-2X/aTZ) | QM (B3LYP-D3BJ/SVP) | M1 − M06-2X |
+|---|---|---|---|---|---|
+| EMC | cc-g (reference) | 0 | 0 | 0 | 0 |
+| EMC | cc-t | −7.9 | +0.2 | +1.6 | **−8.1** |
+| EMC | ct-methyl-trans-t | 19.6 | 13.3 | 12.2 | **+6.3** |
+| EMC | ct-methyl-trans-g | 28.1 | 12.6 | 10.2 | **+15.5** |
+| EMC | tc-ethyl-trans-t | 21.1 | 12.6 | 11.9 | **+8.5** |
+| EMC | tc-ethyl-trans-g | 27.8 | 14.1 | 11.4 | **+13.6** |
+| DMC | cis-cis (reference) | 0 | 0 | 0 | 0 |
+| DMC | cis-trans | 28.6 | 12.9 | 10.8 | **+15.7** |
+
+- **Every conformer is kept** (largest torsion change 4.6°). **Every gap is off by more than 4.184 kJ/mol.** The two QM levels
+  differ by at most 2.8 kJ/mol, so the choice of QM level does not change the reading.
+- **Two errors:**
+  1. M1 puts the cis-trans forms 6 to 16 kJ/mol too high, in both molecules.
+  2. M1 prefers the stretched ethyl group of EMC (cc-t) by 8 kJ/mol; in QM, cc-t and cc-g are equal.
+- **Check of the arithmetic:** `ucmd singlepoint` (engine `d4aefdc`, direct Coulomb) reproduces all eight OpenMM energies to
+  10⁻¹³ kJ/mol.
+- **Where the gaps come from** (M1, difference to the reference conformer):
+
+| | torsion terms | Coulomb (with 1-4) | everything else | sum |
+|---|---|---|---|---|
+| DMC cis-trans | +19.5 | +9.2 | −0.1 | 28.6 |
+| EMC ct-methyl-trans-g | +19.6 | +8.9 | −0.3 | 28.1 |
+| EMC cc-t | +2.0 | −8.5 | −1.5 | −7.9 |
+
+  The first error is mostly the C–O–C–O torsion. The second is the Coulomb term.
+
+**What follows, and what does not**
+- The torsion and 1-4 terms of EMC and DMC join the suspects.
+- **R1 is affected.** It keeps the bonded terms of the base set (ucmd-builder source `qm-pol`), so it inherits the 19.5 kJ/mol.
+  Its Coulomb part changes with its charges, so the check has to be repeated when R1's `params.json` exists.
+- **It does not explain the over-cohesion (inference).** The cis-trans forms are the polar ones (3.6–3.9 D against 0.4–0.6 D).
+  Making them too rare should lower the cohesion of the liquid, not raise it.
+- **Not tested:** the barriers, the conformer populations in the liquid, and the effect on viscosity.

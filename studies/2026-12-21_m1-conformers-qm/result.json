@@ -1,0 +1,79 @@
+{
+ "EMC": {
+  "reference": "cc-g",
+  "conformers": {
+   "cc-g": {
+    "gap_model_kjmol": 0.0,
+    "gap_m062x_atz_kjmol": 0.0,
+    "gap_b3lypd3_svp_kjmol": 0.0,
+    "model_minus_qm_kjmol": 0.0,
+    "max_torsion_change_deg": 4.104183180594276,
+    "kept": true
+   },
+   "cc-t": {
+    "gap_model_kjmol": -7.921071298978362,
+    "gap_m062x_atz_kjmol": 0.16129638138227165,
+    "gap_b3lypd3_svp_kjmol": 1.5800029102247208,
+    "model_minus_qm_kjmol": -8.082367680360633,
+    "max_torsion_change_deg": 0.09666943196907596,
+    "kept": true
+   },
+   "ct-methyl-trans-g": {
+    "gap_model_kjmol": 28.148563847147578,
+    "gap_m062x_atz_kjmol": 12.631782015552744,
+    "gap_b3lypd3_svp_kjmol": 10.24638484197203,
+    "model_minus_qm_kjmol": 15.516781831594834,
+    "max_torsion_change_deg": 4.583821752628808,
+    "kept": true
+   },
+   "tc-ethyl-trans-g": {
+    "gap_model_kjmol": 27.776843198163782,
+    "gap_m062x_atz_kjmol": 14.13813214795664,
+    "gap_b3lypd3_svp_kjmol": 11.354238529107533,
+    "model_minus_qm_kjmol": 13.638711050207142,
+    "max_torsion_change_deg": 3.1854602767366487,
+    "kept": true
+   },
+   "tc-ethyl-trans-t": {
+    "gap_model_kjmol": 21.135006545883982,
+    "gap_m062x_atz_kjmol": 12.6168232569471,
+    "gap_b3lypd3_svp_kjmol": 11.944298618007451,
+    "model_minus_qm_kjmol": 8.518183288936882,
+    "max_torsion_change_deg": 0.09277189342947167,
+    "kept": true
+   },
+   "ct-methyl-trans-t": {
+    "gap_model_kjmol": 19.571150758019833,
+    "gap_m062x_atz_kjmol": 13.261773578473367,
+    "gap_b3lypd3_svp_kjmol": 12.195252317935228,
+    "model_minus_qm_kjmol": 6.309377179546466,
+    "max_torsion_change_deg": 0.2818483283374462,
+    "kept": true
+   }
+  },
+  "reading": "B"
+ },
+ "DMC": {
+  "reference": "cis-cis",
+  "conformers": {
+   "cis-cis": {
+    "gap_model_kjmol": 0.0,
+    "gap_m062x_atz_kjmol": 0.0,
+    "gap_b3lypd3_svp_kjmol": 0.0,
+    "model_minus_qm_kjmol": 0.0,
+    "max_torsion_change_deg": 0.06707637507449249,
+    "kept": true
+   },
+   "cis-trans": {
+    "gap_model_kjmol": 28.63595216157026,
+    "gap_m062x_atz_kjmol": 12.920459926943295,
+    "gap_b3lypd3_svp_kjmol": 10.7934727902757,
+    "model_minus_qm_kjmol": 15.715492234626964,
+    "max_torsion_change_deg": 0.05979099839510127,
+    "kept": true
+   }
+  },
+  "reading": "B"
+ },
+ "openmm": "8.6.1.dev-b399af4"
+}
