@@ -1,0 +1,20 @@
+format = "ucmd-build"
+version = "0.1"
+name = "DMC"
+seed = 1
+
+[forcefield]
+source = "library"
+set = "opls-aa-carbonates"
+
+[[component]]
+name = "DMC"
+molecule = { library = "DMC" }
+count = 1
+
+[box]
+length_nm = 3.0
+
+[packing]
+method = "packmol"
+tolerance_nm = 0.2

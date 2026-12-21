@@ -1,0 +1,151 @@
+# Force-field iteration: what QM checks, what may be adjusted, in which order
+
+- **Status:** approved by the author on 2026-12-21: F1–F4 as recommended (§7, issue #111). No parameter value is proposed or
+  approved here.
+- **What this file is:** the one place that says which force-field variants exist, how each compares with experiment, and
+  what is tried next. Reasons and details stay in the linked documents.
+- **Rules it follows:** [ADR 0027](../decisions/0027-ab-initio-first.md) (parameters from QM, experiment as held-out
+  validation) and the stages R0 → R1 → R2 of [polarizability.md](polarizability.md). It changes neither.
+- **Diagnosis of the current model:** issue #105 and PR #106. This file uses their results and does not repeat them.
+
+## 1. Where we stand
+
+The dynamics run, and the density is right. The liquid is too slow, and it is already too slow without salt.
+
+| system (M1) | quantity | M1 | measured | M1 / measured |
+|---|---|---|---|---|
+| Gruber electrolyte, 1 M, 25 °C | ρ / g cm⁻³ | 1.2304 | 1.2292 | 1.001 |
+| | η / mPa s | 7.6 ± 0.9 | 2.83 | **2.7** |
+| | σ / mS cm⁻¹ | 5.45 ± 0.71 | 11.09 | **0.49** |
+| Gruber electrolyte, 1 M, 0 °C | η / mPa s | 22.1 ± 3.3 | 5.31 | **4.2** |
+| | σ / mS cm⁻¹ | 1.74 ± 0.30 | 6.51 | **0.27** |
+| neat EMC, 25 °C | ΔH_vap / kJ mol⁻¹ | 53.17 ± 0.04 | 40.5 ± 1.0 (derived) | **1.31** |
+| | η / mPa s | 1.80 ± 0.13 | 0.65 (quoted) | **2.8** |
+| neat DMC, 25 °C | ΔH_vap / kJ mol⁻¹ | 50.23 ± 0.03 | 38.02 ± 0.19 | **1.32** |
+
+Sources: `docs/research/summary_261220/build.py`; `studies/2026-12-16_gruber-vc-viscosity-gk-T`;
+`docs/research/emc-literature/dhvap_{baseline,dmc}.json`; the V-1 study; the literature ledger.
+
+**This assumes that the engine is right.** The independent check (D1 of #105: neat EMC in plain OpenMM) is queued. Until it
+has run, conclusions from M1's transport are provisional. The cohesion and single-molecule results do not depend on it.
+
+## 2. What the evidence says about the cause
+
+EMC and DMC are 70 % by volume of the Gruber solvent. They share the same LJ parameters at every matching site and the same
+charge scheme.
+
+| suspect | for | against, or open |
+|---|---|---|
+| **LJ of EMC and DMC** | 72 % of EMC's cohesion is LJ (D2). In the 1 M scan, κ_NE goes as ε_EMC^(−4.0 ± 0.6) | EC built from the same LJ types (M0) misses ΔH_vap by only +1.7 % (ADR 0014). EC is far more polar, so this is a hint, not a proof |
+| **charges of EMC and DMC** | at the same LJ, other published charges alone raise D: EMC 0.41 → 0.55, DMC 0.60 → 1.03 · 10⁻⁹ m²/s (Wang & Wu 2026, SI Table 13) | the 1.14 factor explains only 27 % of EMC's excess ΔH_vap (D2, at fixed structure) |
+| **torsions of EMC and DMC** | new: M1 misses the QM conformer gaps by 6 to 16 kJ/mol ([study](../../studies/2026-12-21_m1-conformers-qm/README.md)) | probably not the cause of the over-cohesion; effect on viscosity unknown |
+| **ion charges (ζ)** | strong lever: κ_NE goes as ζ^(−3.6 ± 0.5) | not the cause: neat EMC has no ions and is wrong already |
+| **ion pairing (Li–F)** | M1's association constant is 4 to 7 times Gruber's fitted one | never varied |
+
+**Conclusion.** The error sits in the linear carbonates, in the combination of LJ and charges. The evidence does not yet
+separate the two. EC is the control that can.
+
+## 3. What QM can check, and what it cannot
+
+This extends the table in ADR 0027 ("Context"). "R1" says what the next model does about it.
+
+| parameters | from QM? | data we have | in R1 |
+|---|---|---|---|
+| solvent charges | yes | done; EC and DMC miss the reproduction band | new, from QM |
+| polarizabilities | the total yes; the split over atoms depends on the scheme | total within 0.3 %; carbonyl C −33 %, O +18 % | new, from QM |
+| Li⁺–O(carbonyl), Li⁺–F | yes | curves complete for EC, DMC, EMC, VC and PF₆⁻ (face) | fitted to QM; fit code missing |
+| PF₆⁻ charges | yes | done | new, from QM |
+| torsions, 1-4 terms | yes | conformer minima only; no torsion scan, no tool | **unchanged from M1, and they miss QM** |
+| bonds, angles | yes | none; no tool | unchanged from M1 |
+| solvent–solvent LJ | partly: pair energies leave out many-body effects, and 12-6 is a coarse form | EC–EC: one timing point; EMC–EMC: D3 running | almost unchanged (EMC × 0.976, DMC × 0.964) |
+| PF₆⁻ LJ | partly, same reasons | none | almost unchanged |
+
+**Only the last two may ever need experiment.**
+- **Solvent LJ:** ADR 0027 already has the rule. If R1 misses, neat-solvent ρ and ΔH_vap may become a declared calibration,
+  fixed before the fit and shown beside the uncalibrated result.
+- **PF₆⁻ LJ:** not covered by that rule, which names neat solvents only. It would need a new decision.
+
+Viscosity, conductivity and t₊ are never fitted. They are the test. If we fitted them, matching the experiment would no
+longer show that the model is right.
+
+## 4. The loop
+
+One variant changes one thing, for a reason written down before the run. Cheap tests come first, and a variant that fails a
+gate goes no further.
+
+| gate | what | bands | cost per variant |
+|---|---|---|---|
+| **1. Molecules and pairs** | conformer gaps, dimer energies, Li⁺ curves against QM | written per study | CPU: seconds for the model; the QM reference once |
+| **2. Neat solvents** | ρ and ΔH_vap of EMC, DMC, EC | T7: ±1 %, ±1 kJ/mol | about 0.5 GPU h per solvent (fixed charge) |
+| **3. Neat viscosity** | η of EMC and DMC | T7: ±20 % | about 5 GPU h per solvent (fixed charge) |
+| **4. One electrolyte point** | ρ, η, σ at 1 M, 25 °C | G1, G3, G4: ±1, ±20, ±15 % | 1.3–1.5 GPU days (fixed charge); about 15 (polarizable, double precision) |
+| **5. Temperature and concentration** | the Gruber campaign | G1–G8 | [gruber-campaign.md](gruber-campaign.md) §8 |
+
+- The bands are those already recorded: T1–T8 in [polarizability.md](polarizability.md) §2, G1–G8 in
+  [gruber-campaign.md](gruber-campaign.md).
+- **Stop rule.** A miss at gate 2 or 3 sends us back to gate 1, not on to the electrolyte. If R1 misses there and gate 1
+  names no QM-fixable cause, the author decides between the declared calibration and going on to R2.
+- **After each variant:** one row in §5, one row in §6, and the study README holds the evidence.
+
+## 5. Variants
+
+| ID | what it is | parent | state |
+|---|---|---|---|
+| M0 | OPLS-AA from LigParGen for all solvents; Li⁺ JJ06; PF₆⁻ CL&P; ζ = 0.75 | – | replaced by M1 (T2) |
+| **M1** | M0 with Caleman's EC (ADR 0014) | M0 | **frozen control** |
+| SC-7 | M1 with EMC's LJ fitted to ρ and ΔH_vap | M1 | stopped by ADR 0027; the solve lies outside its map, never confirmed |
+| **R0** | OPLS&Pol as published, polarizable; no VC | – | built; neat EMC and DMC (C0) queued |
+| **R1** | our QM charges, polarizabilities and Li⁺ pairs in R0's form | R0 | QM almost complete; parameter file missing |
+| R1-t | R1 with QM torsions for EMC and DMC | R1 | only if R1 fails the conformer check (F2) |
+| R2 | every parameter from QM ([AI-2](AI-2-qm-derived-force-field.md)) | R1 | design |
+
+**Caution when comparing R1 with M1.** R0 and R1 build EC from LigParGen's LJ and bonded terms, M1 from Caleman's. For EC,
+the difference is therefore not polarization alone. Every comparison table has to say so.
+
+## 6. Scorecard
+
+Ratio model / measured. Empty means not computed.
+
+| variant | ΔH_vap EMC | ΔH_vap DMC | η EMC | conformer gaps (largest miss, kJ/mol) | ρ | η | σ |
+|---|---|---|---|---|---|---|---|
+| band | ±1 kJ/mol | ±1 kJ/mol | ±20 % | 4.2 | ±1 % | ±20 % | ±15 % |
+| **M1** | 1.31 | 1.32 | 2.8 | 15.7 | 1.001 | 2.7 | 0.49 |
+| R0 | | | | | no VC | no VC | no VC |
+| R1 | | | | | | | |
+
+ρ, η, σ: Gruber electrolyte, 1 M, 25 °C.
+
+## 7. Decisions
+
+**The author took all four recommendations on 2026-12-21.** The right column is therefore the decision.
+
+| # | question | recommendation, now decided |
+|---|---|---|
+| **F1** | May we adjust more than ADR 0027 allows, for example to viscosity or conductivity? | **No, keep the ADR.** The error is visible in the neat solvents, so it can be worked on there, and the electrolyte stays a real test. A "yes" needs an amendment of ADR 0027 first |
+| **F2** | R1 keeps M1's torsions, which miss QM. Change R1, or add a variant? | **Finish R1 as designed, repeat the conformer check with its charges, and if it still fails, add R1-t.** That way each step changes one thing. R1-t needs a QM torsion scan of EMC and DMC (a new small tool; cost not measured yet) |
+| **F3** | Run R1 on neat EMC and DMC (gates 2 and 3) before the 15-GPU-day electrolyte point? | **Yes.** This is D5 of the diagnosis (PR #106: "a few GPU days in double"), extended to DMC. It shows whether the solvent is fixed before 15 GPU days are spent |
+| **F4** | Close the LJ-or-charges question with DMC–DMC and EC–EC pairs, after D3's EMC–EMC? | **Yes, once D3 is read.** EC is the control: same LJ types, almost no excess. Compare the Coulomb and LJ parts, not only the totals, because EC's small error could be two errors that cancel. Cost: D3's first EMC pair took 3.9 h on 12 threads (an upper estimate); EC and DMC are smaller |
+
+## 8. Order of work
+
+1. **Now, no decision needed:** D1 (engine check), D3 (EMC–EMC pairs) and C0 (R0 on neat EMC and DMC) are queued or running.
+2. **After D1 and D3:** read them together with §2 and update the suspects.
+3. **R1 to its parameter file:** first explain the charge and polarizability misses, then fit the Li⁺ pairs, because that fit
+   would absorb any error left in the charges.
+4. **R1 through gates 1 to 3**, then the electrolyte point.
+5. **Bookkeeping, as its own PR (F1 is decided):** mark the parts of older documents that ADR 0027 overturned
+   (`forcefield-strategy.md`, `SC-7-emc-refit.md`, `ion-model/route-plan.md`, `IM-A0`, `trials/README.md` rule 2), bring the
+   ADR index up to date (it ends at 0012), and settle ADR 0025, which is still "proposed".
+
+**Missing tools:** a score script that fills §6 from the result files and `targets.json`; LJ scaling as a recipe option
+(today each study edits packages with its own script); a torsion-scan tool.
+
+**Missing reference data:** a directly measured ΔH_vap of EMC, its density at more than one temperature, the density of VC, and the
+viscosity of the Gruber solvent without salt.
+
+## 9. Where to discuss
+
+- **The plan:** issue #111 (F1–F4 decided 2026-12-21, §7).
+- **The diagnosis of M1:** #105, until D1–D3 are read.
+- **One contested choice:** its own `discussion` issue, with the test fixed before the run, as in the trials.
+- **Decisions** go into this file, or into an ADR if they change ADR 0027, and into the dated decision log.
