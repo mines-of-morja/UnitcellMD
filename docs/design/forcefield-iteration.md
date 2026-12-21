@@ -122,7 +122,7 @@ Ratio model / measured. Empty means not computed.
 | **F1** | May we adjust more than ADR 0027 allows, for example to viscosity or conductivity? | **No, keep the ADR.** The error is visible in the neat solvents, so it can be worked on there, and the electrolyte stays a real test. A "yes" needs an amendment of ADR 0027 first |
 | **F2** | R1 keeps M1's torsions, which miss QM. Change R1, or add a variant? | **Finish R1 as designed, repeat the conformer check with its charges, and if it still fails, add R1-t.** That way each step changes one thing. R1-t needs a QM torsion scan of EMC and DMC (a new small tool; cost not measured yet) |
 | **F3** | Run R1 on neat EMC and DMC (gates 2 and 3) before the 15-GPU-day electrolyte point? | **Yes.** This is D5 of the diagnosis (PR #106: "a few GPU days in double"), extended to DMC. It shows whether the solvent is fixed before 15 GPU days are spent |
-| **F4** | Close the LJ-or-charges question with DMC–DMC and EC–EC pairs, after D3's EMC–EMC? | **Yes, once D3 is read.** EC is the control: same LJ types, almost no excess. The cost follows from D3's timings |
+| **F4** | Close the LJ-or-charges question with DMC–DMC and EC–EC pairs, after D3's EMC–EMC? | **Yes, once D3 is read.** EC is the control: same LJ types, almost no excess. Compare the Coulomb and LJ parts, not only the totals, because EC's small error could be two errors that cancel. Cost: D3's first EMC pair took 3.9 h on 12 threads (an upper estimate); EC and DMC are smaller |
 
 ## 8. Order of work
 
