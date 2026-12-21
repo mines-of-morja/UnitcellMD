@@ -80,7 +80,7 @@ error propagation.
     ucmd-analysis/.venv/bin/python studies/2026-12-21_emc-openmm-crosscheck/analyze.py --root . \
         --ref-runs ~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs --out result.json
 
-## 5. Readings (proposed; the author confirms on the issue before the result is read)
+## 5. Readings (confirmed by the author on 2026-12-21, before any run)
 
 | Reading | Condition | Meaning |
 |---|---|---|
@@ -89,7 +89,7 @@ error propagation.
 | **C** | \|r − 1\| > 0.10 and > 2 SE | The engine is suspected. Force-field conclusions from M1's transport are on hold until the difference is explained. |
 
 - The 2 SE rule is the one T3 used.
-- The 10 % boundary is proposed here; it is not from a source. The question it answers is whether the engine could
+- The 10 % boundary is our choice, confirmed by the author with the readings; it is not from a source. The question it answers is whether the engine could
   account for a factor of 2.5–4, so its exact value matters little.
 - **Expected resolution**, measured on V-1's arm with this `analyze.py` on 2026-12-21, before any reference run:
   - D_EMC = 3.98, 3.91 and 3.97·10⁻¹⁰ m²/s, mean 3.952·10⁻¹⁰ ± 0.6 % (SE over runs);

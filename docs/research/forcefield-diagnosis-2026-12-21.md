@@ -40,7 +40,7 @@ analysis, or from the force field? If it comes from the force field, which part?
 | **Statistics** | large scatter between seeds | η has an error of 11–15 %, against a deviation of 150–320 %. t₊ and the Li⁺–PF₆⁻ friction are statistics-limited, but they are not part of the viscosity question. |
 | **Force field** | errors that persist when everything above is right | Pure EMC: η ×2.8 and ΔH_vap +31 to +35 % (below). |
 
-**Cross-check readings (proposed; for their confirmation see §8):**
+**Cross-check readings (confirmed by the author on 2026-12-21, before any run):**
 - **A:** D_EMC from plain OpenMM equals ours within 2 SE.
 - **B:** a difference above 2 SE, but at most 10 %.
 - **C:** larger than both; force-field conclusions are then on hold.
@@ -178,11 +178,10 @@ computations."
    first.
 2. **Decided on #111 the same day:** D5 runs before the electrolyte point, on EMC and DMC (F3). DMC–DMC and EC–EC pairs
    follow D3 (F4).
-3. **Assumed, not said:** the cross-check readings A/B/C and their 10 % boundary. The agent's comment on #105 takes "go
-   ahead" as their confirmation; the author's words do not name them.
+3. **Confirmed later that day, when asked directly:** the cross-check readings A/B/C with their 10 % boundary, and the
+   corrected thermostat target of D1. No D1 run had started. (The agent's comment on #105 had already taken "go ahead" as
+   the confirmation, although the author's words did not name the readings.)
 
 **Open:**
-- Does the author confirm A/B/C and the 10 % boundary? The D1 runs have not started, so this is still possible before the
-  result is read.
 - Is "M1 is too viscous because of its solvent, mainly the linear carbonates EMC and DMC" the project's current reading,
   with D1 and D3 still pending? #112 states nearly this (§2 there) and calls it provisional until D1 has run.
