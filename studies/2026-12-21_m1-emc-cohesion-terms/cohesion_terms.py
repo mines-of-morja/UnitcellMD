@@ -61,7 +61,7 @@ def single_molecule_topology(oracle, pkg: Path, tmp: Path):
     n_atoms = len(doc["molecule_types"][name]["atoms"])
     doc = {**doc, "components": [{"molecule_type": name, "count": 1}], "cell_nm": None, "atom_count": n_atoms}
     d = tmp / "single.ucsys"
-    d.mkdir()
+    d.mkdir(parents=True)
     (d / "system.json").write_text(json.dumps(doc))
     np.save(d / "positions.npy", np.zeros((n_atoms, 3)))
     return oracle.load_topology(d), n_atoms
