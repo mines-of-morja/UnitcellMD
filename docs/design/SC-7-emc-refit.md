@@ -18,6 +18,11 @@
     BAOAB, γ = 1 ps⁻¹, MonteCarloBarostat, 1 fs; Q3 "at 1 fs" stands). Step 0 mixed BAOAB gas with a Nosé–Hoover liquid and
     is about 1.4 kJ/mol low: 54.56 ± 0.05 at Δt → 0, against 53.17 (step 0 README, Addendum). The step-1 map's
     corner (1, 1) is therefore rerun with the statics scheme, not taken from SC-1.
+  - **Stopped 2026-12-19** ([ADR 0027](../decisions/0027-ab-initio-first.md), Q27.5; note added 2026-12-21). The solve left
+    the map (s_σ 0.972 < 0.98) and was never confirmed. The refit is superseded for the polarizable model, and SC-7 no longer
+    has to come before the ion model (§1 "Order", Q5). The result stays as evidence for polarization
+    ([polarizability.md](polarizability.md) §1). Resuming SC-7 for a better fixed-charge baseline is a separate decision
+    of the author. The text below is the design as approved.
 - **Task:** `docs/tasks.toml` SC-7. Acceptance there: every parameter has a source; targets fixed before fitting; κ, t₊ and D
   never used.
 

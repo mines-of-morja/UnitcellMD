@@ -15,6 +15,12 @@
   agent-literature (V-5) in `docs/research/literature-2026-11-28/` is used once it lands. Section 7 lists what that
   reading must settle.
 
+> **2026-12-21, after [ADR 0027](../../decisions/0027-ab-initio-first.md) (accepted as amended 2026-12-19):** no ion parameter
+> of the predictive model is fitted to measured data. The experimental targets of §3 (ρ(c), V_φ, neutron Li–O, EC per Li⁺)
+> and the bands of §5 become validation. The Li⁺ pair terms are fitted to our QM binding curves instead
+> ([POL-R1](../../design/POL-R1-qm-inputs.md) §3). SC-7 (§2 item 1) is stopped and no longer a precondition. The text below
+> is the plan as written before that.
+
 ## 1. What is to be fixed, in numbers
 
 | Observation | Value | Source |
@@ -95,6 +101,8 @@ The rule is strategy principle 1: no ion parameter may compensate a solvent erro
 - **How many:** three terms, each with one free number (σ_ij, with ε_ij fixed by the mixing rule, or the other way round;
   that choice is an author question). Li–F is a fourth term only once data exist.
 - **Targets (fit side), about 10–14 numbers for 3 parameters:**
+  *(2026-12-21, ADR 0027 decision b: of these, only the QM numbers in the last item may still be fitted. The rest is
+  validation.)*
   - V_φ or ρ at 1, 2 and 3 M, 20 °C;
   - ρ at 1 M, 10 and 50 °C (the model's dρ/dT agrees with Landesfeind and must keep agreeing; the 50 °C point itself
     fails SC-4 by its offset);
@@ -150,6 +158,8 @@ The rule is strategy principle 1: no ion parameter may compensate a solvent erro
   (strategy M1/M2), not the pair terms.
 
 ## 5. Bands (proposals for the author; none approved)
+
+> **2026-12-21 (ADR 0027, decision b):** these are validation bands, not fit targets.
 
 | Target | Proposed band | Why |
 |---|---|---|

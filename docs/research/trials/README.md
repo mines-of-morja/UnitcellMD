@@ -16,6 +16,9 @@ one. Author's request, 2026-11-21.
    - data on the fit side of the ladder: QM, pure-liquid density and ΔH_vap, structure (shell
      composition against dielectric, Raman, NMR).
    Transport numbers from the runs are reported, never used to choose.
+   *2026-12-21, after [ADR 0027](../../decisions/0027-ab-initio-first.md) (decision b):* for a choice inside the predictive
+   model, the last item shrinks to QM. Measured density, ΔH_vap and structure are validation there and do not choose. The
+   ban on transport stands, and the decided trials stay decided.
 3. **Both options run under the same protocol**, with replicas where the noise needs them.
 4. **Results go into the same file**, below the plan, with commands and versions; the losing
    option stays documented (rule 5 of publication.md).

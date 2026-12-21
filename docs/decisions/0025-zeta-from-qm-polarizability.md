@@ -3,6 +3,11 @@
 - **Status:** proposed 2026-12-07 by the agent, for the author's approval. Not in effect until the author accepts it.
   It names the route for ζ and the parameters still to be fixed. It does not choose ζ for any run, and it does not
   change ADR 0024's rules for n_D.
+- **Role fixed 2026-12-19, status unchanged** (note of 2026-12-21): [ADR 0027](0027-ab-initio-first.md) Q27.3, adopted by the
+  author, keeps ζ from QM as a reported number only. It is computed by this route from R1's molecular α and reported beside
+  0.721 and 0.75, without a GPU run unless the author asks. ADR 0027's item AB-2 is folded into this ADR. R1's α
+  brings its QM level with it (POL-R1 §2.1). The frequency, the density source and the pass criterion below are still open,
+  and the ADR is still not accepted.
 - **Context:**
   - The author asked (2026-12-07) for the charge scaling to come from the dynamics, not from literature. Asked which
     dynamics, the author chose ab initio MD.

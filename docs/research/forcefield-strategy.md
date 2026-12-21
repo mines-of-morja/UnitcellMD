@@ -5,6 +5,10 @@
 - **2026-12-05:** the author set ab initio prediction as the overall goal. This document is now the
   empirical track (the baseline); the predictive route is proposed in
   [ab-initio-direction.md](ab-initio-direction.md).
+- **2026-12-21, after [ADR 0027](../decisions/0027-ab-initio-first.md) (accepted as amended 2026-12-19):** we fit
+  no parameter of the predictive model to experiment; experiment only tests it. The one exception is a declared
+  calibration to neat-solvent ρ and ΔH_vap after an R1 miss (decision a). Dated notes in §2, §3, §4, §5 and §8 mark what this supersedes. The rest stays as
+  the record of the fixed-charge baseline.
 - **Companions:**
   - [calculation-plan.md](calculation-plan.md): the calculations, their costs and statuses;
   - [forcefield-survey.md](forcefield-survey.md): candidate parameter sets;
@@ -54,6 +58,10 @@ is +2.8 % (25 °C), EC −3.4 % (40 °C) and DMC +2.3 % (25 °C, fails ±2 %); s
 5. **No direct tuning to the answer:** no carbonyl charge adjusted until EC enters the shell, no
    ζ per concentration or temperature.
 
+> **2026-12-21 (ADR 0027, decisions a and b):** principle 2 is superseded in two points. The fit set is QM only, and all
+> experimental data are test data. ζ is not calibrated against κ, not even as a last resort: the predictive model has no
+> ζ (ions at ±1 with Drude polarization).
+
 ## 3. Targets per layer
 
 | layer | fit to | test against |
@@ -62,6 +70,9 @@ is +2.8 % (25 °C), EC −3.4 % (40 °C) and DMC +2.3 % (25 °C, fails ±2 %); s
 | 1 pure solvents | ρ(T), ΔH_vap | ε (A7), viscosity η (A6), self-diffusion |
 | 2 one ion in solvent | — | Li–O distance and coordination (diffraction or AIMD, sources open); EC vs EMC preference (A4; spectroscopy, source open) |
 | 3 electrolyte | (ζ only as a last resort, S6) | ρ(c,T) and η(c,T) (Logan 2018, Gruber 2026); κ(c,T) (Landesfeind 2019, Logan 2018); t₊ (with the known dispute) |
+
+> **2026-12-21 (ADR 0027, "Consequences"):** in layer 1, ρ(T) and ΔH_vap move from "fit to" to "test against". In layer 3,
+> the entry "ζ only as a last resort" no longer applies.
 
 The ion–solvent layer is where Lehnert's and our models differ most visibly. It is also the
 layer with the weakest experimental data, so QM cluster energies (layer 0) are the independent
@@ -84,6 +95,10 @@ passes.
 > The fixed-charge rungs missed η (×4.2) and κ (about half), and SC-7 found no LJ scaling of EMC that meets ρ and ΔH_vap
 > together. The text below is the plan as written before that decision.
 
+> **2026-12-21 (ADR 0027, "Consequences" and decision e):** M2's refit of LJ types against ρ(T) and ΔH_vap is superseded;
+> its RESP charges stay, with LJ derived from QM (stage R2). The path is now R0 → R1 → R2
+> ([polarizability.md](../design/polarizability.md) §4), not the one below.
+
 **Expected path:** M1 → (M2 if EMC stays outside 2 %) → M3 → C-stage production. M4 is the
 research extension for high concentrations, not a prerequisite.
 
@@ -96,6 +111,8 @@ research extension for high concentrations, not a prerequisite.
 - **A global refit against transport data.** Expensive, under-determined and uninterpretable.
 - **Machine-learned potentials for production.** 10²–10³× the cost; transport needs about
   100 ns per state point. At most a reference for layer 0 or 2.
+  *(2026-12-21, ADR 0027 Q27.8: allowed for validation and short runs, with the cost stated at each use; still not for
+  production.)*
 - **A Maestro licence to match Lehnert exactly.** It would reproduce his model, not experiment.
   Useful only as an optional cross-check of the engine, not as the way forward.
 - **Interphases, SEI, reactions.** Outside a bulk model.
@@ -244,6 +261,7 @@ where that happens:
 - the κ(c) maximum within ±0.2 M of Landesfeind's.
 - If either fails, C1 (ζ fitted to κ) becomes the fallback, and the failure is reported as a
   result.
+  *(2026-12-21: this fallback is superseded by ADR 0027, decisions a and b: nothing is fitted to κ.)*
 
 ### Quantum chemistry: method (delegated to Claude; an ADR when B2 starts)
 
@@ -255,6 +273,8 @@ where that happens:
     parameter δ.
   - Why: one physically interpretable parameter for the polarization level, set by layer-1
     data (ε, ΔH_vap); the same method for all solvents; minutes per conformer.
+    *(2026-12-21: superseded by ADR 0027, decision a and Q27.2: no experimental value sets a charge parameter. The
+    charges are gas-phase RESP as in [POL-R1](../design/POL-R1-qm-inputs.md) §2.2.)*
   - Plain RESP at HF/6-31G* is the cheaper standard, but its polarization level is fixed by
     accident of the basis set, not by data.
 - **Ion–solvent references (layer 0, ECC-R):**
