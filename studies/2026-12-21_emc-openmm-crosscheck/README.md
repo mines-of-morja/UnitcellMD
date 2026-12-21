@@ -106,3 +106,25 @@ error propagation.
           bash ../UnitcellMD-wtff/studies/2026-12-21_emc-openmm-crosscheck/run.sh s1
 
 - **Data:** on ext4, under `~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs/` (studies/README.md).
+
+## 7. Problem found before the runs (2026-12-21): the thermostat target does not fit this integrator
+
+**With the queued commands, all three runs are expected to fail validity condition 2.** No run has started. The scripts
+are not changed here, because the queued jobs execute them.
+
+- **Why:** V-1's target, 294.121 K = T₀ − (2/3)·ΔT_half with ΔT_half = 6.04 K, is for a thermostat that holds the on-step
+  kinetic energy, as ucmd's does (ADR 0020). `NoseHooverIntegrator` is a "middle" leapfrog integrator and holds the
+  half-step kinetic energy. That one lies ΔT_half/3 above the temperature of the slow modes.
+- **Effect on EMC (calculated):** T_com = 294.12 − 6.04/3 = 292.1 K, 6 K below T₀. The band is 0.5 K or 2 SE, about 1 to
+  1.5 K here. D would be roughly 12–19 % low for an activation energy of 15–25 kJ/mol (an assumed range). Without
+  condition 2 that would have looked like reading C.
+- **Check** (`check_thermostat.py`, OpenMM 8.5 of the run image, CPU, 250 ps each; a toy liquid with T₀ = 298.15 K and
+  ΔT_half = 4.9–5.0 K):
+
+  | target | T_half-step | T_com measured | T_com expected (target − ΔT_half/3) |
+  |---|---|---|---|
+  | T₀ − (2/3)·ΔT_half, as queued | 294.62 ± 0.45 K | 293.39 ± 0.61 K | 293.2 K |
+  | T₀ + (1/3)·ΔT_half | 299.62 ± 0.33 K | 297.43 ± 0.60 K | 298.1 K |
+
+- **Proposed change, open:** target T₀ + (1/3)·ΔT_half = 300.16 K in `run.sh`, for this arm only. T₀, the model, the
+  validity conditions and the readings stay. The three jobs have to wait until this is decided.
