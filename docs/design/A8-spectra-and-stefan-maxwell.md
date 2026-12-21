@@ -61,7 +61,8 @@ is ill-defined for ions in a periodic box, but its time derivative is not: J(t) 
 - Low-frequency end contains the ionic conduction (σ(ω → 0)), which is the physical Drude part; the molecular bands sit
   on top of it. Both are shown; the neutral-only dipole (`dielectric.total_dipole`) is offered as `--neutral-only`.
 - Q(ω) is the quantum correction factor, **chosen explicitly** (none / harmonic β ħω/(1−e^{−βħω}); the author picks the
-  default). Window function and block count are in the output header.
+  default). *Superseded for the IR on 2026-12-19: without Q the relation already is the harmonic result, so the IR has one
+  column (A9 §2, UnitcellMD#82).* Window function and block count are in the output header.
 - **Limits, printed in the header:** fixed charges have no charge flux and no electronic polarization. Band positions are
   the force field's harmonic-plus-anharmonic frequencies (not DFT); intensities are those of a fixed-charge model and
   are semi-quantitative at best. `n(ω)` is taken constant unless a table is supplied.

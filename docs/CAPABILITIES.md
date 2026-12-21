@@ -73,7 +73,7 @@ Every number carries a block error; output is JSON. Full option list: [A README]
 | Self-diffusion of neutral species (e.g. water) | `ucmd-analyze diffusion` | `A: msd.py` | tested | [A README](https://github.com/mines-of-morja/ucmd-analysis#readme) |
 | Green–Kubo check of the Onsager coefficients (needs velocities) | `ucmd-analyze onsager-gk` | `A: green_kubo.py` | tested | [design A1.5 Green–Kubo](design/A1.5-green-kubo.md) |
 | Onsager matrix of all species, Stefan–Maxwell Đ_ij and frictions 1/Đ_ij | `ucmd-analyze stefan-maxwell` | `A: stefan_maxwell.py` | tested (synthetic Đ, Green–Kubo vs Einstein) | [design A8](design/A8-spectra-and-stefan-maxwell.md) |
-| Fickian salt diffusion D± | library `salt_diffusion` | `A: salt_diffusion.py` | tested | [review #82](https://github.com/mines-of-morja/UnitcellMD/issues/82) |
+| Fickian salt diffusion D± (solvent frame) | `ucmd-analyze transport --tdf X` | `A: salt_diffusion.py` | tested | [design A11](design/A11-salt-diffusion.md) |
 | Thermodynamic factor from partial structure factors | `ucmd-analyze tdf` | `A: thermodynamic_factor.py, structure_factor.py` | validated (binary LJ) | [design A1.7](design/A1.7-tdf.md), [A1.7 report](https://github.com/mines-of-morja/ucmd-analysis/blob/main/validation/a17-lj/REPORT.md) |
 | Green–Kubo shear viscosity from the pressure tensor | `ucmd-analyze viscosity` | `A: viscosity.py` | tested | [design V-1](design/V-1-viscosity-gpu.md) |
 | g(r) and coordination; density | `ucmd-analyze rdf`, `density` | `A: structure.py` | tested | [A README](https://github.com/mines-of-morja/ucmd-analysis#readme) |
