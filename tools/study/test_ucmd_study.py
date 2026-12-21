@@ -363,6 +363,34 @@ def test_a_study_from_ready_packages_skips_build_and_minimization(study: Path) -
     assert json.loads((study / "runs/box_1.0M/T-10C/status.json").read_text())["state"] == "done"
 
 
+def test_a_ready_package_is_copied_where_times_and_modes_cannot_be_set(
+    study: Path, monkeypatch
+) -> None:
+    """A remote worker writes an NTFS share as another account than the files' fixed owner: the
+    data can be written, but setting times or modes is refused (EPERM)."""
+    pkgs = study / "packages"
+    (pkgs / "box_1.0M.ucsys" / "sub").mkdir(parents=True)
+    (pkgs / "box_1.0M.ucsys" / "system.json").write_text(json.dumps({"atom_count": 12}))
+    (pkgs / "box_1.0M.ucsys" / "sub" / "positions.npy").write_bytes(b"\x93NUMPY")
+    toml = study / "study.toml"
+    toml.write_text(
+        toml.read_text().replace(
+            'recipes = "../../recipes/*.toml"', 'packages = "packages/*.ucsys"'
+        )
+    )
+
+    def refused(*args, **kwargs):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "utime", refused)
+    monkeypatch.setattr(os, "chmod", refused)
+    assert us.main(["run", str(study), "--nice", "0"]) == 0
+    copy = study / "systems/box_1.0M/minimized.ucsys"
+    assert (copy / "sub" / "positions.npy").read_bytes() == b"\x93NUMPY"
+    assert json.loads((study / "systems/box_1.0M/status.json").read_text())["state"] == "minimized"
+    assert json.loads((study / "runs/box_1.0M/T-10C/status.json").read_text())["state"] == "done"
+
+
 def test_only_runs_the_named_runs_and_refuses_unknown_ones(study: Path) -> None:
     """`--only` is how a queue job hands one run (or a few) to a machine."""
     assert us.main(["run", str(study), "--nice", "0", "--only", "mixb_1.0M/T20C"]) == 0
