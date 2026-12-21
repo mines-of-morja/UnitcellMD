@@ -1,0 +1,108 @@
+# 2026-12-21 — Cross-check: does plain OpenMM give the same EMC diffusion as our engine?
+
+Planned 2026-12-21 on the author's request ("yes and open an issue"), as part of the force-field diagnosis
+([docs/research/forcefield-diagnosis-2026-12-21.md](../../docs/research/forcefield-diagnosis-2026-12-21.md)).
+This README, the scripts and their tests were committed before the first GPU run.
+
+## 1. Question
+
+M1's liquid is too slow:
+- pure LigParGen EMC is 2.8× too viscous (V-1);
+- the 1 M box is 4.2× too viscous (V-1);
+- the Gruber electrolyte is 2.5–4.2× too viscous (studies of 12-08 and 12-16).
+
+All of these were run by our engine: the Rust run loop, the bridge's OpenMM System, and the integrator and thermostat
+as OpenMM CustomIntegrators.
+
+**Question:** does an independent route give the same dynamics for the same model and the same state point?
+- The System is built by `tools/oracle`.
+- The integrator and thermostat are OpenMM's own `NoseHooverIntegrator`.
+- There is no ucmd code in the loop.
+
+If yes, the slowness belongs to the force field, not to the engine. D is a test quantity. No parameter is chosen
+from it.
+
+## 2. Method
+
+**Same model and state as V-1's EMC arm**
+- Packages `emc_s{1,2,3}_0p5`: 500 EMC, 7500 atoms, SC-1's mean volume.
+- 1 fs, Nosé–Hoover chain of 3 with 1/τ = 1 ps⁻¹, at the target of the V-1 run (`temperatures.json`, T_set =
+  294.121 K, ADR 0020).
+- Centre-of-mass motion removed every 100 steps.
+- PME 10⁻⁵, LJ truncated at 1.4 nm.
+- The LJ tail is a constant at fixed volume and is left out of the forces.
+- Maxwell–Boltzmann start at T_set.
+- 600 000 steps, with a frame (unwrapped positions, velocities, box) every 1000 steps: the same as V-1.
+- HIP, mixed precision, in the image `ucmd-openmm:gfx906-hip` (OpenMM 8.5).
+- Seeds 20261222–20261224. These are not V-1's: the two arms are independent samples.
+
+**What is independent, and what is not**
+- **Independent:**
+  - the System construction (oracle versus bridge);
+  - the integrator and thermostat (OpenMM's built-in versus ucmd's operators as CustomIntegrators);
+  - the run loop, the identity tracker and the output writer.
+- **Not independent:**
+  - OpenMM's force kernels, which both routes use on the GPU;
+  - the analysis, which is deliberately the same for both arms.
+
+  The force kernels are covered separately: validity condition 1 compares the oracle with the Rust engine's CPU
+  forces.
+
+**Files**
+- `ref_run.py`: one run, inside the image.
+- `run.sh`: the queue command, with Docker and the GPU reaper as in the bridge wrapper.
+- `h5md_min.py`: writes the trajectory in the layout that `ucmd_analysis.io.read_h5md` reads.
+
+## 3. Validity conditions (fixed now)
+
+1. **Same model.** At the engine's reference configuration of each V-1 run (`out/backend-reference`), the oracle's
+   energy (with the analytic tail) and forces on OpenMM's double-precision Reference platform agree with the Rust
+   engine's CPU values. The check uses the bridge's metric and the tolerances stored in the reference: energy 10⁻⁶,
+   forces 10⁻⁵ relative. If it fails, `ref_run.py` refuses to run.
+   - **Smoke test, 2026-12-21, s1:** energy 6.1·10⁻¹⁰, forces 6.3·10⁻⁸.
+2. **Same temperature.** In both arms, T_com of every run lies within 2 SE or 0.5 K of T₀ = 298.15 K (ADR 0020; V-1's
+   `com_temperature`, 50 ps skipped).
+   - V-1's arm passed: 298.17, 297.90 and 298.07 K.
+3. **Complete runs:** 601 frames each.
+
+## 4. Analysis (`analyze.py`, tests in `test_analyze.py`)
+
+**Per run, after 50 ps:**
+- D_EMC from `ucmd_analysis.transport.diffusion`: centres of mass, barycentric frame, 5 blocks, fit window 10–50 % of
+  the block. There is no Yeh–Hummer correction: both arms have the same box.
+- T_com as in V-1.
+
+**Per arm:** the mean of the three runs, and its standard error. **Ratio:** r = D_OpenMM / D_ucmd, with first-order
+error propagation.
+
+    ucmd-analysis/.venv/bin/python studies/2026-12-21_emc-openmm-crosscheck/analyze.py --root . \
+        --ref-runs ~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs --out result.json
+
+## 5. Readings (proposed; the author confirms on the issue before the result is read)
+
+| Reading | Condition | Meaning |
+|---|---|---|
+| **A** | \|r − 1\| ≤ 2 SE | The engine's dynamics agree with OpenMM's for this model. EMC's 2.8× viscosity and the slow transport of M1 belong to the force field. |
+| **B** | \|r − 1\| > 2 SE, but ≤ 0.10 | There is an engine-side difference. It is reported and looked into, but it cannot explain a factor of 2.5–4. |
+| **C** | \|r − 1\| > 0.10 and > 2 SE | The engine is suspected. Force-field conclusions from M1's transport are on hold until the difference is explained. |
+
+- The 2 SE rule is the one T3 used.
+- The 10 % boundary is proposed here; it is not from a source. The question it answers is whether the engine could
+  account for a factor of 2.5–4, so its exact value matters little.
+- **Expected resolution**, measured on V-1's arm with this `analyze.py` on 2026-12-21, before any reference run:
+  - D_EMC = 3.98, 3.91 and 3.97·10⁻¹⁰ m²/s, mean 3.952·10⁻¹⁰ ± 0.6 % (SE over runs);
+  - block errors within a run are 1.5–4.6 %;
+  - T_com is 298.17, 297.90 and 298.07 K.
+
+  An SE from three runs is itself uncertain. The test resolves differences of roughly 2–5 %.
+
+## 6. Cost and running
+
+- **Cost:** one plain-OpenMM run without the pressure tensor is expected to take well under an hour on HIP. Each job
+  stops after 110 min at a checkpoint (exit 3); the same run is then submitted again.
+- **Queue:** three command jobs, `gpu-hip-mixed`, run from the UnitcellMD root:
+
+      python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-mixed --title "EMC cross-check s1" -- \
+          bash ../UnitcellMD-wtff/studies/2026-12-21_emc-openmm-crosscheck/run.sh s1
+
+- **Data:** on ext4, under `~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs/` (studies/README.md).
