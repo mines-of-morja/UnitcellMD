@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import stat
+import subprocess
 import sys
 import time
 import tomllib
@@ -289,6 +291,47 @@ def test_a_second_driver_is_refused(study: Path) -> None:
     (study / "driver.pid").write_text(f"{os.getpid()}\n")
     with pytest.raises(SystemExit, match="already running"):
         us.main(["run", str(study), "--nice", "0"])
+
+
+def test_the_lock_is_in_logs_and_stop_finds_it(study: Path) -> None:
+    lock = study / "logs" / "driver.pid"
+    lock.parent.mkdir()
+    lock.write_text(f"{os.getpid()}\n")
+    with pytest.raises(SystemExit, match="already running"):
+        us.main(["run", str(study), "--nice", "0"])
+    sleeper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        lock.write_text(f"{sleeper.pid}\n")
+        assert us.main(["stop", str(study)]) == 0
+        assert sleeper.wait(timeout=10) == -signal.SIGTERM
+    finally:
+        sleeper.kill()
+    lock.unlink()
+    assert us.main(["run", str(study), "--nice", "0", "--max-runs", "1"]) == 0
+    assert not lock.exists() and not (study / "driver.pid").exists()  # removed at the end
+
+
+def test_no_index_writes_only_runs_systems_and_logs(study: Path, capsys) -> None:
+    """A study shared read-only apart from runs/, systems/ and logs/ (another computer's worker)."""
+    for name in ("runs", "systems", "logs"):
+        (study / name).mkdir()
+    readonly = [study, *(p for p in study.rglob("*") if p.is_dir() and p.name == "recipes")]
+    for d in readonly:
+        d.chmod(0o555)
+    us.STUDIES.chmod(0o555)  # nor ../CATALOG.md
+    try:
+        assert us.main(["run", str(study), "--nice", "0", "--no-index"]) == 0
+        capsys.readouterr()
+        assert us.main(["status", str(study), "--json"]) == 0
+    finally:
+        for d in [*readonly, us.STUDIES]:
+            d.chmod(0o755)
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["counts"] == {"done": 6} and "bytes" not in printed
+    assert not any((study / n).exists() for n in ("index.json", "INDEX.md", "views"))
+    assert not (us.STUDIES / "CATALOG.md").exists()
+    assert us.main(["status", str(study)]) == 0  # the owner rebuilds the index
+    assert json.loads((study / "index.json").read_text())["counts"] == {"done": 6}
 
 
 def test_system_mass_from_molecule_types_and_counts() -> None:

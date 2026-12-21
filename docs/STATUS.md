@@ -30,6 +30,14 @@ Last update: 2026-12-21.
 
 ## Current
 
+- **2026-12-21 — a remote worker can work on a studies folder that is read-only apart from the results.**
+  A client with write access to the whole studies folder could change scripts (`analyze.py`, `run.sh`) that
+  are run later on the server. Now the study driver writes only `runs/`, `systems/` and `logs/` with
+  `run --no-index`; `status --json` prints the index without writing it; the lock moved to `logs/driver.pid`
+  (the old place is still honoured by the driver, `stop` and the dashboard). A worker with `write_index = false`
+  uses both. How the server shares a study that way: `tools/queue/docs/connect.md`, step 4. Evidence: 3 new
+  tests (`tools/study`: 41 passed, `tools/queue`: 107 passed). — next: the server-side share (machine set-up,
+  not in the repo), then one test study on the second computer.
 - **2026-12-20 — queue: mail reports and a list of failed jobs (for the unattended Christmas run).**
   - **Mails:** a Notifications tab on the dashboard (address, on/off, test button). Each finished job sends a PDF report
     and a PDF outlook of how long CPU and GPU stay busy. The sender account is set up once on the server machine and

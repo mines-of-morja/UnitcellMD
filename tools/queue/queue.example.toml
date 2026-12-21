@@ -43,6 +43,8 @@ wait_for_queue_scripts = true         # ... or while a hand-written gpu-queue*.s
 # pause_process_regex = "[g]ame-launcher"   # stop gracefully and release the job while it runs
 # server = "http://192.168.0.10:8765"        # a worker on another computer (needs the token)
 # studies_dir = "..."                        # default: studies/ of the clone (mount the server's)
+# write_index = false                        # a mount that is read-only apart from runs/, systems/,
+#                                            #   logs/: no index.json/INDEX.md/views/ (connect.md)
 
 [worker.tags.gpu-hip-mixed]
 profile = "~/.config/ucmd/machine-gpu-mixed.toml"

@@ -98,7 +98,8 @@ copy (`rsync`/`scp`) and returns the output folder, so a remote node needs no sh
   "events":    [ last lines of the resume log ] }
 ```
 
-- *running* comes from `status.json` + the driver's `driver.pid` + the last row of `thermo.tsv`.
+- *running* comes from `status.json` + the driver's `logs/driver.pid` (before 2026-12-21: `driver.pid`
+  in the study folder; both are read) + the last row of `thermo.tsv`.
   A run whose `status.json` says `running` but whose driver is gone is reported as **orphaned**.
 - *next* is rule-based until step 2 gives jobs a priority: the remaining runs of the running
   study in plan order, then the waiting queue scripts in number order. Studies with open runs

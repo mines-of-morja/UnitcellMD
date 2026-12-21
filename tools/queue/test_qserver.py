@@ -26,6 +26,9 @@ FAKE_DRIVER = r'''#!{python}
 import json, os, sys, time
 from pathlib import Path
 cmd, study = sys.argv[1], Path(sys.argv[2])
+if os.environ.get("FAKE_ARGV"):
+    with open(os.environ["FAKE_ARGV"], "a") as fh:
+        fh.write(" ".join(sys.argv[1:]) + "\n")
 only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else None
 plan = ["a/T1", "b/T1"]
 def write(rid, state):
@@ -44,7 +47,10 @@ elif cmd == "status":
     for rid in plan:
         f = study / "runs" / rid / "status.json"
         runs.append({{"id": rid, "state": json.loads(f.read_text())["state"] if f.exists() else "pending"}})
-    (study / "index.json").write_text(json.dumps({{"runs": runs}}))
+    if "--json" in sys.argv:
+        print(json.dumps({{"runs": runs}}))
+    else:
+        (study / "index.json").write_text(json.dumps({{"runs": runs}}))
 elif cmd == "stop":
     pass
 '''
@@ -178,6 +184,20 @@ def test_worker_runs_a_study_job_and_reports_done(env, monkeypatch) -> None:
     assert job["state"] == "done", job
     assert not (env["studies"] / "2026-01-01_s/runs/b/T1").exists()  # only the named run ran
     assert worker.step() is False  # nothing left
+
+
+def test_a_worker_that_does_not_write_the_index(env, monkeypatch) -> None:
+    """write_index = false: the driver gets --no-index and the states come from status --json."""
+    monkeypatch.setattr(qworker, "HEARTBEAT_S", 0.0)
+    argv = env["tmp"] / "argv.log"
+    monkeypatch.setenv("FAKE_ARGV", str(argv))
+    j = env["spool"].submit(kind="study", needs="cpu", study="2026-01-01_s", runs=["a/T1"])
+    assert make_worker(env, write_index=False).step() is True
+    assert env["spool"].get(j["id"])["state"] == "done"
+    assert not (env["studies"] / "2026-01-01_s/index.json").exists()
+    run, status = argv.read_text().splitlines()
+    assert run.startswith("run ") and run.endswith("--no-index")
+    assert status.startswith("status ") and status.endswith("--json")
 
 
 def test_worker_reports_failure_when_a_run_is_not_done(env, monkeypatch) -> None:
