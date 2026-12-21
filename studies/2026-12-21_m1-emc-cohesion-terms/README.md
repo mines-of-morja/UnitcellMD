@@ -47,3 +47,30 @@ to within 0.1 kJ/mol. The bonded terms must cancel to 10⁻⁶.
 - The split into Coulomb and LJ is a property of the force field. Comparing it with QM needs the SAPT components
   (D3), and they do not map one to one: electrostatics and induction against Coulomb; exchange and dispersion
   against LJ.
+
+## Result (2026-12-21)
+
+Computed the same day, about 25 min on one CPU core (`result.json` under
+`~/ucmd-runs/2026-12-21_m1-emc-cohesion-terms/`).
+
+**Intermolecular energy per EMC molecule** (33 frames; SE over the three runs):
+
+| term | kJ/mol | share |
+|---|---|---|
+| Coulomb (PME) | −14.64 ± 0.04 | 28 % |
+| LJ (truncated at 1.4 nm, plus tail) | −37.89 ± 0.04 | 72 % |
+| total | −52.53 ± 0.01 | |
+
+- **Checks:**
+  - The bonded terms cancel to 1·10⁻¹⁰ kJ/mol in every frame.
+  - The three runs agree within 0.15 kJ/mol in each term.
+- **ΔH_vap at fixed conformation:** −u_inter + RT = 55.0 kJ/mol, against SC-7's 53.17.
+  - SC-7's gas phase lets the conformations relax, which lowers its gas energy; this method keeps the liquid
+    conformations.
+  - The 1.8 kJ/mol between the two is therefore the expected sign and size of that relaxation.
+- **The 1.14 charge factor carries 3.4 kJ/mol** (0.23 × 14.64) at fixed structure. That is 27 % of the 12.7 kJ/mol
+  excess over SC-7's target.
+
+**Reading.** Even with unscaled CM1A-LBCC charges, M1's EMC would stay about 9 kJ/mol too cohesive at this
+structure, unless the structure relaxes a great deal. Most of the over-cohesion sits in the LJ part. D3 tests this
+against SAPT pair energies.
