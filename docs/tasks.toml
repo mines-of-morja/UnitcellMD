@@ -474,7 +474,7 @@ priority = 3
 needs = "gpu"
 author = false
 after = ["POL-D2", "POL-D3"]
-waits_for = "nothing for arm L; for stages 1 and 2 the restart of the GPU worker (-pol engine eb50e42). Gate Q1-Q4 decided 2026-12-19 (#77); all runs in HIP double"
+waits_for = "arm L: queued. Stages 1 and 2: arm L's result first (a failure is reported before they run, study README 3.2); the restart of the GPU worker they needed (-pol engine eb50e42) is done, 2026-12-21. Gate Q1-Q4 decided 2026-12-19 (#77); all runs in HIP double"
 goal = "Reproduce OPLS&Pol's neat densities (SI Table 12) and self-diffusion (SI Table 13); T7, T8 against experiment."
 deliverable = "Study README (criteria first) and result."
 acceptance = "Within the paper's scatter; else stop and report with numbers."
@@ -613,7 +613,7 @@ priority = 3
 needs = "gpu"
 author = false
 after = ["GRU-0", "GRU-1", "GRU-2", "POL-D3p", "POL-D4", "POL-D6"]
-waits_for = "POL-D4 (C0), POL-D6 (R1 reviewed), the GPU part of the #73 diagnosis, and the restart of the GPU worker (-pol engine eb50e42). Only the anchor (1 M, 25 C) is committed; the other temperatures are decided after its report (docs/decisions/delegated-2026-12-19.md B1). The M1 control needs none of this"
+waits_for = "POL-D4 (C0), POL-D6 (R1 reviewed) and the GPU part of the #73 diagnosis (the restart of the GPU worker for the -pol engine eb50e42 is done, 2026-12-21). Only the anchor (1 M, 25 C) is committed; the other temperatures are decided after its report (docs/decisions/delegated-2026-12-19.md B1). The M1 control needs none of this"
 goal = "Design sections 5-6: NPT 3 x 3 ns, NVT 3 x 30 ns, Green-Kubo 6 x 1-2 ns per point; the anchor (1 M, 25 C) first, with Delta T_half of the Drude integrator, speed and noise measured, and its extension to SE(sigma) <= 7.5 %; P at the measured density; the same set with M1 on the new composition."
 deliverable = "One study per point (README with criteria first), runs under ~/ucmd-runs, and an A1 report against G1-G8 with K_a^MD(T)."
 acceptance = "Bands G1-G8 as fixed in GRU-0; transport values only where the diffusive-regime rule of section 5 holds; every replica's value reported beside mean and SE. Cost in double (#73): anchor about 15 GPU days, A1 about 83-85; in mixed, if admitted, A1 17-25 (design section 8.1); M1 7-13."

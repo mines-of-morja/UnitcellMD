@@ -93,9 +93,12 @@ These are readings for the author's decision on #73, not acceptance criteria; th
 
 ## 6. Result (CPU part, 2026-12-19; the GPU part is queued)
 
-Jobs: CPU `j20261219-145501-4878` (done), GPU `j20261219-145501-a50c` (queued behind the M1 runs of 2026-12-16). Below,
-"CPU" is OpenMM's CPU platform (single-precision pair forces) against OpenMM's Reference platform (double). **It is not HIP
-mixed.**
+Jobs: CPU `j20261219-145501-4878` (done), GPU `j20261219-145501-a50c` (queued behind the M1 runs of 2026-12-16). Both
+run a copy of this folder at `local/2026-12-17_pol-precision-terms/` in the checkout of the queue (scripts identical to the ones
+here, checked 2026-12-21), so their output is in `out/cpu/` and `out/gpu/` **there**, not in this folder.
+
+Below, "CPU" is OpenMM's CPU platform (single-precision pair forces) against OpenMM's Reference platform (double). **It is
+not HIP mixed.**
 
 | | configuration `reference` | configuration `relaxed` |
 |---|---|---|
