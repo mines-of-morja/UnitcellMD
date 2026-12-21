@@ -192,6 +192,19 @@ def system_dir(study: Study, system: System) -> Path:
     return study.dir / "systems" / system.name
 
 
+def copy_package(src: Path, dst: Path) -> None:
+    """Copy a package folder's contents, without times or modes. On a share where the driver is
+    not the files' owner (an NTFS volume mounted with a fixed uid, written by a remote worker's
+    own account), setting times or modes is refused, so `shutil.copytree` would fail after copying
+    the data. A package is defined by its contents; its times and modes carry no meaning."""
+    dst.mkdir(parents=True)
+    for entry in sorted(src.iterdir()):
+        if entry.is_dir():
+            copy_package(entry, dst / entry.name)
+        else:
+            shutil.copyfile(entry, dst / entry.name)
+
+
 def run_dir(study: Study, task: Task) -> Path:
     return study.dir / "runs" / task.system.name / task.T
 
@@ -465,7 +478,7 @@ class Driver:
             target = d / "minimized.ucsys"
             if target.exists():
                 shutil.rmtree(target)
-            shutil.copytree(system.recipe, target)
+            copy_package(system.recipe, target)
             system_json = read_json(target / "system.json")
             status.update(
                 state="minimized",

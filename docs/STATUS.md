@@ -38,6 +38,11 @@ Last update: 2026-12-21.
   uses both. How the server shares a study that way: `tools/queue/docs/connect.md`, step 4. Evidence: 3 new
   tests (`tools/study`: 41 passed, `tools/queue`: 107 passed). — next: the server-side share (machine set-up,
   not in the repo), then one test study on the second computer.
+  - **First test on the second computer failed, fixed:** the driver copied a ready package with
+    `shutil.copytree`, which also copies times and modes. On the NTFS share the files have a fixed
+    owner, so the worker's own account may write data but not set times: the data was copied, then
+    `copystat` failed (EPERM). The driver now copies only the contents (`copy_package`); a test
+    simulates the refusal (`tools/study`: 42 passed). Engine and builder set no times or modes.
 - **2026-12-20 — queue: mail reports and a list of failed jobs (for the unattended Christmas run).**
   - **Mails:** a Notifications tab on the dashboard (address, on/off, test button). Each finished job sends a PDF report
     and a PDF outlook of how long CPU and GPU stay busy. The sender account is set up once on the server machine and
