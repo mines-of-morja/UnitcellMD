@@ -69,3 +69,5 @@ studies.zip
 /studies/2026-12-07_sc7-step1b/packages/
 /studies/2026-12-07_sc7-step1b-gas/packages/
 /studies/2026-12-08_m1-box-replicate/packages/
+# Local working notes, drafts and job scripts of one machine (local/): never committed
+/local/
