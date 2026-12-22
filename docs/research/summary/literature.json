@@ -2894,6 +2894,43 @@
    "version_read": "preprint arXiv:0804.3428v1 (2008-04-22), read 2026-12-21, Eq. (1) from the page image; the VoR was not read",
    "checked_vor": false,
    "note": "Source for 'classical = harmonic-corrected' of the IR (UnitcellMD#82, delegated-2026-12-19 B3): the beta w^2 <MM>_cl expression already is the harmonic-corrected one, so no further factor beta hbar w/(1 - exp(-beta hbar w)) belongs on it. With 4 pi -> 1/eps0 and w^2 <MM>(w) = <Mdot Mdot>(w) it equals Eq. (9) of joll2024_eq9_ir_absorption (checked numerically 2026-12-21). The paper cites Ramirez et al. 2004 for the comparison of correction factors; that paper was not read."
+  },
+  "lehnert2025_frame_rules_d_pm": {
+   "quantity": "reference-frame rules for t+, D+- and TDF of a binary electrolyte (COM, SOL, VOL) as printed, and the frame the paper assigns to electrochemically measured D+-",
+   "value": {
+    "main_eq9": "D+-^VOL / TDF^VOL = (c0^2 nu0^2 / omega0^2) * D+-^COM / TDF^COM",
+    "si_eq_s8": "D+-^Psi / TDF^Psi = (Psi0 / Psi~0)^2 * D+-^Psi~ / TDF^Psi~",
+    "si_eq_s10": "grad mu^Psi = -(c0 / (c Psi0)) * grad mu0",
+    "si_eq_s11_as_printed": "TDF^Psi = (Psi0 / Psi~0) * TDF^Psi~",
+    "si_table_s4": {
+     "COM": "omega_i",
+     "SOL": "delta_0i",
+     "VOL": "c_i nu_i"
+    },
+    "fig4_caption": "Diffusion coefficients D+-VOL in the VOL reference frame calculated with MD simulations, the Advanced Electrolyte Model (AEM) or electrochemically measured (refs. 4, 7: Landesfeind 2019, Valoen 2005)"
+   },
+   "source": "L. Lehnert et al., J. Electrochem. Soc. 172, 050523 (2025), and its SI",
+   "doi": "10.1149/1945-7111/add381",
+   "location": "Eqs. 6-9 and the caption of Fig. 4 (main text); SI Section S1.5, Eqs. S4-S11 and Table S4 (SI p. 4)",
+   "version_read": "VoR PDF and SI in ../Lit, read 2026-12-22 (pdftotext text layer; SI p. 4 checked against the page image)",
+   "checked_vor": true,
+   "note": "S11 as printed contradicts S10 and S9b: S10 makes grad mu^Psi proportional to 1/Psi0, and S9b defines TDF^Psi by grad mu^Psi = (RT/c) TDF^Psi grad c, so TDF^Psi = (Psi~0/Psi0) TDF^Psi~ (derived 2026-12-22, UnitcellMD design A11 section 2). With that rule S8 gives D+-^Psi = (Psi0/Psi~0) D+-^Psi~, hence D+-^VOL = c0 nu0 D+-^SOL; with S11 as printed it would be (Psi0/Psi~0)^3. The SI does not say which rule its COM and SOL tables (S5, S6) used. Lehnert's TDF is twice Newman's (text under Eq. 6)."
+  },
+  "nyman2008_table1_transport_definitions": {
+   "quantity": "definitions of the transport properties of a binary electrolyte (Table 1) and the ion fluxes relative to the solvent velocity (Eqs. 5, 6), LiPF6 in EC:EMC (3:7)",
+   "value": {
+    "eq5_flux": "N_Li+ = -(1 + dln f+-/dln c)(c_tot/c_EC-EMC) eps D~ dc/dx + t+^EC-EMC i/F + c v_EC-EMC",
+    "D_tilde": "2 D+0 D-0 / (D+0 + D-0): diffusion coefficient with respect to the thermodynamic driving force",
+    "D_apparent": "2 D+0 D-0 / (D+0 + D-0) * (1 + dln f+-/dln c) * (c_tot/c_EC-EMC) * (1 - c V_m^LiPF6): apparent diffusion coefficient",
+    "t_plus_solvent": "D+0 / (D+0 + D-0): transport number with respect to the EC-EMC mixture",
+    "t_plus_room": "1 - D-0/(D+0 + D-0) * (1 - c V_m^LiPF6): transport number with respect to the room (Hittorf)"
+   },
+   "source": "A. Nyman, M. Behm, G. Lindbergh, Electrochim. Acta 53, 6356 (2008)",
+   "doi": "10.1016/j.electacta.2008.04.023",
+   "location": "Eqs. 5-6 (pp. 6358-6359) and Table 1 (p. 6360)",
+   "version_read": "VoR PDF in ../Lit, read 2026-12-22 (pdftotext text layer; Table 1 checked against the page image)",
+   "checked_vor": true,
+   "note": "So the apparent coefficient is (1 - c nu_e) times the solvent-frame Fickian coefficient (1 + dln f/dln c)(c_tot/c0) D~ of Eq. 5, i.e. D+-^VOL of UnitcellMD design A11 section 2 (derived 2026-12-22). Landesfeind 2019 Fig. 8e plots this apparent coefficient beside its own D+- (see nyman2008_table3_transport_25C)."
   }
  }
 }

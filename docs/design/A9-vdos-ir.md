@@ -1,21 +1,54 @@
 # A9: VDOS and IR spectrum (design note for ucmd-analysis#9; draft, 2026-12-05, Jo)
 
-- **State:** **changes requested** (author review, 2026-12-14, UnitcellMD#82); the formulas stand. The note
-  follows the merged code since 2026-12-21 (ucmd-analysis `main` at `e63e779`: #13, #14, #16), and waits for the
-  author's second look. Where each review point stands:
+- **State:** **changes made; every review point done or decided** (author review, 2026-12-14, UnitcellMD#82; the
+  formulas stand). The open points were decided on 2026-12-22 under the author's delegation (below) and built in
+  ucmd-analysis#17. The note follows the merged code (ucmd-analysis `main` at `e63e779`: #13, #14, #16) and, once
+  ucmd-analysis#17 is merged, that pull request. Jo's answer is welcome. Where each review point stands:
 
-  | # | Review point | State 2026-12-21 |
+  | # | Review point | State 2026-12-22 |
   |---|---|---|
   | 1 | the IR harmonic column applied the quantum correction twice | **done**: one column, classical = harmonic-corrected (decision below; ucmd-analysis#16, §2) |
-  | 2 | no block-mean subtraction of the current J | **done** (ucmd-analysis#14, §3). The κ check of §5 itself is not automated |
+  | 2 | no block-mean subtraction of the current J | **done** (ucmd-analysis#14, §3). The κ check of §5 itself is not automated. The same for the VDOS velocities: **decided** 2026-12-22, (2) below |
   | 3 | VDOS within < 4 GB | **done**: streamed (ucmd-analysis#14, #16); about 2.7 GB for 12.9 k atoms, extrapolated (§8) |
   | 4 | IR of a Drude package is a fixed-charge IR | **done**: stated in §2 and in the module |
-  | 5 | tests and API to one record | **API done**: §3, §6 and §7 describe the merged code. **Tests open**: §9 lists what differs; the author or Jo decides which side changes |
+  | 5 | tests and API to one record | **API done**: §3, §6 and §7 describe the code. **Tests decided** 2026-12-22, (5) below: A9.1(b) and A9.3 added, the note follows A9.2 as merged (§9) |
   | 6 | ledger the IR relation | **done**: `joll2024_eq9_ir_absorption`, `chen2008_eq1_ir_harmonic_approximation` (§2) |
 
-  **Also open, for Jo or the author:** the VDOS subtracts each atom's own block-mean velocity, for barycentre
-  drift. Removing that drift needs only the system's centre-of-mass velocity. With the default window the per-atom
-  subtraction removes about half of g(ν̃ → 0), the diffusive part (ucmd-analysis#16).
+  **Decided for (2), the VDOS: no mean is subtracted from the velocities either.** Decided 2026-12-22 by Claude Opus
+  5.5 (`claude-opus-5-5`) under PyProgMo's delegation of 2026-12-21; open to overrule.
+  - Reason: an atom's block-mean velocity is its displacement over the block divided by the block length, which is
+    the diffusive signal, not drift. Subtracting it lowered g(ν̃ → 0) to 0.49–0.51 of the right value with the default
+    window (Ornstein–Uhlenbeck test, ucmd-analysis#17), the same loss the review found for σ(0). A drift of the whole
+    system is the barycentre's: 3 of the 3N degrees of freedom. The engine removes the total momentum at the start
+    (spec run-config.md, `remove_com_every`), and momentum-conserving thermostats (Nosé–Hoover chain, CSVR) keep it
+    at zero.
+  - Rejected: the per-atom block mean (biases g(0)); subtracting the system's centre-of-mass velocity per frame. That
+    is right as well, but under momentum-conserving dynamics it removes nothing, it changes the sum rule of §2 to
+    3N − 3, and it would need the fixture of A9.1 changed. Instead `meta["barycentre_kinetic_fraction"]` reports the
+    barycentre's share of the kinetic energy.
+  - What would change it: a production trajectory whose barycentre share is well above the thermal 1/N (e.g. Langevin
+    dynamics without `remove_com_every`). Then subtract the per-frame centre-of-mass velocity.
+
+  **Decided for (5), the tests (§9).** Decided 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under PyProgMo's
+  delegation of 2026-12-21; open to overrule.
+  - A9.1(b), the diatomic, is **added**: ucmd-analysis#9 and A8 §7 name it. It also tests what the single-particle
+    case does not: the current of a neutral molecule, q·v_r, weighted by the reduced mass. The note's (c) is corrected:
+    the 1-D diatomic has one vibrational degree of freedom, so its VDOS area is 1, not n_atoms.
+  - A9.3 is **added** with the draft's synthetic liquid; A8 §7 asks for "max deviation stated". The draft's pass rule,
+    "within 2 combined SE at every point", is **not** used. The ionic Drude tail above 500 cm⁻¹ is a real, systematic
+    difference: on a correct implementation it exceeds 2 SE at 97 % or more of the points. The pass rule is a delegated
+    threshold from the data instead: max |full − neutral-only| above 500 cm⁻¹ ≤ 1 % of the neutral-only peak
+    (measured 0.12–0.19 % on three seeds, 0.19 % in the test), and band areas within 2 % (A9.1's area tolerance).
+    For the real electrolyte the two do not agree at high ω: PF₆⁻ has IR-active internal modes.
+  - A9.2 stays as merged; the note follows it. A bent harmonic triatomic with analytic normal-mode velocities meets
+    A8 §7's criterion (positions ±2 cm⁻¹, relative areas ±10 %) exactly. Integrating SPC/Fw would test an integrator
+    inside the analysis tests and need the Verlet-shift correction the draft describes.
+  - What would change it: a production run where the analysis and a separate integrator disagree on band positions.
+    Then an integrated molecule belongs in the validation of that run, not in the unit tests.
+
+  **Built with these (2026-12-22, ucmd-analysis#17): the ensemble and the resolution** in `meta` and both table headers
+  (§6; §10 rows 4 and 8). The ensemble comes from the trajectory's `run_config_toml` (spec trajectory-h5md.md §1);
+  the resolution is the full width of the lag window's main lobe, zero to zero.
 
   **Decided for (1) (Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19, under PyProgMo's delegation of that day; open to
   overrule): the IR has one intensity column, classical = harmonic-corrected.** The separate "harmonic" column is
@@ -73,10 +106,10 @@ NM_IN_M / PS_IN_S). V in m³ from the mean box. α·n is reported in cm⁻¹. De
 σ(ν̃) = β·S_J(ν̃)/(6V) in SI S/m, i.e. α·n = σ/(c ε₀); its low-frequency end is the ionic
 conduction (§5).
 
-**Drift and Drude packages (status 2026-12-14).** The VDOS subtracts the block mean of √m·v of each atom
-before the ACF; the current J has no mean subtracted, because its block mean is part of the σ(0) weight. The
-trajectory of a package with Drude particles (spec 0.2.0) holds the cores only, with the charges q′. The IR of
-such a run is the fixed-charge IR of those charges, not an IR that includes the Drude motion.
+**Drift and Drude packages (status 2026-12-22).** No mean is subtracted, neither from J nor from √m·v: a block mean
+holds part of the σ(0) and of the g(0) weight (decided above). `spectra_from_h5md` reports the barycentre's share of
+the kinetic energy. The trajectory of a package with Drude particles (spec 0.2.0) holds the cores only, with the
+charges q′. The IR of such a run is the fixed-charge IR of those charges, not an IR that includes the Drude motion.
 
 **Constants.** All constants the core needs already exist in `constants.py` (added on
 jo/10-raman-core): `SPEED_OF_LIGHT_M_PER_S`, `PLANCK_CONSTANT_J_S`, `CM_IN_M` and
@@ -103,16 +136,18 @@ gives the same numbers.
 - `vdos_groups`: a species name, or MOLECULE:ELEMENT[:BONDS] (e.g. `EC:O:1` for the carbonyl O). Default: `all` plus
   one group per molecule species.
 - A trajectory without velocities raises `ValueError`. J and the VDOS need no positions and no unwrapping.
-- **Mean subtraction:** per block and per atom for the VDOS (open question in the state lines); none for J (§2).
+- **Mean subtraction:** none, for J and for the VDOS (§2; decided 2026-12-22).
 - `vdos_from_velocities` returns `wavenumber_cm`, `vdos_per_cm` (`mean`, `sem`), `blocks`, `settings`, `notes`. The area
   is 3·n_atoms (§2).
 - `ir_from_velocities` returns `wavenumber_cm`, `classical` ({series: `sigma_S_per_m`, `alpha_n_per_cm`, each with `mean`
   and `sem`}), `blocks`, `settings`, `notes`. The series are `full`, one per species, and `cross`.
-- `spectra_from_h5md` returns `ir`, `vdos` ({group: ...}) and `meta`.
+- `spectra_from_h5md` returns `ir`, `vdos` ({group: ...}) and `meta`. Since 2026-12-22 `meta` also holds `ensemble`,
+  `resolution_cm` and `barycentre_kinetic_fraction`, and the `settings` of both hold `resolution_cm`.
 - `neutral_only=True` restricts the current to the neutral molecule types: `full` then *is* the neutral-only spectrum.
   The draft had it as an extra series beside `full`; comparing the two takes two calls.
 
-**Not built from the draft:** the ensemble and the nominal resolution in `meta` and the table header (§6; risks 4, 8).
+**Built 2026-12-22** (ucmd-analysis#17): the ensemble and the resolution in `meta` and the table headers (§6; risks
+4, 8). Not built: the system name of the draft header.
 
 ## 4. Window, padding, max-lag, resolution
 
@@ -181,6 +216,8 @@ Hence long format (design A8 §6: one x, one y, one group column). `<prefix>-ir.
 # ucmd-table 1
 # title: IR spectrum, <T> K
 # note: window=hann pad=4 n_blocks=5 block=10ps max_lag=5ps
+# note: ensemble: NVT (nose-hoover-chain, tau_ps = 0.2)
+# note: resolution 13.3 cm-1 (main lobe of the hann lag window, zero to zero); point spacing 0.834 cm-1 (pad 4: padding interpolates, it adds no resolution)
 # note: one intensity, classical = harmonic-corrected: beta*w^2*<MM>_cl already is the quantum result in the harmonic approximation; do not multiply by x/(1-exp(-x))
 # note: fixed charges, no electronic polarization: band positions are the force field's, intensities semi-quantitative
 # note: constrained bonds give no bands; a strong thermostat broadens bands
@@ -188,8 +225,9 @@ Hence long format (design A8 §6: one x, one y, one group column). `<prefix>-ir.
 wavenumber_cm	series	alpha_n_classical_per_cm	alpha_n_classical_per_cm_sem	sigma_S_per_m	sigma_S_per_m_sem
 ```
 
-This is the header as merged. The draft also had the system name, the ensemble and the nominal resolution in it, and a
-column `alpha_n_harmonic_per_cm`, dropped on 2026-12-19. Every row has one cell per column; `nan` means "no value" (the
+This is the header since 2026-12-22 (the ensemble line is read from the trajectory; "not recorded in the trajectory"
+without a run configuration). The draft also had the system name in it, and a column `alpha_n_harmonic_per_cm`,
+dropped on 2026-12-19. Every row has one cell per column; `nan` means "no value" (the
 sem with one block).
 `<prefix>-vdos.tsv` analogously with columns `wavenumber_cm, group, vdos_per_cm, vdos_per_cm_sem`
 and `# plot: x=wavenumber_cm y=vdos_per_cm group=group`. Series names: `full`, `self:<species>`,
@@ -230,8 +268,9 @@ peak < 4 GB of the 31 GB workstation.
 
 **As built (2026-12-14, ucmd-analysis#14; batches and one reused tail since #16).** `spectra_from_h5md` reads the
 file twice, `chunk_frames` = 1000 frames at a time. `read_h5md_chunks` yields `Trajectory` objects, so positions are
-read too. Pass 1 keeps J(t) per species and the block means of √m·v per group. Pass 2 builds each block's unbiased VDOS
-ACF from the chunks (`_StreamingAcf`): per group it holds only the last n_lag − 1 frames of the running block, in one
+read too. Pass 1 keeps J(t) per species and (since 2026-12-22, instead of block means of √m·v) the barycentre's kinetic
+energy against the total. Pass 2 builds each block's unbiased VDOS ACF from the chunks (`_StreamingAcf`, with zero
+means since 2026-12-22): per group it holds only the last n_lag − 1 frames of the running block, in one
 array reused from block to block, and the cross terms of a chunk with its past are one FFT cross-correlation, summed over
 columns in batches of 256. The result equals `autocorrelation(x − mean)` of every block (tested for chunk sizes that
 split blocks and n_lag from 1 to the block length). With the default max lag of half a block and 5 blocks the held
@@ -257,9 +296,10 @@ moved analytically) and stored every 2 fs.
   line at 1700 ± 1 cm⁻¹ (peak by parabolic interpolation of the padded grid); the classical line
   area equals the prediction from C_J(0) = q²k_BT/m through the core's sum rule, ±2 %. (b) A
   diatomic, m = 12/16 amu, q = ±0.3 e, k chosen for ω₀ = √(k/μ) = 1000 cm⁻¹: same checks.
-  (c) VDOS of both: these 1-D fixtures have C(0) = k_B T per atom, not 3 k_B T, so the
-  mass-weighted area is the number of moving Cartesian degrees of freedom per group (n_atoms
-  here; 3 n_atoms for the 3-D case of §2), ±2 %.
+  (c) VDOS of both: these 1-D fixtures have C(0) = k_B T per degree of freedom, so the
+  mass-weighted area is the number of moving degrees of freedom per group, ±2 %: 1 for the
+  oscillator, and 1 for the diatomic with its centre of mass at rest (one vibration; the draft
+  said n_atoms, corrected 2026-12-22); 3 n_atoms for the 3-D case of §2.
 - **A9.2 — isolated molecule, harmonic force field, small amplitude** (lines vs Hessian normal
   modes, ±2 cm⁻¹, relative areas ±10 %). One SPC/Fw water molecule (pre-approved fixture,
   CLAUDE.md): harmonic bond and angle springs, partial charges of the fixture. Velocity-Verlet
@@ -281,18 +321,20 @@ moved analytically) and stored every 2 fs.
   ν̃ → 0. The SI conversion of a known synthetic C_J(0) into α·n reproduces a hand-computed
   cm⁻¹ value. Any change to a constant breaks this test.
 
-**Tests as merged, against the list above (Jo, 2026-12-14; checked again 2026-12-21).** The list above is the intended
-one; `tests/test_ir_vdos.py` is the record until the author or Jo decides the differences.
+**Tests, the record since 2026-12-22** (`tests/test_ir_vdos.py`; the differences from the list above are decided in
+the state lines, (5)):
 
-| Test | Merged | Difference |
+| Test | As built | Against the list above |
 |---|---|---|
-| A9.1 | VDOS of 8 atoms at 1000 cm⁻¹: ±1 cm⁻¹, area 3·n_atoms ±2 %; IR of one charged oscillator at 1700 cm⁻¹: ±1 cm⁻¹, area ±2 % | the diatomic (b) is missing; the lines of a bound molecule are covered by A9.2 only |
-| A9.2 | bent harmonic triatomic with analytic velocities, against its mass-weighted Hessian: ±2 cm⁻¹, relative areas ±10 % | not an integrated SPC/Fw molecule |
-| A9.3 | exact identity full = Σ self + cross per block; `neutral_only` equals a run on the neutral atoms alone | the comparison of neutral-only with full at ν̃ ≥ 500 cm⁻¹ is **not implemented** |
+| A9.1 | VDOS of 8 atoms at 1000 cm⁻¹: ±1 cm⁻¹, area 3·n_atoms ±2 %; IR of one charged oscillator at 1700 cm⁻¹: ±1 cm⁻¹, area ±2 %; **diatomic** 12/16 amu, ±0.3 e, 1000 cm⁻¹: IR line ±1 cm⁻¹ and area from C_J(0) = q²k_BT/μ ±2 %, VDOS line ±1 cm⁻¹ and area 1 ±2 % (added 2026-12-22) | as listed; (c) corrected |
+| A9.2 | bent harmonic triatomic with analytic velocities, against its mass-weighted Hessian: ±2 cm⁻¹, relative areas ±10 % | analytic velocities instead of an integrated SPC/Fw molecule (decided) |
+| A9.3 | exact identity full = Σ self + cross per block; `neutral_only` equals a run on the neutral atoms alone; **the draft's synthetic liquid** (added 2026-12-22): max deviation above 500 cm⁻¹ stated (0.19 % of the neutral-only peak), ≤ 1 %, band areas within 2 %, ions dominant at ν̃ → 0 | pass rule changed (decided) |
 | Units | σ and α·n of a known series from the constants; Nyquist and `harmonic_correction` in `tests/test_spectra.py` | none that matters |
 
 Added since: the zero-frequency weight of J is kept; one IR column, equal to the harmonic quantum line shape; the
-streamed ACF equals the in-memory one and holds one tail.
+streamed ACF equals the in-memory one and holds one tail; g(0) of Ornstein–Uhlenbeck velocities within 5 % of the
+exact ACF's (no mean subtracted); the barycentre share; the ensemble from the run configuration; the resolution in
+`meta` and both headers.
 
 ## 10. Risks and limits
 
@@ -301,11 +343,11 @@ streamed ACF equals the in-memory one and holds one tail.
 | 1 | Fixed charges: no charge flux, no electronic polarization; intensities semi-quantitative at best; band positions are the force field's, not DFT | printed in the table notes (A8 §3); no intensity claims beyond A9.2-style relative areas |
 | 2 | n(ω) constant; the reported quantity is α·n | stated in output and header; a table of n(ω) is future work, not A9 |
 | 3 | Constrained bonds give no bands (A8 §4: no constraints on bonds whose bands are wanted; flexible X–H per ADR 0020) | the run protocol owns this; the note repeats it in the table header |
-| 4 | Thermostat broadening: a strong thermostat damps and widens bands (A8 §4, D1) | recommend NVE, or a weakly coupled NVT, for the segment; the segment's ensemble was to go into `meta` and the header (not built) |
+| 4 | Thermostat broadening: a strong thermostat damps and widens bands (A8 §4, D1) | recommend NVE, or a weakly coupled NVT, for the segment; the ensemble with the thermostat kind and coupling (τ or friction) is in `meta` and the headers since 2026-12-22 |
 | 5 | Resolution set by the 5 ps max lag (~13 cm⁻¹ full width with Hann); narrow bands unresolved; above ~1500 cm⁻¹ the production lines carry the Verlet shift (+7 cm⁻¹ at 1700 cm⁻¹ at 1 fs, mine) | stated; the production protocol is 1 fs flexible (ADR 0020); a longer segment is the delegated-2026-12-04 item-4 decision, not this note's |
 | 6 | Cross terms noisy and possibly negative | reported, never dropped; the identity full = Σ self + cross is a per-block check |
 | 7 | σ(ω→0) check vs `green_kubo` κ is coarse (Drude width ~ resolution) and not independent (same current) | reported as consistency, with the A1.5 §1 caveat |
-| 8 | Padding mistaken for resolution | the header prints block length and max lag, not the nominal resolution of the draft; `pad` is named there |
+| 8 | Padding mistaken for resolution | the header prints block length, max lag and, since 2026-12-22, the resolution (lag-window main lobe, zero to zero) next to the padded point spacing, named as interpolation |
 | 9 | Reference for the IR relation | ledgered 2026-12-21 (§2); Chen 2008 was read as arXiv version, not the version of record |
 
 ## 11. Decisions asked of the author
