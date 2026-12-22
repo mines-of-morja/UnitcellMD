@@ -61,6 +61,13 @@ Last update: 2026-12-21.
     owner, so the worker's own account may write data but not set times: the data was copied, then
     `copystat` failed (EPERM). The driver now copies only the contents (`copy_package`); a test
     simulates the refusal (`tools/study`: 42 passed). Engine and builder set no times or modes.
+  - **Share test passed (2026-12-22):** job `j20261221-203504-e571` on the second computer (worker
+    `soricel-pc`, engine c2cc427, `write_index = false`) ended `done` in 5 min. `thermo.tsv` is byte
+    identical to the 2026-11-25 run (SHA-256 `cb64e0bd…a8210d6`); `study.toml` and `README.md` are
+    unchanged and nothing outside `runs/`, `systems/` and `logs/` was written
+    ([2026-12-21_soricel-share-test](../studies/2026-12-21_soricel-share-test/README.md)). The
+    worker stays paused; a study is shared for a job and unshared after it (machine set-up, not in
+    the repo).
 - **2026-12-20 — queue: mail reports and a list of failed jobs (for the unattended Christmas run).**
   - **Mails:** a Notifications tab on the dashboard (address, on/off, test button). Each finished job sends a PDF report
     and a PDF outlook of how long CPU and GPU stay busy. The sender account is set up once on the server machine and
