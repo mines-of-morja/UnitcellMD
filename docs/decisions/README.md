@@ -22,11 +22,11 @@ A superseded ADR stays in place; its replacement says which ADR it supersedes.
 | [0015](0015-pair-lj-overrides.md) | Per-pair Lennard-Jones overrides in the system package (spec 0.1.2) | accepted 2026-11-22 (author) |
 | [0016](0016-gui-reads-the-queue.md) | The GUI reads the queue's state over HTTP, read-only | accepted 2026-11-25 (author) |
 | [0017](0017-timestep-1fs.md) | 1 fs time step for the flexible OPLS-AA electrolyte, with a measured band | accepted 2026-11-27 (author); items 2–3 amended by 0020 |
-| [0018](0018-spec-releases-and-pins.md) | Spec releases: when a version is tagged, what goes into it, what CI pins | accepted 2026-11-28 (agent, delegated); to be reviewed by the author |
-| [0019](0019-queue-client-trust.md) | Queue clients: trust levels, what each may touch, how their results are checked | accepted 2026-11-28 (agent, delegated); to be reviewed by the author |
-| [0020](0020-thermostat-kinetic-energy.md) | Temperature at 1 fs: what the thermostat holds decides the liquid's temperature (amends 0017) | decided 2026-11-28 (agent, delegated); for the author's review |
-| [0022](0022-gpu-pressure-tensor.md) | The GPU bridge's pressure tensor: strain differences of a continuous energy | decided 2026-11-28 (agent, delegated); the author may overrule |
-| [0023](0023-ipi-provider-and-start-state.md) | i-PI provider behaviour; degrees of freedom of a start state | **proposed** 2026-11-29 (agent) |
+| [0018](0018-spec-releases-and-pins.md) | Spec releases: when a version is tagged, what goes into it, what CI pins | accepted 2026-11-28 (agent, delegated); reviewed 2026-12-22 (agent, delegated): stays in force, two steps not carried out |
+| [0019](0019-queue-client-trust.md) | Queue clients: trust levels, what each may touch, how their results are checked | accepted 2026-11-28 (agent, delegated); reviewed 2026-12-22 (agent, delegated): stays in force, mostly not built |
+| [0020](0020-thermostat-kinetic-energy.md) | Temperature at 1 fs: what the thermostat holds decides the liquid's temperature (amends 0017) | decided 2026-11-28 (agent, delegated); reviewed 2026-12-22 (agent, delegated): stays in force, item 2 amended |
+| [0022](0022-gpu-pressure-tensor.md) | The GPU bridge's pressure tensor: strain differences of a continuous energy | decided 2026-11-28 (agent, delegated); reviewed 2026-12-22 (agent, delegated): stays in force |
+| [0023](0023-ipi-provider-and-start-state.md) | i-PI provider behaviour; degrees of freedom of a start state | accepted 2026-12-22 (agent, delegated); proposed 2026-11-29 |
 | [0024](0024-zeta-from-refractive-index.md) | How the ECC charge scaling is derived from refractive indices (convention) | accepted 2026-12-07 (author) |
 | [0025](0025-zeta-from-qm-polarizability.md) | ζ from the QM electronic permittivity, not from dynamics | accepted 2026-12-22 (agent, delegated), narrowed to a reported number (ADR 0027 Q27.3) |
 | [0026](0026-drude-polarization-in-the-spec.md) | Drude polarization in the spec (0.2.0) | approved 2026-12-11 (author) |

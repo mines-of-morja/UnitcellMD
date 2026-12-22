@@ -2,6 +2,8 @@
 
 - **Status:** accepted 2026-11-28 by agent decisions, under the author's delegation of that day
   ("let agents make the decision"). To be reviewed by the author, who tags every release.
+  **Reviewed 2026-12-22: stays in force.** Two of its steps were not carried out; both are named in the last section and
+  left to the author. No spec rule is changed.
 - **Context:**
   - **Tags:** `spec-v0.1.0` (Gate 0) and `spec-v0.1.2` (2026-11-25, approved by the author). The
     latter contains 0.1.1, which was never tagged on its own.
@@ -45,3 +47,28 @@
     not tagged yet.
   - Reversible: tags not yet made can be skipped, and the documentation items can be held for
     0.2.
+
+## Review of 2026-12-22
+
+**Reviewed 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under PyProgMo's delegation of 2026-12-21; open to
+overrule.** Verdict: **stays in force.**
+
+**Practice agrees with it:**
+- Item 4: `spec-v0.1.3` is tagged at `0e7befc` (2026-11-28).
+- Item 1: `spec-v0.2.0` (2026-12-11, [ADR 0026](0026-drude-polarization-in-the-spec.md)) and `spec-v0.2.1`
+  (2026-12-19, [ADR 0028](0028-barostat-and-drude-particles.md)) were tagged by the author after approval, each with a
+  component that implements it with tests: the engine's and the bridge's Drude support (POL-D3) for 0.2.0, and the
+  bridge tests `test_drude_pressure.py` of POL-D3p for 0.2.1.
+- Item 5's reservation of 0.1.4 held: ADR 0026 chose 0.2.0 over 0.1.4 partly for that reason.
+- Item 6: engine and builder CI pin the tag `spec-v0.2.0` (`UMBRELLA_REF`), and so does the builder's validator
+  dependency. 0.2.1 changes no key, schema or fixture (CHANGELOG), so moving the pins to it is a routine coordinated
+  update, not a gap.
+
+**Not carried out (named, left to the author):**
+1. **Item 5:** no 0.1.4 was drafted. Its content is task SPEC-B2a (`docs/tasks.toml`, open). Since 0.2.0 and 0.2.1 are
+   tagged, the version number that carries those documentation items is a release choice for SPEC-B2a's proposal and the
+   author. It is not decided here.
+2. **The CHANGELOG correction (items 3 and 5):** `spec/CHANGELOG.md` still says "not yet tagged" at 0.1.2, 0.1.3 and
+   0.2.1, and all three are tagged (`git ls-remote --tags origin`, 2026-12-22). The fix is a text change under `spec/`,
+   so it is the author's.
+
