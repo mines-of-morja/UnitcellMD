@@ -561,7 +561,9 @@ By the rule of 2026-12-06 (judged against `cbs-cv` for the Li⁺ systems, AI-1c)
   and the rows of R beyond M are not part of the factorization: they are read from the neighbouring storage, the last
   ones from past the end of the array. R enters `np.linalg.pinv` in `sapt_mp2_terms.df_fdds_dispersion` and from there
   the coupled dispersion. That would explain the collapse, the SVD failure of job a557 and the poor reproducibility as
-  one fault. Only the shapes and the message are shown.
+  one fault. Here only the shapes and the message are shown. The same fault is open upstream as
+  [psi4/psi4#3681](https://github.com/psi4/psi4/issues/3681) (since 2026-11-30): there it is shown by rebuilding the
+  hybrid-kernel matrices without the QR (He⋯Ar), with a proposed fix (an economy QR).
 - **Small check** (2026-12-22, Li⁺–water at Li–O 1.85 Å, aug-cc-pVDZ, the Psi4 1.9.1 image, 2 threads): NBF 64,
   NAux 219, so nocc·nvir = 63 < NAux, and the MKL message appears. Disp20/Disp20,u = 0.770, which looks plausible. Two
   identical runs gave Disp20 = −0.38397 and −0.38389 mEh, with Disp20,u equal in every printed digit. Without the
@@ -593,7 +595,9 @@ of 2026-12-21; open to overrule.*
 - **Not a full guard:** a monomer with nocc·nvir < NAux goes through the faulty QR even when the ratio looks
   plausible (Li⁺–water above). Until Psi4 handles that case, SAPT(DFT) results with such a monomer (bare Li⁺) are not
   used. None is planned: AI-1b is decided.
-- **Upstream:** a report to Psi4 with the Li⁺–water input is drafted; posting it is the author's step.
+- **Upstream:** no new report; psi4/psi4#3681 already covers it. A short comment with the Li⁺ numbers (a near-total
+  collapse, not the 20 % error of the He⋯Ar case there) is drafted; posting it is the author's step. A Psi4 release
+  with that fix would allow the Li⁺ runs to be judged again.
 
 ## AI-1c: a core-consistent reference for the Li⁺ systems
 
