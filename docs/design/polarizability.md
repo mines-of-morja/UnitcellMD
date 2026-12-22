@@ -370,7 +370,7 @@ the study README §4 and writes `out/gpu/summary.md` in the queue's copy `local/
   (5.3–13.7 bar against the analytic virial, against ≤ 0.24 bar in double) is a question of its own. The plain-model
   Green–Kubo runs use the mixed tensor today (2.2 bar, ucmd-engine `validation/v1-pressure-tensor` §2).
 
-**Proposal P1 (not submitted; cheap, no new parameter):** split the force deviation of the relaxed configuration by
+**Proposal P1 (not submitted; cheap, no new parameter; scripts in PR #142):** split the force deviation of the relaxed configuration by
 particle. Which atoms and Drude particles carry it, how much of it is internal to a core–own-Drude pair (equal and
 opposite, so it moves only the Drude particle, by δF/k_D) and how much acts on the atom. CPU platform about 5 min of
 CPU; the same on HIP mixed about 5 min of GPU. This changes no reading. It says where a bridge remedy (row B) would
@@ -383,7 +383,7 @@ call.
    use the mixed tensor.
 3. Row B: close #73 with (a). Is the bridge remedy worth a design note, or is double final for R1?
 4. The one reading choice in `summarize.py` (PME share as a signed sum, as §6 computed it; PR #138).
-5. P1: run it or not.
+5. P1: run it or not (PR #142; CPU about 5 min, HIP mixed about 5 min).
 
 **Deliverable once decided:** this block becomes "Decided (date, who)". The queue tag line in
 `tools/queue/docs/agents.md` ("Double is the rule for every Drude run until mixed is admitted") stays as it is in rows
