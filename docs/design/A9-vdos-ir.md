@@ -8,7 +8,7 @@
   | # | Review point | State 2026-12-22 |
   |---|---|---|
   | 1 | the IR harmonic column applied the quantum correction twice | **done**: one column, classical = harmonic-corrected (decision below; ucmd-analysis#16, §2) |
-  | 2 | no block-mean subtraction of the current J | **done** (ucmd-analysis#14, §3). The κ check of §5 itself is not automated. The same for the VDOS velocities: **decided** 2026-12-22, (2) below |
+  | 2 | no block-mean subtraction of the current J | **done** (ucmd-analysis#14, §3). The κ check of §5 is **automated** since 2026-12-22 (ucmd-analysis#20, §5 item 1; until then "not automated"). The same for the VDOS velocities: **decided** 2026-12-22, (2) below |
   | 3 | VDOS within < 4 GB | **done**: streamed (ucmd-analysis#14, #16); about 2.7 GB for 12.9 k atoms, extrapolated (§8) |
   | 4 | IR of a Drude package is a fixed-charge IR | **done**: stated in §2 and in the module |
   | 5 | tests and API to one record | **API done**: §3, §6 and §7 describe the code. **Tests decided** 2026-12-22, (5) below: A9.1(b) and A9.3 added, the note follows A9.2 as merged (§9) |
@@ -142,7 +142,8 @@ gives the same numbers.
 - `ir_from_velocities` returns `wavenumber_cm`, `classical` ({series: `sigma_S_per_m`, `alpha_n_per_cm`, each with `mean`
   and `sem`}), `blocks`, `settings`, `notes`. The series are `full`, one per species, and `cross`.
 - `spectra_from_h5md` returns `ir`, `vdos` ({group: ...}) and `meta`. Since 2026-12-22 `meta` also holds `ensemble`,
-  `resolution_cm` and `barycentre_kinetic_fraction`, and the `settings` of both hold `resolution_cm`.
+  `resolution_cm` and `barycentre_kinetic_fraction`, and the `settings` of both hold `resolution_cm`; since
+  ucmd-analysis#20 also `kappa_check` (§5 item 1).
 - `neutral_only=True` restricts the current to the neutral molecule types: `full` then *is* the neutral-only spectrum.
   The draft had it as an extra series beside `full`; comparing the two takes two calls.
 
@@ -186,16 +187,44 @@ period (A8 §4). With the default 5 blocks of 10 ps, the nominal grid spacing is
   free check: `full = Σ self + cross` holds exactly, per block).
 - **Ions.** The ionic charge current contains σ(ω→0): the DC conductivity lives at the
   low-frequency end of the `full` spectrum, underneath the molecular bands. Two consequences:
-  1. **Free consistency check (not automated; compare by hand):** the low-ν̃ limit of the σ(ν̃)
-     column of `full` is the Green–Kubo κ of `green_kubo.py` (`onsager_green_kubo`, scaled charges)
-     computed from the same data.
+  1. **Free consistency check (automated since 2026-12-22; until then "not automated; compare by
+     hand"):** the low-ν̃ limit of the σ(ν̃) column of `full` is the Green–Kubo κ of `green_kubo.py`
+     (`onsager_green_kubo`, scaled charges) computed from the same data.
      Agreement is expected by construction and the Drude width (~1/(2πcτ), τ of order ps, mine) is
      of the order of the resolution, so the check is neither independent nor sharp — same caveat
      as A1.5 §1.
+
+     **Automated 2026-12-22** by Claude Opus 5.5 (`claude-opus-5-5`), the author's agent
+     (ucmd-analysis#20). `spectra_from_h5md` reports `meta["kappa_check"]`: σ(ν̃ = 0) of `full`; κ
+     of the ionic centre-of-mass currents (`green_kubo.species_current`, scaled charges, green_kubo's
+     unit chain and per-block volume); σ(0) − κ paired by block; and the ratio of the block means
+     with a first-order error from the paired blocks. All use the spectrum's blocks. The IR header
+     has one `# note: kappa check:` line (§6) and the CLI's JSON holds it under `meta`. There is no
+     pass/fail. With `neutral_only`, or without charged species, the check says why it does not
+     apply.
+     - The κ integral is cut with the spectrum's own lag window, so the two are the same estimator:
+       σ(0) = β/(3V)·dt·[C₀/2 + Σ_{k≥1} w_k C_k]. In the continuum this is the Green–Kubo running
+       integral averaged over 0..max lag with the weight −dw/dt, (π/2L)·sin(πt/L) for Hann (mine).
+       Padding does not change σ(0). `onsager_green_kubo`'s own κ is not used: its flat plateau
+       window is fixed before a comparison, it wants blocks of at least 4× the lag, and it holds
+       positions in memory.
+     - Synthetic test (independent Ornstein–Uhlenbeck ions, ±0.8 e, next to vibrating neutral
+       diatomics): κ = 5.87 ± 0.55 S/m against the exact windowed Nernst–Einstein value 5.24 S/m;
+       ratio 0.9994 ± 0.0007. For monatomic ions alone the ratio is 1 to rounding.
+     - **Found 2026-12-22: agreement by construction needs a long lag window** (mine). J_full − J_q is
+       the time derivative of the molecular dipoles about their centres of mass. Dipoles M relaxing
+       exponentially with τ ≫ max lag add about β⟨M²⟩/(3Vτ) to σ(0). Synthetic check with τ = 20 ps
+       at max lag 1 ps: σ(0) − κ = 0.54 ± 0.17 S/m against 0.62 S/m predicted, ratio 1.10 ± 0.03.
+       So for a polar solvent that relaxes slower than the max lag the ratio is above 1. It then
+       gives the solvent's share of σ(0); it is not an error. No size is estimated for the
+       electrolyte: no dielectric relaxation time is in the ledger.
   2. `neutral_only=True` replaces `full` by the current of the neutral molecule types only
      (net charge below 10⁻⁶ e): J_neutral = Σ_mol Σ_{a∈mol} q_a v_a, origin-independent per
      molecule. For a pure neutral solvent it equals the full spectrum. With ions the two should
-     agree at high ω; that test (A9.3 of the draft) is not implemented (§9).
+     agree at high ω; that test is A9.3, implemented since 2026-12-22 (ucmd-analysis#17; pass rule
+     in the state lines, (5), and §9). *Until 2026-12-22 this line said "that test (A9.3 of the
+     draft) is not implemented (§9)"; corrected 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`),
+     the author's agent.*
 
 ## 6. Output files for the GUI (ucmd-table)
 
@@ -221,12 +250,14 @@ Hence long format (design A8 §6: one x, one y, one group column). `<prefix>-ir.
 # note: one intensity, classical = harmonic-corrected: beta*w^2*<MM>_cl already is the quantum result in the harmonic approximation; do not multiply by x/(1-exp(-x))
 # note: fixed charges, no electronic polarization: band positions are the force field's, intensities semi-quantitative
 # note: constrained bonds give no bands; a strong thermostat broadens bands
+# note: kappa check: sigma(0) of full <s> +/- <sem> S/m, Green-Kubo kappa <k> +/- <sem> S/m (ionic centre-of-mass currents, scaled charges, same blocks and lag window), ratio <r> +/- <sem>; same velocities, not an independent estimate; a difference comes from molecular dipoles that relax slower than the max lag
 # plot: x=wavenumber_cm y=alpha_n_classical_per_cm group=series
 wavenumber_cm	series	alpha_n_classical_per_cm	alpha_n_classical_per_cm_sem	sigma_S_per_m	sigma_S_per_m_sem
 ```
 
 This is the header since 2026-12-22 (the ensemble line is read from the trajectory; "not recorded in the trajectory"
-without a run configuration). The draft also had the system name in it, and a column `alpha_n_harmonic_per_cm`,
+without a run configuration; the kappa-check line since ucmd-analysis#20, "kappa check: not applicable: ..." with
+`neutral_only` or without ions). The draft also had the system name in it, and a column `alpha_n_harmonic_per_cm`,
 dropped on 2026-12-19. Every row has one cell per column; `nan` means "no value" (the
 sem with one block).
 `<prefix>-vdos.tsv` analogously with columns `wavenumber_cm, group, vdos_per_cm, vdos_per_cm_sem`
@@ -346,7 +377,7 @@ exact ACF's (no mean subtracted); the barycentre share; the ensemble from the ru
 | 4 | Thermostat broadening: a strong thermostat damps and widens bands (A8 §4, D1) | recommend NVE, or a weakly coupled NVT, for the segment; the ensemble with the thermostat kind and coupling (τ or friction) is in `meta` and the headers since 2026-12-22 |
 | 5 | Resolution set by the 5 ps max lag (~13 cm⁻¹ full width with Hann); narrow bands unresolved; above ~1500 cm⁻¹ the production lines carry the Verlet shift (+7 cm⁻¹ at 1700 cm⁻¹ at 1 fs, mine) | stated; the production protocol is 1 fs flexible (ADR 0020); a longer segment is the delegated-2026-12-04 item-4 decision, not this note's |
 | 6 | Cross terms noisy and possibly negative | reported, never dropped; the identity full = Σ self + cross is a per-block check |
-| 7 | σ(ω→0) check vs `green_kubo` κ is coarse (Drude width ~ resolution) and not independent (same current) | reported as consistency, with the A1.5 §1 caveat |
+| 7 | σ(ω→0) check vs `green_kubo` κ is coarse (Drude width ~ resolution) and not independent (same current); since 2026-12-22 also known: dipoles relaxing slower than the max lag add to σ(0) (§5 item 1) | reported as consistency, with the A1.5 §1 caveat; **automated** 2026-12-22 (ucmd-analysis#20): `meta["kappa_check"]` and one IR header line, ratio and paired difference with block errors, no pass/fail (until then compared by hand) |
 | 8 | Padding mistaken for resolution | the header prints block length, max lag and, since 2026-12-22, the resolution (lag-window main lobe, zero to zero) next to the padded point spacing, named as interpolation |
 | 9 | Reference for the IR relation | ledgered 2026-12-21 (§2); Chen 2008 was read as arXiv version, not the version of record |
 
