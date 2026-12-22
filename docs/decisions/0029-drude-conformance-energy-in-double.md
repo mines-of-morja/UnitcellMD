@@ -36,6 +36,8 @@
   - **Code (ucmd-engine bridge, test-first):** the conformance step builds a second `Context` in double for packages
     with Drude particles (a few seconds at start-up) and reports both results. Tests: a package whose mixed energy
     fails 10⁻⁶ but whose double energy passes starts; a package with a wrong parameter is refused by (i).
+  - **Order:** the bridge change comes before the admission run. Today's check refuses a mixed Drude run at start, so
+    the comparison cannot run in mixed until (i) and (ii) exist.
   - **Queue:** `gpu-hip-mixed-pol` becomes usable for Drude production after the admission run and the bridge change.
     `gpu-hip-double-pol` stays for validation and NVE runs.
   - **Cost:** the admission run is about 5–6 GPU hours on the R0 box at the measured speeds (estimate; the precedent
