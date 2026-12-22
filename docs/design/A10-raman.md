@@ -1,16 +1,23 @@
 # A10: Raman spectrum from QM polarizability derivatives (design note for ucmd-analysis#10; draft, 2026-12-05, Jo)
 
-- **State:** **core accepted, assembly: changes requested and parked** (author review,
-  2026-12-14, UnitcellMD#82). Accepted: the spectral core (`spectra`, `raman`) and test A10.1.
-  The assembly (`raman_model.py`, §2–§5, §9) waits for D8 of
-  [polarizability.md](polarizability.md) and needs: fixed bound/free membership per block, with
-  mixed molecules dropped as G2 did (the merged code switches a molecule's whole α in and out
-  of the series per frame at every crossing of r_cut); permutation and conformer handling
-  (methyl rotation, EMC/DMC conformers) and the held-out M-lin check of
-  [polarizability-property.md](polarizability-property.md); one QM script for the model file
-  (`tools/qm/polarizability.py` and `tools/qm/raman_alpha.py` both write it). No CPU for the QM
-  derivatives before then: G2 showed the force field's bands neither sit at the experimental
-  positions nor shift on Li⁺ binding. Originally: draft of 2026-12-05 for
+- **State:** **core accepted; assembly: review item 1 built, items 2 and 3 parked until D8**
+  (author review, 2026-12-14, UnitcellMD#82; updated 2026-12-22). Accepted: the spectral core
+  (`spectra`, `raman`) and test A10.1. The assembly (`raman_model.py`, §2–§5, §9) waits for D8
+  of [polarizability.md](polarizability.md). No CPU for the QM derivatives before then: G2
+  showed the force field's bands neither sit at the experimental positions nor shift on Li⁺
+  binding. Where each review point stands:
+
+  | # | Review point (2026-12-14) | State 2026-12-22 |
+  |---|---|---|
+  | 1 | fixed bound/free membership per block, with mixed molecules dropped as G2 did (the merged code switches a molecule's whole α in and out of the series per frame at every crossing of r_cut) | **built** in ucmd-analysis#19 (draft), as described in §5. Either D8 route gives per-molecule α series that are split into bound and free, so this point does not wait for D8 and costs no compute |
+  | 2 | permutation and conformer handling (methyl rotation, EMC/DMC conformers) and the held-out M-lin check of [polarizability-property.md](polarizability-property.md) | **parked until D8**: needed only on the QM route |
+  | 3 | one QM script for the model file (`tools/qm/polarizability.py` and `tools/qm/raman_alpha.py` both write it) | **parked until D8**: needed only on the QM route |
+
+  Item 1 was built on 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`), the author's agent, for
+  mines-of-morja/ucmd-analysis#10. That issue stays `blocked` on D8. Nothing else in the
+  assembly changed.
+
+  Originally: draft of 2026-12-05 for
   mines-of-morja/ucmd-analysis#10, labels `needs-design` and `blocked`. The named blockers are (a) the A9 spectra module (VDOS/IR, shared
   pipeline and data segment) and (b) Psi4 runs in the `tools/qm` Docker image at a QM level the
   author must confirm (§11, decision 1).
@@ -163,24 +170,93 @@ roughly the same again for EC. All of it fits into queued CPU jobs; no GPU is ne
 
 ## 5. Bound vs free assignment, and molecule-resolved spectra
 
-**Assignment (per frame):** a carbonate molecule is **bound** if any of its carbonyl O atoms lies
-within r_cut of a Li⁺, with r_cut the first minimum of g_LiO(carbonyl). The helpers exist in
-ucmd-analysis: `structure.rdf` for g(r), `structure.first_minimum(r, g)` for the cutoff (tested in
+**As built 2026-12-22** (ucmd-analysis#19; review item 1 of UnitcellMD#82, built by Claude Opus
+5.5 (`claude-opus-5-5`), the author's agent). The author's review of 2026-12-14 replaced the
+per-frame assignment and the "state at the time origin" rule of 2026-12-05 with G2's rule. The
+text of 2026-12-05 is kept at the end of this section.
+
+**Contact (per frame):** a carbonate molecule touches a Li⁺ in a frame if any of its carbonyl O
+atoms lies within r_cut of a Li⁺ (minimum image, `association.contacts`, strict <). r_cut is the
+first minimum of g_LiO(carbonyl), as on 2026-12-05. The helpers exist in ucmd-analysis:
+`structure.rdf` for g(r), `structure.first_minimum(r, g)` for the cutoff (tested in
 `tests/test_first_minimum.py`), and `System.atoms_where(molecule, "O", bonded=1)` picks the
-carbonyl oxygens; the CLI flag follows the existing convention `--r-cut-nm auto|<nm>` of cli.py,
-with the same helper and meaning as `_r_cut` (`auto` = the first minimum of g(r)). r_cut is
-computed once per run and written into the output header.
+carbonyl oxygens. The CLI flag is `--r-cut-nm auto|<nm>`; `auto` is cli.py's `_r_cut`: g(r) up
+to 0.8 nm on the first 200 frames, pooled over the modelled carbonyl species. r_cut is computed
+once per run and written into the output header.
 
-**Molecule-resolved spectra.** The sum in (1) splits without approximation: α_sys(t) = Σ_species
-α_species(t), and per species α_state(t) = Σ_{mol ∈ state} α_mol(t). Species self terms and
-state-resolved partial spectra are the spectra of these partial series, computed by the same
-`raman_spectrum` call.
+**Membership (fixed per block).** The blocks are the spectrum's blocks,
+`uncertainty.blocks(n_frames, n_blocks)`, as `raman_spectrum` cuts them: equal, consecutive, and
+the remainder frames at the end are not used. In each block a molecule is
 
-**State changes during a window.** The state of a molecule is taken at the time origin of each
-block/window. Bias [mine]: a molecule that exchanges within the window counts fully as its initial
-state; with residence times of tens of ps and ~10 ps windows this affects a minority of windows.
-The number of exchanging molecules per window is read off the same trajectory and reported in the
-output header, so the bias is visible, not hidden.
+- **bound** if it touches a Li⁺ in every frame of the block;
+- **free** if it touches a Li⁺ in no frame of the block;
+- **mixed** otherwise. A mixed molecule is dropped from `<species>:bound` and `<species>:free`
+  for that block.
+
+This is G2's rule: [delegated-2026-12-08-gruber.md](../decisions/delegated-2026-12-08-gruber.md)
+G2, and `studies/2026-12-08_gruber-vc-spectra/` README §3 and `analyze.py` (`classify`).
+ucmd-analysis reads the trajectory block by block (`system_alpha_from_h5md`), so the membership
+blocks are exactly the spectrum's blocks.
+
+**Series.** For t in block k, α_bound(t) = Σ_{m bound in k} α_m(t), and the same for free. The
+species series and `all` keep every molecule in every frame (eq. (1)). G2 had no total series, so
+nothing there decides otherwise. In each block, species = bound + free + mixed. The split is
+therefore no longer exact: the mixed molecules are missing from both halves.
+
+**Bias made visible.** The counts of bound, free and mixed molecules per block are written to
+`meta["membership"]`, to the CLI JSON (`membership`) and to the table header, e.g.
+`# note: EC molecules per block (5 blocks of 5000 frames): bound …; free …; mixed (dropped) …`.
+The mixed count is the number of molecules that exchange within the block. That is the count
+§5 of 2026-12-05 asked for.
+
+**Test:** `tests/test_raman_membership.py` uses three molecules with α(t) in closed form:
+- one is bound all the time and one is free;
+- the third crosses r_cut inside a block, returns exactly on a block boundary, and crosses again
+  in the unused tail.
+
+The test checks the counts, the series per block, chunked reading and the CLI output. All four
+tests failed on the code before the change.
+
+**Differences from G2, stated:**
+
+1. The contact is checked in every frame, as G2's README §3 states. G2's `analyze.py` checked
+   every 0.1 ps (`--check-every-ps`). The check here is stricter: an excursion shorter than
+   0.1 ps makes the molecule mixed. Proposed, for the author's approval.
+2. There is one r_cut for all carbonyl species, from the pooled g(r). G2 used one cutoff per
+   species, the first minimum searched only up to 0.45 nm (G4). Not changed; open for the
+   author.
+3. G2 split PF₆⁻ by the Li–P contact pair. The Raman assembly splits only carbonyl species. Not
+   changed; open for the author.
+4. G2 averaged its VDOS per molecule of a class. The Raman series are sums over the members, so
+   band areas scale with the counts, which is what the A10.3 area comparison uses. A block with
+   no member gives a zero spectrum to the block mean. G2 left such windows out. Not changed;
+   open for the author.
+
+**Molecule-resolved spectra.** α_sys(t) = Σ_species α_species(t) holds without approximation.
+Species self terms and the bound and free partial spectra are the spectra of these partial
+series, computed by the same `raman_spectrum` call.
+
+**Text of 2026-12-05, kept on record** (the assignment and the window rule are replaced by the
+above):
+
+> **Assignment (per frame):** a carbonate molecule is **bound** if any of its carbonyl O atoms lies
+> within r_cut of a Li⁺, with r_cut the first minimum of g_LiO(carbonyl). The helpers exist in
+> ucmd-analysis: `structure.rdf` for g(r), `structure.first_minimum(r, g)` for the cutoff (tested in
+> `tests/test_first_minimum.py`), and `System.atoms_where(molecule, "O", bonded=1)` picks the
+> carbonyl oxygens; the CLI flag follows the existing convention `--r-cut-nm auto|<nm>` of cli.py,
+> with the same helper and meaning as `_r_cut` (`auto` = the first minimum of g(r)). r_cut is
+> computed once per run and written into the output header.
+>
+> **Molecule-resolved spectra.** The sum in (1) splits without approximation: α_sys(t) = Σ_species
+> α_species(t), and per species α_state(t) = Σ_{mol ∈ state} α_mol(t). Species self terms and
+> state-resolved partial spectra are the spectra of these partial series, computed by the same
+> `raman_spectrum` call.
+>
+> **State changes during a window.** The state of a molecule is taken at the time origin of each
+> block/window. Bias [mine]: a molecule that exchanges within the window counts fully as its initial
+> state; with residence times of tens of ps and ~10 ps windows this affects a minority of windows.
+> The number of exchanging molecules per window is read off the same trajectory and reported in the
+> output header, so the bias is visible, not hidden.
 
 ## 6. Data
 
