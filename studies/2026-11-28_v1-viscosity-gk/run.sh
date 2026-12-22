@@ -6,6 +6,8 @@
 # Restartable: an unfinished run continues from its checkpoint. Each job stops gracefully after LIMIT_S seconds;
 # then submit the same run again. Protocol as amended 2026-11-29 (README §3a): tensor every 2 fs; Nose-Hoover target
 # T0 - (2/3) dT_half from V-3's prediction.json (ADR 0020); packages at the mean volume of SC-1's 0.5 fs NPT runs.
+# Exit 0: complete; 3: stopped at the time limit, submit the same job again; 1: failed. The verdict is that of the
+# shared check tools/study/run_complete.py (issue #120): engine exit status, every thermo row and trajectory frame.
 set -euo pipefail
 RUN=${1:?usage: run.sh RUN}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -80,6 +82,9 @@ velocities = true
 file = "checkpoint.ucchk"
 every = 50000
 TOML
+if python3 "$W/tools/study/run_complete.py" "$d" > /dev/null; then
+  echo "$RUN: already done"; exit 0
+fi
 cat > "$d/machine.toml" <<TOML
 [executables]
 ucmd-openmm = "$ENGINE/bridge/docker/ucmd-openmm-docker-hip.sh"
@@ -105,11 +110,5 @@ status=0
   timeout --signal=TERM --kill-after=180 "$LIMIT_S" "$ENGINE/target/release/ucmd" run run.toml "${args[@]}" \
   >> run.log 2>&1) || status=$?
 tail -2 "$d/run.log"
-last=$(tail -1 "$d/out/thermo.tsv" | cut -f1)
-echo "$RUN: $(date -Is) exit $status, last step $last of $steps"
-if [ "$last" -ge "$steps" ]; then
-  echo "$RUN: done"
-  exit 0
-fi
-[ "$status" -eq 124 ] || [ "$status" -eq 143 ] && { echo "$RUN: stopped at the time limit; submit again"; exit 0; }
-exit "$status"
+echo "$RUN: $(date -Is) engine exit $status"
+python3 "$W/tools/study/run_complete.py" "$d" --exit-status "$status"   # its exit code is the job's

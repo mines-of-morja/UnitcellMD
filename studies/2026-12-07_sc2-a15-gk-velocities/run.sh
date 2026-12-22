@@ -6,11 +6,14 @@
 # The engine and bridge are those of ucmd-engine (main, which has SC-2: velocities and forces written by the bridge).
 # The queue's study driver runs the scan's engine c2cc427, which predates SC-2 and does not write velocities, so this
 # study pins its engine like V-1 did. Restartable from the checkpoint; stops gracefully after LIMIT_S seconds.
+# Exit 0: complete; 3: stopped at the time limit, submit the same job again; 1: failed. The verdict is that of the
+# shared check tools/study/run_complete.py (issue #120): engine exit status, every thermo row and trajectory frame.
 # SMOKE=1: 10 steps on OpenMM's CPU platform in runs/smoke-SEGMENT (plumbing only, no result).
 set -euo pipefail
 SEG=${1:?usage: run.sh nvt|nve|nvt-long}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENGINE="$PWD/ucmd-engine"
+CHECK="$HERE/../../tools/study/run_complete.py"
 LIMIT_S=${LIMIT_S:-6900}   # 115 min: the queue's 2 h per job
 STEPS=225000               # 225 ps at 1 fs; the first 20 ps are skipped (README section 3)
 SEED=20261207              # the same for both segments: the same start state
@@ -43,10 +46,6 @@ steps=$STEPS
 [ -z "$SMOKE" ] || steps=10
 d="$HERE/runs/${SMOKE:+smoke-}$SEG"
 mkdir -p "$d"
-if [ -z "$SMOKE" ] && [ -f "$d/out/thermo.tsv" ] && [ "$(tail -1 "$d/out/thermo.tsv" | cut -f1)" -ge "$steps" ] 2>/dev/null; then
-  echo "$SEG: already done"
-  exit 0
-fi
 thermostat=""
 if [ "$SEG" = nvt ] || [ "$SEG" = nvt-long ]; then
   # the production thermostat of V-2 1x and T3 (Nose-Hoover chain, tau 0.1 ps)
@@ -95,6 +94,10 @@ velocities = true
 file = "checkpoint.ucchk"
 every = 25000
 TOML
+if [ -z "$SMOKE" ] && python3 "$CHECK" "$d" > /dev/null; then
+  echo "$SEG: already done"
+  exit 0
+fi
 if [ -n "$SMOKE" ]; then
   printf '[executables]\nucmd-openmm = "%s"\n\n[backend]\nkind = "openmm"\nplatform = "CPU"\nprecision = "double"\n' \
     "$ENGINE/bridge/.venv/bin/ucmd-openmm" > "$d/machine.toml"
@@ -114,11 +117,5 @@ status=0
   timeout --signal=TERM --kill-after=180 "$LIMIT_S" "$ENGINE/target/release/ucmd" run run.toml "${args[@]}" \
   >> run.log 2>&1) || status=$?
 tail -2 "$d/run.log"
-last=$(tail -1 "$d/out/thermo.tsv" | cut -f1)
-echo "$SEG: $(date -Is) exit $status, last step $last of $steps"
-if [ "$last" -ge "$steps" ]; then
-  echo "$SEG: done"
-  exit 0
-fi
-[ "$status" -eq 124 ] || [ "$status" -eq 143 ] && { echo "$SEG: stopped at the time limit; submit again"; exit 0; }
-exit "$status"
+echo "$SEG: $(date -Is) engine exit $status"
+python3 "$CHECK" "$d" --exit-status "$status"   # its exit code is the job's
