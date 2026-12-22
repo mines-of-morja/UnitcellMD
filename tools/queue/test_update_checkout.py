@@ -139,3 +139,74 @@ def test_queue_code_asks_for_a_restart_and_a_differing_plan_is_reported(world, c
 def test_up_to_date(world, capsys) -> None:
     assert update(world["live"]) == 0
     assert "up to date" in capsys.readouterr().out
+
+
+# --links: tracked files behind study links (the author's choice, 2026-12-22)
+
+
+def test_links_updates_an_old_version_and_adds_a_missing_file(world, capsys) -> None:
+    up, live, runs = world["up"], world["live"], world["runs"]
+    commit(up, {"studies/s1/study.toml": "plan 2\n", "studies/s1/gate.py": "gate\n"}, "next")
+    assert update(live, "--links") == 0
+    out = capsys.readouterr().out
+    assert (runs / "study.toml").read_text() == "plan 2\n"
+    assert (runs / "gate.py").read_text() == "gate\n"
+    assert (runs / "data.h5").read_text() == "precious\n"  # untracked run data: untouched
+    assert (live / "studies/s1").is_symlink()
+    assert "2 tracked file(s), wrote 2 (1 added, 1 updated)" in out
+    assert "differs from main" not in out and "missing behind the link" not in out
+
+
+def test_links_catches_up_when_main_did_not_move(world, capsys) -> None:
+    up, live, runs = world["up"], world["live"], world["runs"]
+    commit(up, {"studies/s1/study.toml": "plan 2\n"}, "next")
+    assert update(live) == 0  # without --links: reported, not written
+    assert (runs / "study.toml").read_text() == "plan 1\n"
+    capsys.readouterr()
+    assert update(live, "--links") == 0
+    out = capsys.readouterr().out
+    assert out.startswith("up to date at")
+    assert (runs / "study.toml").read_text() == "plan 2\n"
+    assert update(live, "--links") == 0
+    assert "wrote 0 (0 added, 0 updated)" in capsys.readouterr().out
+
+
+def test_links_never_overwrites_a_file_changed_here(world, capsys) -> None:
+    up, live, runs = world["up"], world["live"], world["runs"]
+    (runs / "study.toml").write_text("plan 1, edited by hand\n")
+    commit(up, {"studies/s1/study.toml": "plan 2\n"}, "next")
+    assert update(live, "--links") == 0
+    out = capsys.readouterr().out
+    assert (runs / "study.toml").read_text() == "plan 1, edited by hand\n"
+    assert "changed here" in out and "studies/s1/study.toml" in out
+
+
+def test_links_dry_run_changes_nothing(world, capsys) -> None:
+    up, live, runs = world["up"], world["live"], world["runs"]
+    commit(up, {"studies/s1/study.toml": "plan 2\n", "studies/s1/gate.py": "gate\n"}, "next")
+    head = run(live, "rev-parse", "HEAD")
+    assert update(live, "--links", "--dry-run") == 0
+    assert "would write 2 (1 added, 1 updated)" in capsys.readouterr().out
+    assert run(live, "rev-parse", "HEAD") == head
+    assert (runs / "study.toml").read_text() == "plan 1\n" and not (runs / "gate.py").exists()
+
+
+def test_links_replace_by_rename_and_keep_the_executable_bit(world, capsys) -> None:
+    up, live, runs = world["up"], world["live"], world["runs"]
+    script = up / "studies/s1/run.sh"
+    script.write_text("echo v1\n")
+    script.chmod(0o755)
+    run(up, "add", "studies/s1/run.sh")
+    run(up, "commit", "-q", "-m", "script")
+    assert update(live, "--links") == 0
+    assert os.access(runs / "run.sh", os.X_OK)
+    capsys.readouterr()
+    with open(runs / "run.sh") as running:  # a job that is executing the script
+        commit(up, {"studies/s1/run.sh": "echo v2\n"}, "script v2")
+        assert run(up, "ls-tree", "HEAD", "studies/s1/run.sh").startswith("100755")
+        assert update(live, "--links") == 0
+        assert running.read() == "echo v1\n"  # the open copy is not changed under it
+    assert (runs / "run.sh").read_text() == "echo v2\n"
+    assert os.access(runs / "run.sh", os.X_OK)
+    assert not [p for p in runs.iterdir() if p.name.startswith(".run.sh.")]  # no temporary left
+    assert "1 updated" in capsys.readouterr().out

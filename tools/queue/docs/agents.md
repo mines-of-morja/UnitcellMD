@@ -159,8 +159,11 @@ jobs.
 the plan), not `git pull`. Study folders on the Linux disk are links in that checkout, and `git pull`
 refuses as soon as main changes a file inside one. Never remove or move a link to make a pull go through:
 running jobs reach their data through it. The script fast-forwards past the links, lists the plan files
-behind them that differ from main (copy one only while its study has no runs), and says when the queue's
-code changed, which needs the restart above.
+behind them that differ from main, and says when the queue's code changed, which needs the restart above.
+`--links` (the author's choice, 2026-12-22) also writes the tracked files behind the links that are missing
+or hold a version main once had; a file changed there is listed and left alone. It writes each file by
+rename, so a script a running job executes keeps its old copy. Use it on the live checkout after each
+update: `python3 tools/queue/update_checkout.py --links`.
 
 ## Failed jobs: look, then decide
 
