@@ -46,7 +46,7 @@ the study's date as the seed (D3: 2026-12-21 → 20261221). DMC and EC each get 
 number is also set A's seed (PLAN.md §7, LRZ-13); the streams draw different things from different data, so this
 coincidence does not couple them.
 
-**Outputs** (under the run folder `~/ucmd-runs/2026-12-22_m1-dmc-ec-pairs/`, and copied to `out/` here, which git ignores):
+**Outputs** (in the study's run folder outside git, and the pairs copied to `out/` here, which git ignores):
 - `pairs_dmc.json`, `pairs_ec.json`: per pair the point name (`dmc-01` … `dmc-12`, `ec-01` … `ec-12`), D3's fields (id,
   frame, molecules, closest heavy-atom and centre-of-mass distances, elements, coordinates in nm), the box, and the
   geometry text with its SHA-256.
