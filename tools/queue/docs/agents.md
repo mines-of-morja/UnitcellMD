@@ -136,8 +136,9 @@ shared check `tools/study/run_complete.py` and exits with its code (issue #120; 
 | 1 | failed: an engine error (also after the last row), exit 0 with an output short, a stop before the first checkpoint, a SIGKILL, an output that run.toml asks for and the engine did not write (#117), an unreadable output | as for every failed job |
 | 2 | refused to start (an argument, a dirty engine tree, a missing input) or no readable run.toml | fix the cause, then requeue |
 
-**Exit 3 is not an error, and never 0**, so that the queue does not record an unfinished run as
-done (V-1 `emc_s1a` was *done* at step 575088 of 600000). Its job lands on *Failed, to look at*:
+**Exit 3 means "continue", not an error, and it is not 0**, so that the queue does not record an
+unfinished run as done (V-1 `emc_s1a` was *done* at step 575088 of 600000). Its job lands on
+*Failed, to look at*:
 
 1. The last line of its log says `not complete, continue` and gives the last thermo row. Compare it
    with the previous attempt of the same run (its log): the run must have moved on. If it did not,
@@ -145,8 +146,9 @@ done (V-1 `emc_s1a` was *done* at step 575088 of 600000). Its job lands on *Fail
 2. `ucmd_queue.py triage JOB requeue --note "exit 3: time limit at step N of M, continues from its
    checkpoint"`. The copy continues from the checkpoint; jobs that waited for this one wait for the
    copy.
-3. The limit of three attempts counts failures, not slices. From the third slice on, submit the same
-   command again yourself and record it with `triage JOB requeue --by-job NEW --note "..."`.
+3. `requeue` makes at most three attempts of one job, a limit meant for failures. A run that moves
+   on may need more slices: when `requeue` refuses, submit the same command again yourself and
+   record it with `triage JOB requeue --by-job NEW --note "..."`.
 
 A chain of identical jobs linked with `--after` no longer moves on by itself after exit 3: a failed
 predecessor releases nothing. For a run that should go through unattended, give the script a time
