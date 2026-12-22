@@ -26,8 +26,9 @@ The dynamics run, and the density is right. The liquid is too slow, and it is al
 Sources: `docs/research/summary_261220/build.py`; `studies/2026-12-16_gruber-vc-viscosity-gk-T`;
 `docs/research/emc-literature/dhvap_{baseline,dmc}.json`; the V-1 study; the literature ledger.
 
-**This assumes that the engine is right.** The independent check (D1 of #105: neat EMC in plain OpenMM) is queued. Until it
-has run, conclusions from M1's transport are provisional. The cohesion and single-molecule results do not depend on it.
+**The engine is not the cause.** The independent check (D1 of #105: neat EMC in plain OpenMM, 2026-12-22) gives
+D_OpenMM / D_ucmd = 1.018 ± 0.014, reading A ([study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md) §8). It
+resolves about 3 % and covers neat EMC with NHC; ions, barostat and the Green–Kubo pressure tensor are not part of it.
 
 ## 2. What the evidence says about the cause
 
