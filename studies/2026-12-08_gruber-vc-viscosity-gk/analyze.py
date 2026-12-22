@@ -4,7 +4,8 @@
 
 Imports `../2026-11-28_v1-viscosity-gk/analyze.py` and runs its `analyse_system` on this study's runs with the
 segmenting of README §3 (skip 100 ps, segments of 300 ps) and the reference of README §4. Runs that are not finished
-are used as far as they go (their complete segments); the output says how many segments entered.
+are used as far as they go (their complete segments); the output says how many segments entered. A run that fails
+the T_com check of README §3, or has none (no trajectory.h5), is left out and listed in `excluded_runs` (#119).
 """
 
 import argparse
@@ -33,7 +34,7 @@ def main() -> int:
     a.out.parent.mkdir(exist_ok=True)
     a.out.write_text(json.dumps(res, indent=1))
     print(json.dumps({k: res.get(k) for k in ("eta_mPa_s", "eta_sd_mPa_s", "segments", "t_cut_ps",
-                                              "ratio_to_reference", "lower_bound", "missing")}))  # fmt: skip
+                                              "ratio_to_reference", "lower_bound", "excluded_runs", "missing")}))  # fmt: skip
     return 0
 
 
