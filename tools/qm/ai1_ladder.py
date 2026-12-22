@@ -26,6 +26,9 @@ Every system is a dimer of two fragments at a fixed geometry. Per system:
   values, DF-CCSD(T)/aug-cc-pVDZ + [DF-MP2/aug-cc-pVTZ − DF-MP2/aug-cc-pVDZ], used only after
   `ip-check` has shown them within 0.004 hartree of every IP computed directly. Bare Li⁺ keeps
   the direct IP (two electrons, seconds).
+  Plausibility check (issue #118, README "AI-1b"): a run whose Disp20/Disp20,u lies outside
+  `ai1_common.DISP_RATIO_RANGE` is saved with `invalid` and the reason, and the job then stops
+  with exit code 1. A requeued job skips it like any finished level.
 
 Frozen core throughout. A fragment without active electrons (bare Li⁺) gets its SCF energy in every
 correlated method, as in li_binding_qm.py: Psi4 would otherwise correlate the Li⁺ 1s alone while it
@@ -53,6 +56,7 @@ from ai1_common import (
     KCAL_IN_KJ,
     KJMOL_PER_HARTREE,
     active_electrons,
+    flag_implausible_saptdft,
     focal_point,
     frozen_cores_except_li,
     grac_shift,
@@ -363,6 +367,7 @@ def saptdft(dimer: psi4.core.Molecule, run: str, shift_a: float, shift_b: float)
     for term in ("ELST", "EXCH", "IND", "DISP"):
         out[term.lower() + "_kcalmol"] = kcal(v[f"SAPT {term} ENERGY"])
     out["disp_scheme_disp_kcalmol"] = kcal(v["DISP20"] + exch_disp_ratio)
+    flag_implausible_saptdft(out, v["DISP20"], v["DISP20,U"])  # issue #118
     return out
 
 
@@ -373,6 +378,9 @@ def saptdft_retry(dimer: psi4.core.Molecule, run: str, shift_a: float, shift_b: 
     incorrect on entry to DORGQR", and one run in six (Li⁺ DMC, aug-cc-pVTZ, job a557, 2026-12-08)
     failed in the FDDS dispersion (np.linalg.pinv of R_A). The same input, run again,
     succeeded (2026-12-09). Psi4 and its numerics stay unchanged; a second failure propagates.
+    A run that does not crash can still be wrong (issue #118): `saptdft` marks it `invalid`
+    when Disp20/Disp20,u is implausible, and `main` stops after saving it. That is not retried:
+    all 8 Li⁺ runs collapsed, so a repeat would most likely collapse again.
     """
     import numpy as np
 
@@ -526,6 +534,9 @@ def main() -> None:
                 row["levels"][level] = sapt(dimer, level)
             save()
             print(key, level, row["levels"][level]["e_int_kcalmol"], flush=True)
+            invalid = row["levels"][level].get("invalid")
+            if invalid:  # saved with its values and the flag; a person looks before anything else
+                sys.exit(f"{key} {level}: {invalid}")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@ the ones fixed in tools/qm/README.md, section "AI-1", before the runs.
 
 from __future__ import annotations
 
+import math
+
 # CODATA 2018 (spec/units.md): hartree energy 4.3597447222071e-18 J, N_A 6.02214076e23 /mol
 KJMOL_PER_HARTREE = 4.3597447222071e-18 * 6.02214076e23 / 1e3
 KCAL_IN_KJ = 4.184  # thermochemical calorie (exact)
@@ -88,6 +90,45 @@ def within(value: float, reference: float, abs_tol: float, rel_tol: float) -> bo
     return abs(value - reference) <= max(abs_tol, rel_tol * abs(reference))
 
 
+# Issue #118 (README "AI-1b", "Plausibility check"): Disp20/Disp20,u, the coupled over the
+# uncoupled FDDS dispersion of a SAPT(DFT) run, must lie in this range (both ends included).
+# Chosen 2026-12-22 under the author's delegation of 2026-12-21, from the stored runs: the valid
+# ones (S66 1, 4, 20, 44 at aug-cc-pVDZ and aug-cc-pVTZ) lie at 0.686–0.781, the bare-Li⁺ runs
+# whose coupled dispersion collapsed at 0.0055–0.056. The range lets coupling remove 0–50 % of the
+# uncoupled dispersion, about 20 points beyond the 22–31 % of the valid runs on either side.
+DISP_RATIO_RANGE = (0.5, 1.0)
+
+
+def disp_ratio_check(disp20: float, disp20_u: float,
+                     bounds: tuple[float, float] = DISP_RATIO_RANGE) -> dict:  # fmt: skip
+    """Disp20/Disp20,u of one SAPT(DFT) run (any energy unit, the same for both) against
+    `bounds`. A zero or non-finite ratio fails; `reason` is None if the run passes."""
+    lo, hi = bounds
+    ratio = disp20 / disp20_u if disp20_u else math.nan
+    ok = lo <= ratio <= hi  # False for NaN
+    finite = math.isfinite(ratio)
+    return {
+        "disp20_over_disp20u": round(ratio, 4) if finite else None,
+        "range": [lo, hi],
+        "pass": ok,
+        "reason": None if ok else (
+            f"Disp20/Disp20,u = {ratio:.4f} outside [{lo}, {hi}]: the coupled dispersion is "
+            "implausible (tools/qm/README.md, AI-1b, Plausibility check; issue #118)"
+        ),
+    }  # fmt: skip
+
+
+def flag_implausible_saptdft(lv: dict, disp20: float, disp20_u: float) -> str | None:
+    """Store the Disp20/Disp20,u check in a SAPT(DFT) result `lv`; if it fails, mark the result
+    with `invalid` (the reason) and return the reason. The energies stay in the result."""
+    check = disp_ratio_check(disp20, disp20_u)
+    lv["disp_ratio_check"] = {k: v for k, v in check.items() if k != "reason"}
+    if check["pass"]:
+        return None
+    lv["invalid"] = check["reason"]
+    return check["reason"]
+
+
 def run_of(level: str) -> str:
     """The ai1_ladder.py run that yields `level` (sSAPT0 and the "-disp" variants are derived)."""
     if level == "ssapt0":
@@ -96,9 +137,10 @@ def run_of(level: str) -> str:
 
 
 def level_energy(row: dict, level: str) -> float | None:
-    """The total interaction energy (kcal/mol) of `level` in one result row, or None."""
+    """The total interaction energy (kcal/mol) of `level` in one result row, or None. A result
+    marked `invalid` (issue #118) counts as missing: its values stay in the file, unused."""
     lv = row["levels"].get(run_of(level))
-    if lv is None:
+    if lv is None or lv.get("invalid"):
         return None
     if level == "ssapt0":
         return lv["ssapt0_e_int_kcalmol"]
