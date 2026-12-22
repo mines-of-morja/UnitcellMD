@@ -216,6 +216,85 @@ def test_a_command_that_runs_long_is_compared_with_longer_ones(setup):
     assert left == pytest.approx(3600, abs=5) and "guess" in basis
 
 
+@pytest.mark.parametrize(
+    "title, seconds",
+    [
+        ("D3 SAPT2+/aDZ, next EMC pair (7 of 12, ~4 h)", 4 * 3600),
+        ("D3 SAPT0, 11 EMC pairs (about 20 min)", 20 * 60),
+        ("D3 SAPT2+/aDZ, 11 EMC pairs (up to 43 h)", 43 * 3600),
+        ("MP2 geometry (under 1 h)", 3600),
+        ("long run (about 2-3 days)", 3 * 86400),
+        ("screening blocks 1-4 (about 60-100 points)", None),
+        ("M1 control A1: nvt 25 2", None),
+    ],
+)
+def test_a_title_can_state_the_duration(title, seconds):
+    assert qreport.title_duration(title) == seconds
+
+
+def test_the_same_script_from_another_worktree_is_the_same_command():
+    a = {"argv": ["bash", "../UnitcellMD-wtff/tools/qm/run_psi4.sh", "studies/s/pairs.py", "1"]}
+    b = {"argv": ["bash", "/home/x/wt/tools/qm/run_psi4.sh", "studies/s/pairs.py", "1"]}
+    assert qreport.similarity(a, b) == 1.0
+
+
+def pairs_job(level: str, pair: int, wt: str = "wtff") -> list[str]:
+    return ["bash", f"../UnitcellMD-{wt}/tools/qm/run_psi4.sh", "studies/s/pairs_qm.py", "qm",
+            "--pairs", "studies/s/out/pairs.json", "--level", level, "--pair", str(pair),
+            "--threads", "12"]  # fmt: skip
+
+
+def test_a_series_is_timed_by_its_finished_members_before_its_title(setup):
+    spool, _, state = setup
+    for pair in (1, 2):
+        job = ended(spool, CPU, "pair (~4 h)", argv=pairs_job("sapt2+", pair))
+        shift(spool, job, -20000, run_s=7200)
+    shift(spool, ended(spool, CPU, "short", argv=["bash", "x.sh"]), -30000, run_s=300)
+    job = spool.submit(kind="command", needs="cpu", title="pair 3 (~4 h)",
+                       argv=pairs_job("sapt2+", 3, wt="wtsetb"))  # fmt: skip
+    left, basis = qreport.estimate(job, spool.jobs(), state, lambda *_: [], time.time())
+    assert left == pytest.approx(7200) and "nearly the same command" in basis
+
+
+def test_without_a_sibling_the_title_counts_then_a_similar_command(setup):
+    spool, _, state = setup
+    shift(spool, ended(spool, CPU, "d3", argv=pairs_job("sapt2+", 1)), -20000, run_s=7200)
+    shift(spool, ended(spool, CPU, "other", argv=["bash", "x.sh"]), -30000, run_s=300)
+    other = ["bash", "tools/qm/run_psi4.sh", "studies/b/pairs_setb.py", "qm", "--pairs",
+             "studies/b/out/pairs_dmc.json", "--level", "sapt2+", "--pair", "5", "--threads", "12"]  # fmt: skip
+    assert (
+        qreport.LIKE
+        <= qreport.similarity({"argv": other}, {"argv": pairs_job("sapt2+", 1)})
+        < qreport.NEAR
+    )
+    titled = spool.submit(kind="command", needs="cpu", title="set B (about 3 h)", argv=other)
+    left, basis = qreport.estimate(titled, spool.jobs(), state, lambda *_: [], time.time())
+    assert left == pytest.approx(3 * 3600) and "title" in basis
+    plain = spool.submit(kind="command", needs="cpu", title="set B", argv=other)
+    left, basis = qreport.estimate(plain, spool.jobs(), state, lambda *_: [], time.time())
+    assert left == pytest.approx(7200) and "similar" in basis
+
+
+def test_a_job_past_its_stated_duration_falls_back_to_earlier_jobs(setup):
+    spool, _, state = setup
+    shift(spool, ended(spool, CPU, "old", argv=["bash", "a.sh"]), -20000, run_s=7200)
+    job = spool.submit(kind="command", needs="cpu", title="quick (about 10 min)", argv=["b.sh"])
+    spool.claim(CPU)
+    shift(spool, job, 0, run_s=3600)
+    left, basis = qreport.estimate(spool.get(job["id"]), spool.jobs(), state, lambda *_: [], time.time())  # fmt: skip
+    assert left == pytest.approx(3600, abs=5) and "finished cpu" in basis
+
+
+def test_the_outlook_says_how_many_jobs_are_only_guessed(setup):
+    spool, _, state = setup
+    shift(spool, ended(spool, CPU, "old", argv=["bash", "a.sh"]), -9000, run_s=1200)
+    spool.submit(kind="command", needs="cpu", title="known (about 2 h)", argv=["bash", "k.sh"])
+    spool.submit(kind="command", needs="cpu", title="unknown", argv=["bash", "u.sh"])
+    lanes, _ = outlook(spool, state)
+    cpu = next(lane for lane in lanes if lane["worker"]["name"] == "cpu-a")
+    assert "1 of 2 jobs have no comparable earlier job" in qreport.lane_line(cpu, time.time())
+
+
 # --- what is mailed, and when ----------------------------------------------------------------
 
 

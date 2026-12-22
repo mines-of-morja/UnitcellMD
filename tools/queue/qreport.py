@@ -344,8 +344,43 @@ def jobs_pdf(
 # --- how long the queue lasts ---------------------------------------------------------------
 
 
-def script_of(job: dict) -> tuple:
-    return tuple((job.get("argv") or [])[:2])
+# "~4 h", "about 20 min", "up to 43 h", "(under 1 h)", "2-3 days": what a submitter wrote into a
+# title about the duration. A range counts with its upper end.
+DURATION = re.compile(
+    r"(?:~|≈|about|approx\.?|ca\.?|up to|under|<)\s*(\d+(?:\.\d+)?)"
+    r"(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(days?|d|hours?|h|minutes?|min)\b",
+    re.IGNORECASE,
+)
+UNIT_S = {"d": 86400.0, "h": 3600.0, "m": 60.0}
+NEAR, LIKE = 0.8, 0.5  # command similarity: nearly the same command, a similar one
+
+
+def title_duration(title: str | None) -> float | None:
+    """Seconds that a title states as the job's duration, or None."""
+    m = DURATION.search(title or "")
+    if not m:
+        return None
+    return float(m.group(2) or m.group(1)) * UNIT_S[m.group(3)[0].lower()]
+
+
+def command_words(job: dict) -> set[str]:
+    """The words of a command, with paths cut to their part from the repository's top folders, so
+    that the same script run from another worktree (../UnitcellMD-x/tools/..., /home/.../studies/...)
+    counts as the same."""
+    words = set()
+    for word in job.get("argv") or []:
+        if "/" in word:
+            cut = [word.find(r) for r in ("tools/", "studies/", "local/", "validation/")]
+            cut = [i for i in cut if i >= 0]
+            word = word[min(cut) :] if cut else word.rsplit("/", 1)[-1]
+        words.add(word)
+    return words
+
+
+def similarity(a: dict, b: dict) -> float:
+    """Share of command words two jobs have in common (0 to 1)."""
+    wa, wb = command_words(a), command_words(b)
+    return len(wa & wb) / len(wa | wb) if wa | wb else 0.0
 
 
 def steps_per_s(job: dict, jobs: list[dict], work: Callable) -> tuple[float, str] | None:
@@ -391,14 +426,28 @@ def estimate(
         elapsed = max(0.0, now - (epoch(job.get("claimed_at")) or now))
     done = [j for j in jobs if j["state"] == "done" and j["kind"] == job["kind"]]
     tag = job["needs"].split("-")[0]
-    same = [] if job.get("study") else [j for j in done if script_of(j) == script_of(job)]
+    near: list[dict] = []
+    like: list[dict] = []
+    if not job.get("study"):
+        # The finished commands most like this one: measured times of the same series first.
+        scored = [(similarity(job, j), j) for j in done if j["needs"].split("-")[0] == tag]
+        best = max((sc for sc, _ in scored), default=0.0)
+        near = [j for sc, j in scored if sc >= NEAR and sc == best]
+        like = [j for sc, j in scored if LIKE <= sc == best < NEAR]
+    stated = title_duration(job.get("title"))
     pools = [
-        (same, "earlier job(s) with this script"),
-        ([j for j in done if j["needs"].split("-")[0] == tag], f"finished {tag} job(s)"),
+        (near, "earlier job(s) with nearly the same command", False),
+        (None, "the duration in its title", False),
+        (like, "similar earlier command(s)", True),
+        ([j for j in done if j["needs"].split("-")[0] == tag], f"finished {tag} job(s)", True),
     ]
-    for pool, name in pools:
+    for pool, name, skip_trivial in pools:
+        if pool is None:
+            if stated is not None and stated > elapsed:
+                return stated - elapsed, f"guess: {name}"
+            continue
         times = [t for j in pool if (t := run_time(j)) is not None]
-        if pool is not same:
+        if skip_trivial:
             times = [t for t in times if t >= TRIVIAL_S]
         longer = [t for t in times if t > elapsed]
         if longer:
@@ -499,7 +548,17 @@ def lane_line(lane: dict, now: float) -> str:
     if not lane["items"]:
         return f"{lane_name(w)}: nothing to do{note}"
     until = lane["free_at"]
+    weak = sum(unrelated(i["basis"]) for i in lane["items"])
+    if weak:
+        note += (f"; {weak} of {len(lane['items'])} jobs have no comparable earlier job and no "
+                 "duration in their title, so this can be far off")  # fmt: skip
     return f"{lane_name(w)}: busy until about {local(until)} (another {dur(until - now)}){note}"
+
+
+def unrelated(basis: str) -> bool:
+    """True for an estimate that rests on nothing like the job itself (only the median of all
+    finished jobs of the resource, or nothing at all)."""
+    return bool(re.search(r"finished \w+ job\(s\)$|nothing to compare|longer than every", basis))
 
 
 def queue_pdf(lanes: list[dict], waiting: list, state: dict, node: str, now: float) -> bytes:
