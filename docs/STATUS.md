@@ -30,6 +30,37 @@ Last update: 2026-12-22.
 
 ## Current
 
+- **2026-12-22 — the open issues over the holidays (#73, #105, #117): prepared, nothing decided; what waits for the
+  author on return (about 2026-12-27).** One agent per issue; none chose a parameter or changed a criterion.
+  - **#105:** D3 has 6 of 12 SAPT2+ pairs (about 2 h each, no failure); set B's 48 QM jobs follow the last pair. The
+    reports run by themselves at priority 1: D3 `a1e7`, `90bb` (early 12-23), set B `3778`, `99ca`, `cfcc`, `d085`,
+    `b78f` (late 12-23). PR #139 adds set B's README §5 table (`pairs_setb.py table`).
+    - The QM output lives only in the worktrees `UnitcellMD-wtff` and `UnitcellMD-wtsetb` until it is copied to the run
+      folders; do not remove them before.
+    - In `UnitcellMD-wtff`, `pairs_qm.py` has an uncommitted `--limit` patch, so the results name `113fd6d`, which does
+      not contain the code that ran (the `qm` function is the same as on main).
+  - **#73:** job `a50c` checked ready; it runs after `81c0` (about 12-23, 10 min), and `bb65` writes `summary.md` after
+    it. PR #138 (summary script), draft PR #140 (outcome rows A–D with options and campaign cost, draft ADR 0029),
+    draft PR #142 (P1, force deviation per particle; not submitted, beyond the 2026-12-19 approval).
+  - **#117:** no queued job loses data. Only `81c0` lacks velocities (known); `ecbc` gives its T_com (about 12-24). C0
+    and the M1 control run builds that write every output they ask for (A1 checked with a short CPU run). PR #143:
+    `ucmd_queue.py preflight` (build and outputs per open job).
+    - Until `81c0` ends, nobody changes `queue.toml` (a worker restart would stop it at resume). While A1 runs
+      (into January), nobody pulls or rebuilds `ucmd-engine/`: A1 and `ecbc` run what is built there.
+  - **Queue:** GPU full into January (C0 behind its gates, then the M1 control at p-1). CPU free from about 12-25
+    apart from the LRZ and R1 jobs. The mail outlook now times commands by their twins and stated durations (#137).
+    `soricel-pc` is off over Christmas.
+  - **For the author on return:**
+    1. #105: merge #139 and run `table`. If DMC overbinds while EC agrees, judge README §5's "mainly LJ / mainly
+       Coulomb" row (no rule is fixed for "mainly").
+    2. #73: read `summary.md`, pick a row in #140 (closes #73); P1 yes or no; merge #138.
+    3. #117: `81c0` option A (recommended once `tcom.json` passes) or B (a new 100 ns, 43–71 GPU h); move
+       `gpu-hip-mixed` to a pinned `aecf2c0` build (recommended; about 30 min CPU, 30 min GPU) or to `eb50e42`; merge
+       #143.
+    4. New queue work, each with a study README and criteria first: M1 neat DMC η and D at 25 °C (5–10 GPU h;
+       references in the ledger); D4, salt-free EC:EMC 3:7 at 20 (and 10) °C (0.5–1 GPU day each; Logan 2018 in the
+       ledger); EC–EC at SAPT2+(3)δMP2/aTZ at home (about 3 CPU days) only if the cluster run does not happen.
+
 - **2026-12-22 — the engine is not the cause of M1's slow transport (D1 of #105, reading A).**
   - **Result:** neat EMC run again in plain OpenMM with the same model: D_OpenMM / D_ucmd = 1.018 ± 0.014, within 2 SE.
     Evidence: `studies/2026-12-21_emc-openmm-crosscheck/README.md` §8 and `result.json`. This is the reading the gate of
