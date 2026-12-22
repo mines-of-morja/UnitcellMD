@@ -49,10 +49,13 @@ def test_inputs_parse_and_carry_the_protocol():
         assert doc["providers"][0]["cutoff_nm"] == 1.4 and doc["run"]["timestep_fs"] == 1.0
 
 
-def test_final_row():
-    assert control.final_row("gk", 1_000_000) == 999_999
-    assert control.final_row("gk", 2_000_000) == 1_999_998
-    assert control.final_row("nvt", 30_000_000) == 30_000_000
+def test_final_row_comes_from_the_run_toml():
+    gk = lambda n: control.run_toml("gk", "x.ucsys", "t", 294.6, n, 3)
+    assert control.final_row(gk(1_000_000)) == 999_999
+    assert control.final_row(gk(2_000_000)) == 1_999_998
+    assert control.final_row(gk(999_999)) == 999_999  # a multiple of 3: the end step is a row (#120)
+    assert control.final_row(control.run_toml("nvt", "x.ucsys", "t", 294.6, 30_000_000, 2)) == 30_000_000
+    assert control.final_row(control.run_toml("dthalf", "x.ucsys", "t", 298.15, 20_000, 2)) == 20_000
 
 
 def test_gate_passes_only_on_a_valid_reading_a():

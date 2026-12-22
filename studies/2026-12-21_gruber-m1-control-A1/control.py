@@ -158,13 +158,18 @@ def last_step(run: Path) -> int:
     return int(lines[-1].split("\t")[0]) if lines else -1
 
 
-def final_row(stage: str, steps: int) -> int:
-    """The last thermo row of a complete run: every 3 steps from 0 in a Green-Kubo run (999999 of 1000000)."""
-    return (steps - 1) // 3 * 3 if stage == "gk" else steps
+def final_row(text: str) -> int:
+    """The last thermo row of a complete run, from its run.toml: rows at multiples of `every` from 0, and the
+    engine writes the end step too when it is one (#120): 999999 of 1000000 at every 3."""
+    import tomllib
+
+    doc = tomllib.loads(text)
+    steps, every = doc["run"]["steps"], doc["output"]["thermo"]["every"]
+    return steps // every * every
 
 
 def engine_run(run: Path, text: str, stage: str, steps: int) -> None:
-    done = final_row(stage, steps)
+    done = final_row(text)
     toml = run / "run.toml"
     if (run / "out").exists() and toml.exists() and toml.read_text() != text:
         sys.exit(f"{run}: run.toml differs from the one that made its output; refusing to mix two protocols")
@@ -194,7 +199,7 @@ def engine_run(run: Path, text: str, stage: str, steps: int) -> None:
         code = subprocess.run(
             args, cwd=run, stdout=log, stderr=subprocess.STDOUT, check=False,
             env={**os.environ, "UCMD_MACHINE_PROFILE": str(run / "machine.toml")}).returncode  # fmt: skip
-    if last_step(run) < done:
+    if code != 0 or last_step(run) < done:  # both: a crash after the last row is not a finished run (#120)
         sys.exit(f"{run}: exit {code}, last step {last_step(run)} of {done}; see run.log")
 
 
