@@ -485,38 +485,109 @@ solvents.
 - With bare Li⁺ as monomer A, every SAPT(DFT) run prints "Intel MKL ERROR: Parameter 2 was incorrect on entry to
   DORGQR"; no S66 run does. The hand rerun below computed no IP and printed it too, so it comes from SAPT(DFT) itself,
   not from the Li²⁺ UHF as the AI-1c smoke note supposed. That it comes from this `pinv` is likely, not shown. Five of
-  six Li⁺ runs succeeded anyway.
+  six Li⁺ runs succeeded anyway. *(2026-12-22: it comes from the QR that feeds this `pinv`, and the runs that
+  "succeeded" are not valid either; see "Plausibility check" below, issue #118.)*
 - The same input, run again by hand with the stored GRAC shifts (2026-12-09, outside the queue, which was down),
   succeeded: −45.03 kcal/mol in 7 min. That number is not recorded as a result; the queued job recomputes it.
+  *(2026-12-22: the queued job 22c0 stored −44.35 kcal/mol. No output file of the hand rerun was found, so the
+  difference cannot be checked.)*
 - **Change:** `saptdft_retry` runs a level once more after this one error and records `attempts: 2` and the first
   error in the result. Psi4 and its numerics are unchanged; a second failure stops the job as before.
 - **Rerun:** a new Li⁺ job with `fp-vdz` at priority 3. It skips the finished levels and the stored IPs. The
   fallback job d8e5 (`fp`, priority 2) then finds every level done.
 
-### Outcome (2026-12-09): no SAPT(DFT) variant passes; the fitting level stays SAPT2+(3)δMP2
+### Outcome (2026-12-09, corrected 2026-12-22): no SAPT(DFT) variant passes; the fitting level stays SAPT2+(3)δMP2
 
 By the rule of 2026-12-06 (judged against `cbs-cv` for the Li⁺ systems, AI-1c). Deviations from the reference
-(kcal/mol), fixed 0.770 / `-disp` variant:
+(kcal/mol), fixed 0.770 / `-disp` variant; bold: outside the band:
 
 | system | reference | band | aDZ | aTZ |
 |---|---|---|---|---|
-| S66-1 | −4.92 | 0.50 | +0.63 / +0.62 | +0.25 / +0.25 |
-| S66-4 | −8.11 | 0.50 | +1.10 / +1.03 | +0.47 / +0.42 |
+| S66-1 | −4.92 | 0.50 | **+0.63 / +0.62** | +0.25 / +0.25 |
+| S66-4 | −8.11 | 0.50 | **+1.10 / +1.03** | +0.47 / +0.42 |
 | S66-20 | −19.10 | 0.50 | **+2.83 / +2.57** | **+1.41 / +1.20** |
-| Li⁺ EC | −52.64 | 1.05 | **+2.08 / +2.06** | **+1.18 / +1.13** |
-| Li⁺ DMC | −45.52 | 0.91 | **+1.93 / +1.91** | (job 22c0) |
+| S66-44 | −2.01 | 0.50 | +0.02 / −0.02 | −0.27 / −0.30 |
+| Li⁺ EC | −52.64 | 1.05 | invalid | invalid |
+| Li⁺ DMC | −45.52 | 0.91 | invalid | invalid |
+| Li⁺ EMC | −46.35 | 0.93 | invalid | invalid |
+| Li⁺ PC | −53.93 | 1.08 | invalid | invalid |
 
-- **Every variant fails on at least two systems** (bold), so the systems still running cannot change the verdict:
-  - S66-44 (job 62bd);
-  - Li⁺ DMC aTZ, EMC and PC (job 22c0).
-  They complete the table and nothing else.
+- **The Li⁺ rows are invalid** (issue #118, "Plausibility check" below): with bare Li⁺ as a monomer, Psi4's coupled
+  dispersion collapses. Their values stay in `results/ai1_li.json`, marked `invalid`; `ai1_report.py` shows them
+  marked and counts them as missing.
+- **What the verdict rests on now:** the aDZ variants fail on S66-1, S66-4 and S66-20; the aTZ variants fail on S66-20
+  alone (+1.41 / +1.20 against a band of 0.50). A variant must pass every system, so no Li⁺ result, valid or not, can
+  change the verdict. The EC − DMC condition cannot be judged for SAPT(DFT) and is not needed. The S66-20 runs show
+  no sign of the Li⁺ fault (Disp20/Disp20,u 0.69 and 0.71, no MKL message).
 - **The IPs do not decide it.** The largest focal-point error found by the checks, 0.0022 hartree, moves a total by
-  about 0.01 kcal/mol; the smallest failing margin is 0.08 kcal/mol (Li⁺ EC, aTZ, `-disp`), the S66-20 margin 0.70.
-- **Pattern:** SAPT(DFT) underbinds every system. The deviation shrinks by about half from aDZ to aTZ, as an
-  incomplete basis would do it. A larger basis or a basis-set extrapolation of SAPT(DFT) is not in the rule. It
-  would be a new level with its own rule, and no longer cheaper than AI-1's (EC aTZ already took 5 min).
+  about 0.01 kcal/mol. The smallest failing margin is 0.12 kcal/mol (S66-1, aDZ, `-disp`); the aTZ variants miss by
+  0.70 or more (S66-20).
+- **Pattern:** SAPT(DFT) underbinds S66-1, S66-4 and S66-20, and the deviation shrinks by about half from aDZ to aTZ,
+  as an incomplete basis would do it. S66-44 (ethene–pentane, bound by dispersion) does not follow it: within 0.02 at
+  aDZ, and it overbinds at aTZ (−0.27 / −0.30). A larger basis or a basis-set extrapolation of SAPT(DFT) is not in the
+  rule. It would be a new level with its own rule, and no longer cheaper than AI-1's (EC aTZ already took 5 min).
 - **Fitting level for AI-2: SAPT2+(3)δMP2/aug-cc-pVTZ**, AI-1's level against the same reference. It is no longer
   provisional.
+- *Corrected 2026-12-22 (#118). The first version had Li⁺ EC (aDZ +2.08 / +2.06, aTZ +1.18 / +1.13) and Li⁺ DMC aDZ
+  (+1.93 / +1.91) as failures, and said that every variant fails on at least two systems and that SAPT(DFT)
+  underbinds every system. Those statements rested on the Li⁺ rows, and S66-44 was still running. The verdict and
+  the fitting level are unchanged.*
+
+### Plausibility check: bare Li⁺ breaks the coupled dispersion (issue #118, 2026-12-22)
+
+**Finding**, from the stored Psi4 outputs ("Time Integration" tables) and the queue's job logs:
+
+| runs | Disp20/Disp20,u, totals | per frequency, three lowest | MKL "DORGQR" message |
+|---|---|---|---|
+| S66 1, 4, 20, 44, aDZ and aTZ (8) | 0.686–0.781 | 0.63–0.77; aDZ and aTZ of a system within 0.02 | none (3 job logs) |
+| Li⁺–EC, DMC, EMC, PC, aDZ and aTZ (8) | 0.0055–0.056 | 0.0010–0.025; aDZ and aTZ of a system up to 3.5× apart | every run (9 of 9 attempts) |
+
+- With the fixed scaling, the total dispersion of every Li⁺ run is repulsive (+0.005 to +0.055 kcal/mol). The SAPT
+  levels of AI-1 give these complexes −0.29 (SAPT0) to −0.79 kcal/mol (SAPT2+(3)δMP2).
+- The uncoupled frequency integral matches Psi4's analytic Disp20,u to 0.03–0.14 % in every run, Li⁺ included. The
+  frequency grid is fine; the coupling step fails.
+- **Mechanism, read in Psi4 1.9.1's source (not tested with a memory checker):** for the hybrid kernel,
+  `FDDS_Dispersion::QR` (`libsapt_solver/fdds_disp.cc`) factorizes each monomer's (ar|Q) matrix, nocc·nvir rows by
+  NAux columns, with DGEQRF, copies an NAux × NAux upper triangle as R, and calls DORGQR with M = nocc·nvir and
+  N = NAux. DORGQR needs M ≥ N. Bare Li⁺ has one occupied orbital, so nocc·nvir = NBF − 1 lies below NAux in all 8
+  runs (196 against 625 for Li⁺–EC/aDZ up to 551 against 1211 for Li⁺–EMC/aTZ). In every S66 run it lies above
+  (closest: water in S66-1/aDZ, 385 against 236). With M < N, DORGQR rejects its second argument (the MKL message),
+  and the rows of R beyond M are not part of the factorization: they are read from the neighbouring storage, the last
+  ones from past the end of the array. R enters `np.linalg.pinv` in `sapt_mp2_terms.df_fdds_dispersion` and from there
+  the coupled dispersion. That would explain the collapse, the SVD failure of job a557 and the poor reproducibility as
+  one fault. Only the shapes and the message are shown.
+- **Small check** (2026-12-22, Li⁺–water at Li–O 1.85 Å, aug-cc-pVDZ, the Psi4 1.9.1 image, 2 threads): NBF 64,
+  NAux 219, so nocc·nvir = 63 < NAux, and the MKL message appears. Disp20/Disp20,u = 0.770, which looks plausible. Two
+  identical runs gave Disp20 = −0.38397 and −0.38389 mEh, with Disp20,u equal in every printed digit. Without the
+  hybrid kernel (`sapt_dft_do_hybrid false`, no QR): 0.839. So the fault does not always collapse the dispersion.
+- **Not evidence:** the hand rerun of Li⁺ DMC/aTZ ("Li⁺ job a557" above), whose output was not found.
+
+**Decision: all 8 Li⁺ SAPT(DFT) results are invalid.** They keep their values in `results/ai1_li.json` and carry
+`invalid` (the reason) and `disp_ratio_check`. Not affected: the fitting level SAPT2+(3)δMP2 (Psi4's SAPT module, no
+FDDS), `cbs`, `cbs-cv`, the Li⁺ curves of `li_scan.py`, and every fit. No record outside this README and the report
+used the Li⁺ SAPT(DFT) values (checked 2026-12-22: docs/research, docs/design, docs/decisions, docs/tasks.toml).
+docs/STATUS.md's entry of 2026-12-09 repeats the old Li⁺ numbers and "underbinds throughout"; this section supersedes
+it.
+
+**Check in `ai1_ladder.py`.** *Decided 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under PyProgMo's delegation
+of 2026-12-21; open to overrule.*
+- Every SAPT(DFT) result stores `disp_ratio_check`. Outside 0.5 ≤ Disp20/Disp20,u ≤ 1.0
+  (`ai1_common.DISP_RATIO_RANGE`), the result is saved with `invalid` and its values, and the job stops with exit code
+  1, so it lands on the queue's failed list instead of passing as good. A requeued job skips the flagged level. The
+  retry of a crashed run stays; an implausible run is not retried, because all 8 Li⁺ runs collapsed.
+- **Why this range:** coupling removed 22–31 % of the uncoupled dispersion in the 8 valid runs and 94–99.5 % in the
+  Li⁺ runs. The range allows 0–50 %, about 20 points beyond the valid runs on either side, for system classes not
+  run yet (anions, larger solvents). Its lower end lies 9× above the largest collapsed ratio. Above 1.0, coupling would
+  increase the dispersion, which no run shows.
+- **Rejected:** a narrow band around the issue's "about 0.7", which left out S66-1 and would reject the valid water
+  dimer (0.76–0.78); a lower bound only, which would let a ratio above 1 through unseen; a retry, since the collapse
+  is systematic; a flag without a stop, which nobody would see in the queue.
+- **What would change it:** a SAPT(DFT) run outside the range that another test shows to be valid (for example its
+  dispersion against the SAPT2+ family's), a published range of Disp20/Disp20,u for such systems, or a fixed Psi4.
+- **Not a full guard:** a monomer with nocc·nvir < NAux goes through the faulty QR even when the ratio looks
+  plausible (Li⁺–water above). Until Psi4 handles that case, SAPT(DFT) results with such a monomer (bare Li⁺) are not
+  used. None is planned: AI-1b is decided.
+- **Upstream:** a report to Psi4 with the Li⁺–water input is drafted; posting it is the author's step.
 
 ## AI-1c: a core-consistent reference for the Li⁺ systems
 
