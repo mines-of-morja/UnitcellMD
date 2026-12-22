@@ -12,6 +12,7 @@ a *job* is compute that a worker runs. A task may end in submitting jobs.
 
     python3 tools/queue/ucmd_queue.py jobs          # what is queued and running
     python3 tools/queue/ucmd_queue.py state         # the dashboard state as JSON (resources, runs)
+    python3 tools/queue/ucmd_queue.py preflight     # the build each open GPU job runs on, and whether it writes what it asks for (#117)
 
 ## Submit
 
@@ -72,8 +73,23 @@ separate run on a build that writes them, as `studies/2026-12-13_gruber-vc-nvt-T
 
 **The engine fix** (ucmd-engine PR #9): `ucmd` refuses an `.xyz` trajectory with velocities or forces, and the bridge refuses
 every `[output]` key it does not write (`E_UNSUPPORTED`), so an older bridge behind a newer `ucmd` stops instead of dropping
-the request. Only builds that contain it have the check; none of the configured builds does yet. After a run, the
-shared check `tools/study/run_complete.py` (#120) reports a requested group that is missing.
+the request. It is in ucmd-engine `main` since 2026-12-22 (`aecf2c0`); none of the configured builds has it yet. After a
+run, the shared check `tools/study/run_complete.py` (#120) reports a requested group that is missing.
+
+**Before a run, `ucmd_queue.py preflight`** lists every open job with the build its tag's profile runs (bridge folder and
+commit, `ucmd`) and, for a study job, the optional outputs of its `[run_template.output]` and whether that bridge writes
+them: `ok`, `AT RISK` (a bridge without an output list that lacks it: it may end with exit 0 and no data), `REFUSED` (a
+bridge with ucmd-engine#9 that lacks it: the run stops before it starts) or `unknown`. A command job's script may choose
+its own build (its own `machine.toml`), so preflight only says whether the script sets a machine profile; check those by
+hand. Exit 1 if any study job is at risk or refused. `submit study` prints the same verdict as a warning and submits all the
+same. It judges bridges from ucmd-engine#9 on by their own list (`OUTPUT_KEYS`), older ones by the commit that added the
+output (`tools/queue/qbuilds.py`), and reads only this machine's `queue.toml`.
+
+**The main checkout `ucmd-engine/` is a build too.** M1 control A1 (26 jobs) and job `ecbc` run its
+`target/release/ucmd` (`d4aefdc`) with its bridge (`a91ed6b`), as they are when each run starts. A pull or a rebuild there
+changes the build in the middle of A1 (7.5–12.8 GPU days, into January); `engine_commits.txt` in each run folder records the
+checkout's commit, not the binary's. Leave `ucmd-engine/` alone until A1 has ended, or pin A1 to a worktree first (the
+author's choice).
 
 **Recommendation for the user (2026-12-22, Claude Opus 5.5, `claude-opus-5-5`; not decided):** move `gpu-hip-mixed` to
 `eb50e42`, the build of the `-pol` tags, after the −20 °C run `81c0` has ended.
@@ -98,6 +114,29 @@ shared check `tools/study/run_complete.py` (#120) reports a requested group that
   next campaign), or the engine fix merged (then move every GPU tag to a build with it).
 - `gpu-hip-double` has the same gap (its profile mounts `ucmd-engine-scan`) and the same remedy with a double-precision
   profile. No job uses it now.
+- *2026-12-22, audit of the queue for #117:* the engine fix is merged (`aecf2c0`), the condition above. `aecf2c0` differs from
+  `eb50e42` only by refusals: the output list, the `.xyz` check in `ucmd`, and a Drude barostat that scales core–Drude
+  vectors (#75); no change to the model or the dynamics. No queued job runs on `gpu-hip-mixed`'s build once `81c0` has
+  ended (`ecbc` and A1 set their own), so the move costs no GPU time and nothing waits for it. The choice is between
+  `eb50e42` (ready now) and a pinned `aecf2c0` build (a release build and the bridge suite first, then one short GPU run).
+
+**Moving a tag to another build (steps).** The worker reads `queue.toml` only when it starts, so a move takes effect at
+its next start, and the next start may be a reboot. Edit only when no unfinished *study* job on that tag needs the old
+build: a study job that continues on a bridge that writes velocities, without a velocity series in its trajectory, stops
+at its resume.
+
+1. `python3 tools/queue/ucmd_queue.py preflight`: no study job on the tag is running or queued (`81c0` is `done`).
+2. `cp ~/.config/ucmd/queue.toml ~/.config/ucmd/queue.toml.bak-$(date +%Y%m%d)`.
+3. In `[worker.tags.gpu-hip-mixed]` set `profile` and `ucmd` to the new build, for `eb50e42`:
+   `profile = "~/.config/ucmd/machine-gpu-mixed-pol-eb50e42.toml"` and `ucmd = "~/.cache/ucmd-pol-eb50e42/ucmd"` (that
+   profile is HIP mixed with the `eb50e42` bridge; nothing in it is specific to Drude packages). For `gpu-hip-double`,
+   `machine-gpu-double-pol-eb50e42.toml` and the same `ucmd`.
+4. Restart the GPU worker when it holds no job or a short one: `systemctl --user restart
+   ucmd-queue-worker@workstation-gpu`. Its job goes back to the queue; a study job and the A1 jobs continue from their
+   checkpoints, `ecbc` repeats its 1 ns run (30 min). The next job taken is the best ready one, not necessarily the same.
+5. Check: `preflight` names the new bridge for the tag; the first study job's `run.log` starts with
+   `ucmd 0.0.0 (eb50e42…): backend openmm via …/ucmd-engine-pol-eb50e42/…`.
+6. Update the table above.
 
 **The −20 °C run `81c0` (`studies/2026-12-16_gruber-vc-nvt-Tm20-long`), options for the user:** see that study's README.
 
