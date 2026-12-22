@@ -28,6 +28,8 @@ a *job* is compute that a worker runs. A task may end in submitting jobs.
 Options: `--priority N` (larger goes first, default 0), `--first` (before everything queued; ask the
 author, say why in `--note`), `--after JOB...` (start only after those are *done*; a failed
 predecessor never releases the job), `--title`, `--note`. Commands run in the repository root.
+Write the expected duration into the title of a command job that has no earlier twin ("… (about
+6 h)", "~4 h", "up to 43 h"): the outlook in the dashboard's mails uses it.
 
 `--needs` is the resource tag, never a machine: `gpu-hip-mixed` (OpenMM HIP, mixed precision),
 `gpu-hip-double` (double precision, e.g. the water pressure work), `gpu-hip-mixed-pol` and `gpu-hip-double-pol` (HIP mixed or

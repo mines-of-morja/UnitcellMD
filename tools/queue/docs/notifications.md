@@ -30,6 +30,9 @@ Then enter the address above, press *Send test mail*, and switch the mails on.
 
 - A running study: its present speed. A queued one: the speed of its finished runs, else of the
   last studies on the same resource.
-- A command job: the median of earlier jobs with the same script, else of all jobs on the CPU or
-  GPU (marked *guess*; it can be wrong by several times).
+- A command job, in this order: the median of finished jobs with nearly the same command (the same
+  script and arguments, from any worktree); a duration written in its title ("~4 h", "about 20 min",
+  "up to 43 h"); finished jobs with a similar command; else all jobs on the CPU or GPU. All of these
+  are marked *guess* and can be wrong by several times. The line of each computer says how many of
+  its jobs rest only on that last, unrelated median.
 - The order is the workers' own: priority, then submit order, after the jobs it waits for.
