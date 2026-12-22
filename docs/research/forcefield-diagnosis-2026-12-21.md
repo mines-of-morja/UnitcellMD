@@ -164,7 +164,7 @@ re-fitting ζ or the EMC charges to transport was ruled out: that would hide the
 
 | # | Diagnostic | Cost | What it separates |
 |---|---|---|---|
-| D1 | **Engine cross-check. Done 2026-12-22: reading A** (ratio 1.018 ± 0.014; `studies/2026-12-21_emc-openmm-crosscheck` §8) | 3 GPU jobs of about 1 h | engine against force field |
+| D1 | **Engine cross-check. Done 2026-12-22, reading A:** D_OpenMM / D_ucmd = 1.018 ± 0.014 on neat EMC, within 2 SE (`studies/2026-12-21_emc-openmm-crosscheck` §8). The engine is not the cause | done | engine against force field |
 | D2 | **Per-term cohesion of M1's EMC. Done 2026-12-21:** 72 % LJ; the 1.14 factor carries about a quarter of the excess (§5.1) | done | where the cohesion sits |
 | D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). SAPT2+: 1 of 12 pairs done, the rest running. SAPT0, for the record only: all 12 done | up to 43 h CPU | whether M1 over-binds solvent pairs, and in which part |
 | D4 | **The Gruber solvent blend without salt:** η of EC:DMC:EMC without LiPF₆. ΔH_vap of DMC is already known (§5.1). On hold: it needs a measured η, and the author decided against a new literature search | about 1 GPU day | the solvent's share of Gruber's ×2.5 at 25 °C (×2.7 before #119), against the salt's |

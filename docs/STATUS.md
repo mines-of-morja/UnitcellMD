@@ -30,6 +30,14 @@ Last update: 2026-12-21.
 
 ## Current
 
+- **2026-12-22 — the engine is not the cause of M1's slow transport (D1 of #105, reading A).**
+  - **Result:** neat EMC run again in plain OpenMM with the same model: D_OpenMM / D_ucmd = 1.018 ± 0.014, within 2 SE.
+    Evidence: `studies/2026-12-21_emc-openmm-crosscheck/README.md` §8 and `result.json`. This is the reading the gate of
+    the M1 control A1 waits for.
+  - **D3 (EMC–EMC pairs against SAPT2+):** 4 of 12 pairs done, the rest queued one pair per job.
+  - **Set B (F4):** 12 DMC and 12 EC pairs with M1 energies, seed 20261222 confirmed by the author; QM queued behind D3
+    (PR #131).
+  - **Next:** read D3, then set B; update the suspects in `docs/design/forcefield-iteration.md` §2.
 - **2026-12-21 — GPU work queued for the holidays: the rest of C0 and the M1 control, each behind a gate job.**
   - **Author's go (2026-12-21):** C0 stages 1 and 2 may start without the author if arm L passes; the M1 control of
     set A1 may start once the engine check (#105 D1) passes. Both are decided by queue jobs, not by a session.

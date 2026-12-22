@@ -34,10 +34,9 @@ of them.
 - The 25 °C viscosity was 7.6 ± 0.9 mPa s (×2.7), an average that included run `T25_s2`, which fails the T_com check
   that its study leaves out. Without it: 7.2 ± 1.4 mPa s, ×2.5 (study README §5; #119).
 
-**This assumes that the engine is right.** The independent check (D1 of #105: neat EMC in plain OpenMM) was queued when this
-was written. **Read on 2026-12-22: reading A** (D_EMC from plain OpenMM is 1.018 ± 0.014 times ours, within 2 SE), so
-M1's slow transport belongs to the force field, not to the engine. The cohesion and single-molecule results never
-depended on it.
+**The engine is not the cause.** The independent check (D1 of #105: neat EMC in plain OpenMM, 2026-12-22) gives
+D_OpenMM / D_ucmd = 1.018 ± 0.014, reading A ([study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md) §8). It
+resolves about 3 % and covers neat EMC with NHC; ions, barostat and the Green–Kubo pressure tensor are not part of it.
 
 ## 2. What the evidence says about the cause
 

@@ -134,30 +134,23 @@ error propagation.
 
 ## 8. Result (2026-12-22): reading A
 
-Jobs `j20261221-203704-2679`, `-5976` and `-d7f8` (gpu-hip-mixed, study commit `275dd34`), 600 000 steps each, exit 0.
-Analysed with this folder's `analyze.py`, unchanged since the plan; the same numbers came out twice, from another session's
-gate job and from a rerun on 2026-12-22. Output: [`result/result.json`](result/result.json).
+The three runs (`j20261221-203704-2679`, `-5976`, `-d7f8`) each ran 600,000 steps to the end (601 frames). Analysis as in §4;
+full numbers in `result.json`.
 
-    ucmd-analysis/.venv/bin/python studies/2026-12-21_emc-openmm-crosscheck/analyze.py --root . \
-        --ref-runs ~/ucmd-runs/2026-12-21_emc-openmm-crosscheck/runs --out result.json
+| arm | run 1 | run 2 | run 3 | mean ± SE over runs |
+|---|---|---|---|---|
+| ucmd (V-1), D / 10⁻¹⁰ m² s⁻¹ | 3.978 | 3.907 | 3.972 | 3.952 ± 0.023 |
+| plain OpenMM, D / 10⁻¹⁰ m² s⁻¹ | 4.022 | 3.935 | 4.110 | 4.022 ± 0.050 |
+| plain OpenMM, T_com / K | 298.04 ± 0.68 | 296.74 ± 0.73 | 298.20 ± 0.90 | |
 
-| run | D_EMC ucmd / 10⁻¹⁰ m²/s | T_com ucmd / K | D_EMC OpenMM / 10⁻¹⁰ m²/s | T_com OpenMM / K | identity, energy / forces |
-|---|---|---|---|---|---|
-| s1 | 3.978 ± 0.184 | 298.17 ± 0.76 | 4.022 ± 0.196 | 298.04 ± 0.68 | 6.1·10⁻¹⁰ / 6.3·10⁻⁸ |
-| s2 | 3.907 ± 0.060 | 297.90 ± 0.49 | 3.935 ± 0.062 | 296.74 ± 0.73 | 2.9·10⁻¹⁰ / 8.7·10⁻⁸ |
-| s3 | 3.972 ± 0.120 | 298.07 ± 0.77 | 4.110 ± 0.170 | 298.20 ± 0.90 | 1.4·10⁻⁹ / 6.6·10⁻⁸ |
-| mean ± SE over runs | **3.952 ± 0.023** | | **4.022 ± 0.050** | | tolerances 10⁻⁶ / 10⁻⁵ |
-
-D errors per run are block SEMs; T_com errors are SEs. T₀ = 298.15 K.
-
-- **Ratio OpenMM / ucmd: 1.0177 ± 0.0140.** |r − 1| = 0.018 is below 2 SE = 0.028: **reading A** (§5). The engine's
-  dynamics agree with plain OpenMM's for this model, so EMC's 2.8× viscosity and M1's slow transport belong to the force
-  field.
-- **Validity (§3):** all three identity checks pass, and T_com of all six runs lies within 2 SE or 0.5 K of T₀. The
-  closest is OpenMM s2, 1.41 K below T₀ against a band of 1.46 K (2 SE). Without that run the OpenMM mean is 4.066, and
-  the ratio would still be within 3 %.
-- **The corrected target worked:** the OpenMM arm's molecule centres average 297.66 K. With the first target (294.12 K,
-  §7) they were expected near 292 K, and every run would have failed condition 2. This is the first check of §7 on the
-  real system.
-- **Not shown by this test:** anything about the force field itself, and the ucmd arm's integrator at other time steps or
-  for Drude packages.
+- **Ratio** r = D_OpenMM / D_ucmd = **1.018 ± 0.014**. |r − 1| = 0.018 < 2 SE = 0.028: **reading A.**
+- **Validity:** all conditions hold. Identity check: energy within 1.4·10⁻⁹ relative, forces within 8.7·10⁻⁸ (tolerances
+  10⁻⁶, 10⁻⁵). T_com is within 2 SE of T₀ in all six runs. Run 2 of OpenMM is the closest call: 1.41 K below T₀ against a
+  band of 1.46 K.
+- **Meaning (fixed in §5):** the engine's dynamics agree with OpenMM's for this model. EMC's 2.8× viscosity and M1's slow
+  transport belong to the force field, not to the engine.
+- **Limits:** the test resolves differences of about 3 % (2 SE). It checks neat EMC with the NHC thermostat: the engine's
+  integrator, thermostat, neighbour lists and long-range terms on a molecular liquid. Ions, the barostat and the
+  Green–Kubo pressure tensor are not part of it.
+- **The corrected target worked (§7):** the OpenMM arm's molecule centres average 297.66 K. With the first target
+  (294.12 K) they were expected near 292 K, and every run would have failed condition 2.
