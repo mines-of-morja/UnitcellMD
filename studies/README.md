@@ -6,7 +6,8 @@ run can be found and its origin is clear (ADR 0011).
 
 - [CATALOG.md](CATALOG.md) lists all studies with their progress (generated).
 - Each study's `INDEX.md` shows what is inside and how far it is (generated).
-- The driver is `tools/study/ucmd_study.py`.
+- The driver is `tools/study/ucmd_study.py`. A script that runs the engine itself ends with the
+  shared completion check `tools/study/run_complete.py` (rule 6).
 
 ## Layout of one study
 
@@ -61,3 +62,32 @@ studies/
    (`T-10C`, `T20C`). Exact values (e.g. 263.15 K) are in `run.toml` and `status.json`.
 5. **Never edit inside `runs/` by hand.** Re-run with the driver. A run that must be repeated
    goes into a new study, or is deleted completely first.
+6. **A script that runs the engine itself ends with the shared completion check.** Some studies
+   cannot be a `study.toml` (a pinned engine, packages made per run, chains) and call `ucmd run`
+   from a `run.sh` or a Python script. Such a script
+   - writes the run's `run.toml` first, then skips a complete run:
+     `python3 tools/study/run_complete.py RUN_DIR > /dev/null && exit 0`;
+   - after `ucmd run`, exits with the check's code:
+     `python3 tools/study/run_complete.py RUN_DIR --exit-status "$status"`. 0: complete; 3: stopped
+     at the time limit, submit again; 1: failed. A Python script calls `run_complete.check(run, code)`;
+   - does no step arithmetic of its own (no `steps - 1`, no second copy of `every`). The check reads
+     both from `run.toml` and applies the engine's rule: rows at every multiple of `every` from 0
+     to `steps`, the end step included, so the last row is at `steps // every * every`. It also
+     checks the engine's exit status and that every trajectory group `run.toml` asks for is there
+     (issue #117).
+
+   The exit codes and what the person triaging does with them: `tools/queue/docs/agents.md`. A
+   script that runs another program (plain OpenMM, a QM code) uses the same codes 0, 3 and 1.
+
+   Decided 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under PyProgMo's delegation of
+   2026-12-21; open to overrule (issue #120).
+   - **Why:** five scripts had five checks, and they were wrong in both directions. A run was
+     recorded as done at step 575088 of 600000; there were seven false alarms; one check could
+     never be true; a crash after the last row counted as done. One tested rule replaces them.
+   - **Rejected:** a recommendation only (the copies drift apart again); a shell function to
+     source (no tests, no trajectory check); moving these studies into the study driver (it cannot
+     run a pinned engine or per-run packages yet, and queued jobs use it now).
+   - **Scope:** new scripts. Scripts of queued or running jobs are not changed while they run.
+   - **What would change it:** the study driver learning the same check and these protocols (then
+     they become `study.toml`s), or the engine writing a spec'd record of completion that the
+     check can read instead.
