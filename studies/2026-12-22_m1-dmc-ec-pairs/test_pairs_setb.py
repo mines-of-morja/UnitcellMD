@@ -197,3 +197,79 @@ def test_ff_vanishes_far_apart(tmp_path):
     near, far = sb.ff_rows(ROOT, doc["molecule_types"]["EC"], doc, "EC", [ec_pair(0.5), ec_pair(50.0)], tmp_path)
     assert abs(far["lj_kjmol"]) < 1e-6 and abs(far["coulomb_kjmol"]) < 1e-3
     assert abs(near["total_kjmol"]) > 1.0
+
+
+# --- table (README §5), on made-up `report` results -------------------------------------------------------------------
+
+
+def result(scale_coul=1.0, scale_lj=1.0, n=sb.N_PAIRS, level="sapt2+", basis="aug-cc-pvdz") -> dict:
+    """D3's `report` on made-up pairs whose M1 Coulomb is scale_coul × (elst + ind) and M1 LJ is scale_lj × (exch + disp);
+    1, 1 is a model that equals SAPT."""
+    ff, qm = [], []
+    for k in range(n):
+        elst, ind, exch, disp = -4.0 - 0.1 * k, -0.5, 6.0, -9.0 - 0.2 * k  # kcal/mol
+        coul = scale_coul * (elst + ind) * sb.d3.KJ_PER_KCAL
+        lj = scale_lj * (exch + disp) * sb.d3.KJ_PER_KCAL
+        ff.append({"id": f"p{k}", "coulomb_kjmol": coul, "lj_kjmol": lj, "total_kjmol": coul + lj})
+        qm.append({"id": f"p{k}", "level": level, "basis": basis, "e_int_kcalmol": elst + ind + exch + disp,
+                   "elst_kcalmol": elst, "ind_kcalmol": ind, "exch_kcalmol": exch, "disp_kcalmol": disp})  # fmt: skip
+    return sb.d3.report(ff, qm)
+
+
+def test_rows_are_readme_section_5():
+    """The table's rows and meanings are README §5's words, character for character."""
+    readme = (HERE / "README.md").read_text()
+    for dmc_col, ec_col, meaning in sb.H3_ROWS.values():
+        assert f"| {dmc_col} | {ec_col} | {meaning} |" in readme
+
+
+def test_every_d3_reading_has_a_verdict():
+    for ratio in (0.5, 1.0, 1.5):
+        assert sb.d3.reading(ratio, 0.01) in sb.VERDICTS
+
+
+def test_dmc_agrees_whatever_ec_does():
+    for ec in (result(), result(scale_lj=2.0), result(scale_lj=0.5)):
+        t = sb.h3_table(result(), ec)
+        assert t["row"] == "dmc_agrees"
+        assert t["meaning"].startswith("pair energies do not explain the excess cohesion")
+
+
+def test_both_overbind():
+    t = sb.h3_table(result(scale_lj=2.0), result(scale_coul=2.0))
+    assert t["dmc"]["verdict"] == t["ec"]["verdict"] == "overbinds"
+    assert t["row"] == "both_overbind"
+
+
+def test_dmc_overbinds_ec_agrees_is_left_to_the_author_with_the_parts():
+    """README §5 splits this case by 'mainly', which it does not quantify: no row is chosen, both are offered."""
+    t = sb.h3_table(result(scale_lj=2.0), result())
+    assert t["row"] is None and "meaning" not in t
+    assert set(t["candidates"]) == {"dmc_lj", "dmc_coulomb"}
+    assert "the author chooses" in t["row_open"]
+    # the numbers to choose by: here the whole difference is in the LJ part
+    assert t["dmc"]["lj"]["share_of_total_difference"] == pytest.approx(1.0)
+    assert t["dmc"]["coulomb"]["m1_minus_sapt_kjmol"][0] == pytest.approx(0.0, abs=1e-12)
+    assert t["dmc"]["lj"]["m1_minus_sapt_kjmol"][0] < 0  # M1 binds more
+
+
+def test_parts_add_up_to_the_total():
+    s = sb.solvent_summary(result(scale_coul=1.3, scale_lj=1.4))
+    total = s["total"]["m1_minus_sapt_kjmol"][0]
+    assert s["coulomb"]["m1_minus_sapt_kjmol"][0] + s["lj"]["m1_minus_sapt_kjmol"][0] == pytest.approx(total)
+    assert s["coulomb"]["share_of_total_difference"] + s["lj"]["share_of_total_difference"] == pytest.approx(1.0)
+
+
+def test_pairs_outside_the_table():
+    t = sb.h3_table(result(scale_lj=0.5), result())
+    assert t["dmc"]["verdict"] == "underbinds" and t["row"] is None and "not a row" in t["row_open"]
+    t = sb.h3_table(result(scale_lj=2.0), result(scale_lj=0.5))
+    assert t["row"] is None and "not a row" in t["row_open"]
+
+
+def test_no_row_without_both_readings():
+    """D3's report withholds the reading for fewer than 12 pairs or another level; then the table has no row."""
+    t = sb.h3_table(result(scale_lj=2.0, n=11), result())
+    assert t["row"] is None and t["row_open"].startswith("no reading for DMC") and "11 of 12" in t["row_open"]
+    t = sb.h3_table(result(scale_lj=2.0), result(level="sapt0", basis="jun-cc-pvdz"))
+    assert t["row"] is None and "EC" in t["row_open"] and "sapt0" in t["row_open"]

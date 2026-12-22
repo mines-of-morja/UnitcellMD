@@ -4,11 +4,13 @@
     tools/oracle/.venv/bin/python   pairs_setb.py ff   --root UNITCELLMD --out OUT          # OpenMM (oracle)
     bash tools/qm/run_psi4.sh studies/2026-12-22_m1-dmc-ec-pairs/pairs_setb.py qm --pairs P --level sapt2+ --limit 1 --out Q
     python3 pairs_setb.py report --ff OUT/ff_dmc.json --qm Q --out result.json
+    python3 pairs_setb.py table --dmc OUT/result_sapt2+_dmc.json --ec OUT/result_sapt2+_ec.json --out OUT/h3.json
 
 D3 (`../2026-12-21_m1-emc-pairs-qm/pairs_qm.py`) is imported, not copied or changed: its contact cut, pair count, reading
 band and `report` are used as they are. What is new here is generalised: any solvent run with whole molecules, an atom map
 from the run's package to the model's package (EC: LigParGen order → Caleman order), the improper term in the bonded
-check, and the geometry text with its hash for the cluster sets.
+check, and the geometry text with its hash for the cluster sets. `table` puts the two `report` results into README §5's
+table; it reads no energy itself.
 """
 
 from __future__ import annotations
@@ -298,6 +300,77 @@ def qm(pairs: list[dict], level: str, threads: int, memory: str, out: Path, limi
         print(f"{p['id']}: {res['e_int_kcalmol']:.3f} kcal/mol ({res['wall_s']:.0f} s)", flush=True)
 
 
+# --- table (README §5) ------------------------------------------------------------------------------------------------
+
+# README §5's table, unchanged: its rows and their meaning for H3 (PLAN.md §8)
+H3_ROWS = {
+    "dmc_lj": ("overbinds, mainly in the LJ part", "agrees",
+               "the linear carbonates' LJ terms are the first suspect"),
+    "dmc_coulomb": ("overbinds, mainly in the Coulomb part", "agrees",
+                    "the charges of the linear carbonates are the first suspect"),
+    "both_overbind": ("overbinds", "overbinds",
+                      "pair energies do not explain why only the linear carbonates are wrong"),
+    "dmc_agrees": ("agrees", "either",
+                   "pair energies do not explain the excess cohesion; look at many-body effects and structure"),
+}  # fmt: skip
+# D3's reading texts (pairs_qm.py, reading) as the words of README §5's table
+VERDICTS = {"M1 overbinds the pairs": "overbinds", "M1 underbinds the pairs": "underbinds",
+            "M1 agrees with SAPT2+ within the band": "agrees"}  # fmt: skip
+PARTS = {"total": "total_vs_total", "coulomb": "coulomb_vs_elst_ind", "lj": "lj_vs_exch_disp"}
+
+
+def solvent_summary(res: dict) -> dict:
+    """One solvent's `report` result in the terms of README §5: its reading, and per part (total, Coulomb against
+    elst + ind, LJ against exch + disp) the sum ratio and M1 − SAPT per pair (mean, SE; kJ/mol; negative where M1 binds
+    more). The Coulomb and LJ differences add up to the total one, so each part's share of it is given too."""
+    reading = res.get("reading")
+    out = {"n": res["n"], "level": res["level"], "reading": reading, "verdict": VERDICTS.get(reading)}
+    if reading is None:
+        out["reading_withheld"] = res.get("reading_withheld", "no reading in the report")
+    total = res[PARTS["total"]]["mean_difference_kjmol"][0]
+    for part, key in PARTS.items():
+        c = res[key]
+        mean, se = c["mean_difference_kjmol"]
+        out[part] = {"sum_ratio": c["sum_ratio"], "m1_minus_sapt_kjmol": [mean, se],
+                     "share_of_total_difference": mean / total if total else None}  # fmt: skip
+    return out
+
+
+def h3_table(dmc_res: dict, ec_res: dict) -> dict:
+    """README §5: the row of its table that the DMC and EC readings fall into, with its meaning for H3.
+
+    The row is left open (`row` null, `row_open` says why) when a reading is missing, when the pair of readings is not a
+    row of the table, and when DMC overbinds while EC agrees: README §5 splits that case by the part that carries DMC's
+    excess ("mainly in the LJ part" or "mainly in the Coulomb part") without saying how that is decided, and D3 §4
+    reports the parts without a band. Then both candidate rows and the parts' numbers are given, and the author chooses.
+    """
+    dmc, ec = solvent_summary(dmc_res), solvent_summary(ec_res)
+    out = {"source": "studies/2026-12-22_m1-dmc-ec-pairs/README.md §5", "dmc": dmc, "ec": ec, "row": None}
+    missing = [name for name, s in (("DMC", dmc), ("EC", ec)) if s["verdict"] is None]
+    d, e = dmc["verdict"], ec["verdict"]
+    if missing:
+        why = "; ".join(f"{name}: {s['reading_withheld']}" for name, s in (("DMC", dmc), ("EC", ec)) if name in missing)
+        out["row_open"] = f"no reading for {' and '.join(missing)} ({why})"
+    elif d == "agrees":
+        out["row"] = "dmc_agrees"
+    elif d == "overbinds" and e == "overbinds":
+        out["row"] = "both_overbind"
+    elif d == "overbinds" and e == "agrees":
+        out["candidates"] = {k: H3_ROWS[k][2] for k in ("dmc_lj", "dmc_coulomb")}
+        c, lj = dmc["coulomb"], dmc["lj"]
+        out["row_open"] = (
+            "DMC overbinds and EC agrees: README §5 splits this case by the part that carries DMC's excess ('mainly'), "
+            "and does not say how that is decided; the author chooses. DMC, M1 − SAPT per pair: Coulomb "
+            f"{c['m1_minus_sapt_kjmol'][0]:.2f} ± {c['m1_minus_sapt_kjmol'][1]:.2f}, LJ {lj['m1_minus_sapt_kjmol'][0]:.2f} "
+            f"± {lj['m1_minus_sapt_kjmol'][1]:.2f} kJ/mol"
+        )
+    else:
+        out["row_open"] = f"DMC {d}, EC {e}: not a row of README §5's table"
+    if out["row"]:
+        out["dmc_column"], out["ec_column"], out["meaning"] = H3_ROWS[out["row"]]
+    return out
+
+
 # --- main -------------------------------------------------------------------------------------------------------------
 
 
@@ -319,6 +392,10 @@ def main() -> int:
     r.add_argument("--ff", type=Path, required=True)
     r.add_argument("--qm", type=Path, required=True)
     r.add_argument("--out", type=Path, required=True)
+    t = sub.add_parser("table", help="README §5's table from the two SAPT2+ `report` results")
+    t.add_argument("--dmc", type=Path, required=True, help="`report` result of the DMC pairs")
+    t.add_argument("--ec", type=Path, required=True, help="`report` result of the EC pairs (M1's EC)")
+    t.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     if a.cmd == "pick":
         for pairs in pick(a.root, a.out).values():
@@ -329,6 +406,11 @@ def main() -> int:
         print(json.dumps(ff(a.root, a.out), indent=1))
     elif a.cmd == "qm":
         qm(json.loads(a.pairs.read_text()), a.level, a.threads, a.memory, a.out, a.limit)
+    elif a.cmd == "table":
+        res = h3_table(json.loads(a.dmc.read_text()), json.loads(a.ec.read_text()))
+        res["inputs"] = {"dmc": str(a.dmc), "ec": str(a.ec)}
+        a.out.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
+        print(json.dumps(res, indent=1, ensure_ascii=False))
     else:
         res = d3.report(json.loads(a.ff.read_text()), json.loads(a.qm.read_text()))
         a.out.write_text(json.dumps(res, indent=1) + "\n")
