@@ -77,6 +77,9 @@ every = 500
 file = "trajectory.h5"
 every = 4000
 precision = "float32"
+# velocities (added 2026-12-21, before the first run): the molecule-centre temperature T_com (ADR 0020), see the
+# C0 README §4. Output only; the dynamics are unchanged.
+velocities = true
 
 [run_template.output.checkpoint]
 file = "checkpoint.ucchk"

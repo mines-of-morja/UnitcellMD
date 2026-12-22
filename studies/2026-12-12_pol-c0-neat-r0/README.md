@@ -135,6 +135,14 @@ question at OPLS&Pol's own density, so a difference in D is not a difference in 
 - **Health of every run:** T_atoms within 2 % of the target, `drude_temperature_K` near 1 K (mean < 2 K), the largest
   core–Drude distance (`drude_max_distance_nm`) without a runaway (below 0.02 nm, the usual wall), drift of the
   conserved energy reported. A run that fails these is reported, not analysed.
+- **Molecule-centre temperature (added 2026-12-21, before the first run of arm L and stage 2):** arm L and stage 2
+  write velocities, and `gate.py arm-l` reports T_com of each run (V-1's `com_temperature`, last 10 ns). It is not part
+  of the pass criterion. Reason: the thermostat target is T₀ itself, while ADR 0020 lowers it for transport runs,
+  because the bridge's Nosé–Hoover integrator holds the half-step kinetic energy. T_com may therefore sit about
+  ΔT_half/3 below T₀. ΔT_half of a Drude box is not measured; for M1 it is 4–6 K, which would mean 1.5–2 K. At an
+  activation energy of about 14 kJ/mol, 1 K moves D by about 2 %, against the ±20 % band. If OPLS&Pol's LAMMPS
+  thermostat holds the on-step kinetic energy, the comparison is not like for like by that amount. Whether to
+  change the target is the author's decision; the measured T_com is what it is decided on.
 - **Not in C0:** ΔH_vap (needs gas-phase Drude runs), η (needs the pressure tensor, POL-D3p) and ε (T8; the trajectory
   holds no Drude positions, so the induced dipoles are missing). They are follow-ups.
 
