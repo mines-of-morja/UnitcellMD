@@ -84,6 +84,14 @@ The other 11 pairs need up to 43 h, so they are queue jobs (`cpu`), not runs by 
 
 `qm` reads the pairs inside the image, so they are copied into the study's `out/`, which git ignores.
 
+**Measured cost in the queue (2026-12-22):** pairs 2–6 took 7150–7850 s each at SAPT2+/aug-cc-pVDZ (12 threads, one queue
+job at a time on the CPU worker), about half the 3.9 h of pair 1.
+
+**Report jobs, queued 2026-12-22** (#105; seconds each, `report` as on main, so the reading appears only when all 12
+SAPT2+ pairs are in; outputs in the run folder):
+- `j20261222-111518-a1e7`: `result.json` (SAPT2+/aug-cc-pVDZ, README §4), after the last six pair jobs.
+- `j20261222-111534-90bb`: `result_sapt0.json` (SAPT0/jun-cc-pVDZ, for the record; no reading), after the same jobs.
+
 ## 6. Status
 
 **Pair 1 of 12** (`emc_s2a_t550_m183_m275`), kJ/mol. One pair is not judged; the readings of §4 need all 12.

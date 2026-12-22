@@ -123,6 +123,31 @@ and the same with `pairs_ec.json` / `qm_sapt0_ec.json`, and with `--level sapt2+
 `qm_sapt2+_{dmc,ec}.json` (D3's settings). Jobs of one output file must not run at the same time (they would take the
 same pair): chain them with `--after`, or rely on the single `cpu` worker.
 
+**Reports (2026-12-22, #105).** `report` per output file, D3's `report` as on main: the reading appears only for
+SAPT2+/aug-cc-pVDZ on all 12 pairs. Queued as `cpu` jobs of seconds, each after its file's 12 QM jobs and after D3's
+report `j20261222-111518-a1e7` (so D3 is read first); outputs in the run folder:
+
+| job | `--ff` | `--qm` | output |
+|---|---|---|---|
+| `j20261222-111534-3778` | `ff_dmc.json` | `qm_sapt2+_dmc.json` | `result_sapt2+_dmc.json` (§5 reading, DMC) |
+| `j20261222-111534-99ca` | `ff_ec.json` (M1's EC) | `qm_sapt2+_ec.json` | `result_sapt2+_ec.json` (§5 reading, EC) |
+| `j20261222-111534-cfcc` | `ff_ec_m0.json` (M0's EC) | `qm_sapt2+_ec.json` | `result_sapt2+_ec_m0.json` (record, §4) |
+| `j20261222-111534-d085` | `ff_dmc.json` | `qm_sapt0_dmc.json` | `result_sapt0_dmc.json` (record, no reading) |
+| `j20261222-111534-b78f` | `ff_ec.json` | `qm_sapt0_ec.json` | `result_sapt0_ec.json` (record, no reading) |
+
+**§5's table** (`table`, added after those jobs were queued, so it runs once this code is on the checkout the queue runs
+from):
+
+    python3 studies/2026-12-22_m1-dmc-ec-pairs/pairs_setb.py table --dmc OUT/result_sapt2+_dmc.json \
+        --ec OUT/result_sapt2+_ec.json --out OUT/h3.json
+
+It writes the row of §5's table that the two readings fall into, with its meaning for H3, and per solvent and part the
+sum ratio and M1 − SAPT per pair (mean, SE, share of the total difference). It reads no energy itself. It chooses no row
+when a reading is missing, when the two readings are not a row of the table (DMC underbinds; DMC overbinds while EC
+underbinds), and when DMC overbinds while EC agrees: §5 splits that case into "mainly in the LJ part" and "mainly in
+the Coulomb part" without saying how "mainly" is decided, and D3 §4 reports the parts without a band. There it gives
+both candidate rows and the numbers, and the author chooses.
+
 ## 7. Results (2026-12-22)
 
 **Pairs** (`pick`, 0.5 s; a second run gave byte-identical files):
@@ -149,4 +174,4 @@ read from these numbers.
   equivalent atoms differ in the sixth decimal. The values use the identity map for the run's own packages.
 - Per-pair values: `ff_dmc.json`, `ff_ec.json`, `ff_ec_m0.json` in the run folder.
 
-**Next:** the QM of §6 runs after D3's last pair (queued 2026-12-22); D3 is read when its pairs are in, before set B is reported. Then `report` per solvent and the table of §5. The cluster sets `prod-b-dmc` and `prod-b-ec` are written from `xyz/` after LRZ-16 has fixed their time limit.
+**Next:** the QM of §6 runs after D3's last pair (queued 2026-12-22); D3 is read when its pairs are in, before set B is reported. Then `report` per solvent (queued, §6) and the table of §5 (`table`, §6). The cluster sets `prod-b-dmc` and `prod-b-ec` are written from `xyz/` after LRZ-16 has fixed their time limit.
