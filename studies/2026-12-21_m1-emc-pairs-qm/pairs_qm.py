@@ -107,7 +107,8 @@ def ff(root: Path, pairs: list[dict], tmp: Path) -> list[dict]:
 # --- qm (Psi4 image) --------------------------------------------------------------------------------------------------
 
 
-def qm(pairs: list[dict], level: str, threads: int, memory: str, out: Path) -> None:
+def qm(pairs: list[dict], level: str, threads: int, memory: str, out: Path, limit: int = 0) -> None:
+    """Compute the pairs not yet in `out`; with limit > 0 stop after that many new ones, so the queue can interleave."""
     sys.path.insert(0, "/work/tools/qm")
     import ai1_ladder as lad
     import psi4
@@ -117,9 +118,13 @@ def qm(pairs: list[dict], level: str, threads: int, memory: str, out: Path) -> N
     out.parent.mkdir(parents=True, exist_ok=True)
     rows = json.loads(out.read_text()) if out.exists() else []
     done = {r["id"] for r in rows}
+    new = 0
     for p in pairs:
         if p["id"] in done:
             continue
+        if limit and new >= limit:
+            break
+        new += 1
         psi4.core.set_output_file(str(out.parent / f"{out.stem}_{p['id']}.out"), False)
         lines = ["0 1"] + [f"{e} {10 * x:.6f} {10 * y:.6f} {10 * z:.6f}" for e, (x, y, z) in zip(p["elements"], p["a_nm"])]
         lines += ["--", "0 1"] + [f"{e} {10 * x:.6f} {10 * y:.6f} {10 * z:.6f}" for e, (x, y, z) in
@@ -199,6 +204,7 @@ def main() -> int:
     q.add_argument("--threads", type=int, default=12)
     q.add_argument("--memory", default="16 GB")
     q.add_argument("--out", type=Path, required=True)
+    q.add_argument("--limit", type=int, default=0, help="at most this many new pairs (0: all)")
     r = sub.add_parser("report")
     r.add_argument("--ff", type=Path, required=True)
     r.add_argument("--qm", type=Path, required=True)
@@ -216,7 +222,7 @@ def main() -> int:
         for r_ in rows:
             print(r_["id"], f"coul {r_['coulomb_kjmol']:.2f} lj {r_['lj_kjmol']:.2f} total {r_['total_kjmol']:.2f}")
     elif a.cmd == "qm":
-        qm(json.loads(a.pairs.read_text()), a.level, a.threads, a.memory, a.out)
+        qm(json.loads(a.pairs.read_text()), a.level, a.threads, a.memory, a.out, a.limit)
     else:
         res = report(json.loads(a.ff.read_text()), json.loads(a.qm.read_text()))
         a.out.write_text(json.dumps(res, indent=1) + "\n")

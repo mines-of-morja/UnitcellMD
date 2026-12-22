@@ -40,7 +40,7 @@ D3's rule, unchanged:
 - The monomers are rigid, in the shape they have in the liquid.
 - **Never chosen by energy:** `pick` reads no energy; the energies are computed afterwards, for the pairs as picked.
 
-**Seed: 20261222** — a proposal pending the author's confirmation (TODO.md says the seed is open). It follows D3's rule:
+**Seed: 20261222**, confirmed by the author on 2026-12-22. It follows D3's rule:
 the study's date as the seed (D3: 2026-12-21 → 20261221). DMC and EC each get their own stream,
 `numpy.random.default_rng([20261222, k])` with k = 0 for DMC and 1 for EC, so either set can be repeated alone. The same
 number is also set A's seed (PLAN.md §7, LRZ-13); the streams draw different things from different data, so this
@@ -106,12 +106,12 @@ average polarization (D3 §4). So a Coulomb excess alone proves nothing; only th
 
 `ROOT` is the checkout that holds the runs; `OUT` the run folder. Both steps take seconds to minutes.
 
-**QM, after D3 is read (F4): prepared, not submitted.** One pair per queue job, through `qm --limit 1`, which computes at most
+**QM (F4): queued on 2026-12-22, 48 jobs, each starting only after D3's last pair.** One pair per queue job, through `qm --limit 1`, which computes at most
 one pair not yet in `--out` (the same option as D3's `pairs_qm.py qm --limit`). This study's `qm` builds the geometry from the
 stored xyz text and records its hash. The pairs are copied into `out/` of this study first, because `qm` reads them inside
 the Psi4 image, where the checkout is mounted at `/work`.
 
-**The prepared queue commands** (from the main checkout, where queue commands run; this worktree is
+**The queue commands** (from the main checkout, where queue commands run; this worktree is
 `../UnitcellMD-wtsetb`). Per solvent and level, the same line 12 times, each job one pair:
 
     python3 tools/queue/ucmd_queue.py submit command --needs cpu --as SESSION --title "set B SAPT0 dmc" -- \
@@ -149,4 +149,4 @@ read from these numbers.
   equivalent atoms differ in the sixth decimal. The values use the identity map for the run's own packages.
 - Per-pair values: `ff_dmc.json`, `ff_ec.json`, `ff_ec_m0.json` in the run folder.
 
-**Next:** the QM of §6, only after D3 is read (F4); then `report` per solvent and the table of §5.
+**Next:** the QM of §6 runs after D3's last pair (queued 2026-12-22); D3 is read when its pairs are in, before set B is reported. Then `report` per solvent and the table of §5. The cluster sets `prod-b-dmc` and `prod-b-ec` are written from `xyz/` after LRZ-16 has fixed their time limit.
