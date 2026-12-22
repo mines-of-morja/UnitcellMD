@@ -19,8 +19,8 @@ analysis, or from the force field? If it comes from the force field, which part?
 
 ## 2. Short answer
 
-- **Engine and analysis:** all evidence so far says they reproduce the model faithfully. One independent check is still
-  missing; it is queued (§3).
+- **Engine and analysis:** they reproduce the model faithfully. The independent check, the same model in plain OpenMM
+  (D1), gives reading A on 2026-12-22: D_EMC agrees within 1.8 ± 1.4 % (§3).
 - **Force field:** the deviation is mostly in the solvent.
   - Pure EMC, with no salt, is already 2.8× too viscous and 31–35 % too cohesive (§5.1). DMC is at least 32 % too
     cohesive.
@@ -35,7 +35,7 @@ analysis, or from the force field? If it comes from the force field, which part?
 | Possible source | What would show it | What we have |
 |---|---|---|
 | **Engine: forces** | energies or forces that differ from an independent reference | The engine's single points match OpenMM to 10⁻¹³ for the 1 M box (M2a). Every GPU run starts with the bridge's conformance check against the engine (tolerance 10⁻⁶ in energy); V-1's EMC runs passed it with 2.2·10⁻⁷. The cross-check's identity test gives 6·10⁻¹⁰ (energy) and 6·10⁻⁸ (forces) for pure EMC. |
-| **Engine: integration, thermostat** | energy drift; wrong temperature of the slow modes; dynamics that differ from an independent integrator | T_com lies within 0.5 K of T₀ in every transport run checked (ADR 0020; V-1, 12-13, 12-16), except one viscosity run of 12-16 (`T25_s2`: 0.54 K, 2.4 SE), which its analysis now leaves out (corrected 2026-12-22, #119). Argon matches OpenMM (E1.12). Water's Green–Kubo η agrees with Wu 2006 (V-1 condition 1). **Not yet done:** the same model run by an independent integrator. → [cross-check study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md), three GPU jobs queued, with a thermostat target corrected before any run (study README §7). |
+| **Engine: integration, thermostat** | energy drift; wrong temperature of the slow modes; dynamics that differ from an independent integrator | T_com lies within 0.5 K of T₀ in every transport run checked (ADR 0020; V-1, 12-13, 12-16), except one viscosity run of 12-16 (`T25_s2`: 0.54 K, 2.4 SE), which its analysis now leaves out (corrected 2026-12-22, #119). Argon matches OpenMM (E1.12). Water's Green–Kubo η agrees with Wu 2006 (V-1 condition 1). **Done 2026-12-22 (D1):** the same model run by OpenMM's own integrator and thermostat, with no ucmd code in the loop, gives D_EMC = 4.022 ± 0.050 against our 3.952 ± 0.023 · 10⁻¹⁰ m²/s, ratio 1.018 ± 0.014: **reading A**. All six runs pass the T_com check. → [cross-check study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md) §8. |
 | **Analysis** | observables that disagree with each other | D comes from positions; η comes from the pressure tensor. These are independent paths, and both say "too slow". At 45 °C they agree quantitatively: the Walden ratios are r_σ = 1.90 against r_η = 2.49, and they are consistent within errors (summary 12-20). |
 | **Statistics** | large scatter between seeds | η has an error of 11–20 % (11–15 % before #119 left a 25 °C run out), against a deviation of 150–320 %. t₊ and the Li⁺–PF₆⁻ friction are statistics-limited, but they are not part of the viscosity question. |
 | **Force field** | errors that persist when everything above is right | Pure EMC: η ×2.8 and ΔH_vap +31 to +35 % (below). |
@@ -45,7 +45,7 @@ analysis, or from the force field? If it comes from the force field, which part?
 - **B:** a difference above 2 SE, but at most 10 %.
 - **C:** larger than both; force-field conclusions are then on hold.
 
-The resolution is about 2–5 %. Only C would change this document.
+The resolution is about 2–5 %. Only C would change this document. **Result (2026-12-22): A**, see the row above.
 
 ## 4. What M1 describes, by quantity
 
@@ -164,7 +164,7 @@ re-fitting ζ or the EMC charges to transport was ruled out: that would hide the
 
 | # | Diagnostic | Cost | What it separates |
 |---|---|---|---|
-| D1 | **Engine cross-check** (queued: `studies/2026-12-21_emc-openmm-crosscheck`) | 3 GPU jobs of about 1 h | engine against force field |
+| D1 | **Engine cross-check. Done 2026-12-22: reading A** (ratio 1.018 ± 0.014; `studies/2026-12-21_emc-openmm-crosscheck` §8) | 3 GPU jobs of about 1 h | engine against force field |
 | D2 | **Per-term cohesion of M1's EMC. Done 2026-12-21:** 72 % LJ; the 1.14 factor carries about a quarter of the excess (§5.1) | done | where the cohesion sits |
 | D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). SAPT2+: 1 of 12 pairs done, the rest running. SAPT0, for the record only: all 12 done | up to 43 h CPU | whether M1 over-binds solvent pairs, and in which part |
 | D4 | **The Gruber solvent blend without salt:** η of EC:DMC:EMC without LiPF₆. ΔH_vap of DMC is already known (§5.1). On hold: it needs a measured η, and the author decided against a new literature search | about 1 GPU day | the solvent's share of Gruber's ×2.5 at 25 °C (×2.7 before #119), against the salt's |
@@ -226,3 +226,8 @@ overrule.** Yes, as a provisional reading, in this wording:
   4. **D3 refines, it does not falsify.** "Agrees" or "underbinds" on all 12 SAPT2+ pairs would move the cause from
      pair energies to many-body or conformer effects, still in the solvent model. "Overbinds", with the excess in the
      LJ part, would sharpen the reading to the LJ.
+
+
+**D1 read on 2026-12-22: reading A** (ratio 1.018 ± 0.014, all runs valid). Withdrawal condition 1 did not occur, so the
+reading is no longer provisional on D1. It stands as written; D3 can still sharpen it to a term, and conditions 2 and 3
+still apply.

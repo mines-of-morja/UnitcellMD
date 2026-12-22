@@ -34,8 +34,10 @@ of them.
 - The 25 °C viscosity was 7.6 ± 0.9 mPa s (×2.7), an average that included run `T25_s2`, which fails the T_com check
   that its study leaves out. Without it: 7.2 ± 1.4 mPa s, ×2.5 (study README §5; #119).
 
-**This assumes that the engine is right.** The independent check (D1 of #105: neat EMC in plain OpenMM) is queued. Until it
-has run, conclusions from M1's transport are provisional. The cohesion and single-molecule results do not depend on it.
+**This assumes that the engine is right.** The independent check (D1 of #105: neat EMC in plain OpenMM) was queued when this
+was written. **Read on 2026-12-22: reading A** (D_EMC from plain OpenMM is 1.018 ± 0.014 times ours, within 2 SE), so
+M1's slow transport belongs to the force field, not to the engine. The cohesion and single-molecule results never
+depended on it.
 
 ## 2. What the evidence says about the cause
 
@@ -139,6 +141,7 @@ Corrected 2026-12-22, not a new reading: ΔH_vap EMC 1.31 → 1.35 (#105) and η
 ## 8. Order of work
 
 1. **Now, no decision needed:** D1 (engine check), D3 (EMC–EMC pairs) and C0 (R0 on neat EMC and DMC) are queued or running.
+   *D1 done 2026-12-22, reading A.*
 2. **After D1 and D3:** read them together with §2 and update the suspects.
 3. **R1 to its parameter file:** first explain the charge and polarizability misses, then fit the Li⁺ pairs, because that fit
    would absorb any error left in the charges.
