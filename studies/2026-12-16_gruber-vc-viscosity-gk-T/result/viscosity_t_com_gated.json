@@ -1,0 +1,169 @@
+{
+ "T0": {
+  "eta_mPa_s": 22.147350016718633,
+  "eta_sd_mPa_s": 3.2812850213302904,
+  "fit": {
+   "c1": 1.0544902660969113,
+   "c2": 21.09285975062172,
+   "tau1_ps": 0.9921856601657244,
+   "tau2_ps": 42.248041124812126,
+   "eta": 22.147350016718633
+  },
+  "t_cut_ps": 107.92199999949287,
+  "b": 0.9801330161857252,
+  "segments": 12,
+  "plateau_check_mPa_s": 15.778358653038064,
+  "plateau_check_sem_mPa_s": 1.3498942728374528,
+  "plateau_check_lag_ps": 53.960999999746434,
+  "system": "T0",
+  "T_K": 273.15,
+  "runs": 3,
+  "runs_used": [
+   "T0_s1",
+   "T0_s2",
+   "T0_s3"
+  ],
+  "analysed_ps": 5400.0,
+  "L_nm": 5.233124304248861,
+  "eta_ref_mPa_s": 5.3061,
+  "reference": "gruber2026_si1_eta_rho_ec_dmc_emc_vc (1 M)",
+  "ratio_to_reference": 4.173941315979464,
+  "yeh_hummer_dD_m2_s": 4.89784845240203e-12,
+  "T_com": [
+   {
+    "run": "T0_s1",
+    "T_com_K": 272.71973247972477,
+    "se_K": 0.1918085463826273,
+    "ok": true
+   },
+   {
+    "run": "T0_s2",
+    "T_com_K": 273.2273030441734,
+    "se_K": 0.30389882499813,
+    "ok": true
+   },
+   {
+    "run": "T0_s3",
+    "T_com_K": 272.89669655283734,
+    "se_K": 0.23978841039455426,
+    "ok": true
+   }
+  ],
+  "excluded_runs": [],
+  "t_com_rule": "a run that fails ADR 0020's T_com check, or has none, is left out (excluded_runs)",
+  "lower_bound": false
+ },
+ "T25": {
+  "eta_mPa_s": 7.206820052269742,
+  "eta_sd_mPa_s": 1.441182057073232,
+  "fit": {
+   "c1": 0.5995899775099057,
+   "c2": 6.607230074759836,
+   "tau1_ps": 0.4335661667672337,
+   "tau2_ps": 14.686629627974815,
+   "eta": 7.206820052269742
+  },
+  "t_cut_ps": 26.418000000001,
+  "b": 1.0516733706581904,
+  "segments": 6,
+  "plateau_check_mPa_s": 4.449461999572413,
+  "plateau_check_sem_mPa_s": 0.5588514002990262,
+  "plateau_check_lag_ps": 13.2090000000005,
+  "system": "T25",
+  "T_K": 298.15,
+  "runs": 2,
+  "runs_used": [
+   "T25_s1",
+   "T25_s3"
+  ],
+  "analysed_ps": 1800.0,
+  "L_nm": 5.275109733137999,
+  "eta_ref_mPa_s": 2.83145,
+  "reference": "gruber2026_si1_eta_rho_ec_dmc_emc_vc (1 M)",
+  "ratio_to_reference": 2.545275407395413,
+  "yeh_hummer_dD_m2_s": 1.62984609246615e-11,
+  "T_com": [
+   {
+    "run": "T25_s1",
+    "T_com_K": 297.799183672853,
+    "se_K": 0.3578774957497746,
+    "ok": true
+   },
+   {
+    "run": "T25_s2",
+    "T_com_K": 297.6073750849716,
+    "se_K": 0.22719703277728906,
+    "ok": false,
+    "reason": "T_com 297.607 \u00b1 0.227 K is -0.543 K from T0 = 298.15 K, outside max(2 SE, 0.5 K)"
+   },
+   {
+    "run": "T25_s3",
+    "T_com_K": 297.83892707737374,
+    "se_K": 0.43028523874259467,
+    "ok": true
+   }
+  ],
+  "excluded_runs": [
+   {
+    "run": "T25_s2",
+    "reason": "T_com 297.607 \u00b1 0.227 K is -0.543 K from T0 = 298.15 K, outside max(2 SE, 0.5 K)"
+   }
+  ],
+  "t_com_rule": "a run that fails ADR 0020's T_com check, or has none, is left out (excluded_runs)",
+  "lower_bound": false
+ },
+ "T45": {
+  "eta_mPa_s": 4.831028032207249,
+  "eta_sd_mPa_s": 0.5531740407650488,
+  "fit": {
+   "c1": 0.8923054239296804,
+   "c2": 3.9387226082775686,
+   "tau1_ps": 0.8442682937622806,
+   "tau2_ps": 16.211188230459555,
+   "eta": 4.831028032207249
+  },
+  "t_cut_ps": 119.99700000000455,
+  "b": 0.7517983082490994,
+  "segments": 9,
+  "plateau_check_mPa_s": 4.800416173729299,
+  "plateau_check_sem_mPa_s": 0.49709632928425346,
+  "plateau_check_lag_ps": 60.000000000002274,
+  "system": "T45",
+  "T_K": 318.15,
+  "runs": 3,
+  "runs_used": [
+   "T45_s1",
+   "T45_s2",
+   "T45_s3"
+  ],
+  "analysed_ps": 2700.0,
+  "L_nm": 5.305563926273576,
+  "eta_ref_mPa_s": 1.94385,
+  "reference": "gruber2026_si1_eta_rho_ec_dmc_emc_vc (1 M)",
+  "ratio_to_reference": 2.485288490473673,
+  "yeh_hummer_dD_m2_s": 2.5795727282981683e-11,
+  "T_com": [
+   {
+    "run": "T45_s1",
+    "T_com_K": 318.2302138821292,
+    "se_K": 0.31194166443647653,
+    "ok": true
+   },
+   {
+    "run": "T45_s2",
+    "T_com_K": 318.03905006374237,
+    "se_K": 0.37069085832672877,
+    "ok": true
+   },
+   {
+    "run": "T45_s3",
+    "T_com_K": 317.90403265892866,
+    "se_K": 0.5572252992557956,
+    "ok": true
+   }
+  ],
+  "excluded_runs": [],
+  "t_com_rule": "a run that fails ADR 0020's T_com check, or has none, is left out (excluded_runs)",
+  "lower_bound": false
+ }
+}
