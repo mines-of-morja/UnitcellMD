@@ -39,3 +39,12 @@ Tests: `ucmd-analysis/.venv/bin/python -m pytest studies/2026-12-16_gruber-vc-nv
   equals that run's (250.16 K).
 - The queue's `gpu-hip-mixed` must not move to a velocity-writing build while this run is unfinished: such a bridge
   refuses to continue a trajectory without the velocity series (`tools/queue/docs/agents.md`, #117).
+
+**State on 2026-12-22, 11:25 UTC (queue audit of #117):** 59.4 of 100 ns at 2.4 ns per hour since the last resume, so
+the run ends on 2026-12-23: after about 17 h without a pause, about 29 h at the slowest rate so far. Then two jobs start
+without anybody: `ecbc` (option A's T_com run, on the GPU after `a50c`, about 10 min, and C0 arm L `eb2b`, 2 × 20 ns,
+several hours, which were queued before it) and `07cf` (`analyze.sh`, CPU). By 2026-12-27, option A will have run and
+`result/tcom.json` will exist. B no longer saves the remaining hours: it is a second 100 ns run (43–71 h of GPU) on a
+build that writes velocities, with its own machine profile or after `gpu-hip-mixed` has moved. B before `81c0` ends:
+cancel `81c0`. A cancelled job releases nothing, so `ecbc` and `07cf` would then wait for good: cancel them and submit
+them again after the new run.
