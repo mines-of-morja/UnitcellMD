@@ -5,6 +5,7 @@
     ucmd_queue.py work [--worker NAME]                 # a worker: take jobs from the server
     ucmd_queue.py submit study|command ... | jobs | cancel JOB | priority JOB N
     ucmd_queue.py failed | triage JOB VERDICT --note W # failed jobs nobody has looked at (docs/agents.md)
+    ucmd_queue.py preflight [--all] [--json]           # which build each open job runs, its outputs (#117)
     ucmd_queue.py notify setup | report                # mails about finished jobs (docs/notifications.md)
 
 The page only shows; jobs are changed with the CLI or the token-protected HTTP API
@@ -36,6 +37,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qbuilds
 from qjobs import ACTIVE, FINISHED, VERDICTS, JobError, Spool
 from qnotify import Notifier, NotifyError, Reporter, last_finished
 from qnotify import setup as notify_setup
@@ -829,6 +831,9 @@ def cmd_client(cfg: dict, args) -> int:
             }
             if args.kind == "study":
                 kw.update(study=args.study, runs=args.runs)
+                studies = Collector(cfg).studies_dir
+                for line in qbuilds.warnings_for_study(cfg, studies, args.study, args.needs):
+                    print(f"warning: {line}", file=sys.stderr)
             else:
                 kw.update(argv=args.argv[1:] if args.argv[:1] == ["--"] else args.argv)
             print(job_line(be.submit(**kw)))
@@ -891,6 +896,22 @@ def cmd_failed(cfg: dict, args) -> int:
         print()
     print(f"{len(failed)} failed job(s) to look at" if failed else "no failed job to look at")
     return 0
+
+
+def cmd_preflight(cfg: dict, args) -> int:
+    """Which build each open job runs on and whether it writes what the job asks for (#117).
+    Exit 1 if a study job asks for an output that its build does not write."""
+    jobs = [j for j in spool_of(cfg).jobs() if j["state"] not in FINISHED]
+    jobs.sort(key=lambda j: (j["state"] not in ACTIVE, -j["priority"], j["submitted"]))
+    entries = qbuilds.preflight(cfg, jobs, Collector(cfg).studies_dir, REPO)
+    if not args.all:
+        entries = [e for e in entries if not qbuilds.only_cpu(e)]
+    if args.json:
+        print(json.dumps(entries, indent=1))
+    else:
+        print(qbuilds.format_preflight(entries) if entries else "no open jobs")
+    bad = (qbuilds.AT_RISK, qbuilds.REFUSED)
+    return int(any(w["verdict"] in bad for e in entries for w in e["workers"]))
 
 
 def cmd_triage(cfg: dict, args, who: str) -> int:
@@ -1027,6 +1048,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--issue", metavar="URL", help="for 'issue': its link")
     p.add_argument("--by-job", metavar="JOB", help="for 'requeue': this job replaces it")
     p.add_argument("--as", dest="as_", help="who decides (a session name)")
+    p = sub.add_parser("preflight", help="which build each open job runs, and its outputs (#117)")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--all", action="store_true", help="also jobs that run on the CPU engine")
     p = sub.add_parser("notify", help="mails about finished jobs: the account, a report to look at")
     actions = p.add_subparsers(dest="action", required=True)
     actions.add_parser("setup", help="ask for the mail account, test the login, save it")
@@ -1041,6 +1065,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "serve":
         return serve(cfg, args)
+    if args.command == "preflight":
+        if cfg.get("client", {}).get("server"):
+            print("preflight reads the spool and the workers' settings on the server machine",
+                  file=sys.stderr)  # fmt: skip
+            return 2
+        return cmd_preflight(cfg, args)
     if args.command in ("failed", "triage"):
         if cfg.get("client", {}).get("server"):
             print("failed jobs are looked at on the server machine", file=sys.stderr)
