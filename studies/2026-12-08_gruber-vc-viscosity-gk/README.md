@@ -46,8 +46,8 @@ temperature of each run within 2 SE or 0.5 K of T₀. At least 3 segments, else 
 the check or has none, and lists it in `excluded_runs`; before, it only recorded the check. This study's `thermo.tsv`
 files are readable only as the rescued copies (`~/ucmd-runs/rescued/…`, docs/STATUS.md, #79), which hold no
 `trajectory.h5`. Pointed at those copies alone, every run is therefore left out as "not checked", and no value results:
-a missing check does not count as passed. The trajectories on the data disk are not in the list of unreadable files, so
-a full analysis needs both places. Nothing here was rerun.
+a missing check does not count as passed (checked on 2026-12-22; that output was not kept). The trajectories on the data
+disk are not in the list of unreadable files, so a full analysis needs both places. §5 stays open.
 
 ## 4. Readings (fixed now)
 
