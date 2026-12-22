@@ -65,6 +65,8 @@ local, because they carry machine paths. Formal charges, mean ± s.e. over the s
 - **Reading.** The density is right and κ is about half the measured value. The same force field's viscosity in EC:EMC is
   4.2× too high (V-1; T4: "the solvent is too viscous"), so the Yeh–Hummer correction with the measured η is an upper
   bound. The next step is SC-7, not more sampling of this model.
+- **No velocities in the six NVT segments (#117):** the queue's `gpu-hip-mixed` bridge ignored `velocities = true`. T_com
+  of all three packings comes from separate runs (`chain/tcom*`), which hold them.
 - **No-VC probe** (`2026-12-03_gruber-novc-nvt-25C`, 10 ns, thermostat at 298.15 K, from before ADR 0020): D(Li⁺) 0.85 ± 0.06,
   κ 0.56 ± 0.14 S/m. The two effects (no VC, a warmer temperature) cannot be separated.
 - Run log and decisions: `LOG.md`, `docs/decisions/delegated-2026-12-0{3,4,7}.md`.
