@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ai1_common import (
     AI1B_LEVELS,
     AI1B_RUNS,
+    DISP_RATIO_RANGE,
     GATE1_ABS_KCAL,
     GATE1_REL,
     GATE2_ABS_KCAL,
@@ -162,6 +163,16 @@ def ip_method(ip: dict) -> str:
     return "direct"
 
 
+def disp_ratio(lv: dict) -> float | None:
+    """Disp20/Disp20,u of a SAPT(DFT) result: the stored check, else from its variables."""
+    if "disp_ratio_check" in lv:
+        return lv["disp_ratio_check"]["disp20_over_disp20u"]
+    v = lv.get("variables_kcalmol", {})
+    if v.get("DISP20,U"):
+        return v["DISP20"] / v["DISP20,U"]
+    return None
+
+
 def ai1b_section(rows: list[dict], scheme: str) -> list[str]:
     lines = [
         "## AI-1b: SAPT(DFT) (README, AI-1b; same bands as gate 2)",
@@ -180,25 +191,30 @@ def ai1b_section(rows: list[dict], scheme: str) -> list[str]:
                 f"| {r['system']} | {frag} | {g['ip']['ip_hartree'] * ev:.3f} | "
                 f"{ip_method(g['ip'])} | {fmt(sh.get('aug-cc-pvdz'), 4)} | {fmt(sh.get('aug-cc-pvtz'), 4)} |"
             )
-    lines += ["", "| system | level | elst | exch | ind | disp | total | wall (s) |",
-              "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+    lines += ["",
+              "| system | level | elst | exch | ind | disp | total | wall (s) | Disp20/Disp20,u |",
+              "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for r in rows:
         for run in AI1B_RUNS:
             s = r["levels"].get(run)
             if s:
+                ratio = fmt(disp_ratio(s), 3) + (" **invalid**" if s.get("invalid") else "")
                 lines.append(
                     f"| {r['system']} | {run} | {fmt(s['elst_kcalmol'])} | "
                     f"{fmt(s['exch_kcalmol'])} | {fmt(s['ind_kcalmol'])} | "
                     f"{fmt(s['disp_kcalmol'])} / {fmt(s['disp_scheme_disp_kcalmol'])} | "
                     f"{fmt(s['e_int_kcalmol'])} / {fmt(s['disp_scheme_e_int_kcalmol'])} | "
-                    f"{s['wall_s']} |"
+                    f"{s['wall_s']} | {ratio} |"
                 )
     g = gate2b(rows, scheme)
     ref = "cbs-cv for the Li⁺ systems" if scheme == "cv" else "cbs"
+    lo, hi = DISP_RATIO_RANGE
     return [
         *lines,
         "",
-        "(disp and total: fixed 0.770 / Disp20-ratio exchange-dispersion)",
+        "(disp and total: fixed 0.770 / Disp20-ratio exchange-dispersion. A result marked invalid,",
+        f"Disp20/Disp20,u outside [{lo}, {hi}] (README, AI-1b, Plausibility check), keeps its",
+        "values here and counts as missing in the gate.)",
         "",
         f"Against {ref}:",
         "",

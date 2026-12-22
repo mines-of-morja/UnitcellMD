@@ -286,3 +286,87 @@ def test_the_report_names_each_ip_method():
         "fp",
         "fp-vdz",
     ]
+
+
+# Issue #118: plausibility of the coupled FDDS dispersion of SAPT(DFT)
+RESULTS = Path(__file__).resolve().parent / "results"
+
+
+def saptdft_runs(name):
+    import json
+
+    for row in json.loads((RESULTS / name).read_text()):
+        for run in c.AI1B_RUNS:
+            if run in row["levels"]:
+                yield row["system"], run, row["levels"][run]
+
+
+def disp_pair(lv):
+    v = lv["variables_kcalmol"]
+    return v["DISP20"], v["DISP20,U"]
+
+
+def test_disp_ratio_range_passes_every_valid_s66_run():
+    runs = list(saptdft_runs("ai1_s66.json"))
+    assert len(runs) == 8
+    for system, run, lv in runs:
+        check = c.disp_ratio_check(*disp_pair(lv))
+        assert check["pass"], (system, run, check)
+        assert check["reason"] is None
+
+
+def test_disp_ratio_range_rejects_every_bare_li_run():
+    runs = list(saptdft_runs("ai1_li.json"))
+    assert len(runs) == 8
+    for system, run, lv in runs:
+        check = c.disp_ratio_check(*disp_pair(lv))
+        assert not check["pass"], (system, run, check)
+        assert check["disp20_over_disp20u"] < 0.06 and "outside" in check["reason"]
+
+
+def test_disp_ratio_check_bounds_and_degenerate_input():
+    lo, hi = c.DISP_RATIO_RANGE
+    assert c.disp_ratio_check(-lo, -1.0)["pass"] and c.disp_ratio_check(-hi, -1.0)["pass"]
+    assert not c.disp_ratio_check(-(lo - 1e-4), -1.0)["pass"]
+    assert not c.disp_ratio_check(-(hi + 1e-4), -1.0)["pass"]
+    assert not c.disp_ratio_check(0.2, -1.0)["pass"]  # repulsive coupled dispersion
+    zero = c.disp_ratio_check(-0.5, 0.0)
+    assert not zero["pass"] and zero["disp20_over_disp20u"] is None
+    assert not c.disp_ratio_check(float("nan"), -1.0)["pass"]
+
+
+def test_flag_implausible_saptdft_marks_the_result_and_keeps_its_values():
+    lv = {"e_int_kcalmol": -50.56, "variables_kcalmol": {"DISP20": -0.0073, "DISP20,U": -0.4878}}
+    reason = c.flag_implausible_saptdft(lv, -0.0073, -0.4878)
+    assert reason and lv["invalid"] == reason and lv["e_int_kcalmol"] == -50.56
+    assert lv["disp_ratio_check"]["pass"] is False
+    ok = {"e_int_kcalmol": -4.67}
+    assert c.flag_implausible_saptdft(ok, -2.7446, -3.5145) is None
+    assert "invalid" not in ok and ok["disp_ratio_check"]["pass"]
+
+
+def test_stored_li_saptdft_results_are_flagged_invalid_with_values_kept():
+    for system, run, lv in saptdft_runs("ai1_li.json"):
+        assert "#118" in lv["invalid"], (system, run)
+        assert lv["disp_ratio_check"]["pass"] is False
+        assert isinstance(lv["e_int_kcalmol"], float)
+    assert not any("invalid" in lv for _, _, lv in saptdft_runs("ai1_s66.json"))
+
+
+def test_an_invalid_result_counts_as_missing_in_the_gates_and_the_report():
+    r = rows_b()
+    for row in r:
+        for run in c.AI1B_RUNS:
+            row["levels"][run] |= {k: 0.0 for k in ("elst_kcalmol", "exch_kcalmol",
+                                                    "ind_kcalmol", "disp_kcalmol",
+                                                    "disp_scheme_disp_kcalmol")}  # fmt: skip
+    assert c.gate2b(r)["chosen"] == "saptdft-adz-disp"
+    r[1]["levels"]["saptdft-adz"]["invalid"] = "Disp20/Disp20,u = 0.0150 outside [0.5, 1.0]"
+    assert c.level_energy(r[1], "saptdft-adz") is None
+    assert c.level_energy(r[1], "saptdft-adz-disp") is None
+    g = c.gate2b(r)
+    assert not g["levels"]["saptdft-adz-disp"]["pass"] and not g["levels"]["saptdft-adz"]["pass"]
+    assert g["levels"]["saptdft-atz-disp"]["pass"] and g["best"] == "saptdft-atz-disp"
+    assert g["chosen"] == "sapt2+"  # aTZ (6 s in all) is slower than sapt2+ (3 s)
+    text = ai1_report.report(r, ["synthetic"])
+    assert "| Li-EC | saptdft-adz |" in text and "**invalid**" in text

@@ -305,7 +305,16 @@
     "exch_kcalmol": 13.7457,
     "ind_kcalmol": -20.3535,
     "disp_kcalmol": 0.0169,
-    "disp_scheme_disp_kcalmol": -0.0068
+    "disp_scheme_disp_kcalmol": -0.0068,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.015,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.015; valid S66 runs 0.686-0.781) and the total dispersion is +0.0169 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 196 < NAux = 625, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    },
    "saptdft-atz": {
     "basis": "aug-cc-pvtz",
@@ -337,7 +346,16 @@
     "exch_kcalmol": 13.6692,
     "ind_kcalmol": -20.9079,
     "disp_kcalmol": 0.0049,
-    "disp_scheme_disp_kcalmol": -0.0461
+    "disp_scheme_disp_kcalmol": -0.0461,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.056,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.056; valid S66 runs 0.686-0.781) and the total dispersion is +0.0049 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 413 < NAux = 921, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    }
   },
   "psi4": "1.9.1",
@@ -702,7 +720,16 @@
     "exch_kcalmol": 14.451,
     "ind_kcalmol": -20.8496,
     "disp_kcalmol": 0.0138,
-    "disp_scheme_disp_kcalmol": -0.0133
+    "disp_scheme_disp_kcalmol": -0.0133,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.0261,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.0261; valid S66 runs 0.686-0.781) and the total dispersion is +0.0138 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 214 < NAux = 671, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    },
    "saptdft-atz": {
     "basis": "aug-cc-pvtz",
@@ -734,7 +761,16 @@
     "exch_kcalmol": 14.3385,
     "ind_kcalmol": -21.3866,
     "disp_kcalmol": 0.0361,
-    "disp_scheme_disp_kcalmol": -0.0209
+    "disp_scheme_disp_kcalmol": -0.0209,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.0241,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.0241; valid S66 runs 0.686-0.781) and the total dispersion is +0.0361 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 459 < NAux = 1013, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    }
   },
   "psi4": "1.9.1",
@@ -1099,7 +1135,16 @@
     "exch_kcalmol": 14.7846,
     "ind_kcalmol": -21.7414,
     "disp_kcalmol": 0.0252,
-    "disp_scheme_disp_kcalmol": -0.0045
+    "disp_scheme_disp_kcalmol": -0.0045,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.0083,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.0083; valid S66 runs 0.686-0.781) and the total dispersion is +0.0252 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 255 < NAux = 789, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    },
    "saptdft-atz": {
     "basis": "aug-cc-pvtz",
@@ -1131,7 +1176,16 @@
     "exch_kcalmol": 14.6951,
     "ind_kcalmol": -22.2715,
     "disp_kcalmol": 0.0554,
-    "disp_scheme_disp_kcalmol": -0.005
+    "disp_scheme_disp_kcalmol": -0.005,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.0055,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.0055; valid S66 runs 0.686-0.781) and the total dispersion is +0.0554 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 551 < NAux = 1211, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    }
   },
   "psi4": "1.9.1",
@@ -1496,7 +1550,16 @@
     "exch_kcalmol": 13.997,
     "ind_kcalmol": -20.9204,
     "disp_kcalmol": 0.0154,
-    "disp_scheme_disp_kcalmol": -0.0091
+    "disp_scheme_disp_kcalmol": -0.0091,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.0194,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.0194; valid S66 runs 0.686-0.781) and the total dispersion is +0.0154 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 237 < NAux = 743, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    },
    "saptdft-atz": {
     "basis": "aug-cc-pvtz",
@@ -1528,7 +1591,16 @@
     "exch_kcalmol": 13.9561,
     "ind_kcalmol": -21.4817,
     "disp_kcalmol": 0.0325,
-    "disp_scheme_disp_kcalmol": -0.022
+    "disp_scheme_disp_kcalmol": -0.022,
+    "disp_ratio_check": {
+     "disp20_over_disp20u": 0.0262,
+     "range": [
+      0.5,
+      1.0
+     ],
+     "pass": false
+    },
+    "invalid": "issue #118, flagged 2026-12-22: bare Li+ as monomer A. The coupled FDDS dispersion collapsed (Disp20/Disp20,u = 0.0262; valid S66 runs 0.686-0.781) and the total dispersion is +0.0325 kcal/mol. Psi4 printed 'Intel MKL ERROR: Parameter 2 was incorrect on entry to DORGQR': Li+ has nocc*nvir = 505 < NAux = 1119, fewer rows than columns in the QR of FDDS_Dispersion::QR. Values kept, not used (tools/qm/README.md, AI-1b)."
    }
   },
   "psi4": "1.9.1",
