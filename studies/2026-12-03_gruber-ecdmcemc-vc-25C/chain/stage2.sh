@@ -77,7 +77,10 @@ every = 20000
 TOML
     printf '[executables]\nucmd-openmm = "%s"\n\n[backend]\nkind = "openmm"\nplatform = "HIP"\nprecision = "mixed"\n' \
       "$ENG/bridge/docker/ucmd-openmm-docker-hip.sh" > "$d/machine.toml"
-    (cd "$d" && UCMD_MACHINE_PROFILE="$d/machine.toml" "$UCMD" run run.toml > run.log 2>&1)
+    [ -x "$UCMD" ] || { echo "no engine at $UCMD: the worktree ucmd-engine-consist is gone;" \
+      "point ENG at a build that writes forces" >&2; exit 2; }
+    (cd "$d" && UCMD_MACHINE_PROFILE="$d/machine.toml" "$UCMD" run run.toml > run.log 2>&1) ||
+      { echo "the engine failed in $d; end of its run.log:" >&2; tail -20 "$d/run.log" >&2; exit 1; }
   fi
 done
 "$PY" "$NPT/chain/dthalf.py" 1.0 5 "$NPT"/chain/dt/s?/out/trajectory.h5 > "$NPT/chain/dthalf.json"
