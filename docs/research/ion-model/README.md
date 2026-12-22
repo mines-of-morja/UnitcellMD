@@ -274,6 +274,14 @@ The ranking below is our reasoning. It rests on Marcus & Hefter's decomposition 
 
 ## 7. Ranked routes for us
 
+> **2026-12-22, after [ADR 0027](../../decisions/0027-ab-initio-first.md) (accepted as amended 2026-12-19):** the fit rules
+> and fit sets of this section no longer hold for the predictive model. No parameter is fitted to measured data. ρ(c,T),
+> V_φ, Li–O distances, EC per Li⁺, and pure-liquid ρ and ΔH_vap are held-out validation. The one exception is a
+> declared method calibration under Q-AI.1: neat-solvent ρ and ΔH_vap only, and only after an R1 miss (ADR 0027 a).
+> Route C (Drude) is the route taken ([polarizability.md](../../design/polarizability.md),
+> [ADR 0026](../../decisions/0026-drude-polarization-in-the-spec.md)). Its Li⁺ pair terms are fitted to our QM binding
+> curves ([POL-R1](../../design/POL-R1-qm-inputs.md) §3). The text below is the record of 2026-11-27.
+
 **Rules (from the task):**
 - every parameter cites a source;
 - fit only to non-transport data: QM, pure-liquid ρ and ΔH_vap, structure, solution densities;

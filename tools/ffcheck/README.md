@@ -144,6 +144,11 @@ The Li⁺ LJ moves the distance to the QM value (1.76 Å) and adds 5–6 kcal/mo
 
 ## `li_pair_fit.py` (A0.1 map, R4 fits; ADR 0027 draft)
 
+> **2026-12-22:** [ADR 0027](../../docs/decisions/0027-ab-initio-first.md) is no longer a draft: it was accepted as
+> amended on 2026-12-19. Its R4 is now AB-4. R1's Li⁺ pair terms are fitted in
+> [POL-R1](../../docs/design/POL-R1-qm-inputs.md) §3 to the five QM curves, and `li_pair_fit.py` stays a fixed-charge
+> diagnostic (ADR 0027, roadmap). The text below is unchanged.
+
 The A0.1 Li⁺ LJ sensitivity map of [IM-A0](../../docs/design/IM-A0-li-lj-and-charges.md) §4 and the two R4 fits of ADR
 0027 (ab-initio-first, draft): (A) one Li⁺ (σ, ε) for all solvents, (B) one Li⁺–O(carbonyl) (σ, ε) pair per solvent,
 applied as an ADR 0015 pair override. Targets are the MP2/aug-cc-pVTZ binding energies and Li–O distances of `tools/qm`,

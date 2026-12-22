@@ -137,6 +137,8 @@ Ratio model / measured. Empty means not computed.
    (`forcefield-strategy.md`, `SC-7-emc-refit.md`, `ion-model/route-plan.md`, `IM-A0`, `trials/README.md` rule 2), bring the
    ADR index up to date (it ends at 0012), and settle ADR 0025, which is still "proposed".
    *Done 2026-12-21, except ADR 0025: no recorded decision accepts it, so it stays "proposed" until the author decides.*
+   *2026-12-22: [ADR 0025](../decisions/0025-zeta-from-qm-polarizability.md) accepted, narrowed to a reported number, under
+   the delegation of 2026-12-21 (open to overrule).*
 
 **Missing tools:** a score script that fills §6 from the result files and `targets.json`; LJ scaling as a recipe option
 (today each study edits packages with its own script); a torsion-scan tool.

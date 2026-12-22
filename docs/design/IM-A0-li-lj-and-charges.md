@@ -53,6 +53,27 @@ Three consequences, each of which is a reading of a gas-phase calculation, not a
     - Nothing read says the Li⁺ was meant for other water models, other charges, or organic solvents.
     - The Li⁺ was fitted to water clusters with polarizable water, as JJ06 was developed for TIP4P water with full charges (ion-model README §1). Neither was fitted at ζ = 0.75 in an organic solvent, so using either at ζ = 0.75 is a transfer.
     - Q-A0.2's "original read before any production use" is **still open**: it needs a library copy of the paper and the erratum.
+  - **Open verification item, 2026-12-22** (Claude Opus 5.5, `claude-opus-5-5`, under PyProgMo's delegation of
+    2026-12-21; open to overrule):
+    - **Still not read.** `../Lit` of the main checkout was checked on 2026-12-22. Neither Dang 1992 nor its erratum is
+      there; the unnamed files in it are other papers. Joung & Cheatham 2008, which is there, prints no Dang σ or ε
+      (its Table 5 lists only its own sets).
+    - **The conflict:** Q-A0.2 was decided on 2026-12-05 as "the printed Wang & Wu table is enough for a gas-phase
+      diagnostic; the original is read before any other use" ([delegated-2026-12-05.md](../decisions/delegated-2026-12-05.md)).
+      #76 (2026-12-19) then chose this Li⁺ LJ for R1 ([delegated-2026-12-19.md](../decisions/delegated-2026-12-19.md)),
+      and the condition is not met.
+    - **What it blocks:** the source of R1's Li⁺ LJ for the pairs not overridden: O ether, C, H and P
+      ([POL-R1](POL-R1-qm-inputs.md) §3.1). Until the original is read, R1 cites Wang & Wu's SI Fig. 2, read by eye,
+      with the attribution to Dang unverified. Close the item before the review of R1 (POL-D6) and before any R1
+      production run of set A, unless the author accepts the printed table as R1's source.
+    - **What it does not block:**
+      - C0 / R0, a reproduction of Wang & Wu's model as printed. A reproduction gate is a check, outside ADR 0027 a).
+      - R1's Li⁺–O(carbonyl) and Li⁺–F terms, which come from our QM curves.
+      - M1, which keeps JJ06.
+    - **To close it:** a library copy of J. Chem. Phys. 96, 6970 (1992) and of the erratum 97, 1614 (1992), placed in
+      `../Lit` (not committed). Read σ, ε, the water model, the Li⁺ charge and polarizability, and the fit targets into
+      ledger entry `dang1992_li_model_basis`. If the values differ from 1.506 Å and 0.165 kcal/mol, the author chooses
+      R1's value.
 - **The package's Li⁺ (JJ06):** the choice of Lehnert 2025, the target benchmark. Changing it means leaving the benchmark's ion model, which is a statement the author should make (Q-A0.1).
 - **RESP charges of the carbonates (SI Table 7):** transcribed and checked (`docs/research/opls-pol/`). They belong to a model whose LJ was rescaled (K_LJ) to compensate for the polarization; used in a fixed-charge liquid
   they are the paper's CFF scheme, which the paper itself rejects in the liquid for ionic systems (their Fig. 6 only tests the gas phase). No solvent charge changes here.

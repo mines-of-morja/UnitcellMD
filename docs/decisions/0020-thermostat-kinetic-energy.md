@@ -1,7 +1,9 @@
 # 0020 — Temperature at 1 fs: what the thermostat holds decides the liquid's temperature (amends ADR 0017)
 
 - **Status:** decided 2026-11-28 by agent "consistency" under the author's delegation ("let agents make the
-  decision"); for the author's review. Amends ADR 0017, items 2–3.
+  decision"); for the author's review. Amends ADR 0017, items 2–3. **Reviewed 2026-12-22: stays in force, item 2
+  amended** (its target formula holds for a thermostat on the on-step kinetic energy only; Drude runs use another
+  one). The open points below stay open. See the last section.
 - **Corrected 2026-12-08** (item 5, arithmetic only): the D bias read "+6 to +9 %". That is the Arrhenius factor
   for 2.55 K, the shift Jo derived from Δt² scaling, not for the +3.4 K measured here. Found in V-6;
   `docs/research/summary_261207/build.py` computes the corrected range. No protocol or decision changes.
@@ -114,3 +116,42 @@
 - A production run fails the T_com check. Then the shift is calibrated on the measured T_com instead of the formula,
   and so it is if the 0.5 fs excess (+0.8 ± 0.3 K over the formula) proves real.
 - The engine gains the (2/3)·K_half + (1/3)·K_on thermostat. It replaces the target shift.
+
+## Review of 2026-12-22
+
+**Reviewed and amended 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under PyProgMo's delegation of 2026-12-21;
+open to overrule.** Verdict: **stays in force; item 2 amended** as follows.
+
+**Practice agrees:**
+- The Gruber campaign ([gruber-campaign.md](../design/gruber-campaign.md) §6.1) and the M1 control of set A1
+  (`studies/2026-12-21_gruber-m1-control-A1`, README §2 and §4) use this protocol: BAOAB with the barostat for statics;
+  for transport, the Nosé–Hoover chain with the lowered target and the T_com check.
+- T_com lay within 0.5 K of T₀ in every transport run checked so far (V-1, the studies of 12-13 and 12-16;
+  [forcefield-diagnosis-2026-12-21.md](../research/forcefield-diagnosis-2026-12-21.md), engine row).
+- The Green–Kubo runs use τ = 1 ps (V-1 design). That agrees with V-3: the coupling strength plays no part.
+
+**Amendment of item 2: the target depends on which kinetic energy the thermostat holds.**
+- T₀ − (2/3)·ΔT_half is right for a thermostat on the **on-step** kinetic energy: the engine's Nosé–Hoover chain, and
+  the bridge's own (`integrators.py`, the engine's splitting as a CustomIntegrator).
+- A thermostat on the **half-step** kinetic energy needs **T₀ + (1/3)·ΔT_half**. The half-step temperature lies ΔT_half/3
+  above the slow modes (V-3 README, "Why", item 1).
+- Measured for OpenMM's `NoseHooverIntegrator` (a "middle" leapfrog scheme) in
+  [the EMC cross-check](../../studies/2026-12-21_emc-openmm-crosscheck/README.md) §7, on a toy liquid: T_com
+  293.39 ± 0.61 K against 293.2 K expected. The author approved that target for that arm on 2026-12-21.
+- The T_com validity check (within 2 SE or 0.5 K of T₀) is unchanged, and so is the rule that the analysis uses T₀.
+
+**Consequence for Drude runs (not measured yet):**
+- The bridge runs Drude packages only with OpenMM's `DrudeNoseHooverIntegrator` or with velocity Verlet; it refuses
+  Langevin (`openmm_backend.py`). In OpenMM 8.6.1 that integrator is a subclass of `NoseHooverIntegrator`, with the same
+  middle leapfrog scheme.
+- So for Drude packages, item 1 (BAOAB for statics) is not available, and item 2's formula has the wrong sign. The pair
+  centres are expected at target − ΔT_half/3, not at target + (2/3)·ΔT_half.
+- Before the campaign's Drude runs, set the targets of NPT and NVT, and the temperature the barostat takes, from the
+  T_com measurement at the anchor that gruber-campaign.md §6.1 already requires. Do not set them from item 2's formula.
+
+**Still open (unchanged from the context above):**
+- NVE at 1 fs and NHC at 0.5 fs exceed the prediction by about +1 K each (3σ by their block errors).
+- The six NHC and NVE arms scatter 2.07× more than their errors allow (χ² 21.4 for 5 degrees of freedom).
+
+Nothing since 2026-11-28 has resolved either point. The decisions still do not rest on the 0.5 fs value.
+

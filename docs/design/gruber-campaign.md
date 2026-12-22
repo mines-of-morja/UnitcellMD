@@ -242,6 +242,10 @@ So the pressure prediction is (i) the density at 1 atm, (ii) the pressure the mo
 - **ADR 0020:** the transport runs use the lowered thermostat target T₀ − (2/3) ΔT_half. ΔT_half of the Drude integrator
   is measured at the anchor (1 M, 25 °C) before the other points, and the molecule-centre temperature of every run is
   checked against T₀ (within 2 SE or 0.5 K), as for M1.
+  *(2026-12-22, [ADR 0020](../decisions/0020-thermostat-kinetic-energy.md) review: T₀ − (2/3) ΔT_half holds for a
+  thermostat on the on-step kinetic energy. The bridge's Drude integrator is a subclass of OpenMM's
+  `NoseHooverIntegrator`, which holds the half-step one, so for Drude runs the target is expected near
+  T₀ + (1/3) ΔT_half (not measured). Set it from the anchor's T_com, not from the formula.)*
 
 ### 6.2 Transport runs (NVT)
 

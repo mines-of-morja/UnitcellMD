@@ -72,6 +72,11 @@
 6. **Then the grid:** first the c-dependence at 20 °C for the three Lehnert blends, then T.
    Landesfeind's EC:DMC and EMC:FEC need their own ζ fits.
 
+> **2026-12-22 ([ADR 0027](../decisions/0027-ab-initio-first.md), decision a; [ADR 0025](../decisions/0025-zeta-from-qm-polarizability.md),
+> decision 1):** "Fit ζ to κ" in step 5 and the "own ζ fits" in step 6 are superseded. ζ is not fitted to κ or to any
+> transport quantity. M1 keeps ζ = 0.75 as the frozen control, and the predictive model has ions at ±1 with Drude
+> particles.
+
 ## 4a. Progress
 
 - **2026-11-17, step 4 pulled forward (E3.7):** OpenMM on the Radeon VII, double precision,
@@ -139,6 +144,9 @@
     molecule;
   - (c) our own refit of LJ/charges to pure-solvent densities and ΔH_vap (ADR 0008).
   The level-1 results decide between them.
+  *(2026-12-22, [ADR 0027](../decisions/0027-ab-initio-first.md) decision a and Q27.5: option (c) is superseded. Charges
+  and parameters come from our QM; ρ and ΔH_vap are validation. The only exception is a declared method calibration
+  under Q-AI.1, after an R1 miss. SC-7, the refit that (c) became, is stopped.)*
 - **D2 LJ tail correction:** on (OPLS-AA convention) or off (as assumed for Lehnert's LAMMPS
   setup)? About −160 bar.
 - **D3 Throughput:** GPU provider first (E3.7), or a cluster account, or a reduced campaign?
