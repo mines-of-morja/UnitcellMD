@@ -73,14 +73,14 @@ Every number carries a block error; output is JSON. Full option list: [A README]
 | Self-diffusion of neutral species (e.g. water) | `ucmd-analyze diffusion` | `A: msd.py` | tested | [A README](https://github.com/mines-of-morja/ucmd-analysis#readme) |
 | Green–Kubo check of the Onsager coefficients (needs velocities) | `ucmd-analyze onsager-gk` | `A: green_kubo.py` | tested | [design A1.5 Green–Kubo](design/A1.5-green-kubo.md) |
 | Onsager matrix of all species, Stefan–Maxwell Đ_ij and frictions 1/Đ_ij | `ucmd-analyze stefan-maxwell` | `A: stefan_maxwell.py` | tested (synthetic Đ, Green–Kubo vs Einstein) | [design A8](design/A8-spectra-and-stefan-maxwell.md) |
-| Fickian salt diffusion D± (solvent frame) | `ucmd-analyze transport --tdf X` | `A: salt_diffusion.py` | tested | [design A11](design/A11-salt-diffusion.md) |
+| Fickian salt diffusion D± (solvent frame; volume frame with ν_e) | `ucmd-analyze transport --tdf X [--nu-e-cm3-per-mol ν]` | `A: salt_diffusion.py` | tested | [design A11](design/A11-salt-diffusion.md) |
 | Thermodynamic factor from partial structure factors | `ucmd-analyze tdf` | `A: thermodynamic_factor.py, structure_factor.py` | validated (binary LJ) | [design A1.7](design/A1.7-tdf.md), [A1.7 report](https://github.com/mines-of-morja/ucmd-analysis/blob/main/validation/a17-lj/REPORT.md) |
 | Green–Kubo shear viscosity from the pressure tensor | `ucmd-analyze viscosity` | `A: viscosity.py` | tested | [design V-1](design/V-1-viscosity-gpu.md) |
 | g(r) and coordination; density | `ucmd-analyze rdf`, `density` | `A: structure.py` | tested | [A README](https://github.com/mines-of-morja/ucmd-analysis#readme) |
 | Ion clusters, Li⁺ first shell, residence times | `ucmd-analyze clusters`, `shell`, `residence` | `A: association.py` | tested | [A README](https://github.com/mines-of-morja/ucmd-analysis#readme) |
 | Static dielectric constant; ΔH_vap | `ucmd-analyze dielectric`, `hvap` | `A: dielectric.py, hvap.py` | tested | [A README](https://github.com/mines-of-morja/ucmd-analysis#readme) |
-| VDOS and IR spectrum | `ucmd-analyze spectra` | `A: spectra.py, ir_vdos.py` | experimental | [design A9](design/A9-vdos-ir.md); open findings in [#82](https://github.com/mines-of-morja/UnitcellMD/issues/82) |
-| Raman spectra from QM polarizability models | `ucmd-analyze raman` | `A: raman.py, raman_model.py` | experimental | [design A10](design/A10-raman.md); open findings in [#82](https://github.com/mines-of-morja/UnitcellMD/issues/82) |
+| VDOS and IR spectrum | `ucmd-analyze spectra` | `A: spectra.py, ir_vdos.py` | experimental | [design A9](design/A9-vdos-ir.md); review points of [#82](https://github.com/mines-of-morja/UnitcellMD/issues/82) done or decided (state lines of A9) |
+| Raman spectra from QM polarizability models | `ucmd-analyze raman` | `A: raman.py, raman_model.py` | experimental | [design A10](design/A10-raman.md); core accepted, the assembly's changes (review of [#82](https://github.com/mines-of-morja/UnitcellMD/issues/82)) parked until D8 of polarizability.md, task [ucmd-analysis#10](https://github.com/mines-of-morja/ucmd-analysis/issues/10) |
 | Conductivity models of Gruber et al. 2026 fitted to (c, η, ρ, σ); one campaign state point in one dict | library `gruber`, `point` | `A: gruber.py, point.py` | tested | [gruber-campaign.md](design/gruber-campaign.md) |
 | t₊ in per-solvent frames | | | planned | [PLAN.md](../PLAN.md) (track A) |
 
