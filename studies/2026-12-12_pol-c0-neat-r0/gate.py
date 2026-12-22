@@ -112,6 +112,21 @@ def diffusion_and_beta(traj: Path, skip_ps: float = SKIP_D_PS, temperature_K: fl
             "beta_lags_ps": [float(x) for x in lags[pick]]}  # fmt: skip
 
 
+def t_com(root: Path, traj: Path, skip_ps: float = SKIP_D_PS) -> dict | None:
+    """Molecule-centre temperature (ADR 0020) by V-1's `com_temperature`, reported only (README §4). The trajectory
+    holds the cores' velocities and the full atomic masses; a Drude particle moves with its core, so the molecules'
+    momenta are right. None without velocities."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("v1", root / "studies" / "2026-11-28_v1-viscosity-gk" / "analyze.py")
+    v1 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(v1)
+    tc = v1.com_temperature(traj, skip_ps)
+    if tc is None:
+        return None
+    return {"T_com_K": tc[0], "se_K": tc[1], "T0_minus_T_com_K": T_K - tc[0]}
+
+
 def run(root: Path, gate: str) -> dict:
     out = {"gate": gate, "runs": {}, "problems": []}
     folder = root / "studies" / (STUDY + ("-lit" if gate == "arm-l" else ""))
@@ -122,6 +137,7 @@ def run(root: Path, gate: str) -> dict:
         problems = health(th, LAST_STEP[gate])
         if gate == "arm-l":
             res = diffusion_and_beta(d / "out" / "trajectory.h5")
+            res["t_com"] = t_com(root, d / "out" / "trajectory.h5")  # reported, not part of the verdict
             if not all(BETA[0] <= b <= BETA[1] for b in res["beta"]):
                 problems.append(f"beta {min(res['beta']):.2f} to {max(res['beta']):.2f} leaves {BETA}")
             ref, tol = D[system]
