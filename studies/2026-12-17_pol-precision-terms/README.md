@@ -123,3 +123,54 @@ not HIP mixed.**
   the other sign. So neither the size of the error nor the force result may be carried over. The GPU part decides
   reading 3 for HIP mixed. If it misses the forces too, mixed is not pursued and the campaign stays in double.
 - The speed ratio (reading 4) also needs the GPU part.
+
+## 7. Reading the GPU part (`summarize.py`, added 2026-12-22)
+
+`summarize.py` applies the readings of §4 as written to the JSON of `precision_terms.py`. Readings 1, 3 and 4 use the
+numbers of §4 on both configurations and count as met only if met on both. Reading 2 has no number in §4, so its share
+is shown and not judged. The script also lists each platform's conformance against ADR 0012 §2 and the per-group table.
+It decides nothing and changes no limit. Standard library only; `test_summarize.py` reproduces §6.
+
+    python3 -I summarize.py out/gpu/precision_terms.json --cpu out/cpu/precision_terms.json   # writes out/gpu/summary.{md,json}
+
+Job: `j20261222-111710-bb65` (CPU, priority 5, `--after j20261219-145501-a50c`). It runs the queue's copy in
+`local/2026-12-17_pol-precision-terms/` (identical to this script at its first commit). Its log and `out/gpu/summary.md`
+there hold the result.
+
+**One choice made in the script, for the author to check:** §4.1 says "≥ 80 % of |ΔE| in the two NonbondedForce
+groups". The script reads this as the signed sum of the two groups' ΔE over the total ΔE, which is how §6 got its 99 %
+and 100 %. It also prints their share of Σ|ΔE| over all groups (97 % and 99 % for the CPU platform), so that a reading
+that depends on the choice is visible.
+
+## 8. Proposal P1: which particles carry the force deviation (2026-12-22; **not submitted, waits for the author**)
+
+**Question.** In the relaxed configuration the CPU platform misses the mixed force tolerance (6.4·10⁻⁴ against
+2·10⁻⁴, §6). Is that deviation internal to core–own-Drude pairs, or does it act on the atoms? An equal and opposite
+error on a core and its Drude particle moves only the Drude particle, by δF/k. An error in the pair's sum moves the
+atom. §4's reading 3 judges the largest component of either kind. P1 changes no reading; it says where a deviation sits,
+which a bridge remedy (row B of polarizability.md §8) would need to know.
+
+**What `force_breakdown.py` reports** for each platform and configuration (`relaxed`, and `reference` from the
+conformance directory), for all terms and for the PME direct-space group alone:
+- the largest deviation of any particle (the measure of §6);
+- the largest net deviation on an atom (core plus Drude particle, which the bridge's `atom_forces` sums);
+- the largest relative part, and the static Drude displacement it would cause (|relative part| / k, with the pair's
+  own spring);
+- the largest deviation per molecule type, and the particles with the largest deviation (atom type, core–Drude distance).
+
+**Plumbing test, not a result** (28-particle bridge fixture `drude-ec2-lipf6.ucsys`, CPU platform against
+Reference, relaxed, 2026-12-22, seconds of CPU). The largest particle deviation is 8.0·10⁻⁵, the largest net deviation
+on an atom 1.8·10⁻⁶. The largest static Drude displacement is 5.7·10⁻⁷ nm, at a core–Drude distance of 1.2·10⁻³ nm. The
+top particles are core–Drude pairs of EC (C21) and PF₆⁻ (P, F). Whether the R0 box shows the same is what P1 measures.
+
+**Jobs, after the author's go** (from the UnitcellMD root; the scripts must be in the queue's checkout, or in a copy
+under `local/` as for §6):
+
+    python3 tools/queue/ucmd_queue.py submit command --needs cpu --as <session> \
+        --title "#73 P1 force breakdown (CPU)" -- bash studies/2026-12-17_pol-precision-terms/breakdown.sh cpu
+    python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-double-pol --as <session> \
+        --title "#73 P1 force breakdown (HIP mixed)" -- bash studies/2026-12-17_pol-precision-terms/breakdown.sh gpu
+
+CPU about 5 min (the CPU part of §6 took 2.5 min with more evaluations); GPU about 5 min (estimate). Output
+`out/breakdown-<mode>/force_breakdown.json`. Tests: `test_force_breakdown.py` (the split is exact; a run on the bridge
+fixture, which needs OpenMM and `UCMD_ENGINE` pointing at an engine checkout, or is skipped).
