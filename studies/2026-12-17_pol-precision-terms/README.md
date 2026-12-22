@@ -123,3 +123,21 @@ not HIP mixed.**
   the other sign. So neither the size of the error nor the force result may be carried over. The GPU part decides
   reading 3 for HIP mixed. If it misses the forces too, mixed is not pursued and the campaign stays in double.
 - The speed ratio (reading 4) also needs the GPU part.
+
+## 7. Reading the GPU part (`summarize.py`, added 2026-12-22)
+
+`summarize.py` applies the readings of §4 as written to the JSON of `precision_terms.py`. Readings 1, 3 and 4 use the
+numbers of §4 on both configurations and count as met only if met on both. Reading 2 has no number in §4, so its share
+is shown and not judged. The script also lists each platform's conformance against ADR 0012 §2 and the per-group table.
+It decides nothing and changes no limit. Standard library only; `test_summarize.py` reproduces §6.
+
+    python3 -I summarize.py out/gpu/precision_terms.json --cpu out/cpu/precision_terms.json   # writes out/gpu/summary.{md,json}
+
+Job: `j20261222-111710-bb65` (CPU, priority 5, `--after j20261219-145501-a50c`). It runs the queue's copy in
+`local/2026-12-17_pol-precision-terms/` (identical to this script at its first commit). Its log and `out/gpu/summary.md`
+there hold the result.
+
+**One choice made in the script, for the author to check:** §4.1 says "≥ 80 % of |ΔE| in the two NonbondedForce
+groups". The script reads this as the signed sum of the two groups' ΔE over the total ΔE, which is how §6 got its 99 %
+and 100 %. It also prints their share of Σ|ΔE| over all groups (97 % and 99 % for the CPU platform), so that a reading
+that depends on the choice is visible.
