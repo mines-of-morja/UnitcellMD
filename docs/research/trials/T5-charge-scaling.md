@@ -21,7 +21,9 @@ ions in polar solvents; whether it carries over to carbonates is the open point 
   means. If κ only comes out right with a scaled charge, the iteration has failed at that point" (polarizability.md §2,
   §3). The Gruber campaign runs R1 at ±1 and M1 at ζ = 0.75 as the control, on set A1 only (gruber-campaign.md §10,
   Q10, decided 2026-12-14 by Jo as assignee of #72). ADR 0027 (proposed) would move any remaining ζ to QM α
-  (ADR 0025, proposed). **No planned run uses ζ_ECC.**
+  (ADR 0025, proposed). **No planned run uses ζ_ECC.** *(2026-12-22: ADR 0027 was accepted as amended on 2026-12-19, and
+  [ADR 0025](../../decisions/0025-zeta-from-qm-polarizability.md) on 2026-12-22, narrowed: ζ from QM α is a reported
+  number that no run uses.)*
 - **What survives:** ADR 0024's numbers (0.721 at 25 °C for both solvent mixes; the Gruber temperatures below), and
   Q-AI.3 of [delegated-2026-12-05](../../decisions/delegated-2026-12-05.md): "explicit polarization replaces ζ …; the
   model's own n_D becomes a test", for the QM-derived route. Its home since 2026-12-19: answer 2 below.

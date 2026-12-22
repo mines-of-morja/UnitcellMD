@@ -28,12 +28,15 @@ A superseded ADR stays in place; its replacement says which ADR it supersedes.
 | [0022](0022-gpu-pressure-tensor.md) | The GPU bridge's pressure tensor: strain differences of a continuous energy | decided 2026-11-28 (agent, delegated); the author may overrule |
 | [0023](0023-ipi-provider-and-start-state.md) | i-PI provider behaviour; degrees of freedom of a start state | **proposed** 2026-11-29 (agent) |
 | [0024](0024-zeta-from-refractive-index.md) | How the ECC charge scaling is derived from refractive indices (convention) | accepted 2026-12-07 (author) |
-| [0025](0025-zeta-from-qm-polarizability.md) | ζ from the QM electronic permittivity, not from dynamics | **proposed** 2026-12-07 (agent) |
+| [0025](0025-zeta-from-qm-polarizability.md) | ζ from the QM electronic permittivity, not from dynamics | accepted 2026-12-22 (agent, delegated), narrowed to a reported number (ADR 0027 Q27.3) |
 | [0026](0026-drude-polarization-in-the-spec.md) | Drude polarization in the spec (0.2.0) | approved 2026-12-11 (author) |
 | [0027](0027-ab-initio-first.md) | Ab initio first: all model parameters from quantum chemistry, experiment only as held-out validation | accepted as amended 2026-12-19 (author, #80) |
 | [0028](0028-barostat-and-drude-particles.md) | Barostats and Drude particles (spec 0.2.1) | accepted 2026-12-19 (author, #75) |
 
 There is no 0021.
+
+The reviews and acceptances of 2026-12-22 were made by Claude Opus 5.5 under PyProgMo's delegation of 2026-12-21; each
+ADR says what was checked, and each is open to the author's overrule.
 
 ## Template
 
