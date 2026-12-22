@@ -185,6 +185,44 @@ computations."
    corrected thermostat target of D1. No D1 run had started. (The agent's comment on #105 had already taken "go ahead" as
    the confirmation, although the author's words did not name the readings.)
 
-**Open:**
+**Was open:**
 - Is "M1 is too viscous because of its solvent, mainly the linear carbonates EMC and DMC" the project's current reading,
   with D1 and D3 still pending? #112 states nearly this (§2 there) and calls it provisional until D1 has run.
+
+**Decided 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under PyProgMo's delegation of 2026-12-21; open to
+overrule.** Yes, as a provisional reading, in this wording:
+
+> M1 is too viscous mainly because of its solvent: the linear carbonates EMC and DMC are 32–35 % too cohesive, and neat
+> EMC is already 2.8× too viscous. Which term carries the excess is open (D3). The reading is provisional until D1 is
+> read.
+
+- **Why:**
+  - The cohesion half does not depend on D1. ΔH_vap comes from energies that match OpenMM to 10⁻¹³ (M2a), with the
+    temperature bias corrected (ADR 0020): EMC +35 %, DMC at least +32 % (§5.1). EC, the other 30 % of the solvent, is
+    +5.6 %.
+  - The viscosity half does depend on D1. But D1 resolves 2–5 %, and its reading C starts at 10 %, against a factor 2.8
+    for neat EMC. Water's Green–Kubo η through the same GPU bridge agrees with Wu 2006 (V-1 condition 1, §3), which
+    makes an engine error of that size unlikely.
+  - The Gruber electrolyte at 25 °C is ×2.5 ± 0.5 (corrected, #119): within errors the factor of neat EMC
+    (×2.77 ± 0.20). Only V-1's 1 M EC:EMC at 20 °C shows more (×1.5 ± 0.2 on top, with salt, EC and 5 K mixed).
+  - It is a reading, not a parameter or a plan: ADR 0027, R1 and F1–F4 stay as decided. Editing this paragraph
+    withdraws it.
+- **Limits, stated with it:** "mainly" rests on 20–25 °C data; at 0 °C (×4.2) no neat-solvent value exists. DMC's
+  evidence is its cohesion only; its viscosity was never computed. The LJ term is not part of the reading: D2 makes it
+  the main suspect, D3 decides.
+- **Rejected:**
+  - Waiting for D1 and D3 before stating any reading. The cohesion evidence depends on neither, and D3 asks which term
+    is wrong, not whether the solvent is.
+  - Stating it without condition. D1 is the only independent test of the dynamics, and the viscosity half rests on it.
+  - Naming the LJ now. D2 shows where the energy sits, not which term is wrong.
+- **What would withdraw or change it:**
+  1. **D1 reading C** (D_EMC from plain OpenMM differs from ours by more than 2 SE and 10 %): the reading is on hold,
+     as §3 says for C. The ΔH_vap numbers stand.
+  2. **R1 on neat EMC and DMC (D5, F3):** if R1 brings both ΔH_vap within ±1 kJ/mol and η of EMC within 20 %
+     (scorecard bands of forcefield-iteration.md §6), but R1's electrolyte stays as far above the measured η as M1's,
+     the salt is the main cause and this reading is wrong.
+  3. **A salt-free solvent η near experiment** (D4, or neat EMC at 0 °C) while the electrolyte is ×4.2 at 0 °C:
+     "mainly the solvent" then fails in the cold.
+  4. **D3 refines, it does not falsify.** "Agrees" or "underbinds" on all 12 SAPT2+ pairs would move the cause from
+     pair energies to many-body or conformer effects, still in the solvent model. "Overbinds", with the excess in the
+     LJ part, would sharpen the reading to the LJ.
