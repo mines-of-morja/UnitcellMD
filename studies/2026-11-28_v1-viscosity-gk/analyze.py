@@ -14,6 +14,9 @@ For each system (EMC, M1) of README §3:
    c₁(1 − e^(−t/τ₁)) + c₂(1 − e^(−t/τ₂)), c ≥ 0; η = c₁ + c₂.
 3. Error: bootstrap over segments (N_BOOT resamples, the same t_cut and b), standard deviation of η.
 4. Model-free check: η̄(t_cut/2) ± σ(t_cut/2)/√n.
+5. Runs (#119, 2026-12-22): a run enters only if its molecule-centre temperature passed ADR 0020's check (§3a,
+   condition 4). A run that fails it or cannot be checked (no trajectory, no velocities) is left out and listed in
+   `excluded_runs`; `analyse_system(..., t_com_report_only=True)` is the opt-in for a study that only reports the check.
 
 Then the T4 verdict (docs/research/trials/T4-slow-ions.md, 25 % margin) and, for M1, the Yeh–Hummer correction
 ΔD = ξ k_B T/(6π η L) with L = V^(1/3) of the NVT box, and with `--transport` (D of Li⁺ and PF₆⁻ and κ from a run
@@ -199,14 +202,40 @@ def com_temperature(traj: Path, skip_ps: float) -> tuple[float, float] | None:
     return float(np.mean(temps)), float(np.std(blocks, ddof=1) / math.sqrt(len(blocks)))
 
 
-def analyse_system(name: str, runs_dir: Path) -> dict:
+def t_com_check(traj: Path, T_K: float, skip_ps: float) -> dict:
+    """ADR 0020's check of one run: T_com within 2 SE or T_TOLERANCE_K of T_K. A run without a trajectory, without
+    velocities or with fewer than ten velocity frames after the skip is not checked, and that is not a pass."""
+    tc = com_temperature(traj, skip_ps) if traj.is_file() else None
+    if tc is None:
+        why = "no trajectory.h5" if not traj.is_file() else "no velocities, or fewer than ten frames after the skip"
+        return {"T_com_K": None, "se_K": None, "ok": False, "reason": f"T_com not checked ({why})"}
+    out = {"T_com_K": tc[0], "se_K": tc[1], "ok": abs(tc[0] - T_K) <= max(2 * tc[1], T_TOLERANCE_K)}
+    if not out["ok"]:
+        out["reason"] = (f"T_com {tc[0]:.3f} ± {tc[1]:.3f} K is {tc[0] - T_K:+.3f} K from T0 = {T_K} K, outside "
+                         f"max(2 SE, {T_TOLERANCE_K} K)")  # fmt: skip
+    return out
+
+
+def analyse_system(name: str, runs_dir: Path, *, t_com_report_only: bool = False) -> dict:
+    """The analysis of README §2 over the runs of SYSTEMS[name].
+
+    A run enters only if ADR 0020's T_com check passed (#119): a run that fails it, or cannot be checked, is left out,
+    listed in `excluded_runs` with the reason and named on stderr. `t_com_report_only=True` is the explicit opt-in for
+    a study whose README only reports the check: every run with a thermo table then enters, and `T_com` says which
+    failed. `T_com` lists the check of every run with a thermo table either way."""
     s = SYSTEMS[name]
     curves, vols, analysed = [], [], 0.0
-    t_com = []
+    t_com, excluded, used = [], [], []
     lags = None
     for run in s["runs"]:
         thermo = runs_dir / run / "out" / "thermo.tsv"
         if not thermo.is_file():
+            excluded.append({"run": run, "reason": "no thermo.tsv"})
+            continue
+        check = {"run": run, **t_com_check(runs_dir / run / "out" / "trajectory.h5", s["T_K"], s["skip_ps"])}
+        t_com.append(check)
+        if not check["ok"] and not t_com_report_only:
+            excluded.append({"run": run, "reason": check["reason"]})
             continue
         t, shear, vol = read_tensor(thermo)
         dt, segs = segments(t, shear, s["skip_ps"], s["segment_ps"])
@@ -215,20 +244,22 @@ def analyse_system(name: str, runs_dir: Path) -> dict:
         for seg in segs:
             curves.append(running_eta(seg, dt, vol, s["T_K"], n_lag))
         vols.append(vol)
+        used.append(run)
         analysed += len(segs) * s["segment_ps"]
-        traj = runs_dir / run / "out" / "trajectory.h5"
-        tc = com_temperature(traj, s["skip_ps"]) if traj.is_file() else None
-        if tc is not None:
-            t_com.append({"run": run, "T_com_K": tc[0], "se_K": tc[1],
-                          "ok": abs(tc[0] - s["T_K"]) <= max(2 * tc[1], T_TOLERANCE_K)})  # fmt: skip
+    rule = ("report only (opt-in): every run with a thermo table enters; T_com lists ADR 0020's check" if t_com_report_only
+            else "a run that fails ADR 0020's T_com check, or has none, is left out (excluded_runs)")  # fmt: skip
+    for e in excluded:
+        print(f"analyse_system {name}: run {e['run']} left out: {e['reason']}", file=sys.stderr)
     if len(curves) < 3:
-        return {"system": name, "missing": "fewer than three segments"}
+        return {"system": name, "missing": f"fewer than three segments ({len(curves)} from runs {used})",
+                "T_com": t_com, "excluded_runs": excluded, "t_com_rule": rule}  # fmt: skip
     out = tdm(np.array(curves), lags)
     L = float(np.mean(vols)) ** (1 / 3)
-    out.update(system=name, T_K=s["T_K"], runs=len(vols), analysed_ps=analysed, L_nm=L,
+    out.update(system=name, T_K=s["T_K"], runs=len(vols), runs_used=used, analysed_ps=analysed, L_nm=L,
                eta_ref_mPa_s=s["eta_ref_mPa_s"], reference=s["ref"],
                ratio_to_reference=out["eta_mPa_s"] / s["eta_ref_mPa_s"],
                yeh_hummer_dD_m2_s=yeh_hummer_dd(out["eta_mPa_s"], L, s["T_K"]), T_com=t_com,
+               excluded_runs=excluded, t_com_rule=rule,
                lower_bound=out["fit"]["tau2_ps"] >= 0.999 * out["t_cut_ps"])  # fmt: skip
     return out
 

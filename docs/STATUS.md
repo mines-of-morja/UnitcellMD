@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-21.
+Last update: 2026-12-22.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,42 @@ Last update: 2026-12-21.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-22 — the engine is not the cause of M1's slow transport (D1 of #105, reading A).**
+  - **Result:** neat EMC run again in plain OpenMM with the same model: D_OpenMM / D_ucmd = 1.018 ± 0.014, within 2 SE.
+    Evidence: `studies/2026-12-21_emc-openmm-crosscheck/README.md` §8 and `result.json`. This is the reading the gate of
+    the M1 control A1 waits for.
+  - **D3 (EMC–EMC pairs against SAPT2+):** 4 of 12 pairs done, the rest queued one pair per job.
+  - **Set B (F4):** 12 DMC and 12 EC pairs with M1 energies, seed 20261222 confirmed by the author; QM queued behind D3
+    (PR #131).
+  - **Next:** read D3, then set B; update the suspects in `docs/design/forcefield-iteration.md` §2.
+
+- **2026-12-22 — the open issues of 2026-12-21 are decided. Decided (PyProgMo, 2026-12-21, and Claude Opus 5.5,
+  `claude-opus-5-5`, 2026-12-22 under the author's delegation).**
+  Every decision, its reason and what would change it: [delegated-2026-12-22.md](decisions/delegated-2026-12-22.md). It
+  separates the author's three answers on D1 from what Claude chose under the delegation.
+  - **D1 (#105):** reading A (entry above). The author's three answers that set it up (target 300.16 K, readings A/B/C
+    with 10 %, priority 1) are Part A of the log; the M1 control's gate job read the same and started the control.
+  - **Decided under the delegation:** ADR statuses, 0025 and 0023 accepted, 0020 item 2 amended (#125); the Li⁺
+    SAPT(DFT) results are invalid, a Psi4 fault (#118, #126); a shared completion check for runs (#120, #127); the open
+    points of #82 (ucmd-analysis#17, #129); V-1's analysis averages only runs with a passed T_com check, M1 at 25 °C is
+    7.2 ± 1.4 mPa s (×2.55) (#119, #130); a backend refuses an output it cannot write (#117, ucmd-engine#9, #132).
+  - **Spec:** 0.1.2, 0.1.3 and 0.2.1 are tagged (`spec-v0.2.1` at `ef1e288`); the CHANGELOG still calls them "not yet
+    tagged".
+  - **Waiting:** #73 for the GPU job `j20261219-145501-a50c`, queued behind the −20 °C run `81c0`; #105 for D3 (entry
+    above); C0 and the M1 control run in the queue (entry of 2026-12-21).
+  - **Open, the author's:**
+    1. **Queue (#117):** move `gpu-hip-mixed` to `eb50e42` after `81c0` ends (recommended; steps in
+       `tools/queue/docs/agents.md`), and choose option A or B for `81c0` (its study README). Until then the tags
+       `gpu-hip-mixed` and `gpu-hip-double` drop requested velocities and forces.
+    2. **Dang 1992** (J. Chem. Phys. 96, 6970, and the erratum 97, 1614) into `../Lit`: the source of R1's Li⁺ pairs that
+       are not fitted; needed before POL-D6 and any R1 production run.
+    3. **spec/CHANGELOG:** the "not yet tagged" lines (ADR 0018).
+    4. **Queue token:** rotate it; ADR 0019 records no rotation.
+    5. **CLAUDE.md:** the `tools/qm` row still says "validation"; with R1 it is also the QM source of the polarizable
+       model's parameters (ADR 0027, POL-R1, read via `r1_params.json`).
+    6. **Optional:** a comment on psi4/psi4#3681 with the Li⁺ numbers; and, after #130, rebuilding the local copy of the
+       2026-12-20 summary.
 
 - **2026-12-21 — GPU work queued for the holidays: the rest of C0 and the M1 control, each behind a gate job.**
   - **Author's go (2026-12-21):** C0 stages 1 and 2 may start without the author if arm L passes; the M1 control of
@@ -238,6 +274,10 @@ Last update: 2026-12-21.
     N-methylacetamide IP (S66-4) takes 6.5 min with fp-vdz instead of 10.8 h.
   - Li⁺ job a557 hit an intermittent SVD failure in Psi4's SAPT(DFT) dispersion for bare Li⁺; the same input
     succeeded on a rerun. A failed level is now run once more and the retry recorded.
+  - *(Corrected 2026-12-22, #118, #126: the Li⁺ numbers above are invalid; Psi4's SAPT(DFT) dispersion collapses for bare
+    Li⁺ (psi4/psi4#3681). The verdict stands on S66-20 alone at aTZ, and S66-44 overbinds there, so "underbinds
+    throughout" is withdrawn. A failed level is no longer retried: the result is flagged and the job stops.
+    [tools/qm/README.md](../tools/qm/README.md), AI-1b.)*
 
 - **2026-12-08 — AI-1c done: SAPT2+(3)δMP2 passes gate 2 against the core-consistent reference.**
   [tools/qm/README.md](../tools/qm/README.md), AI-1c, Result.

@@ -14,7 +14,7 @@ draft).
 **Protocol.** The ADR 0020 transport protocol, identical to the 25 °C study:
 - velocity Verlet at 1 fs, global Nosé–Hoover chain with τ = 0.1 ps;
 - thermostat target T_set = T₀ − (2/3)·ΔT_half, with ΔT_half measured at each T₀ from a 20 ps run with forces;
-- 20 ns per run, frames every 1 ps. The queue's engine build ignores `velocities = true`, so the production
+- 20 ns per run, frames every 1 ps. The queue's engine build ignores `velocities = true` (#117), so the production
   trajectories have no velocities; T_com comes from a separate 1 ns run per T (`chain/tcom_check.sh`), as at 25 °C.
 
 `chain/stage2.sh` in the NPT study writes the packages, `temperatures.json` and `study.toml`, then submits

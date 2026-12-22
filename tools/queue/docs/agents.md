@@ -54,6 +54,67 @@ Its `study.toml` has `spec_version = "0.2.0"` and a `[run_template.drude]` table
 
     python3 tools/queue/ucmd_queue.py submit study 2026-12-12_pol-chain-smoke --needs gpu-hip-double-pol --as <session>
 
+### Velocities and forces in the trajectory: not on `gpu-hip-mixed` and `gpu-hip-double` yet (#117)
+
+The bridge of a GPU run (the OpenMM backend) is the source tree next to the `ucmd-openmm` wrapper that the machine profile
+names; the wrapper mounts it into the container. So the bridge follows the profile, not the `ucmd` binary.
+
+| who | engine (`ucmd`) | bridge | `[output.trajectory] velocities`, `forces` |
+|---|---|---|---|
+| `gpu-hip-mixed` | `~/.cache/ucmd-scan/ucmd` (Rust as `c2cc427`) | worktree `ucmd-engine-scan`, `c2cc427` | **ignored without a warning**: exit 0, no group |
+| `gpu-hip-double` | not pinned (the study driver's default) | `ucmd-engine-scan`, `c2cc427` | ignored, as above |
+| `gpu-hip-mixed-pol`, `gpu-hip-double-pol` | `eb50e42` | `eb50e42` | written |
+| command jobs with their own `machine.toml` (M1 control A1, job `ecbc`) | the main checkout's | the main checkout's | written |
+
+`c2cc427` lacks ucmd-engine `2a4cc49` ("bridge: write trajectory velocities and forces"); `eb50e42` and `main` have it.
+Until a tag moves, a study on these two tags that needs velocities or forces (T_com of ADR 0020, ΔT_half) gets them from a
+separate run on a build that writes them, as `studies/2026-12-13_gruber-vc-nvt-Tscan-M1/chain/tcom_check.sh` does.
+
+**The engine fix** (ucmd-engine PR #9): `ucmd` refuses an `.xyz` trajectory with velocities or forces, and the bridge refuses
+every `[output]` key it does not write (`E_UNSUPPORTED`), so an older bridge behind a newer `ucmd` stops instead of dropping
+the request. Only builds that contain it have the check; none of the configured builds does yet. After a run, the
+shared check `tools/study/run_complete.py` (#120) reports a requested group that is missing.
+
+**Recommendation for the user (2026-12-22, Claude Opus 5.5, `claude-opus-5-5`; not decided):** move `gpu-hip-mixed` to
+`eb50e42`, the build of the `-pol` tags, after the −20 °C run `81c0` has ended.
+- *Why `eb50e42`:* it writes both groups for plain packages (CPU check below); it is pinned (a detached worktree and a
+  cached binary, unlike the main checkout); the bridge suite passed on it (128 tests, 2026-12-19); the GPU worker has it
+  for the `-pol` tags since 2026-12-21. The output code of `2a4cc49` has run on the GPU before: 45 HIP runs that asked
+  for velocities or forces through other bridges with it hold them (trajectories checked 2026-12-22).
+- *The model does not change:* on the 12,975-atom M1 package of `81c0` the Rust single point of the scan binary and of
+  `eb50e42` agree bitwise (energy, every term, all forces). The two bridges build OpenMM systems with bitwise equal
+  energy and forces (Reference platform, double). Both agree with the engine to 2.6·10⁻⁹. The integrators are the same.
+  Every run starts with the conformance check against the engine, as before.
+- *CPU check (20 steps of that package, OpenMM CPU platform, each build with its own bridge):* the scan build exits 0
+  with no `velocity` or `force` group; `eb50e42` writes both (3 frames × 12,975 atoms).
+- *Reproducibility:* the earlier M1 runs keep their build in their `run.log`. M1 control A1 does not use the tag's
+  build. The T_com runs of the T scan already used another build than their production runs.
+- *Why not now:* `81c0` is a study job on this tag. `eb50e42` refuses to continue a trajectory without the velocity
+  series it is asked for, so `81c0` would stop at its next resume.
+- *Rejected:* keeping the scan build (every new request for velocities is lost without a word); the main checkout
+  (it moves with every pull); a new build from `main` with the engine fix (not merged yet; a later step, one change at
+  a time).
+- *What would change it:* a plain-package difference between the builds found later (then compare at the start of the
+  next campaign), or the engine fix merged (then move every GPU tag to a build with it).
+- `gpu-hip-double` has the same gap (its profile mounts `ucmd-engine-scan`) and the same remedy with a double-precision
+  profile. No job uses it now.
+
+**The −20 °C run `81c0` (`studies/2026-12-16_gruber-vc-nvt-Tm20-long`), options for the user:** see that study's README.
+
+**Runs that asked for velocities and got none** (through the `ucmd-engine-scan` bridge, the speed test excepted;
+trajectories checked on 2026-12-22):
+
+| study | runs | how T_com is covered |
+|---|---|---|
+| `2026-12-03_gruber-vc-nvt-25C`, `2026-12-04_gruber-vc-nvt-25C-b` | s1–s3 each (and a truncated, failed copy of s1) | separate runs, `2026-12-03_gruber-ecdmcemc-vc-25C/chain/tcom*` |
+| `2026-12-13_gruber-vc-nvt-Tscan-M1` | T0, T45, Tm20 | separate 1 ns runs, `chain/tcom_check.sh` |
+| `2026-12-16_gruber-vc-nvt-T0T45-b` | T0_s2, T0_s3, T45_s2, T45_s3 | not checked (its README) |
+| `2026-12-16_gruber-vc-nvt-Tm20-long` | the 100 ns run (`81c0`, running; 52.4 of 100 ns on 2026-12-22) | job `ecbc` (option A) |
+| `2026-12-03_soricel-speedtest` | its speed test (the second computer's own build) | not a result |
+
+The ΔT_half runs that asked for forces (`2026-12-03_gruber-ecdmcemc-vc-25C/chain/dt`, `2026-12-12_gruber-vc-Tscan-M1/chain/dt`)
+were rerun on another build and hold them.
+
 ## Rules
 
 1. One GPU job at a time per GPU: the queue guarantees it only if everything goes through it.

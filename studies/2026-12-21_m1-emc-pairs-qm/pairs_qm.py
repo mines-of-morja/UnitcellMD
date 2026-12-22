@@ -7,6 +7,8 @@
 
 `pick` reads the D2 frames (studies/2026-12-21_m1-emc-cohesion-terms). `qm` runs inside the Psi4 image with the
 repository (this worktree) at /work and reuses `tools/qm/ai1_ladder.sapt`; it resumes, skipping pairs already done.
+`report` gives README §4's reading only for SAPT2+/aug-cc-pVDZ on all 12 pairs; otherwise `reading` is null and
+`reading_withheld` says why (the numbers are reported either way).
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ N_PAIRS = 12
 CONTACT_NM = 0.40  # closest heavy-atom distance that makes a pair a contact pair (sampling choice, README)
 # SAPT2+/aug-cc-pVDZ against our CCSD(T)/CBS on S66 1, 4, 20, 44 (AI-1, tools/qm/results/ai1_s66.json): +0.6 to +8.1 %
 SAPT2P_BAND = 0.10
+READING_LEVEL = ("sapt2+", "aug-cc-pvdz")  # (level, basis) of README §4's reading, as `qm` records them
 
 
 # --- pick (numpy) -----------------------------------------------------------------------------------------------------
@@ -107,7 +110,8 @@ def ff(root: Path, pairs: list[dict], tmp: Path) -> list[dict]:
 # --- qm (Psi4 image) --------------------------------------------------------------------------------------------------
 
 
-def qm(pairs: list[dict], level: str, threads: int, memory: str, out: Path) -> None:
+def qm(pairs: list[dict], level: str, threads: int, memory: str, out: Path, limit: int = 0) -> None:
+    """Compute the pairs not yet in `out`; with limit > 0 stop after that many new ones, so the queue can interleave."""
     sys.path.insert(0, "/work/tools/qm")
     import ai1_ladder as lad
     import psi4
@@ -117,9 +121,13 @@ def qm(pairs: list[dict], level: str, threads: int, memory: str, out: Path) -> N
     out.parent.mkdir(parents=True, exist_ok=True)
     rows = json.loads(out.read_text()) if out.exists() else []
     done = {r["id"] for r in rows}
+    new = 0
     for p in pairs:
         if p["id"] in done:
             continue
+        if limit and new >= limit:
+            break
+        new += 1
         psi4.core.set_output_file(str(out.parent / f"{out.stem}_{p['id']}.out"), False)
         lines = ["0 1"] + [f"{e} {10 * x:.6f} {10 * y:.6f} {10 * z:.6f}" for e, (x, y, z) in zip(p["elements"], p["a_nm"])]
         lines += ["--", "0 1"] + [f"{e} {10 * x:.6f} {10 * y:.6f} {10 * z:.6f}" for e, (x, y, z) in
@@ -168,8 +176,25 @@ def report(ff_rows: list[dict], qm_rows: list[dict]) -> dict:
         }  # fmt: skip
     t = out["total_vs_total"]
     se_ratio = t["mean_difference_kjmol"][1] / abs(t["qm_mean_kjmol"]) if len(rows) > 1 else float("nan")
-    out["reading"] = reading(t["sum_ratio"], se_ratio)
+    why = withheld(rows, q)
+    out["reading"] = None if why else reading(t["sum_ratio"], se_ratio)
+    if why:
+        out["reading_withheld"] = why
     return out
+
+
+def withheld(rows: list[dict], q: dict) -> str | None:
+    """Why README §4's reading does not apply, or None. It counts only for SAPT2+/aug-cc-pVDZ (READING_LEVEL) on all
+    N_PAIRS pairs, and every QM row used must say so; the numbers are reported either way (#105)."""
+    levels = sorted({(str(q[r["id"]].get("level")).lower(), str(q[r["id"]].get("basis")).lower()) for r in rows})
+    problems = []
+    if len(rows) != N_PAIRS:
+        problems.append(f"{len(rows)} of {N_PAIRS} pairs")
+    if rows and levels != [READING_LEVEL]:
+        problems.append("level " + ", ".join("/".join(lv) for lv in levels))
+    if not problems:
+        return None
+    return f"no reading: {'; '.join(problems)}; README §4 reads only SAPT2+/aug-cc-pVDZ on all {N_PAIRS} pairs"
 
 
 def reading(ratio: float, se: float) -> str:
@@ -199,6 +224,7 @@ def main() -> int:
     q.add_argument("--threads", type=int, default=12)
     q.add_argument("--memory", default="16 GB")
     q.add_argument("--out", type=Path, required=True)
+    q.add_argument("--limit", type=int, default=0, help="at most this many new pairs (0: all)")
     r = sub.add_parser("report")
     r.add_argument("--ff", type=Path, required=True)
     r.add_argument("--qm", type=Path, required=True)
@@ -216,11 +242,13 @@ def main() -> int:
         for r_ in rows:
             print(r_["id"], f"coul {r_['coulomb_kjmol']:.2f} lj {r_['lj_kjmol']:.2f} total {r_['total_kjmol']:.2f}")
     elif a.cmd == "qm":
-        qm(json.loads(a.pairs.read_text()), a.level, a.threads, a.memory, a.out)
+        qm(json.loads(a.pairs.read_text()), a.level, a.threads, a.memory, a.out, a.limit)
     else:
         res = report(json.loads(a.ff.read_text()), json.loads(a.qm.read_text()))
         a.out.write_text(json.dumps(res, indent=1) + "\n")
         print(json.dumps({k: v for k, v in res.items() if k != "pairs"}, indent=1))
+        if res["reading"] is None:
+            print(res["reading_withheld"], file=sys.stderr)
     return 0
 
 

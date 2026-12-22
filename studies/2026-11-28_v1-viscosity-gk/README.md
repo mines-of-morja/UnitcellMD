@@ -108,6 +108,10 @@ had started. Where this section and §3 differ, this section holds.
 - **Error:** bootstrap over segments (300 resamples). Model-free check: η̄(t_cut/2) ± its standard error.
 - Test of the analysis: a Maxwell fluid (Ornstein–Uhlenbeck stress, η = 3 mPa s, τ = 1 ps) is recovered as 3.02 ± 0.23
   from 20 segments of 100 ps.
+- **Runs that fail condition 4 (added 2026-12-22, #119):** `analyse_system` leaves out a run whose T_com check fails, or
+  that cannot be checked (no trajectory, no velocities), lists it in `excluded_runs` and names it on stderr. Until then it
+  only recorded the check, and a failed run still entered the average. A study whose README only reports the check opts
+  in with `t_com_report_only=True`. This study's nine runs all pass, so its result (§6) is unchanged.
 
     ucmd-analysis/.venv/bin/python studies/2026-11-28_v1-viscosity-gk/analyze.py --out result.json \
         [--transport transport.json]

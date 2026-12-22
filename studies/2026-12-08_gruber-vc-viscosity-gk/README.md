@@ -42,6 +42,13 @@ Otani & Maginn 2015, bootstrap over segments. The analysis imports V-1's `analyz
 **Validity conditions (fixed now):** V-1's conditions 3 and 4: τ₂ below t_cut, else a lower bound; the molecule-centre
 temperature of each run within 2 SE or 0.5 K of T₀. At least 3 segments, else no value.
 
+**Note 2026-12-22 (#119), on how the analysis applies condition 4:** V-1's `analyse_system` now leaves out a run that fails
+the check or has none, and lists it in `excluded_runs`; before, it only recorded the check. This study's `thermo.tsv`
+files are readable only as the rescued copies (`~/ucmd-runs/rescued/…`, docs/STATUS.md, #79), which hold no
+`trajectory.h5`. Pointed at those copies alone, every run is therefore left out as "not checked", and no value results:
+a missing check does not count as passed (checked on 2026-12-22; that output was not kept). The trajectories on the data
+disk are not in the list of unreadable files, so a full analysis needs both places. §5 stays open.
+
 ## 4. Readings (fixed now)
 
 Reference: η = 2.831 mPa s, Gruber 2026 SI1 at 25 °C and 1 M (the value the summary uses).

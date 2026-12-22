@@ -131,3 +131,26 @@ error propagation.
 - **Changed, approved by the author on 2026-12-21:** target T₀ + (1/3)·ΔT_half = 300.16 K in `run.sh`, for this arm only.
   T₀, the model, the validity conditions and the readings stay. Queued again as `j20261221-203704-2679`, `-5976` and
   `-d7f8`.
+
+## 8. Result (2026-12-22): reading A
+
+The three runs (`j20261221-203704-2679`, `-5976`, `-d7f8`) each ran 600,000 steps to the end (601 frames). Analysis as in §4;
+full numbers in `result.json`.
+
+| arm | run 1 | run 2 | run 3 | mean ± SE over runs |
+|---|---|---|---|---|
+| ucmd (V-1), D / 10⁻¹⁰ m² s⁻¹ | 3.978 | 3.907 | 3.972 | 3.952 ± 0.023 |
+| plain OpenMM, D / 10⁻¹⁰ m² s⁻¹ | 4.022 | 3.935 | 4.110 | 4.022 ± 0.050 |
+| plain OpenMM, T_com / K | 298.04 ± 0.68 | 296.74 ± 0.73 | 298.20 ± 0.90 | |
+
+- **Ratio** r = D_OpenMM / D_ucmd = **1.018 ± 0.014**. |r − 1| = 0.018 < 2 SE = 0.028: **reading A.**
+- **Validity:** all conditions hold. Identity check: energy within 1.4·10⁻⁹ relative, forces within 8.7·10⁻⁸ (tolerances
+  10⁻⁶, 10⁻⁵). T_com is within 2 SE of T₀ in all six runs. Run 2 of OpenMM is the closest call: 1.41 K below T₀ against a
+  band of 1.46 K.
+- **Meaning (fixed in §5):** the engine's dynamics agree with OpenMM's for this model. EMC's 2.8× viscosity and M1's slow
+  transport belong to the force field, not to the engine.
+- **Limits:** the test resolves differences of about 3 % (2 SE). It checks neat EMC with the NHC thermostat: the engine's
+  integrator, thermostat, neighbour lists and long-range terms on a molecular liquid. Ions, the barostat and the
+  Green–Kubo pressure tensor are not part of it.
+- **The corrected target worked (§7):** the OpenMM arm's molecule centres average 297.66 K. With the first target
+  (294.12 K) they were expected near 292 K, and every run would have failed condition 2.
