@@ -10,8 +10,8 @@ What does the frozen fixed-charge model M1 (ζ = 0.75) give for ρ, η, σ and t
 campaign's own composition and box? R1 is later run with the same boxes and lengths, so the difference between
 the two is the effect of the model and not of the setup.
 
-M1 is known to be too slow (1 M, 25 °C: η 2.7 times and σ 0.49 of the measured value, on an older composition with 12 975
-atoms). This study does not test whether M1 is good. **No parameter is chosen from its results** (ADR 0027).
+M1 is known to be too slow (1 M, 25 °C: η 2.5 times (2.7 before #119) and σ 0.49 of the measured value, on an older
+composition with 12 975 atoms). This study does not test whether M1 is good. **No parameter is chosen from its results** (ADR 0027).
 
 ## 2. System and protocol
 

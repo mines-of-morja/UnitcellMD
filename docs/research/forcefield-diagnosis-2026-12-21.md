@@ -19,8 +19,8 @@ analysis, or from the force field? If it comes from the force field, which part?
 
 ## 2. Short answer
 
-- **Engine and analysis:** all evidence so far says they reproduce the model faithfully. One independent check is still
-  missing; it is queued (§3).
+- **Engine and analysis:** they reproduce the model faithfully. The independent check, the same model in plain OpenMM
+  (D1), gives reading A on 2026-12-22: D_EMC agrees within 1.8 ± 1.4 % (§3).
 - **Force field:** the deviation is mostly in the solvent.
   - Pure EMC, with no salt, is already 2.8× too viscous and 31–35 % too cohesive (§5.1). DMC is at least 32 % too
     cohesive.
@@ -35,9 +35,9 @@ analysis, or from the force field? If it comes from the force field, which part?
 | Possible source | What would show it | What we have |
 |---|---|---|
 | **Engine: forces** | energies or forces that differ from an independent reference | The engine's single points match OpenMM to 10⁻¹³ for the 1 M box (M2a). Every GPU run starts with the bridge's conformance check against the engine (tolerance 10⁻⁶ in energy); V-1's EMC runs passed it with 2.2·10⁻⁷. The cross-check's identity test gives 6·10⁻¹⁰ (energy) and 6·10⁻⁸ (forces) for pure EMC. |
-| **Engine: integration, thermostat** | energy drift; wrong temperature of the slow modes; dynamics that differ from an independent integrator | T_com lies within 0.5 K of T₀ in every transport run checked (ADR 0020; V-1, 12-13, 12-16). Argon matches OpenMM (E1.12). Water's Green–Kubo η agrees with Wu 2006 (V-1 condition 1). **Not yet done:** the same model run by an independent integrator. → [cross-check study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md), three GPU jobs queued, with a thermostat target corrected before any run (study README §7). |
+| **Engine: integration, thermostat** | energy drift; wrong temperature of the slow modes; dynamics that differ from an independent integrator | T_com lies within 0.5 K of T₀ in every transport run checked (ADR 0020; V-1, 12-13, 12-16), except one viscosity run of 12-16 (`T25_s2`: 0.54 K, 2.4 SE), which its analysis now leaves out (corrected 2026-12-22, #119). Argon matches OpenMM (E1.12). Water's Green–Kubo η agrees with Wu 2006 (V-1 condition 1). **Done 2026-12-22 (D1):** the same model run by OpenMM's own integrator and thermostat, with no ucmd code in the loop, gives D_EMC = 4.022 ± 0.050 against our 3.952 ± 0.023 · 10⁻¹⁰ m²/s, ratio 1.018 ± 0.014: **reading A**. All six runs pass the T_com check. → [cross-check study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md) §8. |
 | **Analysis** | observables that disagree with each other | D comes from positions; η comes from the pressure tensor. These are independent paths, and both say "too slow". At 45 °C they agree quantitatively: the Walden ratios are r_σ = 1.90 against r_η = 2.49, and they are consistent within errors (summary 12-20). |
-| **Statistics** | large scatter between seeds | η has an error of 11–15 %, against a deviation of 150–320 %. t₊ and the Li⁺–PF₆⁻ friction are statistics-limited, but they are not part of the viscosity question. |
+| **Statistics** | large scatter between seeds | η has an error of 11–20 % (11–15 % before #119 left a 25 °C run out), against a deviation of 150–320 %. t₊ and the Li⁺–PF₆⁻ friction are statistics-limited, but they are not part of the viscosity question. |
 | **Force field** | errors that persist when everything above is right | Pure EMC: η ×2.8 and ΔH_vap +31 to +35 % (below). |
 
 **Cross-check readings (confirmed by the author on 2026-12-21, before any run):**
@@ -45,7 +45,7 @@ analysis, or from the force field? If it comes from the force field, which part?
 - **B:** a difference above 2 SE, but at most 10 %.
 - **C:** larger than both; force-field conclusions are then on hold.
 
-The resolution is about 2–5 %. Only C would change this document.
+The resolution is about 2–5 %. Only C would change this document. **Result (2026-12-22): A**, see the row above.
 
 ## 4. What M1 describes, by quantity
 
@@ -53,9 +53,9 @@ The resolution is about 2–5 %. Only C would change this document.
 |---|---|---|
 | Density, −20 to 45 °C | within 0.3 % | Describes it. This is weak evidence for the model: OPLS LJ parameters were historically fitted to liquid densities, so a correct ρ does not show correct cohesion. |
 | Pressure | 0–42 bar in NVT at the NPT volume | consistent; not tested beyond 1 bar |
-| Viscosity | ×2.5 (45 °C), ×2.7 (25 °C), ×4.2 (0 °C) | **force field** |
+| Viscosity | ×2.5 (45 °C), ×2.5 (25 °C; corrected from ×2.7, #119), ×4.2 (0 °C) | **force field** |
 | Conductivity | 0.53, 0.49 and 0.27 of measured | **force field**, through η (§5.4) |
-| Activation energies, 0–45 °C | D_Li 30.5, κ_NE 27.6, κ 24.7 ± 3.2, fluidity 24.8 ± 3.1 kJ/mol; measured: σ 13.5, fluidity 16.2 | **force field**, through η (§5.4) |
+| Activation energies, 0–45 °C | D_Li 30.5, κ_NE 27.6, κ 24.7 ± 3.2, fluidity 24.9 ± 3.1 kJ/mol (24.8 before #119); measured: σ 13.5, fluidity 16.2 | **force field**, through η (§5.4) |
 | t₊ | 0.36–0.50, ±20–40 % | statistics |
 | Stefan–Maxwell | ion–solvent frictions resolved; Li⁺–PF₆⁻ indicative only | statistics (partly) |
 | Thermodynamic factor | not computed | missing |
@@ -111,7 +111,10 @@ The resolution is about 2–5 %. Only C would change this document.
 
 - **V-1:** the deviation rises from ×2.77 ± 0.20 (pure EMC, 25 °C) to ×4.2 ± 0.6 (1 M EC:EMC 3:7, 20 °C): a factor of
   1.5 ± 0.2. It contains the salt, but also the EC and the 5 °C.
-- **Gruber electrolyte, 25 °C:** ×2.69 ± 0.33, the same as pure EMC. No extra factor is visible there.
+- **Gruber electrolyte, 25 °C:** ×2.55 ± 0.51, within errors the same as pure EMC. No extra factor is visible there.
+  - *Corrected 2026-12-22 (#119):* this read ×2.69 ± 0.33, an average that included run `T25_s2`, which fails the
+    T_com check its study leaves out (`studies/2026-12-16_gruber-vc-viscosity-gk-T`, README §5). The reading is
+    unchanged.
 - So the share of the salt is not established. The viscosity of the salt-free solvent (D4) would settle it.
 
 What points at the ions as a further error, whatever its size in η:
@@ -137,8 +140,8 @@ re-fitting ζ or the EMC charges to transport was ruled out: that would hide the
 
 ### 5.4 The temperature dependence follows from the viscosity
 
-- **Same activation energy:** the model's fluidity (1/η) has the same activation energy as its conductivity: 24.8 ± 3.1
-  against 24.7 ± 3.2 kJ/mol. The measured values are 16.2 and 13.5, so the model is 1.5× and 1.8× too steep.
+- **Same activation energy:** the model's fluidity (1/η) has the same activation energy as its conductivity: 24.9 ± 3.1
+  (24.8 before #119) against 24.7 ± 3.2 kJ/mol. The measured values are 16.2 and 13.5, so the model is 1.5× and 1.8× too steep.
 - **Walden test:** at 45 °C the conductivity deficit is explained by η. At 0 and 25 °C the test is not decisive, because
   the errors are too wide.
 - **Reading:** a too-cohesive liquid has too high a barrier for viscous flow, and the ions inherit it. Nothing so far
@@ -164,7 +167,7 @@ re-fitting ζ or the EMC charges to transport was ruled out: that would hide the
 | D1 | **Engine cross-check. Done 2026-12-22, reading A:** D_OpenMM / D_ucmd = 1.018 ± 0.014 on neat EMC, within 2 SE (`studies/2026-12-21_emc-openmm-crosscheck` §8). The engine is not the cause | done | engine against force field |
 | D2 | **Per-term cohesion of M1's EMC. Done 2026-12-21:** 72 % LJ; the 1.14 factor carries about a quarter of the excess (§5.1) | done | where the cohesion sits |
 | D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). SAPT2+: 1 of 12 pairs done, the rest running. SAPT0, for the record only: all 12 done | up to 43 h CPU | whether M1 over-binds solvent pairs, and in which part |
-| D4 | **The Gruber solvent blend without salt:** η of EC:DMC:EMC without LiPF₆. ΔH_vap of DMC is already known (§5.1). On hold: it needs a measured η, and the author decided against a new literature search | about 1 GPU day | the solvent's share of Gruber's ×2.7 at 25 °C, against the salt's |
+| D4 | **The Gruber solvent blend without salt:** η of EC:DMC:EMC without LiPF₆. ΔH_vap of DMC is already known (§5.1). On hold: it needs a measured η, and the author decided against a new literature search | about 1 GPU day | the solvent's share of Gruber's ×2.5 at 25 °C (×2.7 before #119), against the salt's |
 | D5 | **R1 on the same held-out tests before the anchor. Decided 2026-12-21, extended to DMC (F3 of #111):** ρ, ΔH_vap and η of neat EMC and DMC before the electrolyte point | a few GPU days in double | whether R1 fixes 5.1 and 5.2 before 15 GPU days go into the anchor |
 
 D2 and D3 compare with experiment and QM only. No parameter is fitted from them (ADR 0027).
@@ -182,6 +185,49 @@ computations."
    corrected thermostat target of D1. No D1 run had started. (The agent's comment on #105 had already taken "go ahead" as
    the confirmation, although the author's words did not name the readings.)
 
-**Open:**
+**Was open:**
 - Is "M1 is too viscous because of its solvent, mainly the linear carbonates EMC and DMC" the project's current reading,
   with D1 and D3 still pending? #112 states nearly this (§2 there) and calls it provisional until D1 has run.
+
+**Decided 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under PyProgMo's delegation of 2026-12-21; open to
+overrule.** Yes, as a provisional reading, in this wording:
+
+> M1 is too viscous mainly because of its solvent: the linear carbonates EMC and DMC are 32–35 % too cohesive, and neat
+> EMC is already 2.8× too viscous. Which term carries the excess is open (D3). The reading is provisional until D1 is
+> read.
+
+- **Why:**
+  - The cohesion half does not depend on D1. ΔH_vap comes from energies that match OpenMM to 10⁻¹³ (M2a), with the
+    temperature bias corrected (ADR 0020): EMC +35 %, DMC at least +32 % (§5.1). EC, the other 30 % of the solvent, is
+    +5.6 %.
+  - The viscosity half does depend on D1. But D1 resolves 2–5 %, and its reading C starts at 10 %, against a factor 2.8
+    for neat EMC. Water's Green–Kubo η through the same GPU bridge agrees with Wu 2006 (V-1 condition 1, §3), which
+    makes an engine error of that size unlikely.
+  - The Gruber electrolyte at 25 °C is ×2.5 ± 0.5 (corrected, #119): within errors the factor of neat EMC
+    (×2.77 ± 0.20). Only V-1's 1 M EC:EMC at 20 °C shows more (×1.5 ± 0.2 on top, with salt, EC and 5 K mixed).
+  - It is a reading, not a parameter or a plan: ADR 0027, R1 and F1–F4 stay as decided. Editing this paragraph
+    withdraws it.
+- **Limits, stated with it:** "mainly" rests on 20–25 °C data; at 0 °C (×4.2) no neat-solvent value exists. DMC's
+  evidence is its cohesion only; its viscosity was never computed. The LJ term is not part of the reading: D2 makes it
+  the main suspect, D3 decides.
+- **Rejected:**
+  - Waiting for D1 and D3 before stating any reading. The cohesion evidence depends on neither, and D3 asks which term
+    is wrong, not whether the solvent is.
+  - Stating it without condition. D1 is the only independent test of the dynamics, and the viscosity half rests on it.
+  - Naming the LJ now. D2 shows where the energy sits, not which term is wrong.
+- **What would withdraw or change it:**
+  1. **D1 reading C** (D_EMC from plain OpenMM differs from ours by more than 2 SE and 10 %): the reading is on hold,
+     as §3 says for C. The ΔH_vap numbers stand.
+  2. **R1 on neat EMC and DMC (D5, F3):** if R1 brings both ΔH_vap within ±1 kJ/mol and η of EMC within 20 %
+     (scorecard bands of forcefield-iteration.md §6), but R1's electrolyte stays as far above the measured η as M1's,
+     the salt is the main cause and this reading is wrong.
+  3. **A salt-free solvent η near experiment** (D4, or neat EMC at 0 °C) while the electrolyte is ×4.2 at 0 °C:
+     "mainly the solvent" then fails in the cold.
+  4. **D3 refines, it does not falsify.** "Agrees" or "underbinds" on all 12 SAPT2+ pairs would move the cause from
+     pair energies to many-body or conformer effects, still in the solvent model. "Overbinds", with the excess in the
+     LJ part, would sharpen the reading to the LJ.
+
+
+**D1 read on 2026-12-22: reading A** (ratio 1.018 ± 0.014, all runs valid). Withdrawal condition 1 did not occur, so the
+reading is no longer provisional on D1. It stands as written; D3 can still sharpen it to a term, and conditions 2 and 3
+still apply.

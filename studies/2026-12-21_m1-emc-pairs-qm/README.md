@@ -102,5 +102,6 @@ only: §3 calls this level too rough for the question, and it misses dispersion 
 | M1 | −10.5 | −2.8 | −7.7 |
 | SAPT0/jun-cc-pVDZ | −5.8 | −7.2 | +1.5 |
 
-**When running `report`:** it prints a reading for any level and any number of pairs. The reading counts only for
-SAPT2+/aug-cc-pVDZ with `"n": 12`.
+**When running `report`:** since 2026-12-22 (#105) it gives the reading only for SAPT2+/aug-cc-pVDZ with all 12 pairs.
+For another level, a mixed set or fewer pairs, `reading` is null and `reading_withheld` says why; the numbers are still
+reported. Before that fix it printed a reading for any level and any number of pairs.

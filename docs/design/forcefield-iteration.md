@@ -15,16 +15,24 @@ The dynamics run, and the density is right. The liquid is too slow, and it is al
 | system (M1) | quantity | M1 | measured | M1 / measured |
 |---|---|---|---|---|
 | Gruber electrolyte, 1 M, 25 °C | ρ / g cm⁻³ | 1.2304 | 1.2292 | 1.001 |
-| | η / mPa s | 7.6 ± 0.9 | 2.83 | **2.7** |
+| | η / mPa s | 7.2 ± 1.4 | 2.83 | **2.5** |
 | | σ / mS cm⁻¹ | 5.45 ± 0.71 | 11.09 | **0.49** |
 | Gruber electrolyte, 1 M, 0 °C | η / mPa s | 22.1 ± 3.3 | 5.31 | **4.2** |
 | | σ / mS cm⁻¹ | 1.74 ± 0.30 | 6.51 | **0.27** |
-| neat EMC, 25 °C | ΔH_vap / kJ mol⁻¹ | 53.17 ± 0.04 | 40.5 ± 1.0 (derived) | **1.31** |
+| neat EMC, 25 °C | ΔH_vap / kJ mol⁻¹ | 54.56 ± 0.05 | 40.5 ± 1.0 (derived) | **1.35** |
 | | η / mPa s | 1.80 ± 0.13 | 0.65 (quoted) | **2.8** |
 | neat DMC, 25 °C | ΔH_vap / kJ mol⁻¹ | 50.23 ± 0.03 | 38.02 ± 0.19 | **1.32** |
 
 Sources: `docs/research/summary_261220/build.py`; `studies/2026-12-16_gruber-vc-viscosity-gk-T`;
-`docs/research/emc-literature/dhvap_{baseline,dmc}.json`; the V-1 study; the literature ledger.
+`docs/research/emc-literature/dhvap_{baseline,dt0,dmc}.json`; the V-1 study; the literature ledger.
+
+**Corrected 2026-12-22:** two numbers of this table, the same two in §6, and in §2 the share that depends on one
+of them.
+- EMC's ΔH_vap was 53.17 ± 0.04 (×1.31), SC-7's value from a liquid run at 1 fs. That liquid ran about 4 K warmer than
+  its gas phase, so the value is low. Corrected to Δt → 0 it is 54.56 ± 0.05 kJ/mol, ×1.35 (ADR 0020; diagnosis §5.1;
+  #105). DMC's 50.23 carries the same bias and has no corrected value, so its ×1.32 is a lower bound.
+- The 25 °C viscosity was 7.6 ± 0.9 mPa s (×2.7), an average that included run `T25_s2`, which fails the T_com check
+  that its study leaves out. Without it: 7.2 ± 1.4 mPa s, ×2.5 (study README §5; #119).
 
 **The engine is not the cause.** The independent check (D1 of #105: neat EMC in plain OpenMM, 2026-12-22) gives
 D_OpenMM / D_ucmd = 1.018 ± 0.014, reading A ([study](../../studies/2026-12-21_emc-openmm-crosscheck/README.md) §8). It
@@ -38,7 +46,7 @@ charge scheme.
 | suspect | for | against, or open |
 |---|---|---|
 | **LJ of EMC and DMC** | 72 % of EMC's cohesion is LJ (D2). In the 1 M scan, κ_NE goes as ε_EMC^(−4.0 ± 0.6) | EC built from the same LJ types (M0) misses ΔH_vap by only +1.7 % (ADR 0014). EC is far more polar, so this is a hint, not a proof |
-| **charges of EMC and DMC** | at the same LJ, other published charges alone raise D: EMC 0.41 → 0.55, DMC 0.60 → 1.03 · 10⁻⁹ m²/s (Wang & Wu 2026, SI Table 13) | the 1.14 factor explains only 27 % of EMC's excess ΔH_vap (D2, at fixed structure) |
+| **charges of EMC and DMC** | at the same LJ, other published charges alone raise D: EMC 0.41 → 0.55, DMC 0.60 → 1.03 · 10⁻⁹ m²/s (Wang & Wu 2026, SI Table 13) | the 1.14 factor explains only 24 % of EMC's excess ΔH_vap (D2, at fixed structure; 27 % of the uncorrected excess, corrected 2026-12-22, #105) |
 | **torsions of EMC and DMC** | new: M1 misses the QM conformer gaps by 6 to 16 kJ/mol ([study](../../studies/2026-12-21_m1-conformers-qm/README.md)) | probably not the cause of the over-cohesion; effect on viscosity unknown |
 | **ion charges (ζ)** | strong lever: κ_NE goes as ζ^(−3.6 ± 0.5) | not the cause: neat EMC has no ions and is wrong already |
 | **ion pairing (Li–F)** | M1's association constant is 4 to 7 times Gruber's fitted one | never varied |
@@ -110,11 +118,13 @@ Ratio model / measured. Empty means not computed.
 | variant | ΔH_vap EMC | ΔH_vap DMC | η EMC | conformer gaps (largest miss, kJ/mol) | ρ | η | σ |
 |---|---|---|---|---|---|---|---|
 | band | ±1 kJ/mol | ±1 kJ/mol | ±20 % | 4.2 | ±1 % | ±20 % | ±15 % |
-| **M1** | 1.31 | 1.32 | 2.8 | 15.7 | 1.001 | 2.7 | 0.49 |
+| **M1** | 1.35 | 1.32 | 2.8 | 15.7 | 1.001 | 2.5 | 0.49 |
 | R0 | | | | | no VC | no VC | no VC |
 | R1 | | | | | | | |
 
 ρ, η, σ: Gruber electrolyte, 1 M, 25 °C.
+
+Corrected 2026-12-22, not a new reading: ΔH_vap EMC 1.31 → 1.35 (#105) and η 2.7 → 2.5 (#119), for the reasons in §1.
 
 ## 7. Decisions
 
@@ -130,6 +140,7 @@ Ratio model / measured. Empty means not computed.
 ## 8. Order of work
 
 1. **Now, no decision needed:** D1 (engine check), D3 (EMC–EMC pairs) and C0 (R0 on neat EMC and DMC) are queued or running.
+   *D1 done 2026-12-22, reading A.*
 2. **After D1 and D3:** read them together with §2 and update the suspects.
 3. **R1 to its parameter file:** first explain the charge and polarizability misses, then fit the Li⁺ pairs, because that fit
    would absorb any error left in the charges.

@@ -152,3 +152,5 @@ full numbers in `result.json`.
 - **Limits:** the test resolves differences of about 3 % (2 SE). It checks neat EMC with the NHC thermostat: the engine's
   integrator, thermostat, neighbour lists and long-range terms on a molecular liquid. Ions, the barostat and the
   Green–Kubo pressure tensor are not part of it.
+- **The corrected target worked (§7):** the OpenMM arm's molecule centres average 297.66 K. With the first target
+  (294.12 K) they were expected near 292 K, and every run would have failed condition 2.
