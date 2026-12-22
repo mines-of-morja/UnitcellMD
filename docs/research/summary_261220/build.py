@@ -14,7 +14,8 @@ Every number is read or calculated here from:
   UCMD_RUNS/2026-12-12_gruber-vc-Tscan-M1/result/summary.json        density (NPT)
   UCMD_RUNS/2026-12-13_gruber-vc-nvt-Tscan-M1/result/                20 ns NVT at -20, 0, 45 °C (seed 1)
   UCMD_RUNS/2026-12-16_gruber-vc-nvt-T0T45-b/result/                 20 ns NVT at 0, 45 °C (seeds 2, 3)
-  UCMD_RUNS/2026-12-16_gruber-vc-viscosity-gk-T/result/viscosity.json
+  studies/2026-12-16_gruber-vc-viscosity-gk-T/result/viscosity_t_com_gated.json   η with the T_com rule applied (#119)
+  UCMD_RUNS/2026-12-16_gruber-vc-viscosity-gk-T/result/viscosity.json  the first result, all runs averaged (superseded)
   UCMD_RUNS/2026-12-16_gruber-vc-nvt-Tm20-long/                      100 ns at -20 °C (progress only)
   UCMD_RUNS/2026-12-17_li-vc-binding/ff_q*.json                      Li⁺–VC with the M1 force field
   UCMD_STUDIES/2026-12-03_gruber-vc-nvt-25C, 2026-12-04_...-b        six 20 ns segments at 25 °C (local data)
@@ -153,9 +154,29 @@ for base in ("2026-12-13_gruber-vc-nvt-Tscan-M1", "2026-12-16_gruber-vc-nvt-T0T4
         press[f.parts[-4]] = thermo_pressure(f)
 
 # ---------------------------------------------------------------- viscosity (Green–Kubo, 3 runs per T)
-VIS = jl(RUNS / "2026-12-16_gruber-vc-viscosity-gk-T/result/viscosity.json")
+# The study's README §4 leaves out a run that fails the T_com check. Its first result file (UCMD_RUNS/.../viscosity.json
+# of 2026-12-20) did not (#119); this one is V-1's fixed analysis on the same runs.
+VIS = jl(ROOT / "studies/2026-12-16_gruber-vc-viscosity-gk-T/result/viscosity_t_com_gated.json")
+VIS_FIRST = jl(RUNS / "2026-12-16_gruber-vc-viscosity-gk-T/result/viscosity.json")  # quoted only as superseded
 eta = {t: (VIS[f"T{t}"]["eta_mPa_s"], VIS[f"T{t}"]["eta_sd_mPa_s"]) for t in W}
-vis_ok = {t: (not VIS[f"T{t}"]["lower_bound"]) and all(r["ok"] for r in VIS[f"T{t}"]["T_com"]) for t in W}
+# valid: not a lower bound, and every run that entered passed the T_com check (left-out runs are in excluded_runs)
+vis_used = {t: set(VIS[f"T{t}"]["runs_used"]) for t in W}
+vis_ok = {t: (not VIS[f"T{t}"]["lower_bound"]) and all(r["ok"] for r in VIS[f"T{t}"]["T_com"] if r["run"] in vis_used[t])
+          for t in W}
+vis_checks = [(t, r) for t in W for r in VIS[f"T{t}"]["T_com"]]
+vis_left = [(t, r) for t, r in vis_checks if not r["ok"]]
+
+
+def vis_left_txt():
+    """'T25_s2 (0.54 K below T₀, 2.4 SE)' for every run that failed the T_com check."""
+    out = []
+    for t, r in vis_left:
+        if r["T_com_K"] is None:
+            out.append(f"{r['run']} (not checked)")
+            continue
+        d = r["T_com_K"] - VIS[f"T{t}"]["T_K"]
+        out.append(f"{r['run']} ({abs(d):.2f} K {'below' if d < 0 else 'above'} T₀, {abs(d) / r['se_K']:.1f} SE)")
+    return ", ".join(out)
 
 # Walden test as fixed in the viscosity study README §4: r_eta = eta_md/eta_exp against r_sig = sig_exp/kappa_md
 # (collective, formal charges); within 2 sigma: explained; 2-sigma interval wider than ±40 % of r_sig: not decisive.
@@ -242,7 +263,8 @@ sel = (q >= 380) & (q <= 1960)
 beta_m20 = float(np.polyfit(np.log(q[sel]), np.log(y[sel]), 1)[0])
 
 numbers = {"md": md, "nrun": NRUN, "free": free, "free_late_m20": free_late_m20, "rho": rho, "drho": drho, "alpha": (alpha_md, alpha_ex),
-               "press": {k: list(v) for k, v in press.items()}, "eta": eta, "vis_ok": vis_ok, "walden": walden, "k_dcw": k_dcw, "EA": EA,
+               "press": {k: list(v) for k, v in press.items()}, "eta": eta, "vis_ok": vis_ok,
+               "vis_left": [r["run"] for _, r in vis_left], "vis_segments": {t: VIS[f"T{t}"]["segments"] for t in W}, "walden": walden, "k_dcw": k_dcw, "EA": EA,
                "EAX": EAX, "ea_same": ea_same, "ka": ka, "sm": {t: v["pairs"] for t, v in sm.items()}, "sm_n": sm_n,
                "long_ns": long_ns, "beta_m20": beta_m20, "c_md": c_md, "vol": vol}
 (OUT / "numbers.json").write_text(json.dumps(numbers, indent=1, default=float))
@@ -367,6 +389,27 @@ n0, n45 = NRUN[0], NRUN[45]
 spread = {t: 100 * st.stdev(per_run[t]["kappa_S_per_m"]) / st.mean(per_run[t]["kappa_S_per_m"]) for t in (0, 25, 45)
           if len(per_run[t]["kappa_S_per_m"]) > 1}
 w0, w25, w45 = walden[0], walden[25], walden[45]
+n_vis, n_left = len(vis_checks), len(vis_left)
+seg_txt = ", ".join(f"the {t} °C value rests on {VIS[f'T{t}']['segments']} segments"
+                    for t in sorted({t for t, _ in vis_left}))
+vis_caption = (f"All {n_vis} runs meet the temperature criterion" if not n_left else
+               f"{n_vis - n_left} of {n_vis} runs meet the temperature criterion (T_com within 2 SE or 0.5 K of T₀); "
+               f"{vis_left_txt()} {'is' if n_left == 1 else 'are'} left out, as the study README fixed before the runs, "
+               f"so {seg_txt}")
+if n_left:
+    vis_caption += ("; the first build of this summary (2026-12-20) averaged all runs, including the left-out one ("
+                    + ", ".join(f"{t} °C: {pm((VIS_FIRST[f'T{t}']['eta_mPa_s'], VIS_FIRST[f'T{t}']['eta_sd_mPa_s']), 1)} "
+                                "mPa s" for t in sorted({t for t, _ in vis_left})) + "; #119)")
+vis_caption += (". In all three fits the slow decay time is shorter than the cut-off, so no value is a lower bound."
+                if not any(VIS[f"T{t}"]["lower_bound"] for t in W) else
+                ". Lower bounds (slow decay time at the cut-off): "
+                + ", ".join(f"{t} °C" for t in W if VIS[f"T{t}"]["lower_bound"]) + ".")
+thermostat_txt = ("The temperature of the molecular centres matches the target within 0.5 K in every transport run where "
+                  "it was checked (−20, 0, 45 °C). "
+                  + (f"All {n_vis} viscosity runs meet the criterion of 2 SE or 0.5 K." if not n_left else
+                     f"Of the {n_vis} viscosity runs, {n_vis - n_left} meet the criterion of 2 SE or 0.5 K; "
+                     f"{vis_left_txt()} {'misses' if n_left == 1 else 'miss'} it and {'is' if n_left == 1 else 'are'} "
+                     "left out of the viscosity."))
 qm_e, ff75, ff10 = (n(round(x)) for x in (qm_vc["e_bind_kjmol"], ff_vc["0.75"]["e_bind_kjmol"], ff_vc["1.0"]["e_bind_kjmol"]))
 
 CSS = f"""
@@ -455,8 +498,7 @@ errors. The NVT runs at the NPT volume read a mean pressure of {press_txt} bar.<
 
 <h2>Viscosity from 0 to 45 °C, and the Walden test</h2>
 <figure>{FIG_ETA}<figcaption>Shear viscosity at 1 M. M1: Green–Kubo from the pressure tensor, three runs per
-temperature (2 ns at 0 °C, 1 ns otherwise); bars: standard deviation of the fit. All nine runs meet the temperature
-criterion, and in all three fits the slow decay time is shorter than the cut-off, so no value is a lower bound.</figcaption></figure>
+temperature (2 ns at 0 °C, 1 ns otherwise); bars: standard deviation of the fit. {vis_caption}</figcaption></figure>
 <figure>{FIG_W}<figcaption>If the model's ions are slow only because its liquid is too viscous, the two factors are
 equal (Walden rule). Conductivity: collective, full charges. Bars: one standard error.</figcaption></figure>
 <table><tr><th>T / °C</th><th>η, M1 / mPa s</th><th>η, measured</th><th>η too high by</th><th>σ too low by</th>
@@ -508,8 +550,7 @@ by about 50 %, so the campaign will report every replica, not only means.</li>
 M1 force field gives {ff75} kJ/mol with the scaled charges and {ff10} kJ/mol with full charges. A fixed-charge model
 lacks the induction that dominates an isolated ion–molecule pair, so this gap is expected and is the reason for the
 polarizable route; it is not a condensed-phase error by itself.</li>
-<li><b>Thermostat.</b> The temperature of the molecular centres matches the target within 0.5 K in every run where it was
-checked (−20, 0, 45 °C transport; all nine viscosity runs).</li>
+<li><b>Thermostat.</b> {thermostat_txt}</li>
 </ul>
 
 <h2>Decisions of 19 December</h2>
