@@ -310,8 +310,15 @@ So the pressure prediction is (i) the density at 1 atm, (ii) the pressure the mo
   D± = −z₊z₋(L₊₊L₋₋ − L₊₋²) RT / [(z₊²L₊₊ + 2z₊z₋L₊₋ + z₋²L₋₋) c] · TDF.
   Lehnert's TDF is twice Newman's (A1.7 §1); which one Eq. 6 needs is settled by a test against a closed-form case
   before the function is used (task GRU-1). Reported in the COM frame and converted to VOL by Lehnert Eq. 9.
+  *Changed 2026-12-22 ([A11](A11-salt-diffusion.md) §7, D1; decided by Claude Opus 5.5 (`claude-opus-5-5`) under
+  PyProgMo's delegation of 2026-12-21; open to overrule): the factor 2 is settled by the Nernst–Hartley test (A11 §3).
+  D± is reported in VOL as the headline and in SOL beside it, D±^VOL = (1 − c ν_e)·D±^SOL, with the model's own ν_e
+  from ρ(c) as in §6.4 and its error as a separate part; not in COM. The TDF of each block goes with the L of the same
+  block, so the SE of D± contains the TDF's.*
 - **Comparison:** no band (gap 1). The proxies are Landesfeind 2019 (EC:EMC: TDF Eq. 21 primary, Eq. 19 and Nyman
-  beside it; D± Eq. 18) and the like-for-like product a(c) = TDF · (1 − t₊) of A1.7 Q3.
+  beside it; D± Eq. 18) and the like-for-like product a(c) = TDF · (1 − t₊) of A1.7 Q3. *Frames (A11 §2): Lehnert 2025
+  (Fig. 4) reads Landesfeind's measured D± as VOL; Nyman's apparent diffusion coefficient is VOL by its definition
+  (their Table 1). Landesfeind itself names no frame.*
 
 ### 6.8 Ion pairs, and how they map onto the mass-action model
 
