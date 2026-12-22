@@ -94,6 +94,13 @@ and start it again in one go, `kill PID; python3 tools/queue/ucmd_queue.py serve
 their jobs if the server is back within two minutes. Do not free the workers for it: that stops their
 jobs.
 
+**Updating the checkout the server runs from:** `python3 tools/queue/update_checkout.py` (`--dry-run` shows
+the plan), not `git pull`. Study folders on the Linux disk are links in that checkout, and `git pull`
+refuses as soon as main changes a file inside one. Never remove or move a link to make a pull go through:
+running jobs reach their data through it. The script fast-forwards past the links, lists the plan files
+behind them that differ from main (copy one only while its study has no runs), and says when the queue's
+code changed, which needs the restart above.
+
 ## Failed jobs: look, then decide
 
 A job that fails goes by itself onto a list of its own (dashboard: *Failed, to look at*) and stays
