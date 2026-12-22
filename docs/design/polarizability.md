@@ -307,6 +307,90 @@ and only if (c) supports it.**
   comparison as its admission test: **yes.** The 10⁻⁶ limit itself does not change. The ADR needs its own approval.
 - Queue tag: `gpu-hip-double-pol`.
 
+#### DRAFT of the final decision: waits for the GPU job `a50c` and for the author (not decided)
+
+Written 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) while the author is away. **Nothing here is decided.** The
+interim rule above (HIP double for every Drude run) stays in force. When the GPU part is in, the author picks the row
+of the outcome table that matches, or none, and this block becomes the decision with its date and who decided.
+
+**Evidence so far** (R0 box, 7036 atoms and 3708 Drude particles, unless stated otherwise):
+
+| quantity | HIP mixed | HIP double | OpenMM CPU platform | source |
+|---|---|---|---|---|
+| conformance energy, relative (limit 10⁻⁶) | 1.9·10⁻⁶, **fails** | 1.9·10⁻⁷ | 2.7·10⁻⁷ | jobs `6d27`, `977e`; `4878` |
+| conformance forces, relative (limit 2·10⁻⁴ mixed, 10⁻⁵ double) | 1.7·10⁻⁵ | 9.7·10⁻⁸ | 9.6·10⁻⁶ | same |
+| ΔE of the conformance configuration | −0.78 kJ/mol | 0.08 kJ/mol (sign not recorded) | +0.11 kJ/mol | same |
+| share of ΔE in PME (direct + reciprocal), `reference` / `relaxed` | GPU part | GPU part | 99 % / 100 % | study README §6 |
+| largest force deviation of a group, `relaxed` | GPU part | GPU part | 6.4·10⁻⁴ (PME direct), above 2·10⁻⁴ | §6 |
+| largest ΔU error of six volume moves | GPU part | GPU part | 0.046 k_BT (limit of §4: 0.1) | §6 |
+| pressure tensor against the analytic virial | 5.3–13.7 bar | ≤ 0.24 bar | – | ucmd-engine `validation/pol-d3p-npt` §3 |
+| MD speed | 33.5 ns/day (timing script, busy CPU) | 7.7–8.0 ns/day (chain runs) | – | POL-D3 §5; chain smoke README |
+| neat EC box of C0 (2000 atoms, 1200 Drude particles): conformance energy | not run | not run | 2.1·10⁻⁶, fails | C0 README §7 |
+
+- **The model is identical:** OpenMM's Reference platform agrees with the Rust engine to 3·10⁻¹⁰ (energy) and
+  5·10⁻¹⁴ (forces). What differs is arithmetic precision.
+- **The CPU platform is not HIP mixed.** On the same box its deviation is seven times smaller and has the other sign,
+  and it ran in OpenMM 8.6.1 (oracle venv), not the 8.5 of the HIP image that production uses. Its localisation in PME
+  and its force miss may not be carried over; the GPU part measures both in 8.5.
+- **Observed on the CPU platform, not yet explained:** ΔE is almost the same on two very different configurations
+  (+0.109 and +0.113 kJ/mol at energies of +4.06·10⁵ and −8.4·10⁴ kJ/mol), and the ΔU errors are small. That looks
+  like an offset that hardly depends on the positions. One possible reason (a hypothesis): at small separation the
+  core–own-Drude exclusion term tends to a constant, −k_e q_c q_D · 2α/√π, so its single-precision rounding is nearly
+  the same for every pair of a kind and adds up linearly. If HIP mixed behaves the same way, the energy check fails on
+  an offset that enters neither forces nor ΔU. That is the case (b′) was written for.
+- **Forces are a separate question.** In the relaxed configuration (smallest core–Drude distance 2.6·10⁻⁵ nm) the
+  CPU platform's PME direct-space force misses 2·10⁻⁴. The conformance configuration hides this, because its
+  largest force comes from the displaced springs. Which particles carry the miss is not measured yet (proposal P1
+  below).
+
+**The open GPU part:** job `j20261219-145501-a50c` (tag `gpu-hip-double-pol`, about 10 min) runs the same script on
+Reference, HIP mixed and HIP double in OpenMM 8.5, and times both precisions in one harness. It is the next GPU job
+after the −20 °C run `81c0` (58.9 of 100 ns on 2026-12-22 at 34–56 ns/day, so it should end on 23 or 24 December).
+Its inputs were checked on 2026-12-22 without the GPU: run.toml, reference.json and the package of `r0_m1start/T20C`
+(readable, on the Linux disk), the engine worktree `ucmd-engine-pol-eb50e42` at `eb50e42` with a clean bridge, the
+image `ucmd-openmm:gfx906-hip` (OpenMM 8.5, HIP platform present, all imports of the script resolve), the render node,
+and the worker's configuration. The summary job `j20261222-111710-bb65` (CPU, after `a50c`) applies the readings of
+the study README §4 and writes `out/gpu/summary.md` in the queue's copy `local/2026-12-17_pol-precision-terms/`.
+
+**What each GPU outcome would mean** (readings of the study README §4, fixed before the run; HIP mixed):
+
+| outcome | (a) HIP double | (b′) energy check in double, run in mixed | (c) the cause | campaign cost (#72, Gruber design §8.1) |
+|---|---|---|---|---|
+| **A.** Reading 1 met (in PME), reading 3 met (every group < 2·10⁻⁴ on both configurations, every ΔU error < 0.1 k_BT) | stays the rule until (b′) is admitted | **eligible** (Q73.3). The ADR draft 0029 goes to the author. Order: ADR accepted, then bridge code for the start-up check in a double context (today's check refuses a mixed Drude run, so nothing in mixed can start before), then ADR 0012 §3's comparison on a Drude box (NPT with POL-D3p). The precedent `validation/e37-precision` runs NPT 1 ns and NVT 0.2 ns per precision, about 5–6 GPU hours here at the speeds above (estimate) | explained as far as §4.1 goes: OpenMM's single-precision PME handling of the large Drude charges, not our kernels (the core–own-Drude exclusion term is the suspect; P1 would show it) | after admission R1 production runs in mixed: the anchor point 2.9–4.4 GPU days instead of about 15, set A 41–61 instead of about 200 (with controls about 60–90 instead of about 270). B1 (anchor first) is unchanged |
+| **B.** Reading 1 met, reading 3 missed (as on the CPU platform) | **becomes the campaign rule**; #73 closes with (a) | off the table: "mixed is not pursued" (§4.3) | located, but not in our kernels. The only way back to mixed is a numerically stable core–own-Drude exclusion term in the bridge; whether OpenMM can express it without changing the model is that design's first question (engine work, test-first, a decision of its own) | double: anchor about 15 GPU days, set A about 200 (about 270 with controls); B1 stands, and #72 Q7 is fixed with double costs |
+| **C.** Reading 1 missed, the Thole/TT groups carry ΔE (reading 2) | stays the interim rule | not eligible before the fix | a formulation fix in `drude.py` (ucmd-engine), test-first, then the same GPU job again (about 10 min) | plan with double until then |
+| **C′.** Reading 1 missed, another group carries ΔE (e.g. DrudeForce, LJ) | stays the interim rule | not eligible | not covered by §4: report and ask | plan with double |
+| **D.** The job fails, or the harness's HIP mixed conformance energy differs clearly from `6d27`'s 1.9·10⁻⁶ | stays | – | triage the failure, or explain the difference first (bridge `eb50e42` against `b3ad7b4`, same Drude model) before reading the rest | – |
+
+- **Speed (reading 4), whatever the row:** if double is within 2× of mixed in the harness, `plan_numbers.py` is
+  recomputed with the measured ratio (a docs change, no GPU); otherwise Gruber design §8.1 stands. The harness times
+  MD only. The Green–Kubo runs are set by the tensor (0.07 s mixed, 0.14 s double per tensor), so for them the ratio
+  is about 2 in any case.
+- **Not covered by ADR 0012 §3:** the pressure tensor. In row A, whether the Green–Kubo runs may use the mixed tensor
+  (5.3–13.7 bar against the analytic virial, against ≤ 0.24 bar in double) is a question of its own. The plain-model
+  Green–Kubo runs use the mixed tensor today (2.2 bar, ucmd-engine `validation/v1-pressure-tensor` §2).
+
+**Proposal P1 (not submitted; cheap, no new parameter; scripts in PR #142):** split the force deviation of the relaxed configuration by
+particle. Which atoms and Drude particles carry it, how much of it is internal to a core–own-Drude pair (equal and
+opposite, so it moves only the Drude particle, by δF/k_D) and how much acts on the atom. CPU platform about 5 min of
+CPU; the same on HIP mixed about 5 min of GPU. This changes no reading. It says where a bridge remedy (row B) would
+have to act, and whether reading 3's force criterion measures what matters for the dynamics; that is the author's
+call.
+
+**Questions for the author on return:**
+1. Which row applies, after reading `summary.md` of job `bb65`? Or overrule.
+2. Row A: approve, change or reject the ADR draft 0029 and its admission run. Decide whether the Green–Kubo runs may
+   use the mixed tensor.
+3. Row B: close #73 with (a). Is the bridge remedy worth a design note, or is double final for R1?
+4. The one reading choice in `summarize.py` (PME share as a signed sum, as §6 computed it; PR #138).
+5. P1: run it or not (PR #142; CPU about 5 min, HIP mixed about 5 min).
+
+**Deliverable once decided:** this block becomes "Decided (date, who)". The queue tag line in
+`tools/queue/docs/agents.md` ("Double is the rule for every Drude run until mixed is admitted") stays as it is in rows
+B–D. In row A it changes only after the ADR is accepted, the comparison has passed and the bridge has the double
+start-up check: then `gpu-hip-mixed-pol` for production and `gpu-hip-double-pol` for validation and NVE runs
+(ADR 0012 §1).
+
 ## 9. Not decided here
 
 - No parameter is chosen and no band is fixed; §2 and §4 propose.
