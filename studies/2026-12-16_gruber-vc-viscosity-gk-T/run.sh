@@ -3,6 +3,8 @@
 #     bash studies/2026-12-16_gruber-vc-viscosity-gk-T/run.sh T25_s1        # T25_s1..3, T45_s1..3, T0_s1..3
 # The script of ../2026-12-08_gruber-vc-viscosity-gk with a temperature in the run name; the physics input is the same.
 # Restartable: a paused or requeued job continues from its checkpoint. A finished run exits 0 at once.
+# Exit 0: complete; 3: stopped at the time limit, submit the same job again; 1: failed. The verdict is that of the
+# shared check tools/study/run_complete.py (issue #120): engine exit status, every thermo row and trajectory frame.
 set -euo pipefail
 RUN=${1:?usage: run.sh T25_s1|T45_s1|T0_s1 ...}
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,12 +30,6 @@ if [ -n "$(git -C "$ENGINE" status --porcelain -- bridge crates)" ]; then
 fi
 d="$HERE/runs/${SMOKE:+smoke-}$RUN"
 mkdir -p "$d"
-# thermo has a row every 3 steps, counted from 0: the last row of a complete run is the largest multiple of 3 below
-# `steps` (999999 of 1000000, but 1999998 of 2000000)
-last_row=$(((steps - 1) / 3 * 3))
-if [ -f "$d/out/thermo.tsv" ] && [ "$(tail -1 "$d/out/thermo.tsv" | cut -f1)" -ge "$last_row" ]; then
-  echo "$RUN: already done"; exit 0
-fi
 cat > "$d/run.toml" <<TOML
 spec_version = "0.1.1"
 system = "../../packages/$RUN.ucsys"
@@ -83,6 +79,9 @@ velocities = true
 file = "checkpoint.ucchk"
 every = 30000
 TOML
+if python3 "$W/tools/study/run_complete.py" "$d" > /dev/null; then
+  echo "$RUN: already done"; exit 0
+fi
 cat > "$d/machine.toml" <<TOML
 [executables]
 ucmd-openmm = "$ENGINE/bridge/docker/ucmd-openmm-docker-hip.sh"
@@ -110,12 +109,5 @@ status=0
   timeout --signal=TERM --kill-after=180 "$LIMIT_S" "$ENGINE/target/release/ucmd" run run.toml "${args[@]}" \
   >> run.log 2>&1) || status=$?
 tail -2 "$d/run.log"
-last=$(tail -1 "$d/out/thermo.tsv" | cut -f1)
-echo "$RUN: $(date -Is) exit $status, last step $last of $steps"
-if [ "$last" -ge "$last_row" ]; then
-  echo "$RUN: done"
-  exit 0
-fi
-# unfinished (time limit, error): not "done". A paused job is requeued by the worker; a failed one needs a look.
-[ "$status" -ne 0 ] || status=1
-exit "$status"
+echo "$RUN: $(date -Is) engine exit $status"
+python3 "$W/tools/study/run_complete.py" "$d" --exit-status "$status"   # its exit code is the job's
