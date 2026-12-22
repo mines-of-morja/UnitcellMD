@@ -38,7 +38,7 @@ field. Recorded in the study README §8 and `result.json` (#134).
 | B2 | Li⁺ SAPT(DFT) results invalid; a dispersion plausibility range; the AI-1b verdict without Li⁺ (#118) | #126 | merged |
 | B3 | a shared completion check for every `ucmd run` script; exit 3 means "submit again" (#120) | #127 | merged |
 | B4 | the open points of #82: VDOS without a mean, tests A9.1(b) and A9.3, the D± frame | ucmd-analysis#17, #129 | merged |
-| B5 | V-1's `analyse_system` leaves out a run without a passed T_com check (#119); M1 too viscous mainly because of its solvent (#105) | #130 | open |
+| B5 | V-1's `analyse_system` leaves out a run without a passed T_com check (#119); M1 too viscous mainly because of its solvent (#105) | #130 | merged |
 | B6 | a backend refuses an output it does not write (#117); recommendations, no decision, on the queue's GPU build and on job `81c0` | ucmd-engine#9, #132 | merged |
 
 ### B1. ADR statuses (#125)
