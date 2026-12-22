@@ -122,6 +122,36 @@ Decisions:
 - Do not change physical parameters, tolerances or criteria to make a job pass; ask the author. The
   same holds for more memory or threads than the computer has to spare while other jobs run.
 
+### Exit codes of study scripts
+
+The queue gives no exit code a meaning of its own: a command job is *done* with 0 and *failed* with
+anything else. (Exit 3 of a *worker* process, [autostart.md](autostart.md), is about a second copy
+of a worker, not about a job.) A study script that runs the engine itself (a `run.sh`) ends with the
+shared check `tools/study/run_complete.py` and exits with its code (issue #120; studies/README.md):
+
+| Exit | Meaning | What the person triaging does |
+|---|---|---|
+| 0 | complete: the engine exited 0, and every thermo row, trajectory frame and requested group is there | nothing: the job is *done* |
+| 3 | not complete, continue: stopped at the script's time limit (`timeout`) or by SIGTERM, with a checkpoint | see below |
+| 1 | failed: an engine error (also after the last row), exit 0 with an output short, a stop before the first checkpoint, a SIGKILL, an output that run.toml asks for and the engine did not write (#117), an unreadable output | as for every failed job |
+| 2 | refused to start (an argument, a dirty engine tree, a missing input) or no readable run.toml | fix the cause, then requeue |
+
+**Exit 3 is not an error, and never 0**, so that the queue does not record an unfinished run as
+done (V-1 `emc_s1a` was *done* at step 575088 of 600000). Its job lands on *Failed, to look at*:
+
+1. The last line of its log says `not complete, continue` and gives the last thermo row. Compare it
+   with the previous attempt of the same run (its log): the run must have moved on. If it did not,
+   it is not a time limit but a hang or an error: `issue`.
+2. `ucmd_queue.py triage JOB requeue --note "exit 3: time limit at step N of M, continues from its
+   checkpoint"`. The copy continues from the checkpoint; jobs that waited for this one wait for the
+   copy.
+3. The limit of three attempts counts failures, not slices. From the third slice on, submit the same
+   command again yourself and record it with `triage JOB requeue --by-job NEW --note "..."`.
+
+A chain of identical jobs linked with `--after` no longer moves on by itself after exit 3: a failed
+predecessor releases nothing. For a run that should go through unattended, give the script a time
+limit longer than the run (`LIMIT_S=0` disables `timeout`), or accept one triage per slice.
+
 ## From another computer
 
 On a machine that is not the server, put this in `~/.config/ucmd/queue.toml` and use the same
