@@ -1,6 +1,11 @@
 # Quantum-chemistry references (layer 0)
 
-Validation only, like `tools/oracle` and `tools/ffcheck`. Nothing in the components uses it.
+Started as validation only, like `tools/oracle` and `tools/ffcheck`. With stage R1 it becomes a parameter source:
+[ADR 0027](../../docs/decisions/0027-ab-initio-first.md) (accepted as amended on 2026-12-19, #80) puts parameter
+generation here and in ucmd-builder (its decision d), and the `pol_r1_*.py` tools below produce the charges, α and Li⁺
+pair terms of the polarizable model (POL-R1). No component imports this code: the parameters leave it only as
+`results/r1_params.json`, which the builder's `qm-pol` source reads. CLAUDE.md still says "validation only"; changing
+it is the author's.
 Plan: [forcefield-strategy.md](../../docs/research/forcefield-strategy.md), "QM method". The
 author delegated the choice of method (2026-11-20).
 
@@ -82,7 +87,7 @@ table; for them this is our own number, at the level checked above on EC and DMC
   (forcefield-strategy.md, M3).
 - Comparison with M0 and M1: `../ffcheck/README.md`.
 
-## `polarizability.py`: static α and ∂α/∂x per molecule (ab-initio route, ADR 0027 draft)
+## `polarizability.py`: static α and ∂α/∂x per molecule (ab-initio route, ADR 0027)
 
 ```sh
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e USER=psi4 -v "$PWD:/work" -w /work \
@@ -141,7 +146,7 @@ Stuchebrukhov, PCCP 13, 2613 (2011) [to be ledgered]) and the per-species contri
 Limits (gas-phase α, Lorentz local field for a polar liquid, Li⁺ α tiny): in the module
 docstring.
 
-## `resp.py`: RESP charges per molecule (ADR 0027 draft, roadmap R3)
+## `resp.py`: RESP charges per molecule (ADR 0027, roadmap R3)
 
 The ab-initio replacement for the LigParGen 1.14*CM1A-LBCC solvent charges:
 
@@ -174,7 +179,8 @@ conformer — negligible next to polarizability.py.
 **Open questions (for the author):**
 
 - **QM level.** Classic RESP is HF/6-31G*; the default here is the polarizability.py level
-  wb97x-d/aug-cc-pvdz. Not decided (ADR 0027, decision c); both are CLI options.
+  wb97x-d/aug-cc-pvdz; both are CLI options. Decided by ADR 0027 c) (2026-12-19): the model's
+  charges come from POL-R1 (B3LYP5/def2-TZVP ESP with RESP); `resp.py` stays a cross-check.
 - **Conformers of EMC** (and PC): the multi-conformer RESP averaging is not implemented; the
   fit is single-conformer.
 - **Gas vs solution.** RESP2-style gas/PCM averaging (Schauperl et al., J. Chem. Theory
@@ -202,7 +208,7 @@ everything else (bonded terms, LJ, units, citations, comments, formatting) stays
 byte-for-byte identical. The builder repo is not modified — write to a new file, e.g.
 `EC_qm.toml` next to the charge JSON.
 
-## `dimers.py`: rigid-monomer dimer scans (roadmap R5, ADR 0027 draft)
+## `dimers.py`: rigid-monomer dimer scans (roadmap R5, ADR 0027)
 
 Route (c) of
 [R5-R6-qm-nonbonded-and-drude.md](../../docs/design/R5-R6-qm-nonbonded-and-drude.md) §2: the
