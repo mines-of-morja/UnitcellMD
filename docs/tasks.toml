@@ -593,16 +593,18 @@ acceptance = "Counts equal plan_numbers.py; achieved c within 5 % of nominal at 
 [[task]]
 id = "GRU-3"
 title = "M1 control: Green-Kubo viscosity of the Gruber box at 1 M, 25 C again, on the Linux disk"
-state = "open"
+state = "done"
 claimed_by = ""
 priority = 3
 needs = "gpu"
 author = false
 after = ["GRU-0"]
-waits_for = "the analysis of studies/2026-12-16_gruber-vc-viscosity-gk-T, which repeats these runs on the Linux disk (#72 Q10). Job j20261217-193041-2a38 waits for jobs marked failed (exit 0, last step 999999 of 1000000) and has to be submitted again without --after"
+waits_for = "nothing since 2026-12-20: the analysis of studies/2026-12-16_gruber-vc-viscosity-gk-T, which repeats these runs on the Linux disk (#72 Q10), ran as j20261217-193041-2a38"
 goal = "The 2026-12-08 runs (studies/2026-12-08_gruber-vc-viscosity-gk) finished but their thermo.tsv are unreadable on kernel 7.3.4; repeat the three 1 ns runs with the same README protocol, output under ~/ucmd-runs, so that M1's eta (and the Walden reading of its 51 % low sigma) exists. The old files are not touched."
 deliverable = "New study (README first, referencing the 2026-12-08 protocol) and its result: eta, ratio to 2.831 mPa s, the Walden reading of that README."
 acceptance = "V-1 validity conditions 3 and 4; about 10 GPU hours."
+
+result = "studies/2026-12-16_gruber-vc-viscosity-gk-T (README section 5, result/viscosity_t_com_gated.json): eta at 25 C = 7.2 +- 1.4 mPa s from 6 segments, ratio 2.55 to 2.831; Walden reading 'not decisive' (r_eta 2.55 +- 0.51 against r_sigma 2.03 +- 0.27). Condition 3 held (tau2 14.7 < t_cut 26.4 ps); condition 4 failed for T25_s2 (0.54 K, 2.4 SE), which is left out as that README fixes (#119). The 2026-12-20 file averaged all 9 segments (7.6 +- 0.9) and is superseded."
 
 [[task]]
 id = "GRU-4"
