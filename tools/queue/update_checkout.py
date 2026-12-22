@@ -3,6 +3,7 @@
 
     python3 tools/queue/update_checkout.py            # fetch, show the plan, apply it
     python3 tools/queue/update_checkout.py --dry-run  # only show the plan
+    python3 tools/queue/update_checkout.py --links    # also bring files behind study links up to date
 
 Why not `git pull`: study folders that moved to the Linux disk are symlinks in this checkout
 (tools/study/runs_on_ext4.sh), while main tracks them as folders. When main changes a file inside
@@ -21,11 +22,20 @@ It refuses, and changes nothing, if: the checkout is not on the branch; a tracke
 here (someone is working in it); the new commit is not a fast-forward of the old; or a file to be
 written exists here untracked with other content. It restarts nothing; when the queue's own code
 changed, it says so (restart the server and workers at a quiet moment, docs/agents.md).
+
+With --links (the author's choice, 2026-12-22) it also brings the tracked files behind study links
+up to date, whether or not main moved. A file there is written only if it is missing or if its
+content is a version that main once had, so it holds nothing that is not in git. A file changed
+here (content main never had) is listed and never written. Files main deleted stay. Each file is
+written to a temporary file in the same folder and renamed over the old one, so a script that a
+running job is executing keeps reading the old copy. Run data are never touched: they are not
+tracked.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import subprocess
 import sys
@@ -151,6 +161,97 @@ def make_plan(repo: Path, target: str, branch: str) -> Plan:
     return plan
 
 
+@dataclass
+class LinkPlan:
+    """Tracked files behind study links (--links): what to add, update, and leave alone."""
+
+    rev: str
+    checked: int = 0
+    add: list[tuple[str, str, str]] = field(default_factory=list)  # path, mode, blob
+    update: list[tuple[str, str, str]] = field(default_factory=list)
+    kept: list[tuple[str, str]] = field(default_factory=list)  # path, why
+
+
+def blob_id(data: bytes) -> str:
+    """The id git gives a file with this content (SHA-1 object format)."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def known_blobs(repo: Path, rev: str, path: str) -> set[str]:
+    """Every content `path` has had in the history of `rev`."""
+    out = git(repo, "log", "--no-renames", "--raw", "--no-abbrev", "--format=", rev, "--", path)
+    ids = set()
+    for line in out.splitlines():
+        if line.startswith(":"):
+            ids.update(line.split()[2:4])
+    ids.discard("0" * 40)
+    return ids
+
+
+def make_link_plan(repo: Path, rev: str) -> LinkPlan:
+    lp = LinkPlan(rev)
+    for rec in git(repo, "ls-tree", "-r", "-z", "--full-tree", rev).split("\0"):
+        if not rec:
+            continue
+        meta, path = rec.split("\t", 1)
+        mode, kind, sha = meta.split()
+        if kind != "blob" or not behind_link(repo, path):
+            continue
+        lp.checked += 1
+        here = repo / path
+        if mode not in ("100644", "100755"):
+            lp.kept.append((path, f"git mode {mode}"))
+        elif here.is_symlink() or (here.exists() and not here.is_file()):
+            lp.kept.append((path, "not a plain file here"))
+        elif not here.exists():
+            lp.add.append((path, mode, sha))
+        else:
+            have = blob_id(here.read_bytes())
+            if have == sha:
+                continue
+            if have in known_blobs(repo, rev, path):
+                lp.update.append((path, mode, sha))
+            else:
+                lp.kept.append((path, "changed here"))
+    return lp
+
+
+def apply_links(repo: Path, lp: LinkPlan) -> None:
+    umask = os.umask(0)
+    os.umask(umask)
+    for (path, mode, sha), new in [(e, True) for e in lp.add] + [(e, False) for e in lp.update]:
+        data = git_bytes(repo, "cat-file", "blob", sha)
+        if data is None or blob_id(data) != sha:
+            raise Refused(f"{path}: could not read blob {sha[:7]}")
+        here = repo / path
+        here.parent.mkdir(parents=True, exist_ok=True)
+        perm = 0o666 & ~umask if new else here.stat().st_mode & 0o7777
+        perm = perm | (0o111 & ~umask) if mode == "100755" else perm & ~0o111
+        fd, tmp = tempfile.mkstemp(dir=here.parent, prefix=f".{here.name}.")
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(data)
+            os.chmod(tmp, perm)
+            os.replace(tmp, here)
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
+
+
+def link_report(lp: LinkPlan, dry_run: bool) -> str:
+    n = len(lp.add) + len(lp.update)
+    head = "would write" if dry_run else "wrote"
+    counts = f"{head} {n} ({len(lp.add)} added, {len(lp.update)} updated)"
+    lines = [f"study links at {lp.rev[:7]}: {lp.checked} tracked file(s), {counts}"]
+    lines += [f"  add     {p}" for p, _, _ in lp.add]
+    lines += [f"  update  {p}" for p, _, _ in lp.update]
+    if lp.kept:
+        lines.append(f"{len(lp.kept)} file(s) behind study links left as they are:")
+        lines += [f"  {why:24s} {p}" for p, why in lp.kept]
+    return "\n".join(lines)
+
+
 def apply(repo: Path, plan: Plan) -> None:
     git(repo, "reset", "-q", plan.new)  # branch and index; the working files stay
     try:
@@ -179,9 +280,11 @@ def write_files(repo: Path, plan: Plan) -> None:
             os.unlink(listing)
 
 
-def report(plan: Plan, dry_run: bool) -> str:
+def report(plan: Plan, dry_run: bool, links: bool = False) -> str:
     if plan.empty():
         return f"up to date at {plan.new[:7]}"
+    if links:  # the link report says what happened to them; only deletions are left to tell
+        plan.behind = [b for b in plan.behind if b[2].startswith("deleted")]
     head = "would write" if dry_run else "wrote"
     tail = "would delete" if dry_run else "deleted"
     lines = [
@@ -211,7 +314,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--branch", default="main")
     ap.add_argument("--no-fetch", action="store_true", help="use the remote branch as fetched")
     ap.add_argument("-n", "--dry-run", action="store_true", help="show the plan, change nothing")
+    ap.add_argument(
+        "--links", action="store_true",
+        help="also write tracked files behind study links that are missing or an old version",
+    )  # fmt: skip
     a = ap.parse_args(argv)
+    lp = None
     try:
         if not a.no_fetch:
             git(a.repo, "fetch", "-q", a.remote, a.branch)
@@ -221,7 +329,19 @@ def main(argv: list[str] | None = None) -> int:
     except Refused as exc:
         print(f"refused, nothing changed: {exc}", file=sys.stderr)
         return 2
-    print(report(plan, a.dry_run))
+    if a.links:
+        try:
+            lp = make_link_plan(a.repo, plan.new)
+            if not a.dry_run:
+                apply_links(a.repo, lp)
+        except Refused as exc:
+            print(report(plan, a.dry_run))
+            print(f"study links: refused part-way, files written so far are main's: {exc}",
+                  file=sys.stderr)  # fmt: skip
+            return 2
+    print(report(plan, a.dry_run, links=lp is not None))
+    if lp is not None:
+        print(link_report(lp, a.dry_run))
     return 0
 
 
