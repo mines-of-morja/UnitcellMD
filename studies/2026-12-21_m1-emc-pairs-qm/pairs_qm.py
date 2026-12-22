@@ -3,7 +3,7 @@
     python3 pairs_qm.py pick --root UNITCELLMD --frames FRAMES_DIR --out pairs.json          # numpy only
     tools/oracle/.venv/bin/python pairs_qm.py ff --root UNITCELLMD --pairs pairs.json --out ff.json
     bash tools/qm/run_psi4.sh studies/2026-12-21_m1-emc-pairs-qm/pairs_qm.py qm --pairs P --level sapt2+ --out Q.json
-    python3 pairs_qm.py report --ff ff.json --qm qm_sapt2+.json [--qm0 qm_sapt0.json] --out result.json
+    python3 pairs_qm.py report --ff ff.json --qm qm_sapt2+.json --out result.json      # SAPT0 record: --qm qm_sapt0.json
 
 `pick` reads the D2 frames (studies/2026-12-21_m1-emc-cohesion-terms). `qm` runs inside the Psi4 image with the
 repository (this worktree) at /work and reuses `tools/qm/ai1_ladder.sapt`; it resumes, skipping pairs already done.
