@@ -141,3 +141,36 @@ there hold the result.
 groups". The script reads this as the signed sum of the two groups' ΔE over the total ΔE, which is how §6 got its 99 %
 and 100 %. It also prints their share of Σ|ΔE| over all groups (97 % and 99 % for the CPU platform), so that a reading
 that depends on the choice is visible.
+
+## 8. Proposal P1: which particles carry the force deviation (2026-12-22; **not submitted, waits for the author**)
+
+**Question.** In the relaxed configuration the CPU platform misses the mixed force tolerance (6.4·10⁻⁴ against
+2·10⁻⁴, §6). Is that deviation internal to core–own-Drude pairs, or does it act on the atoms? An equal and opposite
+error on a core and its Drude particle moves only the Drude particle, by δF/k. An error in the pair's sum moves the
+atom. §4's reading 3 judges the largest component of either kind. P1 changes no reading; it says where a deviation sits,
+which a bridge remedy (row B of polarizability.md §8) would need to know.
+
+**What `force_breakdown.py` reports** for each platform and configuration (`relaxed`, and `reference` from the
+conformance directory), for all terms and for the PME direct-space group alone:
+- the largest deviation of any particle (the measure of §6);
+- the largest net deviation on an atom (core plus Drude particle, which the bridge's `atom_forces` sums);
+- the largest relative part, and the static Drude displacement it would cause (|relative part| / k, with the pair's
+  own spring);
+- the largest deviation per molecule type, and the particles with the largest deviation (atom type, core–Drude distance).
+
+**Plumbing test, not a result** (28-particle bridge fixture `drude-ec2-lipf6.ucsys`, CPU platform against
+Reference, relaxed, 2026-12-22, seconds of CPU). The largest particle deviation is 8.0·10⁻⁵, the largest net deviation
+on an atom 1.8·10⁻⁶. The largest static Drude displacement is 5.7·10⁻⁷ nm, at a core–Drude distance of 1.2·10⁻³ nm. The
+top particles are core–Drude pairs of EC (C21) and PF₆⁻ (P, F). Whether the R0 box shows the same is what P1 measures.
+
+**Jobs, after the author's go** (from the UnitcellMD root; the scripts must be in the queue's checkout, or in a copy
+under `local/` as for §6):
+
+    python3 tools/queue/ucmd_queue.py submit command --needs cpu --as <session> \
+        --title "#73 P1 force breakdown (CPU)" -- bash studies/2026-12-17_pol-precision-terms/breakdown.sh cpu
+    python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-double-pol --as <session> \
+        --title "#73 P1 force breakdown (HIP mixed)" -- bash studies/2026-12-17_pol-precision-terms/breakdown.sh gpu
+
+CPU about 5 min (the CPU part of §6 took 2.5 min with more evaluations); GPU about 5 min (estimate). Output
+`out/breakdown-<mode>/force_breakdown.json`. Tests: `test_force_breakdown.py` (the split is exact; a run on the bridge
+fixture, which needs OpenMM and `UCMD_ENGINE` pointing at an engine checkout, or is skipped).
