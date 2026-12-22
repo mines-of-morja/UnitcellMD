@@ -1,0 +1,115 @@
+{
+ "T0_K": 298.15,
+ "skip_ps": 50.0,
+ "runs": {
+  "ucmd": {
+   "emc_s1a": {
+    "trajectory_frames": 601,
+    "species": "EMC",
+    "D_m2_per_s": 3.9781455788221584e-10,
+    "D_block_sem_m2_per_s": 1.8400200163683496e-11,
+    "T_com_K": 298.1715985339077,
+    "T_com_se_K": 0.7550906480772546,
+    "T_com_ok": true
+   },
+   "emc_s2a": {
+    "trajectory_frames": 601,
+    "species": "EMC",
+    "D_m2_per_s": 3.9071926169443754e-10,
+    "D_block_sem_m2_per_s": 5.997294853533147e-12,
+    "T_com_K": 297.895698700977,
+    "T_com_se_K": 0.4868564271921281,
+    "T_com_ok": true
+   },
+   "emc_s3a": {
+    "trajectory_frames": 601,
+    "species": "EMC",
+    "D_m2_per_s": 3.9718783524429665e-10,
+    "D_block_sem_m2_per_s": 1.197825990325184e-11,
+    "T_com_K": 298.0719286627049,
+    "T_com_se_K": 0.7657971176831846,
+    "T_com_ok": true
+   }
+  },
+  "openmm": {
+   "s1": {
+    "trajectory_frames": 601,
+    "species": "EMC",
+    "D_m2_per_s": 4.0216843492876923e-10,
+    "D_block_sem_m2_per_s": 1.96171543759316e-11,
+    "T_com_K": 298.0410947409758,
+    "T_com_se_K": 0.6777003008351551,
+    "T_com_ok": true,
+    "identity": {
+     "reference_engine": "ucmd 0.0.0 (5c38cb210cee)",
+     "reference_system_sha256": "7b0bd003be2cb1480efd354eb41d77bcb8b6377570c8d114476b81a10ec9f2a3",
+     "energy_kjmol": 234308.83873141513,
+     "tail_kjmol": -358.0603868878327,
+     "reference_energy_kjmol": 234308.83887529434,
+     "energy_relative": 6.140579686866571e-10,
+     "force_max_relative": 6.290265129311563e-08,
+     "tolerance_energy_relative": 1e-06,
+     "tolerance_force_relative": 1e-05,
+     "ok": true
+    }
+   },
+   "s2": {
+    "trajectory_frames": 601,
+    "species": "EMC",
+    "D_m2_per_s": 3.93543078501644e-10,
+    "D_block_sem_m2_per_s": 6.243557550462301e-12,
+    "T_com_K": 296.7393163417365,
+    "T_com_se_K": 0.7318942870506847,
+    "T_com_ok": true,
+    "identity": {
+     "reference_engine": "ucmd 0.0.0 (5c38cb210cee)",
+     "reference_system_sha256": "502c520c1bc661a472df315833914267e5a6eae5ab16b399b4d4d4339cf397b4",
+     "energy_kjmol": 246066.92584756127,
+     "tail_kjmol": -358.2541299036763,
+     "reference_energy_kjmol": 246066.92591841164,
+     "energy_relative": 2.8793127966886685e-10,
+     "force_max_relative": 8.666729768979896e-08,
+     "tolerance_energy_relative": 1e-06,
+     "tolerance_force_relative": 1e-05,
+     "ok": true
+    }
+   },
+   "s3": {
+    "trajectory_frames": 601,
+    "species": "EMC",
+    "D_m2_per_s": 4.1096600996842423e-10,
+    "D_block_sem_m2_per_s": 1.7042301303481255e-11,
+    "T_com_K": 298.19830780394494,
+    "T_com_se_K": 0.8964513243764962,
+    "T_com_ok": true,
+    "identity": {
+     "reference_engine": "ucmd 0.0.0 (5c38cb210cee)",
+     "reference_system_sha256": "a5abce10fa639373d99b6ea208c9cb0141989a1f819da9ab5f0dce347e5b80bd",
+     "energy_kjmol": 237787.34990269272,
+     "tail_kjmol": -358.0330985845443,
+     "reference_energy_kjmol": 237787.3495767846,
+     "energy_relative": 1.370586485305258e-09,
+     "force_max_relative": 6.623887503527496e-08,
+     "tolerance_energy_relative": 1e-06,
+     "tolerance_force_relative": 1e-05,
+     "ok": true
+    }
+   }
+  }
+ },
+ "D_ucmd_m2_per_s": [
+  3.9524055160698336e-10,
+  2.2678728779178693e-12
+ ],
+ "D_openmm_m2_per_s": [
+  4.0222584113294585e-10,
+  5.02964898802553e-12
+ ],
+ "ratio_openmm_over_ucmd": [
+  1.0176735142625457,
+  0.014001340350094493
+ ],
+ "valid": true,
+ "problems": [],
+ "reading": "A"
+}
