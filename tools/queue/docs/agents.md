@@ -154,6 +154,10 @@ A chain of identical jobs linked with `--after` no longer moves on by itself aft
 predecessor releases nothing. For a run that should go through unattended, give the script a time
 limit longer than the run (`LIMIT_S=0` disables `timeout`), or accept one triage per slice.
 
+Other scripts may give 3 another meaning: the C0 gate (`studies/2026-12-12_pol-c0-neat-r0/gate.py`)
+exits 3 for "inconclusive, or a run that is not healthy", which is not a reason to requeue. Read the
+header of the job's script first.
+
 ## From another computer
 
 On a machine that is not the server, put this in `~/.config/ucmd/queue.toml` and use the same
