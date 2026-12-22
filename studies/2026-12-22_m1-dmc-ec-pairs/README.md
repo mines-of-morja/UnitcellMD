@@ -111,6 +111,42 @@ one pair not yet in `--out` (the same option as D3's `pairs_qm.py qm --limit`). 
 stored xyz text and records its hash. The pairs are copied into `out/` of this study first, because `qm` reads them inside
 the Psi4 image, where the checkout is mounted at `/work`.
 
-## 7. Results
+**The prepared queue commands** (from the main checkout, where queue commands run; this worktree is
+`../UnitcellMD-wtsetb`). Per solvent and level, the same line 12 times, each job one pair:
 
-*(filled in after `pick` and `ff`)*
+    python3 tools/queue/ucmd_queue.py submit command --needs cpu --as SESSION --title "set B SAPT0 dmc" -- \
+        bash ../UnitcellMD-wtsetb/tools/qm/run_psi4.sh studies/2026-12-22_m1-dmc-ec-pairs/pairs_setb.py qm \
+        --pairs studies/2026-12-22_m1-dmc-ec-pairs/out/pairs_dmc.json --level sapt0 --threads 12 --memory "12 GB" \
+        --out studies/2026-12-22_m1-dmc-ec-pairs/out/qm_sapt0_dmc.json --limit 1
+
+and the same with `pairs_ec.json` / `qm_sapt0_ec.json`, and with `--level sapt2+ --memory "16 GB"` /
+`qm_sapt2+_{dmc,ec}.json` (D3's settings). Jobs of one output file must not run at the same time (they would take the
+same pair): chain them with `--after`, or rely on the single `cpu` worker.
+
+## 7. Results (2026-12-22)
+
+**Pairs** (`pick`, 0.5 s; a second run gave byte-identical files):
+- DMC: frames 250–440 ps; closest heavy atoms 0.31–0.39 nm; centres of mass 0.41–0.68 nm.
+- EC: frames 680–1996 ps; closest heavy atoms 0.29–0.39 nm; centres of mass 0.44–0.72 nm.
+- Every pair: 24 atoms (DMC–DMC) or 20 atoms (EC–EC); `NBF` 828 / 736 at aug-cc-pVTZ, 384 / 348 at aug-cc-pVDZ.
+
+**Model identity:** `model_sha256` of the DMC and the Caleman EC used here equals that of DMC and EC in M1's electrolyte
+package (`2026-12-03_gruber-ecdmcemc-vc-25C/systems/gruber_vc_s1`): `676d13e7…` and `d5cf3096…`.
+
+**M1 pair energies** (`ff`, 22 s), mean over the 12 pairs ± SE over the pairs, kJ/mol. No SAPT exists yet, so nothing is
+read from these numbers.
+
+| set | parameters | total | Coulomb | LJ |
+|---|---|---|---|---|
+| DMC–DMC | M1 (= M0) DMC, LigParGen | −9.82 ± 1.48 | −4.55 ± 1.46 | −5.27 ± 0.55 |
+| EC–EC | **M1: Caleman 2012 EC** | −6.86 ± 2.01 | −3.08 ± 2.47 | −3.77 ± 0.95 |
+| EC–EC | M0: LigParGen EC (the run's), for the record | −7.59 ± 2.51 | −4.58 ± 2.91 | −3.01 ± 1.23 |
+
+- Range of the totals: DMC −20.1 to −3.4; EC (M1) −17.6 to +8.3. One EC pair (`ec-07`) is repulsive in M1 (Coulomb +13.0);
+  it stays, because pairs are never chosen by energy.
+- **Checks:** the bonded terms cancel (largest residual 4·10⁻¹⁴ kJ/mol). Spread over the valid atom maps: Caleman EC
+  7·10⁻¹⁴ kJ/mol (its parameters are symmetric); LigParGen DMC and EC up to 3·10⁻⁴ kJ/mol, because LigParGen's charges of
+  equivalent atoms differ in the sixth decimal. The values use the identity map for the run's own packages.
+- Per-pair values: `ff_dmc.json`, `ff_ec.json`, `ff_ec_m0.json` in the run folder.
+
+**Next:** the QM of §6, only after D3 is read (F4); then `report` per solvent and the table of §5.
