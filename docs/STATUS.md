@@ -30,6 +30,38 @@ Last update: 2026-12-23.
 
 ## Current
 
+- **2026-12-23 — The project wiki is written, reviewed and published; the review's findings are fixed on
+  branches or filed as RV-1 to RV-14.**
+  - **Wiki:** https://github.com/mines-of-morja/UnitcellMD/wiki, 27 pages. They cover the project and its spec, the
+    mathematical model (force field, Ewald and PME, integrators, thermostats and barostats, constraints, pressure,
+    the time-step temperature offset, Drude polarization), transport and structure theory, the components,
+    validation, the science programme, reproducibility and the process. An AI statement (the author's): the code is
+    fully AI-generated; the results are reviewed by AI and by humans. Source: the wiki's own git repo
+    (`UnitcellMD.wiki.git`); the author pushes.
+  - **Review:** nine agents checked every page against the spec, the ADRs, the design docs, this file and the
+    component code, and re-derived the equations (finite differences for the bonded terms, Ewald and PME). All 911
+    formulas pass GitHub's whole path: markdown renderer, DOMPurify, blocked macros such as `\operatorname`,
+    MathJax 4.1.3. A raw `<` in a ```math block is eaten by the sanitizer, so the wiki writes `\lt`.
+  - **Fixed on branches, not merged** (the author pushes and opens the PRs):
+    - ucmd-engine `claude/pme-grid-restart`: a restart built its providers from the checkpoint's state. Under NPT
+      the automatic PME grid, and the anchors of `harmonic-tether` with `anchor = "initial"`, then differed from
+      the continuous run (invariant 8). Now they come from the package's state. Tests
+      `restart_with_pme_under_npt_keeps_the_automatic_grid` and `restart_keeps_the_initial_tether_anchors` failed
+      before the fix; fmt, clippy, all tests and the architecture check pass. The tether change is a behaviour
+      change.
+    - Documentation only:
+      - ucmd-engine `claude/engine-stale-docs`: theory.md §5.4, §6.8, §15.1; the "spec 0.2.0 proposal" wording;
+        the README; the bridge's tolerance text; the Suzuki–Yoshida order; dated notes in two validation reports.
+      - ucmd-builder `claude/builder-stale-docs` and ucmd-analysis `claude/analysis-stale-docs`: READMEs, the
+        lp57 comment, the units docstring.
+      - This repo, `claude/doc-errata`: E2.5's rigid-dimer kinetic pressure is 5/3, not 2, N_mol k_BT/V; E2.7's
+        noise wording, with notes on the PME grid and the water rung; R0's EC is LigParGen's, not Caleman's.
+  - **Open for the author:**
+    - Tasks RV-1 to RV-14 in tasks.toml, each with evidence and a recommendation.
+    - `validation/e37-precision/REPORT.md` never existed, and the committed evidence is not enough to write it.
+      `validation/nenepo-vv/REPORT.md` can be written from committed evidence (ucmd-engine a27fe36,
+      `make_golden.py`, `golden.txt`, gate-e1.md §2) if wanted.
+
 - **2026-12-23 — Set B of #105: DMC–DMC and EC–EC pairs agree with SAPT2+ within the band.**
   - **Result:** Σ E_M1 / Σ E_SAPT2+/aDZ over 12 pairs each: DMC 1.188 ± 0.099, EC (M1's Caleman EC) 0.803 ± 0.120. Both
     inside the band fixed before the run, so README §5's last row applies: pair energies do not explain the excess
