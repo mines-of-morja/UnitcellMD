@@ -69,6 +69,10 @@ This extends the table in ADR 0027 ("Context"). "R1" says what the next model do
 | solvent–solvent LJ | partly: pair energies leave out many-body effects, and 12-6 is a coarse form | EMC–EMC (D3): M1 overbinds contact pairs by 7–15 %; set B: DMC 1.19 ± 0.10 and EC 0.80 ± 0.12, both within the band, so pair energies do not explain the excess (set B §8); the parts do not name the LJ | almost unchanged (EMC × 0.976, DMC × 0.964) |
 | PF₆⁻ LJ | partly, same reasons | none | almost unchanged |
 
+**EC is the exception to "unchanged from M1"** (added 2026-12-23). R1 takes bonded terms and LJ from the base set
+`opls-aa-carbonates` (builder `qm-pol/source.toml`, `base_set`), whose EC is LigParGen's. M1's EC is Caleman's
+(ADR 0014). For EC the bonded and LJ rows above hold against M0, not M1; see the caution in §5.
+
 **Only the last two may ever need experiment.**
 - **Solvent LJ:** ADR 0027 already has the rule. If R1 misses, neat-solvent ρ and ΔH_vap may become a declared calibration,
   fixed before the fit and shown beside the uncalibrated result.
