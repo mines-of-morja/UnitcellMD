@@ -66,7 +66,7 @@ This extends the table in ADR 0027 ("Context"). "R1" says what the next model do
 | PF₆⁻ charges | yes | done | new, from QM |
 | torsions, 1-4 terms | yes | conformer minima only; no torsion scan, no tool | **unchanged from M1, and they miss QM** |
 | bonds, angles | yes | none; no tool | unchanged from M1 |
-| solvent–solvent LJ | partly: pair energies leave out many-body effects, and 12-6 is a coarse form | EMC–EMC (D3): M1 overbinds contact pairs by 7–15 %; DMC–DMC and EC–EC queued (set B) | almost unchanged (EMC × 0.976, DMC × 0.964) |
+| solvent–solvent LJ | partly: pair energies leave out many-body effects, and 12-6 is a coarse form | EMC–EMC (D3): M1 overbinds contact pairs by 7–15 %; set B: DMC 1.19 ± 0.10 and EC 0.80 ± 0.12, both within the band, so pair energies do not explain the excess (set B §8); the parts do not name the LJ | almost unchanged (EMC × 0.976, DMC × 0.964) |
 | PF₆⁻ LJ | partly, same reasons | none | almost unchanged |
 
 **Only the last two may ever need experiment.**

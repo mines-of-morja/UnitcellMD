@@ -174,4 +174,60 @@ read from these numbers.
   equivalent atoms differ in the sixth decimal. The values use the identity map for the run's own packages.
 - Per-pair values: `ff_dmc.json`, `ff_ec.json`, `ff_ec_m0.json` in the run folder.
 
-**Next:** the QM of §6 runs after D3's last pair (queued 2026-12-22); D3 is read when its pairs are in, before set B is reported. Then `report` per solvent (queued, §6) and the table of §5 (`table`, §6). The cluster sets `prod-b-dmc` and `prod-b-ec` are written from `xyz/` after LRZ-16 has fixed their time limit.
+**Next (as of 2026-12-22):** the QM of §6, then `report` and `table`. Done 2026-12-23: §8.
+
+## 8. Result, 2026-12-23: DMC and EC both agree within the band (§5, last row)
+
+All 24 pairs at SAPT2+/aug-cc-pVDZ (queue, 12 threads; Psi4 1.9.1 in the approved image; every QM row's `xyz_sha256`
+equals the hash `pick` stored). `result.json` here bundles the two `report` results, the `table` result (`h3_table`), the
+records of §4 and the QM provenance. Mean over the 12 pairs, kJ/mol; ± is the SE from the per-pair differences.
+
+| | M1 total | SAPT2+ total | M1 − SAPT2+ | ρ | SE of ρ | band | reading | M1 the stronger in |
+|---|---|---|---|---|---|---|---|---|
+| DMC–DMC | −9.82 | −8.27 | −1.55 ± 0.82 | 1.188 | 0.099 | 0.197 | **agrees within the band** | 8 of 12 |
+| EC–EC (M1: Caleman EC) | −6.86 | −8.54 | +1.68 ± 1.03 | 0.803 | 0.120 | 0.241 | **agrees within the band** | 3 of 12 |
+| *for comparison, D3: EMC–EMC* | −10.51 | −9.11 | −1.40 ± 0.47 | 1.154 | 0.052 | 0.103 | overbinds | 10 of 12 |
+
+Parts (reported without a band, §5):
+
+| | M1 Coulomb | SAPT elst + ind | M1 − SAPT | sum ratio | M1 LJ | SAPT exch + disp | M1 − SAPT |
+|---|---|---|---|---|---|---|---|
+| DMC | −4.55 | −7.07 (elst −5.46, ind −1.61) | +2.52 ± 0.75 | 0.64 | −5.27 | −1.20 (exch +7.46, disp −8.66) | −4.07 ± 0.68 |
+| EC | −3.08 | −10.71 (elst −7.56, ind −3.15) | +7.63 ± 1.84 | 0.29 | −3.77 | +2.18 (exch +11.72, disp −9.54) | −5.95 ± 1.17 |
+| *EMC (D3)* | −2.84 | −8.34 | +5.50 ± 0.94 | 0.34 | −7.67 | −0.77 | −6.90 ± 1.05 |
+
+- **Reading (§5):** DMC ρ − 1 = 0.188 < max(2 SE, 0.10) = 0.197, and EC 1 − ρ = 0.197 < 0.241. Both agree within the band.
+  `table` puts this in §5's last row: **"pair energies do not explain the excess cohesion; look at many-body effects and
+  structure."**
+- **What the reading does not say.** "Agrees within the band" is not "agrees". DMC's point estimate (ρ = 1.19) is larger
+  than EMC's (1.15), but its pairs scatter twice as much (SE 0.099 against 0.052), so 12 pairs cannot tell an overbinding
+  of 19 % from none at 2 SE. The QM level itself underbinds by up to about 8 % (D3 §4), so M1's own share would be about
+  1.10–1.19 for DMC and 0.74–0.80 for EC.
+- **Linear against cyclic, for the record.** No rule was fixed for this comparison, so it is not a reading: the two linear
+  carbonates lie on the overbinding side (EMC 1.15 ± 0.05, DMC 1.19 ± 0.10), EC on the underbinding side (0.80 ± 0.12;
+  ρ_DMC − ρ_EC = 0.38 ± 0.16). EC's deficit comes from its closest, most polar contacts: in `ec-03`, `ec-05` and `ec-12`
+  (closest heavy atoms 0.29–0.33 nm) SAPT's elst + ind is −22 to −41 kJ/mol, M1's Coulomb −11 to −16.
+- **The parts are generic.** All three carbonates show D3's pattern: the point charges give 29–64 % of elst + ind, and the
+  LJ is 4–7 kJ/mol more attractive than exch + disp. EC, the control, shows it most strongly. So D3 §6's first case holds:
+  the pattern of parts belongs to fixed-charge models at contact (charge penetration carried by the LJ) and does not name
+  a faulty term. What differs is the balance: in DMC and EMC the LJ excess outweighs the missing polar attraction, in EC it
+  does not.
+- **Against the liquid:** ΔH_vap of DMC and EMC is 31–35 % too high, EC's about +1.7 % (ADR 0014). Even the point
+  estimates of the pairs explain at most about half of the linear carbonates' excess, and M1 gets EC's liquid right while
+  underbinding its pairs. Both point to cohesion beyond the pair sum, as the last row says.
+- **Records (no reading):** EC with M0's LigParGen EC: ρ = 0.89 ± 0.11, Coulomb sum ratio 0.43. SAPT0/jun-cc-pVDZ:
+  DMC ρ = 1.50, EC ρ = 0.97 (SAPT0 misses dispersion most, §4 of D3).
+- **Cost:** SAPT2+/aDZ 2230–2430 s per DMC pair (7.7 h for 12), 1280–1490 s per EC pair (4.6 h); SAPT0 about 40 s per pair.
+- **Code provenance:** QM with `pairs_setb.py` as in commit 705d4d8 (worktree of PR #131); `report` and `table` as on main
+  after #139 (D3's `report` with the level check); `table` run 2026-12-23 at c626c53.
+
+**What this changes.** H3's question (why only the linear carbonates are too cohesive) is not answered by the pair
+energies at this precision. By §5 the next place to look is many-body effects and structure, which is what D5 (R1, a
+polarizable model, on neat EMC and DMC; F3 of #111, decided) tests. The LJ is not named as the faulty term.
+
+**Open for the author:**
+1. **More pairs?** 12 more DMC pairs at SAPT2+/aDZ would cost about 8 h on the workstation CPU (EC about 5 h) and would
+   roughly halve the variance of DMC's ρ. That would be a new set with its own seed and rule, fixed before its QM; it is not
+   queued.
+2. **Cluster set B (LRZ-22):** the same 24 pairs at the cluster level would remove the level's bias, not the scatter that
+   decides the reading here. Whether it keeps its place in the LRZ plan is the author's call.

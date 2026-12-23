@@ -95,12 +95,18 @@ The resolution is about 2–5 %. Only C would change this document. **Result (20
 - **D3 (2026-12-22):** M1 overbinds EMC–EMC contact pairs by 7–15 % in total, less than its 31–35 % excess in ΔH_vap.
   Its parts compensate: the point charges miss two thirds of SAPT's elst + ind, and the LJ more than makes up for it. Charge
   penetration, which a fixed-charge model can carry only in its LJ, keeps this from naming the LJ as the faulty term.
+- **Set B (2026-12-23):** DMC–DMC (ρ = 1.19 ± 0.10) and EC–EC (0.80 ± 0.12, M1's Caleman EC) both agree with SAPT2+/aDZ
+  within the band, so by its fixed table the pair energies do not explain the excess cohesion; many-body effects and
+  structure are next (D5). EC shows the same compensation of parts as EMC and DMC, so the pattern is generic and the LJ
+  is not named. DMC's point estimate is above EMC's, but 12 pairs do not resolve it
+  (`studies/2026-12-22_m1-dmc-ec-pairs/README.md` §8).
 
 **Evidence against a simple "the LJ is wrong"**
 - M0's EC has the same LJ σ and ε as EMC (checked in the reference packages), yet its ΔH_vap is only 1.7 % too high
   (ADR 0014). So these types do not over-bind in every molecule.
 - Two explanations are open: in EC a too-weak Coulomb part may cancel a too-strong LJ part, or the fault is specific to
-  the linear carbonates. EC–EC pairs as a control, with DMC–DMC, will be computed once D3 is read (F4 of #111, decided).
+  the linear carbonates. Set B (EC–EC as control, DMC–DMC; F4 of #111) read 2026-12-23: both within the band. The pairs
+  lean that way (DMC 1.19, EMC 1.15 against EC 0.80) but do not resolve it at 12 pairs each.
 
 **Conformers (study `2026-12-21_m1-conformers-qm`, PR #112)**
 - M1 misses the QM energy gaps between the conformers of EMC and DMC by 6 to 16 kJ/mol. The cis-trans error is mostly
@@ -169,7 +175,7 @@ re-fitting ζ or the EMC charges to transport was ruled out: that would hide the
 |---|---|---|---|
 | D1 | **Engine cross-check. Done 2026-12-22, reading A:** D_OpenMM / D_ucmd = 1.018 ± 0.014 on neat EMC, within 2 SE (`studies/2026-12-21_emc-openmm-crosscheck` §8). The engine is not the cause | done | engine against force field |
 | D2 | **Per-term cohesion of M1's EMC. Done 2026-12-21:** 72 % LJ; the 1.14 factor carries about a quarter of the excess (§5.1) | done | where the cohesion sits |
-| D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). **Done 2026-12-22: M1 overbinds the pairs**, ρ = 1.154 ± 0.052, of which up to about 8 % may be the QM level's own underbinding. The parts compensate (point charges a third of elst + ind, LJ 7 kJ/mol more attractive than exch + disp) and cannot name the faulty term alone, because of charge penetration | done | whether M1 over-binds solvent pairs, and in which part |
+| D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). **Done 2026-12-22: M1 overbinds the pairs**, ρ = 1.154 ± 0.052, of which up to about 8 % may be the QM level's own underbinding. The parts compensate (point charges a third of elst + ind, LJ 7 kJ/mol more attractive than exch + disp) and cannot name the faulty term alone, because of charge penetration. **Set B, 2026-12-23:** DMC–DMC 1.19 ± 0.10 and EC–EC 0.80 ± 0.12, both within the band: pair energies do not explain the excess; EC shows the same parts | done | whether M1 over-binds solvent pairs, and in which part |
 | D4 | **The Gruber solvent blend without salt:** η of EC:DMC:EMC without LiPF₆. ΔH_vap of DMC is already known (§5.1). On hold: it needs a measured η, and the author decided against a new literature search | about 1 GPU day | the solvent's share of Gruber's ×2.5 at 25 °C (×2.7 before #119), against the salt's |
 | D5 | **R1 on the same held-out tests before the anchor. Decided 2026-12-21, extended to DMC (F3 of #111):** ρ, ΔH_vap and η of neat EMC and DMC before the electrolyte point | a few GPU days in double | whether R1 fixes 5.1 and 5.2 before 15 GPU days go into the anchor |
 
@@ -234,3 +240,7 @@ overrule.** Yes, as a provisional reading, in this wording:
 **D1 read on 2026-12-22: reading A** (ratio 1.018 ± 0.014, all runs valid). Withdrawal condition 1 did not occur, so the
 reading is no longer provisional on D1. It stands as written; D3 can still sharpen it to a term, and conditions 2 and 3
 still apply.
+
+**Set B read on 2026-12-23** (DMC 1.19 ± 0.10, EC 0.80 ± 0.12, both within the band). With D3's "overbinds" for EMC,
+condition 4 neither sharpens the reading to the LJ nor moves it: the pairs of the linear carbonates lean to overbinding,
+but the cause of their excess cohesion is not settled at the pair level. The reading stands; D5 tests the many-body side.

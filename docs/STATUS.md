@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-22.
+Last update: 2026-12-23.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -30,12 +30,25 @@ Last update: 2026-12-22.
 
 ## Current
 
+- **2026-12-23 — Set B of #105: DMC–DMC and EC–EC pairs agree with SAPT2+ within the band.**
+  - **Result:** Σ E_M1 / Σ E_SAPT2+/aDZ over 12 pairs each: DMC 1.188 ± 0.099, EC (M1's Caleman EC) 0.803 ± 0.120. Both
+    inside the band fixed before the run, so README §5's last row applies: pair energies do not explain the excess
+    cohesion; look at many-body effects and structure (D5, R1 on neat EMC and DMC). Evidence:
+    `studies/2026-12-22_m1-dmc-ec-pairs/README.md` §8 and `result.json`.
+  - **Limits:** DMC's point estimate is above EMC's (1.15, D3), but its pairs scatter twice as much, so 12 pairs cannot
+    resolve 19 %. For the record (no rule): linear carbonates on the overbinding side, EC on the underbinding side
+    (ρ_DMC − ρ_EC = 0.38 ± 0.16).
+  - **Parts:** all three carbonates, EC included, show D3's pattern (charges 29–64 % of elst + ind, LJ 4–7 kJ/mol too
+    attractive), so the parts do not name a faulty term.
+  - **Open for the author:** a second, larger DMC set (about 8 h CPU for 12 pairs; not queued), and whether the cluster's
+    set B (LRZ-22) keeps its place.
+
 - **2026-12-22 — D3 of #105: M1 overbinds EMC–EMC contact pairs.**
   - **Result:** over 12 pairs from M1's liquid, Σ E_M1 / Σ E_SAPT2+/aDZ = 1.154 ± 0.052, beyond the band fixed before the
     run (0.10 or 2 SE). SAPT2+/aDZ itself underbinds by up to about 8 %, so M1's share is 7–15 %, against 31–35 % in
     ΔH_vap. Evidence: `studies/2026-12-21_m1-emc-pairs-qm/README.md` §6 and `result.json`.
   - **Parts:** M1's charges give a third of SAPT's elst + ind; its LJ is 7 kJ/mol more attractive than exch + disp. Charge
-    penetration keeps this from naming the LJ. Set B (EC as control, DMC) decides; its QM is queued.
+    penetration keeps this from naming the LJ. Set B (EC as control, DMC): read 2026-12-23, entry above.
 - **2026-12-22 — the open issues over the holidays (#73, #105, #117): prepared, nothing decided; what waits for the
   author on return (about 2026-12-27).** One agent per issue; none chose a parameter or changed a criterion.
   - **#105:** D3 has 6 of 12 SAPT2+ pairs (about 2 h each, no failure); set B's 48 QM jobs follow the last pair. The
