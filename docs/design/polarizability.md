@@ -104,7 +104,10 @@ Each stage is a parameter source of the builder (ADR 0008), so they can be compa
 - **R0 first, because of the publication rule** (publication.md rule 4): reproduce a published number before trusting
   our own. R0's gate is OPLS&Pol's own neat densities (SI Table 12) and neat D (SI Table 13) on our implementation.
 - **Known limits of R0, stated with every result:**
-  - our OPLS-AA topology for EC (Caleman) may differ from theirs, because their SI figures are images (M4-0 §3);
+  - our OPLS-AA topology for EC (LigParGen, the base set `opls-aa-carbonates`; builder `opls-pol/source.toml`,
+    `base_set`) may differ from theirs, because their SI figures are images (M4-0 §3). It is not M1's Caleman EC
+    (ADR 0014), which M4-0 used; see [forcefield-iteration.md](forcefield-iteration.md) §5. *(Corrected 2026-12-23;
+    said "(Caleman)". The builder source has taken EC from the base set since it was added.)*
   - the LJ table of their SI Fig. 2 was read by eye;
   - VC is not covered, so the Gruber electrolyte waits for R1;
   - M4-0 found Li⁺–EC binding 8.5 kcal/mol too strong in the gas phase, against our MP2.
