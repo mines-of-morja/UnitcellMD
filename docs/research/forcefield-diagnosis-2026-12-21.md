@@ -92,6 +92,9 @@ The resolution is about 2–5 %. Only C would change this document. **Result (20
   corrected 14.1. Without it, EMC would still be 9 to 11 kJ/mol too cohesive.
 - **Reading:** the LJ part is the main suspect. D2 shows where the energy sits. It does not show which term is wrong;
   that takes a reference for each part (D3).
+- **D3 (2026-12-22):** M1 overbinds EMC–EMC contact pairs by 7–15 % in total, less than its 31–35 % excess in ΔH_vap.
+  Its parts compensate: the point charges miss two thirds of SAPT's elst + ind, and the LJ more than makes up for it. Charge
+  penetration, which a fixed-charge model can carry only in its LJ, keeps this from naming the LJ as the faulty term.
 
 **Evidence against a simple "the LJ is wrong"**
 - M0's EC has the same LJ σ and ε as EMC (checked in the reference packages), yet its ΔH_vap is only 1.7 % too high
@@ -166,7 +169,7 @@ re-fitting ζ or the EMC charges to transport was ruled out: that would hide the
 |---|---|---|---|
 | D1 | **Engine cross-check. Done 2026-12-22, reading A:** D_OpenMM / D_ucmd = 1.018 ± 0.014 on neat EMC, within 2 SE (`studies/2026-12-21_emc-openmm-crosscheck` §8). The engine is not the cause | done | engine against force field |
 | D2 | **Per-term cohesion of M1's EMC. Done 2026-12-21:** 72 % LJ; the 1.14 factor carries about a quarter of the excess (§5.1) | done | where the cohesion sits |
-| D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). SAPT2+: 1 of 12 pairs done, the rest running. SAPT0, for the record only: all 12 done | up to 43 h CPU | whether M1 over-binds solvent pairs, and in which part |
+| D3 | **M1 against SAPT2+/aug-cc-pVDZ** on 12 EMC–EMC contact pairs from the liquid (`studies/2026-12-21_m1-emc-pairs-qm`). **Done 2026-12-22: M1 overbinds the pairs**, ρ = 1.154 ± 0.052, of which up to about 8 % may be the QM level's own underbinding. The parts compensate (point charges a third of elst + ind, LJ 7 kJ/mol more attractive than exch + disp) and cannot name the faulty term alone, because of charge penetration | done | whether M1 over-binds solvent pairs, and in which part |
 | D4 | **The Gruber solvent blend without salt:** η of EC:DMC:EMC without LiPF₆. ΔH_vap of DMC is already known (§5.1). On hold: it needs a measured η, and the author decided against a new literature search | about 1 GPU day | the solvent's share of Gruber's ×2.5 at 25 °C (×2.7 before #119), against the salt's |
 | D5 | **R1 on the same held-out tests before the anchor. Decided 2026-12-21, extended to DMC (F3 of #111):** ρ, ΔH_vap and η of neat EMC and DMC before the electrolyte point | a few GPU days in double | whether R1 fixes 5.1 and 5.2 before 15 GPU days go into the anchor |
 

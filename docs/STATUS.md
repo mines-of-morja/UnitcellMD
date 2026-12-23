@@ -30,6 +30,12 @@ Last update: 2026-12-22.
 
 ## Current
 
+- **2026-12-22 — D3 of #105: M1 overbinds EMC–EMC contact pairs.**
+  - **Result:** over 12 pairs from M1's liquid, Σ E_M1 / Σ E_SAPT2+/aDZ = 1.154 ± 0.052, beyond the band fixed before the
+    run (0.10 or 2 SE). SAPT2+/aDZ itself underbinds by up to about 8 %, so M1's share is 7–15 %, against 31–35 % in
+    ΔH_vap. Evidence: `studies/2026-12-21_m1-emc-pairs-qm/README.md` §6 and `result.json`.
+  - **Parts:** M1's charges give a third of SAPT's elst + ind; its LJ is 7 kJ/mol more attractive than exch + disp. Charge
+    penetration keeps this from naming the LJ. Set B (EC as control, DMC) decides; its QM is queued.
 - **2026-12-22 — the open issues over the holidays (#73, #105, #117): prepared, nothing decided; what waits for the
   author on return (about 2026-12-27).** One agent per issue; none chose a parameter or changed a criterion.
   - **#105:** D3 has 6 of 12 SAPT2+ pairs (about 2 h each, no failure); set B's 48 QM jobs follow the last pair. The

@@ -94,6 +94,37 @@ SAPT2+ pairs are in; outputs in the run folder):
 
 ## 6. Status
 
+### Result, 2026-12-22: M1 overbinds the EMC–EMC pairs
+
+All 12 pairs at SAPT2+/aug-cc-pVDZ (`out/qm_sapt2+.json`; `result.json` here, made by `report`). Mean over the pairs,
+kJ/mol; SE from the per-pair differences.
+
+| | total | Coulomb / elst + ind | LJ / exch + disp |
+|---|---|---|---|
+| M1 | −10.51 | −2.84 | −7.67 |
+| SAPT2+/aug-cc-pVDZ | −9.11 | −8.34 (elst −6.43, ind −1.91) | −0.77 (exch +14.27, disp −15.04) |
+| M1 − SAPT2+ | −1.40 ± 0.47 | +5.50 ± 0.94 | −6.90 ± 1.05 |
+| sum ratio M1 / SAPT2+ | **1.154** | 0.34 | 9.96 (meaningless: the QM sum is near zero) |
+
+- **Reading (§4):** ρ = 1.154, SE of ρ = 0.052. ρ − 1 = 0.154 > max(2 SE, 0.10) = 0.103: **M1 overbinds the pairs.**
+- **How much is M1's:** §4 notes that SAPT2+/aDZ itself underbinds by up to about 8 % on S66. So M1's own overbinding of these
+  contact pairs lies between about 7 % and 15 %. It is consistent across pairs: M1 is the stronger in 10 of 12.
+- **Parts (reported, not judged, §4):** M1's point charges give a third of SAPT's elst + ind, and its LJ is about 7 kJ/mol
+  more attractive than exch + disp. That is the opposite of the expectation written in §4 (a polar part overbound by
+  design). It does not show that the LJ is wrong: at contact the charge-penetration part of elst is large and short-ranged,
+  and a fixed-charge model can carry it only in its LJ. The parts therefore show compensation, not which term is at fault.
+- **Against the liquid:** M1's ΔH_vap of EMC is 31–35 % too high, and contact pairs are overbound by 7–15 %. The pairs
+  explain part of the excess, not all of it. The rest may come from pairs not sampled here (further shells), from
+  M1's liquid structure, or from the missing many-body terms. A real liquid gains cohesion from polarization that a pair sum lacks, so
+  overbound pairs are partly what an effective fixed-charge model needs.
+- **What decides between LJ and charges:** set B (`studies/2026-12-22_m1-dmc-ec-pairs`, queued). EC uses the same LJ types and
+  is nearly right in the liquid. If EC–EC pairs show the same pattern of parts, the pattern is generic to fixed-charge models at
+  contact. If only DMC and EMC are overbound in total, the fault is specific to the linear carbonates.
+- **Code provenance:** pairs 3–12 ran with `pairs_qm.py` as in commit 705d4d8 (the `--limit` option only; the computation is
+  unchanged). The QM rows record Psi4 1.9.1 but no git hash.
+
+### Earlier status
+
 **Pair 1 of 12** (`emc_s2a_t550_m183_m275`), kJ/mol. One pair is not judged; the readings of §4 need all 12.
 
 | | total | Coulomb / elst + ind | LJ / exch + disp |
