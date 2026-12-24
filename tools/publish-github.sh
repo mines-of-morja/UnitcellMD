@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Push the four UnitcellMD workspace repositories to GitHub: all local branches and tags, over
+# Push the five UnitcellMD workspace repositories to GitHub: all local branches and tags, over
 # SSH (git@github.com:OWNER/NAME.git). Idempotent, so it is also the command for later pushes.
 #
 #   tools/publish-github.sh [--owner NAME] [--private] [--prs] [--dry-run]
@@ -31,13 +31,14 @@ done
 
 cd "$(dirname "$0")/.."
 
-REPOS=(UnitcellMD ucmd-engine ucmd-builder ucmd-analysis)
-declare -A DIR=([UnitcellMD]=. [ucmd-engine]=ucmd-engine [ucmd-builder]=ucmd-builder [ucmd-analysis]=ucmd-analysis)
+REPOS=(UnitcellMD ucmd-engine ucmd-builder ucmd-analysis ucmd-inverse)
+declare -A DIR=([UnitcellMD]=. [ucmd-engine]=ucmd-engine [ucmd-builder]=ucmd-builder [ucmd-analysis]=ucmd-analysis [ucmd-inverse]=ucmd-inverse)
 declare -A DESC=(
   [UnitcellMD]="Modular MD ecosystem: plan, shared spec (formats, units, force-provider contract), fixtures"
   [ucmd-engine]="UnitcellMD MD engine (Rust): integrators, thermostats, interchangeable force providers"
   [ucmd-builder]="UnitcellMD system builder (Python): molecules, electrolytes, crystals, force-field templates, GUI"
   [ucmd-analysis]="UnitcellMD trajectory analysis (Python): structure, diffusion, Onsager transport coefficients"
+  [ucmd-inverse]="UnitcellMD inverse modelling (Python): from measured electrolyte properties back to what the MD should produce and which force-field errors explain the gap"
 )
 
 run() { if [[ $DRY == 1 ]]; then echo "  would run: $*"; else "$@"; fi; }

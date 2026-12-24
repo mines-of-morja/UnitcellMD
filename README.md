@@ -17,6 +17,7 @@ through documented file formats and protocols ([spec/](spec/)).
 | [ucmd-engine](https://github.com/mines-of-morja/ucmd-engine) | Rust | MD engine `ucmd`: integrators, thermostats, barostats, force providers, I/O |
 | [ucmd-builder](https://github.com/mines-of-morja/ucmd-builder) | Python | system preparation: molecules, packing, force-field templates, GUI |
 | [ucmd-analysis](https://github.com/mines-of-morja/ucmd-analysis) | Python | RDF, diffusion, Onsager coefficients, conductivity, transference numbers, viscosity |
+| [ucmd-inverse](https://github.com/mines-of-morja/ucmd-inverse) | Python | from measured properties back to what the MD should produce, and which force-field errors explain the gap (diagnosis only) |
 
 The same input files scale from one local command (classical forces, no scheduler, no external
 programs) to cluster campaigns with external QM or ML force providers (see

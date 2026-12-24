@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-23.
+Last update: 2026-12-24.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,25 @@ Last update: 2026-12-23.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-24 — new repository `ucmd-inverse`: the measurements modelled backwards (author's request).**
+  - **Question:** what should the MD produce, why does it not, and which mistakes does the force field make? Diagnosis only,
+    no parameter ([ADR 0030](decisions/0030-inverse-component.md), **proposed**).
+  - **Result, from committed data, no new MD** (`ucmd-inverse/docs/findings.md`, commit `4edab30`):
+    - **Transport inverts uniquely** where κ, t₊, D± and the TDF are measured. Target at 1 M, 20 °C: L⁰₊₋/√(L⁰₊₊L⁰₋₋) =
+      0.41 ± 0.13. M1's PF₆⁻ is too slow by a factor of about 2 or more, unless its t₊ is negative.
+    - **Gruber electrolyte, 0–45 °C:** no ion error is resolved beyond the viscosity; one below a factor of 1.3–1.6 would not
+      show.
+    - **Force field:** the change that neat EMC would need predicts a gain of 0.80 ± 0.24 in ln κ at 1 M, against a gap of
+      0.88 ± 0.14. Over two untested assumptions the share runs from about one third to all of the gap. EMC's cohesion is
+      M1's clearest error; it is not shown to be the only one.
+    - **The good density at 1 M is where two errors cancel** (ln ρ +2.8 % at 0 M, −2.0 % at 3 M). It hints at a second error
+      between salt and solvent.
+  - **Evidence:** 105 tests; an independent agent review re-derived the headline numbers and had the first conclusion
+    weakened. The author has not reviewed it.
+  - **Next (author decides):** t₊ and L_ij of M1 from the existing V-2 trajectories (no new MD); then the gradient with respect
+    to every LJ type and charge from existing neat-liquid trajectories (`ucmd-inverse/docs/roadmap.md`).
+  - **Open for the author:** approve or change ADR 0030; review `ucmd-inverse/docs/design.md` and the findings.
 
 - **2026-12-23 — Set B of #105: DMC–DMC and EC–EC pairs agree with SAPT2+ within the band.**
   - **Result:** Σ E_M1 / Σ E_SAPT2+/aDZ over 12 pairs each: DMC 1.188 ± 0.099, EC (M1's Caleman EC) 0.803 ± 0.120. Both
