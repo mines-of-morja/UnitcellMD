@@ -1,0 +1,104 @@
+# Two solvents in the VOL frame: size of the Eq. 3 approximation (review RV-4)
+
+- **Label:** estimate, 2026-12-24, for ucmd-analysis#1. **Proposed, not approved.** No new run and
+  no new data: trial T1's committed block values and ledger entries only.
+- **Command:** `python3 docs/research/vol-two-solvents/estimate.py docs/research/vol-two-solvents/estimate.json`
+  (stdlib only; output `estimate.json`).
+
+## Question
+
+Eq. 3 of [design A1.5](../../design/A1.5.md) (§2.2) writes the volume-averaged transference number
+of EC + EMC as t₊^VOL = c₀ν₀ t₊^SOL + c₋ν₋, with the mass-weighted solvent velocity of
+[ADR 0013](../../decisions/0013-transference-frames.md) item 2. ucmd-analysis implements it in
+`frames.py` (`vol_from_sol`). Review item RV-4 says that the first form of Eq. 3,
+c_EC ν_EC t₊^EC + c_EMC ν_EMC t₊^EMC + c₋ν₋, equals the second only for equal partial specific
+volumes, and that the error is about 0.02 on the pilot, above the A/B band of 0.010.
+
+## Algebra (checked)
+
+t₊ is linear in the frame weights (A1.5 Eq. 1; T1 (c) confirmed it to 2e-13). In the volume frame
+the solvent weights are c_s ν_s. Their sum is c₀ν₀ = 1 − c_e ν_e, so the exact value is
+c₀ν₀ (φ_EC t₊^EC + φ_EMC t₊^EMC) + c₋ν₋, with φ_s = c_s ν_s / c₀ν₀ the volume fraction of s within the
+solvent. Eq. 3 puts the mass fractions w_s there instead, because t₊^SOL = w_EC t₊^EC + w_EMC t₊^EMC.
+Since φ_EMC − w_EMC = −(φ_EC − w_EC):
+
+> δ = t₊^VOL(exact) − t₊^VOL(Eq. 3) = c₀ν₀ (φ_EC − w_EC)(t₊^EC − t₊^EMC).
+
+φ_EC = w_EC holds exactly when ν_EC/M_EC = ν_EMC/M_EMC. **RV-4's algebra is right.**
+
+## Inputs
+
+| input | value | source |
+|---|---|---|
+| per-block t₊^EC, t₊^EMC, t₊^SOL, t₊^VOL (A, B), c_e | T1 pilot, 5 blocks | `../trials/T1/t1_result.json` (T1-tplus-frames.md:34-42) |
+| ν_e | 55.7 cm³/mol | the same file; T1-tplus-frames.md:17 (Landesfeind fit, 20 °C) |
+| w_EC (EC mass fraction within the solvent) | 0.29974 | recovered from T1 as (SOL − EMC)/(EC − EMC); the same in all five blocks to 2.5e-13; nominal 0.3 (3:7 w:w, T1-tplus-frames.md:8) |
+| A/B band | 0.0100 | T1 `a_delta_AB`; ADR 0013:14 |
+| ρ_EC, ρ_EMC (four readings) | see the table below | ledger `lehnert2025_si_table_s2_component_densities` (RV-4's numbers, `solvent-densities/README.md:13-15`), `caleman2012_ec_oplsaa` (EC, 312.15 K, DIPPR, `checked_vor` false), `density_dmc_emc_ec_fluid2018` (EC, 318.15 K, `checked_vor` false), `oh2018_table1_emc_density_nd` (EMC, 298.15 K, `checked_vor` true) |
+| ρ₀ check | p₁ + p₃T | ledger `landesfeind2019_density_fit_ec_emc_3_7` |
+| scenario only | t₊^EMC/t₊^EC = 1.24 ± 0.25 (eNMR), 1.48 ± 0.21 (MD) | Fang 2023 as read in A1.5.md:45. **Not in the ledger**, one reading, EC:EMC 1:1 v:v |
+| scenario only | t₊^SOL(1 M) = 0.331 | ledger `lehnert2025_tplus_com_sol_fit_ec_emc` (SI Table S6) |
+
+No ledger entry gives the partial molar volumes of EC and EMC **in the electrolyte**. The estimate
+uses the pure liquids (ideal mixing): φ_EC = (w/ρ_EC) / (w/ρ_EC + (1 − w)/ρ_EMC).
+
+## Result
+
+c₀ν₀ = 0.9450 (pilot box, 0.987 mol/L); t₊^EC − t₊^EMC = 0.454 ± 0.379 (T1).
+
+| densities | ρ_EC | ρ_EMC | φ_EC | φ_EC − w_EC | c₀ν₀(φ − w) | δ (block mean ± SE) | \|Δt\| at which \|δ\| = band |
+|---|---|---|---|---|---|---|---|
+| Table S2 (RV-4's inputs) | 1.3210 | 1.00600 | 0.2458 | −0.0539 | −0.0509 | **−0.0231 ± 0.0193** | 0.196 |
+| measured, EC 39 °C | 1.3214 | 1.00688 | 0.2459 | −0.0538 | −0.0508 | −0.0231 ± 0.0193 | 0.196 |
+| measured, EC 45 °C | 1.3157 | 1.00688 | 0.2467 | −0.0530 | −0.0501 | −0.0228 ± 0.0190 | 0.199 |
+| EC extrapolated to 20 °C ᵃ | 1.3395 | 1.00688 | 0.2434 | −0.0563 | −0.0532 | −0.0242 ± 0.0202 | 0.187 |
+
+ᵃ Linear through the two measured EC points to 293.15 K: a supercooled liquid, my extrapolation.
+EMC stays at 25 °C (no 20 °C value in the ledger).
+
+- On the pilot, t₊^VOL(A) is 0.2426 ± 0.1193 by Eq. 3 and 0.2195 ± 0.1107 with the volume split
+  (ideal mixing, EC 39 °C). B is lower by the same 0.0100 in both.
+- **Check of ideal mixing (total only):** ρ₀ at c = 0 and 25 °C is 1.0842 g/cm³ by ideal mixing
+  and 1.0850 from Landesfeind's fit (−0.07 %, inside the fit's rounding of ±0.0065). The fit is
+  extrapolated below its 0.1 M range. This tests the total volume of the solvent, not how it
+  splits between EC and EMC; the split is what δ depends on.
+- **Scenario, not a result:** with Fang's ratio and Lehnert's SOL fit, t₊^EC − t₊^EMC ≈ −0.07 (eNMR)
+  or −0.12 (MD). Then δ = +0.0035 (−0.0002 … +0.0061) or +0.0060 (+0.0038 … +0.0078): below the
+  band, and of the **opposite sign** to the pilot. In Fang's data Li⁺ drags EC preferentially
+  (A1.5.md:44-45), so t₊^EC < t₊^EMC; the pilot has the reverse, unresolved.
+- **Production runs:** with errors about 3× smaller (T1-tplus-frames.md:25), the SE of δ would be
+  about 0.006.
+
+## Reading
+
+1. **RV-4 holds**, with its own inputs and with the measured densities: δ = −0.023 ± 0.019 on the
+   pilot, i.e. Eq. 3 is 0.023 higher than the volume split. The central value is 2.3× the A/B
+   band. The sign follows from EC being denser than EMC (φ_EC < w_EC) and t₊^EC > t₊^EMC on the
+   pilot.
+2. Like T1 (b), δ is **not resolved** (1.2 SE). Its size is set by t₊^EC − t₊^EMC. The
+   coefficient c₀ν₀(φ_EC − w_EC) is well determined under ideal mixing: −0.050 to −0.053 for the
+   four density readings. δ exceeds the band when |t₊^EC − t₊^EMC| > 0.19 to 0.20. The pilot's central value (0.45) is
+   above that; Fang's ratios (0.07 to 0.12) are below it.
+3. Ideal mixing is an assumption. Li⁺ solvation compresses its shell (electrostriction; Marcus &
+   Hefter 2004, §6.1.2, as cited in A1.5 §4), and Li⁺ prefers EC (A1.5 §2.3). So EC's partial
+   molar volume in a 1 M electrolyte may differ from the pure liquid. The ledger has no value to
+   test this.
+
+## Options for the author
+
+- **(a) Keep Eq. 3.** State in ADR 0013 and A1.5 §2.2 that it approximates the volume split by
+  the mass split, and give its size: c₀ν₀(φ_EC − w_EC) ≈ −0.05 times t₊^EC − t₊^EMC. Lehnert's
+  printed frame rules write one solvent "0" with c₀ν₀ and ω₀ (main Eq. 9, ledger
+  `lehnert2025_frame_rules_d_pm`). If their EC:EMC value used one ν₀ too, which the ledger entry
+  does not say, Eq. 3 is the like-for-like form for comparison with their MD.
+- **(b) Use the volume split.** ucmd-analysis branch `claude/1-vol-two-solvents` adds it as an
+  opt-in: `transport(..., solvent_volumes={...})` returns `t_plus_VOLsp_A/B`, and no default
+  output changes. It needs a ν_s for each solvent, with its source. Candidate sources, none chosen:
+  1. the pure-liquid molar volumes M_s/ρ_s (ideal mixing, as here; the same assumption ADR 0025
+     uses for number densities);
+  2. partial molar volumes from our own NPT runs at two or more EC:EMC ratios (needs runs and the
+     queue);
+  3. measured partial molar volumes of EC and EMC in LiPF₆ electrolytes (none in the ledger; a
+     literature task).
+- In both cases the t₊^VOL values reported so far (T1: 0.243 ± 0.119 for A, 0.233 ± 0.119 for B)
+  stay on record, with a dated note saying which split they used.

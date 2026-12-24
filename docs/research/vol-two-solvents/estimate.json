@@ -1,0 +1,197 @@
+{
+ "inputs": {
+  "t1_result": "docs/research/trials/T1/t1_result.json",
+  "nu_e_cm3_per_mol": 55.7,
+  "nu_plus_cm3_per_mol": {
+   "A": -9.0,
+   "B": 1.1
+  },
+  "c_e_mol_per_L": [
+   0.9870244732043394,
+   0.9870244732043394,
+   0.9870244732043394,
+   0.9870244732043394,
+   0.9870244732043394
+  ],
+  "w_EC_recovered_from_T1": 0.2997413390479675,
+  "w_EC_recovered_spread": 2.496891582381977e-13,
+  "w_EC_nominal": 0.3,
+  "A_B_band": 0.00996894717936384,
+  "t_EC_minus_t_EMC_T1": [
+   0.4544038491678274,
+   0.37943434711112367
+  ],
+  "lehnert_sol_fit_1M": 0.33099999999999996
+ },
+ "c0nu0_mean": 0.9450227368425181,
+ "variants": {
+  "S2 (RV-4's inputs)": {
+   "rho_EC": 1.321,
+   "rho_EMC": 1.006,
+   "source": "lehnert2025_si_table_s2_component_densities (manufacturer, no T; EC ~39 C, EMC 25 C by docs/research/solvent-densities/README.md:13-15)",
+   "phi_EC": 0.24583755130950605,
+   "phi_minus_w": -0.05390378773846147,
+   "coefficient_c0nu0_phi_minus_w": -0.05094030501477903,
+   "delta_per_block": [
+    0.014247804796189496,
+    -0.034791691869002404,
+    -0.032880447354854486,
+    0.022298165496344707,
+    -0.08461118445117116
+   ],
+   "delta_mean_se": [
+    -0.02314747067649877,
+    0.019328501374924183
+   ],
+   "VOL_exact_mean_se": {
+    "A": [
+     0.21949308248820346,
+     0.11072289304843434
+    ],
+    "B": [
+     0.20952413530883965,
+     0.11072289304843434
+    ]
+   },
+   "delta_t_for_band": 0.19569861579100487,
+   "rho0_ideal_mixing_g_cm3": 1.0834388286624943
+  },
+  "measured, EC 39 C": {
+   "rho_EC": 1.3214000000000001,
+   "rho_EMC": 1.00688,
+   "source": "caleman2012_ec_oplsaa rho_exp (312.15 K, DIPPR); oh2018_table1_emc_density_nd, 298.15 K",
+   "phi_EC": 0.2459435447783374,
+   "phi_minus_w": -0.053797794269630106,
+   "coefficient_c0nu0_phi_minus_w": -0.05084013877677658,
+   "delta_per_block": [
+    0.014219788689772124,
+    -0.03472327938330474,
+    -0.03281579303614914,
+    0.022254319599633317,
+    -0.08444480963192055
+   ],
+   "delta_mean_se": [
+    -0.0231019547523938,
+    0.019290494863805147
+   ],
+   "VOL_exact_mean_se": {
+    "A": [
+     0.21953859841230844,
+     0.11073708329195542
+    ],
+    "B": [
+     0.20956965123294463,
+     0.11073708329195542
+    ]
+   },
+   "delta_t_for_band": 0.19608418503998234,
+   "rho0_ideal_mixing_g_cm3": 1.0842341637036828
+  },
+  "measured, EC 45 C": {
+   "rho_EC": 1.3157,
+   "rho_EMC": 1.00688,
+   "source": "density_dmc_emc_ec_fluid2018 (318.15 K); oh2018_table1_emc_density_nd, 298.15 K (the pair zeta-ecc.md uses)",
+   "phi_EC": 0.24674613668681883,
+   "phi_minus_w": -0.052995202361148686,
+   "coefficient_c0nu0_phi_minus_w": -0.05008167117485581,
+   "delta_per_block": [
+    0.014007648257294033,
+    -0.03420525399867085,
+    -0.032326224823943046,
+    0.02192231459679051,
+    -0.0831850048045302
+   ],
+   "delta_mean_se": [
+    -0.02275730415461191,
+    0.0190027062044654
+   ],
+   "VOL_exact_mean_se": {
+    "A": [
+     0.21988324901009032,
+     0.11084489704682197
+    ],
+    "B": [
+     0.20991430183072649,
+     0.11084489704682199
+    ]
+   },
+   "delta_t_for_band": 0.1990538044259371,
+   "rho0_ideal_mixing_g_cm3": 1.0830801419316236
+  },
+  "EC extrapolated to 20 C": {
+   "rho_EC": 1.3394500000000003,
+   "rho_EMC": 1.00688,
+   "source": "EC linear through the two measured points to 293.15 K (supercooled; slope -0.950 kg/m3/K, my extrapolation); EMC at 25 C (oh2018_table1_emc_density_nd, 298.15 K; no 20 C value in the ledger)",
+   "phi_EC": 0.24343609788350862,
+   "phi_minus_w": -0.0563052411644589,
+   "coefficient_c0nu0_phi_minus_w": -0.05320973310381496,
+   "delta_per_block": [
+    0.014882554988639116,
+    -0.03634168735430014,
+    -0.03434529549004969,
+    0.023291565184404978,
+    -0.08838067500652569
+   ],
+   "delta_mean_se": [
+    -0.024178707535566286,
+    0.020189600340203177
+   ],
+   "VOL_exact_mean_se": {
+    "A": [
+     0.21846184562913593,
+     0.11040440768578028
+    ],
+    "B": [
+     0.20849289844977212,
+     0.11040440768578028
+    ]
+   },
+   "delta_t_for_band": 0.1873519485601235,
+   "rho0_ideal_mixing_g_cm3": 1.0878395430731185
+  }
+ },
+ "landesfeind_rho0_c0_298K": 1.0850165,
+ "landesfeind_rho0_c0_pilot_T": 1.0904665,
+ "fang_scenario": {
+  "eNMR": {
+   "low": {
+    "ratio": 0.99,
+    "t_EC_minus_t_EMC": 0.003333333333333336,
+    "delta": -0.00016946712925592207
+   },
+   "central": {
+    "ratio": 1.24,
+    "t_EC_minus_t_EMC": -0.06801369863013698,
+    "delta": 0.0034578258770780234
+   },
+   "high": {
+    "ratio": 1.49,
+    "t_EC_minus_t_EMC": -0.1207669396872673,
+    "delta": 0.006139807973347277
+   }
+  },
+  "MD": {
+   "low": {
+    "ratio": 1.27,
+    "t_EC_minus_t_EMC": -0.07516400336417157,
+    "delta": 0.0038213483620525845
+   },
+   "central": {
+    "ratio": 1.48,
+    "t_EC_minus_t_EMC": -0.11892215568862273,
+    "delta": 0.00604601889884301
+   },
+   "high": {
+    "ratio": 1.69,
+    "t_EC_minus_t_EMC": -0.15400539447066755,
+    "delta": 0.007829655627260958
+   }
+  }
+ },
+ "production_projection_delta_se": {
+  "S2 (RV-4's inputs)": 0.006442833791641394,
+  "measured, EC 39 C": 0.006430164954601716,
+  "measured, EC 45 C": 0.006334235401488466,
+  "EC extrapolated to 20 C": 0.006729866780067725
+ }
+}
