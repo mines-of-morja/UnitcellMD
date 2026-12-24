@@ -17,6 +17,12 @@
   mines-of-morja/ucmd-analysis#10. That issue stays `blocked` on D8. Nothing else in the
   assembly changed.
 
+  **Note, 2026-12-24** (Claude Opus 5.5, `claude-opus-5-5`, the author's agent, for
+  ucmd-analysis#10; nothing decided): §13 gives evidence and a recommendation for each of the
+  four open points of §5 ("Differences from G2") and the material for D8. Points 2–4 have
+  optional code, one commit each, on ucmd-analysis branch `claude/10-raman-open-points`
+  (defaults unchanged). The issue stays `blocked` on D8.
+
   Originally: draft of 2026-12-05 for
   mines-of-morja/ucmd-analysis#10, labels `needs-design` and `blocked`. The named blockers are (a) the A9 spectra module (VDOS/IR, shared
   pipeline and data segment) and (b) Psi4 runs in the `tools/qm` Docker image at a QM level the
@@ -232,6 +238,8 @@ tests failed on the code before the change.
    no member gives a zero spectrum to the block mean. G2 left such windows out. Not changed;
    open for the author.
 
+*2026-12-24:* evidence and a recommendation for each of the four points in §13.1.
+
 **Molecule-resolved spectra.** α_sys(t) = Σ_species α_species(t) holds without approximation.
 Species self terms and the bound and free partial spectra are the spectra of these partial
 series, computed by the same `raman_spectrum` call.
@@ -413,3 +421,201 @@ depolarization ratio [eq. nos. to be checked]; Kudin & Dymarsky, J. Chem. Phys. 
 Open references to find before the corresponding claims are quantified: a DID-model reference, a
 Li⁺ polarizability table, a bond-polarizability parameter set (§8, route A) [all to be
 ledgered/verified].
+
+## 13. For the author's decision (2026-12-24): the open points of §5, and D8
+
+Prepared by Claude Opus 5.5 (`claude-opus-5-5`), the author's agent, for ucmd-analysis#10. No
+run was started, no parameter chosen, no default changed. Code: ucmd-analysis branch
+`claude/10-raman-open-points`, one commit per point, so each can be taken or dropped (point 3
+builds on point 2). Scripts: [A10/check_interval.py](A10/check_interval.py) (point 1),
+[A10/alpha_snapshots.py](A10/alpha_snapshots.py) (D8; `--self-test` checks the Thole tensor
+against a numerical Hessian, additivity, the two-dipole limit and rotation). Both read only
+files in git and run in seconds with `ucmd-analysis/.venv/bin/python`.
+
+### 13.1 The four open points of §5
+
+| # | point | consequence (evidence) | built | recommendation |
+|---|---|---|---|---|
+| 1 | contact checked every frame, G2's script every 0.1 ps | between nothing and half the bound class, depending on how often a carbonyl O crosses r_cut for less than 0.1 ps; nobody has measured that | nothing | keep every frame; a tolerance, if wanted, by the existing t* rule |
+| 2 | one pooled r_cut, G2 one per species | the minority species gets the majority's minimum; its counts carry the whole sensitivity | `r_cut_nm` per species, optional | per species for A10.3, values given explicitly |
+| 3 | PF₆⁻ not split by the Li–P contact | the contact-pair share of ν₁ cannot be separated | `split_sites`, optional | use it in A10.3 with G2's contact definition |
+| 4 | a block with no member gives a zero spectrum | correct for the totals; a real defect in the per-block ratio ρ (NaN) | fix | accept |
+
+**Point 1.** An excursion of d frames with a random start is missed by checks every 50 frames
+(0.1 ps at 2 fs) with probability 1 − d/50; one longer than 0.1 ps is always seen. For
+excursions that arrive as a Poisson process (λ per 10 ps block, mean duration τ), the share of
+molecules that the per-frame rule drops as mixed while G2's rule keeps them bound is
+e^{−λp} − e^{−λ}, p = (τ/0.1 ps)(1 − e^{−0.1 ps/τ}) [mine]. Synthetic check
+(`A10/check_interval.py`, with `raman_model.block_membership`; Monte Carlo and formula agree
+within 0.01), share of molecules reclassified:
+
+| τ | λ = 0.1 | 0.5 | 1 | 3 |
+|---|---|---|---|---|
+| 20 fs | 0.07 | 0.30 | 0.45 | 0.50 |
+| 100 fs | 0.03 | 0.12 | 0.16 | 0.10 |
+
+- λ and τ are not measured: the residence studies stored a frame every 2 ps
+  (`studies/2026-11-20_li-preference-m1`). The real difference is one look at G2's segment,
+  which has 2 fs frames (a few minutes of CPU):
+
+  ```python
+  from ucmd_analysis.association import contacts
+  from ucmd_analysis.io import read_h5md
+  from ucmd_analysis.raman_model import block_membership
+  t = read_h5md(TRAJ, start=5000, stop=10000)  # one 10 ps window after G2's 10 ps skip
+  s = t.system
+  li, o = s.atoms_where("Li", "Li"), s.atoms_where("EC", "O", bonded=1)  # one per EC
+  touch = contacts(t.positions_nm, t.boxes_nm, li, o, R_CUT_EC).any(axis=1)  # (frames, EC)
+  every, g2 = block_membership(touch), block_membership(touch[::50])
+  print({k: [(every == v).sum(), (g2 == v).sum()] for k, v in (("bound", 1), ("free", 0))})
+  ```
+
+- The 0.1-ps rule also depends on where the check grid starts: shifting it by one frame
+  changes a molecule's class. The per-frame rule does not, and it is what G2's README §3 fixed
+  before the run.
+- **Recommendation:** keep every frame. If excursions shorter than some t* should not break
+  membership, fill gaps up to t* with the rule that `association.residence` already uses
+  (Impey, Madden & McDonald, J. Phys. Chem. 87, 5071 (1983)) rather than sub-sampling: it is
+  deterministic and independent of the grid. t* is the author's choice; G2's 0.1 ps is the
+  obvious candidate.
+
+**Point 2.** The pooled g(Li–O) is dominated by the species with the most contacts. In the
+EC:EMC 1 M box (M1, GPU; `docs/research/report/report.md`, "Averaged over 1.5–3 ns"):
+
+- the first minima are 0.36 nm for EC and 0.34 nm for EMC, and EMC carries 3.71 of the 4.18
+  carbonyl contacts per Li⁺, so a pooled minimum sits near EMC's;
+- EC's contacts per Li⁺ change by 17 % between 0.29 and 0.36 nm (0.39 → 0.47), EMC's by 0.5 %
+  (3.69 → 3.71). The minority species carries the whole sensitivity, and it is EC whose ring
+  bands A10.3 compares;
+- the same report warns that EC's own minimum at 0.36 nm (a slow tail) also counts carbonyl O
+  at 0.3–0.36 nm that are not bound. Per species is not automatically better for EC.
+
+Built (ucmd-analysis `8eb8277`): `system_alpha(..., r_cut_nm={"EC": …, "EMC": …})` and CLI
+`--r-cut-nm SPECIES=auto|NM` once per carbonyl species. Per-species `auto` is the first minimum
+of that species' own g(r), without G4's 0.45 nm search limit; to reproduce G2, pass G2's
+numbers. Mixing a single value with per-species values, or leaving a species out, is refused.
+With one value the result is bit-identical to today. **Recommendation:** per-species cutoffs for
+A10.3, given as numbers and written into the header, with EC's bound/free areas also reported at
+the pooled cutoff as a sensitivity row.
+
+**Point 3.** Without the split, PF₆⁻ enters only as one total, and the contact-ion-pair share
+behind ν₁, which the literature reads ion pairing from (decision D1 of 2026-12-03), cannot be
+separated. G2 counted 5–12 paired and about 65 free PF₆⁻ per window. Built (ucmd-analysis
+`cf697e3`): `split_sites={"PF6": ("P", None)}`; CLI `--split-site PF6:P --r-cut-nm PF6=NM`.
+`auto` is refused for such a site, because the first minimum after the highest peak of g(Li–P)
+is the solvent-separated one (G4). **Recommendation:** use it in A10.3 with the contact-pair
+cutoff of the pairing analysis (G2: 0.4675 nm in its segment), as an explicit number.
+
+**Point 4.** From the code, `<species>:bound` and `<species>:free` are totals over the members
+of a block. A block without a member is the total of no molecule, α ≡ 0, and zero is the
+correct total: one molecule present in 3 of 4 blocks gives 3/4 of its band area (tested
+analytically). Leaving the block out would raise the mean total by n_blocks/n_nonempty. G2
+averaged per molecule, for which an empty window is 0/0 and has to be left out, so the two rules
+agree once the quantity is named. The real defect was `raman.band`'s depolarization ratio, a
+ratio per block: an empty block gave 0/0 and turned ρ into NaN with only a numpy warning. Built
+(ucmd-analysis `4c85890`):
+
+- `raman_spectrum` lists blocks whose α is zero in every frame;
+- `band` leaves them out of ρ and says which blocks entered;
+- a series with no member at all has no ρ (ValueError);
+- the table header names every empty class block.
+
+In G2's segment only VC:bound (0–2 molecules per window) had empty windows. EC (45–61 bound),
+DMC (≈ 177), EMC (≈ 119) and PF₆⁻ (5–12 paired) had none. **Recommendation:** accept.
+
+### 13.2 D8: α from the Drude model or from QM
+
+**What each route needs, and what exists today:**
+
+| | Drude route: α of the polarizable model | QM route: M-lin of §2–§4 |
+|---|---|---|
+| α(t) | the linear response of the spec §5.4 energy at fixed cores: Thole point dipoles, α_mol per molecule, or α_sys with the intermolecular Thole terms and a periodic dipole sum | α₀ + ∂α/∂x per molecule type, rotated per frame (§2 eq. (1)) |
+| parameters in the project | R0: OPLS&Pol atomic α and Thole a = 2.6, transcribed (`docs/research/opls-pol/parameters.json`). R1: `r1_params.json` not yet written (POL-D6 still needs the r_CoM run, the Li⁺ override fit and the author's review) | no ∂α/∂x anywhere. QM α₀ at the minima and the full α tensor at 10 liquid snapshots per species exist at M06-2X/aug-cc-pVTZ (POL-R1, `tools/qm/results/r1_*`) |
+| code | none: no module evaluates the Drude response, and trajectories hold cores only (spec §5.4) | three α routines in `tools/qm`: `polarizability.py` (finite field, host-tested), `raman_alpha.py` (CPKS, smoke test only, G3), `pol_r1_monomer.finite_field_alpha` (F = ±0.001 a.u., ran in production; its finite field was checked against CPKS for B3LYP5 in the VC `--checks`). Reader and assembly in ucmd-analysis `raman_model` |
+| Psi4 runs | none for α. A10.2's physics check (§4 item 5) still needs one harmonic Raman job per molecule | per species 6N displaced α (EC 60, EMC 90, PF₆⁻ 42; DMC 72 and VC 48 for the Gruber mix), one optimization, one harmonic Raman job; the EC basis check (D1 item 3) and the step halving (§4 item 3) |
+| QM level to confirm | — | D1: ωB97X-D/aug-cc-pVDZ, EC checked at aug-cc-pVTZ (§11 decision 1). Alternative: M06-2X/aug-cc-pVTZ, the level of POL-R1's α (#76) |
+| compute | analysis only. α_mol is an 18×18 solve per EC and frame; α_sys needs an Ewald dipole sum (not estimated) | from POL-R1's wall times (one α = 7 finite-field SCFs + MBIS, 12 threads: EC 933 s, EMC 1874 s, PF₆⁻ 368 s): at M06-2X/aTZ, EC + EMC + PF₆⁻ ≈ 67 h, plus the EC step halving ≈ 16 h. At D1's aDZ, scaling by (basis functions)³ (EC 174 against 368, EMC 233 against 506, PF₆⁻ 165 against 326) [mine]: ≈ 7 h, plus the EC aTZ check ≈ 16 h and the halving ≈ 2 h. That is about 1 CPU day (D1) or 3.5 CPU days (POL-R1 level). The CPU queue is free from about 12-25 apart from the LRZ and R1 jobs (STATUS) |
+| trajectory | α as a property runs on any trajectory, but D8's premise is α from the model that ran: no polarizable trajectory exists yet (C0 is queued into January, C1 has not run) | any segment with 2 fs positions. G2's (Gruber mix, M1) exists locally; no EC:EMC 1 M segment exists |
+| intermolecular α | included through the Thole coupling within 1.2 nm, if α_sys is built | not included (§2, neglected effect 1) |
+
+**Evidence measured today, from QM data in git** (`A10/alpha_snapshots.py`):
+
+1. **The Drude α does not follow the QM α across liquid geometries.** R0's Drude α_mol against
+   the QM α at the same 10 snapshots per species, both rotated into the frame of the minimum:
+
+   | species | ᾱ QM / Drude (Å³) | rms δα QM / Drude (Å³) | corr. of δα (6 components) | corr. of δᾱ | dᾱ/dΣr_heavy QM / Drude (Å²) |
+   |---|---|---|---|---|---|
+   | EC | 6.58 / 6.53 | 0.097 / 0.087 | 0.05 | 0.14 | 0.86 / 0.02 |
+   | DMC | 7.48 / 8.14 | 0.127 / 0.138 | 0.07 | 0.05 | 1.53 / −0.12 |
+   | PF₆⁻ | 4.71 / 4.95 | 0.050 / 0.041 | −0.19 | −1.00 | 0.94 / −0.11 |
+
+   - The Drude α fluctuates by a similar amount, but not with QM's fluctuation.
+   - QM's isotropic α grows with the bond lengths (correlation with the summed heavy-atom bond
+     length 0.59, 0.84, 1.00); the Drude ᾱ does not (0.06, −0.19, −1.00). For PF₆⁻ the slope is
+     +5.6 Å² per Å of P–F in QM and −0.7 Å² in the Drude model.
+   - The Raman intensity of a totally symmetric stretch scales with (∂ᾱ/∂Q)², so PF₆⁻ ν₁
+     would get about (0.11/0.94)² ≈ 1.4 % of the QM intensity, from a derivative of the wrong
+     sign. For EC and DMC the summed bond length, a breathing-like coordinate, shows the same
+     pattern, so their ring and O–CH₃ stretches should fare no better [mine]. These are the
+     bands of A10.3.
+   - Reason [mine]: the atomic α are constants in this form; α_mol depends on geometry only
+     through the Thole coupling T_ij(r), which moves α∥ and α⊥ in opposite directions and
+     leaves ᾱ nearly unchanged. QM's ᾱ grows because a stretched bond's electrons are more
+     polarizable, a term the model lacks. R1 changes the numbers, not the form, so the
+     conclusion should carry over (checkable with the script once `r1_params.json` exists).
+   - Limits: 10 snapshots per species; R0 only; point-dipole limit (the second-order term of a
+     Drude charge in the permanent field's gradient is neglected); EMC not checked (its R0
+     labels for the two ester O and the three C do not follow from the bond graph).
+2. **Review item 2's criterion cannot discriminate as written.** The rigid α₀ of the minimum
+   already lies within 2.5 % (EC), 3.2 % (DMC), 2.6 % (VC) and 3.6 % (PF₆⁻) relative RMS of the
+   QM α at the liquid snapshots (EMC 6.9 %, from conformers other than the lowest). The proposed
+   held-out criterion "relative RMS error of α_mol ≤ 5 %" (polarizability-property.md §3) is
+   therefore passed by ∂α/∂x = 0, a model without any vibrational band. When item 2 is
+   un-parked, the criterion should be on the fluctuation, e.g. RMS(α_QM − α_M-lin) relative to
+   RMS(α_QM − ⟨α_QM⟩); the threshold is the author's. The 10 snapshots are a free held-out set
+   only at their own level (M06-2X/aTZ); at D1's level they cost about 1 h of CPU to redo
+   [scaling mine].
+
+**Which tests each route makes possible:**
+
+- **A10.2** (pipeline: isolated EC and PF₆⁻ against the same force field's Hessian modes): both
+  routes can write a model file (the Drude one by finite differences of α_mol), so the pipeline
+  part runs either way. The physics part, the gas-phase activities against Psi4 (§4 item 5),
+  needs Psi4 in both, and by item 1 above the Drude file would fail it for ν₁.
+- **A10.3** (liquid, bound/free areas against Morita 1998, Uchida 2021, Phelan 2025): both need
+  a 2 fs segment of EC:EMC 1 M that does not exist. With the Drude α the isotropic ring and ν₁
+  intensities are not trustworthy, so A10.3 would test nothing. With the QM α it tests the bound
+  share of each band's area. Bound molecules keep gas-phase derivatives (§2), so that share
+  differs from the bound share of the molecules only through geometry and dynamics.
+- **Neither route** repairs what G2 found: the force field's bands sit 20–60 cm⁻¹ off and do
+  not shift on Li⁺ binding. Both come from the bonded terms, which the polarizable model keeps
+  (OPLS-AA bonded, polarizability.md §3). G3 made the QM run conditional on "a force field or a
+  machine-learned potential whose vibrations respond to Li⁺". Whether R0's or R1's Drude forces
+  produce a shift is not known. A G2-type VDOS of bound and free molecules on a polarizable
+  segment with Li⁺ answers it without any α (60 ps, positions and velocities every 2 fs, about
+  9 GB).
+
+**Recommendation.**
+
+1. **D8: the QM route; drop the Drude route for Raman intensities.** Item 1 above shows the
+   Drude α misses the isotropic derivatives of exactly the bands A10 is for. The Drude model
+   stays the force field; Raman takes ∂α/∂x from QM. That is also what R5/R6 §4 assumed
+   ("the Raman intensities use R1's QM ∂α/∂x, not the Drude model").
+2. **Level:** confirm D1 (ωB97X-D/aug-cc-pVDZ with the EC aTZ check), about 1 CPU day. Choose
+   M06-2X/aug-cc-pVTZ instead (about 3.5 CPU days) only if the consistency with R1's α and the
+   free held-out set are worth the factor of three.
+3. **One QM script (review item 3):** build the derivative job on
+   `pol_r1_monomer.finite_field_alpha`, the routine that has run in production (its finite field
+   checked against CPKS for B3LYP5). Keep `polarizability.py`'s host-tested displacement, assembly and model-file
+   functions. Retire `raman_alpha.py`.
+4. **Order:** queue no derivatives until G3's condition is checked. Store a 60 ps segment of
+   the first polarizable 1 M run (C1; C0 is salt-free) with positions and velocities every 2 fs,
+   and run G2's bound/free VDOS on it, with a pass criterion fixed by the author before the
+   run. If the shift appears, queue the QM job (point 2) and un-park review items 2 and 3. If
+   not, Raman stays where G3 left it. #10 could then close with the core and the assembly
+   merged, and the intensity run would go to a new issue gated on such a model; whether to do
+   that is the author's choice.
+
+**What still blocks #10:** the D8 decision; G3's condition (a model whose vibrations respond to
+Li⁺), unchecked; Psi4 runs at a confirmed level; review items 2 and 3 (parked); a 2 fs liquid
+segment of EC:EMC 1 M (none exists); the author's acceptance of points 1–4 above.
