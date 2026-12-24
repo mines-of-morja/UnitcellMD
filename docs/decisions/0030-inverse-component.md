@@ -1,7 +1,7 @@
 # 0030 — `ucmd-inverse`: a component that models the measurements backwards, for diagnosis only
 
-- **Status:** proposed 2026-12-24 by Claude Opus 5.6 (`claude-opus-5-6`). The author asked for the repository that day; the
-  rules below are the agent's proposal and wait for the author.
+- **Status:** accepted 2026-12-24 by the author ("ADR 0030 is approved yes, go ahead"). Proposed the same day by Claude
+  Opus 5.6 (`claude-opus-5-6`), after the author had asked for the repository.
 - **Context:**
   - M1 is too slow, and issue #105 asks why. The evidence lies in separate studies: the 1 M scan, SC-7's neat-EMC map, the
     SAPT pairs, the viscosities. Nothing combined them.

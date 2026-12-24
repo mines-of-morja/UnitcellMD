@@ -32,7 +32,7 @@ Last update: 2026-12-24.
 
 - **2026-12-24 — new repository `ucmd-inverse`: the measurements modelled backwards (author's request).**
   - **Question:** what should the MD produce, why does it not, and which mistakes does the force field make? Diagnosis only,
-    no parameter ([ADR 0030](decisions/0030-inverse-component.md), **proposed**).
+    no parameter ([ADR 0030](decisions/0030-inverse-component.md), accepted 2026-12-24).
   - **Result, from committed data, no new MD** (`ucmd-inverse/docs/findings.md`, commit `4edab30`):
     - **Transport inverts uniquely** where κ, t₊, D± and the TDF are measured. Target at 1 M, 20 °C: L⁰₊₋/√(L⁰₊₊L⁰₋₋) =
       0.41 ± 0.13. M1's PF₆⁻ is too slow by a factor of about 2 or more, unless its t₊ is negative.
@@ -47,7 +47,7 @@ Last update: 2026-12-24.
     weakened. The author has not reviewed it.
   - **Next (author decides):** t₊ and L_ij of M1 from the existing V-2 trajectories (no new MD); then the gradient with respect
     to every LJ type and charge from existing neat-liquid trajectories (`ucmd-inverse/docs/roadmap.md`).
-  - **Open for the author:** approve or change ADR 0030; review `ucmd-inverse/docs/design.md` and the findings.
+  - **Open for the author:** review `ucmd-inverse/docs/design.md` and the findings.
 
 - **2026-12-23 — Set B of #105: DMC–DMC and EC–EC pairs agree with SAPT2+ within the band.**
   - **Result:** Σ E_M1 / Σ E_SAPT2+/aDZ over 12 pairs each: DMC 1.188 ± 0.099, EC (M1's Caleman EC) 0.803 ± 0.120. Both

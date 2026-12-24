@@ -32,7 +32,7 @@ A superseded ADR stays in place; its replacement says which ADR it supersedes.
 | [0026](0026-drude-polarization-in-the-spec.md) | Drude polarization in the spec (0.2.0) | approved 2026-12-11 (author) |
 | [0027](0027-ab-initio-first.md) | Ab initio first: all model parameters from quantum chemistry, experiment only as held-out validation | accepted as amended 2026-12-19 (author, #80) |
 | [0028](0028-barostat-and-drude-particles.md) | Barostats and Drude particles (spec 0.2.1) | accepted 2026-12-19 (author, #75) |
-| [0030](0030-inverse-component.md) | `ucmd-inverse`: a component that models the measurements backwards, for diagnosis only | proposed 2026-12-24 (agent) |
+| [0030](0030-inverse-component.md) | `ucmd-inverse`: a component that models the measurements backwards, for diagnosis only | accepted 2026-12-24 (author) |
 
 There is no 0021.
 
