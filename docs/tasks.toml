@@ -756,3 +756,18 @@ after = ["HPC-5"]
 goal = "Fit exchange, electrostatic and dispersion terms per AI-2 section 3 from the dimer data; held-out test."
 deliverable = "tools/abinitio/ fitting module with tests and a fit report for DMC-DMC."
 acceptance = "No experimental number enters a parameter (Q-AI.1); residuals and the held-out error reported."
+
+# --- INV: the measurements modelled backwards (ucmd-inverse, ADR 0030) ---
+
+[[task]]
+id = "INV-1"
+title = "t+ and the Onsager coefficients of M1 from V-2's seven trajectories (no new MD)"
+state = "open"
+claimed_by = ""
+priority = 2
+needs = "cpu"
+author = false
+after = ["V-2"]
+goal = "ucmd-inverse asks which ion M1 gets more wrong (its rule R1, docs/design.md section 5). That needs t+ in the solvent frame; V-2 stored only kappa. Expected SE of t+ about 0.06; the measured t+ (0.16 +- 0.1) limits the answer."
+deliverable = "studies/2026-12-24_m1-tplus-v2 is ready (README with method, checks and readings; tplus.py, run.sh, tests). Submit run.sh as a CPU command job on the workstation (command in the README), then fill in the README's Result section and commit result/tplus.json."
+acceptance = "kappa, kappa_NE and the ions' D of every run reproduce docs/research/finite-size/v2.json to 1e-6, or the script writes nothing. t+ (SOL and COM), L_ij and sigma+- with jackknife errors over runs. No parameter is chosen from them."

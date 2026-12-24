@@ -45,8 +45,12 @@ Last update: 2026-12-24.
       between salt and solvent.
   - **Evidence:** 105 tests; an independent agent review re-derived the headline numbers and had the first conclusion
     weakened. The author has not reviewed it.
-  - **Next (author decides):** t₊ and L_ij of M1 from the existing V-2 trajectories (no new MD); then the gradient with respect
-    to every LJ type and charge from existing neat-liquid trajectories (`ucmd-inverse/docs/roadmap.md`).
+  - **Next, approved 2026-12-24 (author: "go ahead"):** t₊ and L_ij of M1 from the existing V-2 trajectories, task INV-1. The
+    study `studies/2026-12-24_m1-tplus-v2` is prepared and tested on synthetic runs only; the job has to be submitted on the
+    workstation (command in its README, a few minutes of CPU, about 6 GB of memory). It may not settle which ion is worse:
+    the measured t₊, 0.16 ± 0.1, names an ion only if M1's is at least 0.48.
+  - **After that (author decides):** the gradient with respect to every LJ type and charge from existing neat-liquid
+    trajectories (`ucmd-inverse/docs/roadmap.md`).
   - **Open for the author:** review `ucmd-inverse/docs/design.md` and the findings.
 
 - **2026-12-23 — Set B of #105: DMC–DMC and EC–EC pairs agree with SAPT2+ within the band.**
