@@ -5,6 +5,8 @@
   (`docs/decisions/delegated-2026-12-07-board.md`, D2).
   - 2026-12-24 (section 10): the L₊₊ gap of section 9 is not the thermostat and not the frame interval. A CPU
     re-analysis of the existing 1 ns trajectory decides the rest; no new segment is needed.
+  - 2026-12-27 (section 10 H): that re-analysis was made safe to run (memory, data path, identity check, verdict in
+    the script). It waits for the author: one CPU job on the workstation.
 - **Tasks:**
   - **SC-2**, its last acceptance item: the label check of the bridge's velocities on HIP.
   - **A1.5 Q2**, the short run with velocities that the Green–Kubo design asks for:
@@ -439,20 +441,29 @@ Verdict on L₊₊, 5 blocks:
     segment would not.
 - **(c) Anything else:** reported as open, with the numbers.
 
-How it runs:
-- A CPU job, from the folder that holds `runs/nvt-long`; section 8 ran it from `../UnitcellMD-wtsc2`:
+How it runs (changed 2026-12-27, section 10 H; the rule above is unchanged):
+- A CPU job from the root of the queue's checkout, once this section's pull request is merged and that checkout is
+  updated (`python3 tools/queue/update_checkout.py --links`). `--runs` names the folder that holds `nvt-long/`:
+  section 8 wrote it under `../UnitcellMD-wtsc2`. The result goes next to the data, outside the live checkout.
 
 ```sh
+S=studies/2026-12-07_sc2-a15-gk-velocities
+D=../UnitcellMD-wtsc2/$S                       # holds runs/nvt-long (17 GB); adapt if the data moved
+ls -l $D/runs/nvt-long/out/trajectory.h5       # must exist
 python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 1 --as <session> \
-    -- env HDF5_USE_FILE_LOCKING=FALSE ucmd-analysis/.venv/bin/python \
-       ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/analyze.py --diagnose nvt-long \
-       ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/result/sc2_a15_gap.json
+    --title "SC-2/A1.5 README 10 E: split the L++ gap of nvt-long (about 30 min, up to 8 GB)" \
+    -- ucmd-analysis/.venv/bin/python $S/analyze.py --diagnose nvt-long --runs $D/runs $D/result/sc2_a15_gap.json
 ```
 
-- **Cost:** the reading and the C2 analysis of job 5e29 again, plus a few minutes. Memory up to about 8 GB: the
-  centres of mass of 100 001 frames, about 2.9 GB, plus the label check.
-- **Window fix:** use ucmd-analysis with the window fix of F, or its `einstein_same_window` differs from the
-  diagnosis's Einstein by the 10 fs shift. The terms themselves do not depend on it.
+- **What it checks first:** the file must be section 9's run (package hash, engine commit, 100 001 frames over
+  20–1020 ps, from `result/sc2_a15_long.json`); anything else, or no file, ends with exit 2 and writes nothing.
+- **What it prints last:** the terms of L₊₊ and the verdict, (a), (b) or (c), by the rule above. The rule's numbers
+  are constants at the top of `analyze.py`.
+- **Cost:** reading 17 GB once and the C2 analysis of job 5e29 again, about 10–30 min on one core. Memory up to
+  about 8 GB (section 10 H).
+- **Window fix:** ucmd-analysis main has it since 2026-12-27 (#22, `84be7b9`). With it, `C2_reference` moves by
+  about 0.1 % of L₊₊ against section 9; without it, it repeats section 9's values. The terms and the verdict do not
+  depend on it. The output names the ucmd-analysis commit that ran (`analysis`).
 
 ### F. Also found: C2's Einstein window was one frame early (fixed in ucmd-analysis)
 
@@ -469,9 +480,51 @@ python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 1 --as <
 - **Part B:** `ucmd-analysis/.venv/bin/python studies/2026-12-07_sc2-a15-gk-velocities/gap_from_results.py`.
 - **Part D:** `… synthetic.py result/synthetic_gap.json --replicas 200 --workers 6`, about 7 min on 6 cores.
 - **Tests:** `ucmd-analysis/.venv/bin/python -m pytest studies/2026-12-07_sc2-a15-gk-velocities` passes, 14 tests
-  (9 new in `test_gap.py`).
+  (9 new in `test_gap.py`); 18 since 2026-12-27 (section 10 H).
 - **Versions:** ucmd-analysis branch `claude/2-gk-lpp-gap` (the window fix of F, on ca8d46c); Python 3.13, NumPy
   from its venv. The ucmd-engine bridge was read at 3060cc1 and checked against the run's engine d4aefdc:
   - `integrators.py` differs only in a docstring and an import;
   - `openmm_backend.py` at d4aefdc has the same write path: one `getState` after `integrator.step`, and the same
     `tracker.perm` for velocities and positions.
+
+### H. Readiness of E (2026-12-27, before it runs)
+
+A review of E's job before submitting it. The rule of E, the window and every criterion stay as they are.
+
+**What was wrong with the job as written:**
+- **Memory.** `com_trajectory` kept every chunk of atoms until the end, contrary to section 5 ("reduced on the
+  way"). For the 1 ns segment that is 100 001 frames × 7036 atoms × 3 × 8 B × 2 (positions and velocities in
+  float64), about 34 GB, more than the workstation's 31 GB of memory, while the GPU study runs beside it. How job
+  5e29 got through (swap, presumably) is not recorded.
+  - **Fixed:** each chunk is reduced to centres of mass as soon as it is read. The numbers are the same, bit for
+    bit (test); the peak while reading is one chunk of atoms (0.7 GB) plus the centres of mass.
+  - **Peak after reading,** measured on a scaled run (10 000 frames, 594 molecules like the box): Green–Kubo
+    analysis 1.3 times, label check 1.8 times the 0.29 GB of centre-of-mass arrays; the gap terms add little. At
+    100 001 frames: 2.9 GB of arrays plus up to 5.2 GB, so about 8 GB. CPU after reading: 13 s at 10 000 frames,
+    so a few minutes at full length.
+- **Data path.** The script looked for its segments only next to itself. The run had to use the copy in
+  `../UnitcellMD-wtsc2`, which has no `--diagnose`, and the data are lost if that worktree is removed (the V-1
+  water output was lost that way on 2026-12-04, docs/STATUS.md). `--runs` now names the data folder.
+- **Not checked from here:** that `../UnitcellMD-wtsc2/…/runs/nvt-long` still exists on the workstation. The
+  inventory of 2026-12-12 read the workspace's trajectories in full without an error (docs/STATUS.md); whether it
+  covered this worktree is not recorded.
+
+**Added to the script** (tested): the identity check against section 9's result file, the verdict of E as code,
+and the provenance of the analysis code (this script's and ucmd-analysis's commit; invariant 9).
+
+**For reading a (c), not a rule:** the path mismatch has a part that grows like a random walk (mine). The 10 fs
+trapezoid of the stored velocities takes in the aliased part of the spectrum, which the positions do not carry. So
+⟨|ΔR̃ − ΔR|²⟩ grows as 6 k_B T V |consistency| t. Over a block of 200 ps that is an RMS of 0.12 nm for a consistency
+of −0.04 (0.3 % of L₊₊, C6's 10 fs value), 0.23 nm for −0.14 and 0.28 nm for −0.2, the edge of (a). By my estimate
+the largest of five block maxima reaches 0.5 nm only near that edge. A path mismatch of 0.5 nm or more with a
+consistency of −0.2 to 0 is then most likely this walk. A mismatch near a box vector (4.28 nm) is a jump.
+
+**What follows from each outcome** (recommendation; closing the issue is the author's call):
+- **(a):** the result and a section 11 with the numbers are committed, with a STATUS entry; ucmd-analysis#2 closes.
+  No NVE segment and no further run are needed for #2. Whether τ = 0.1 ps changes L itself (C4 over 1 ns) is a
+  separate question, and it matters only if Green–Kubo becomes a production estimator.
+- **(b):** the A1.5 code is not at fault: the gap sits in the input. The finding goes to a new ucmd-engine issue
+  (the bridge's output), with SC-2 reopened in `docs/tasks.toml`. The short run with every-step output on OpenMM's
+  CPU platform of E localises it. #2 can then close with a link, since its acceptance items are met.
+- **(c):** the numbers go into section 11 as open. #2 stays open until the author decides, with the paragraph
+  above for a path mismatch that alone keeps (a) from applying.
