@@ -119,8 +119,9 @@ EMC stays at 25 °C (no 20 °C value in the ledger).
 - **(a) Keep Eq. 3.** State in ADR 0013 and A1.5 §2.2 that it approximates the volume split by
   the mass split, and give its size: c₀ν₀(φ_EC − w_EC) ≈ −0.05 times t₊^EC − t₊^EMC. Lehnert's
   printed frame rules write one solvent "0" with c₀ν₀ and ω₀ (main Eq. 9, ledger
-  `lehnert2025_frame_rules_d_pm`). If their EC:EMC value used one ν₀ too, which the ledger entry
-  does not say, Eq. 3 is the like-for-like form for comparison with their MD.
+  `lehnert2025_frame_rules_d_pm`), and they use one solvent volume for the mixture (one 25 °C
+  EC:DEC value, SI §S1.5; A1.5 §3). So Eq. 3 is the closest form to theirs; how they weight EC
+  and EMC inside the solvent is not printed.
 - **(b) Use the volume split.** ucmd-analysis PR #21 adds it as an
   opt-in: `transport(..., solvent_volumes={...})` returns `t_plus_VOLsp_A/B`, and no default
   output changes. It needs a ν_s for each solvent, with its source. Candidate sources, none chosen:
