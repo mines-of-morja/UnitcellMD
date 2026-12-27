@@ -97,6 +97,34 @@ puts this system where ADR 0020 says it should be, before any target run.
 
 ### 4.3 A likely cause of the 280.6 K (*proposed, mine*; reported, never a gate)
 
+**Update, proposed, not approved (2026-12-27).**
+- **Mechanism confirmed elsewhere.** Two agent sessions confirmed the order below independently on 2026-12-27. The E2.5
+  amendment is on branch `claude/e25-nhc-rattle-order` (not merged). The engine and bridge fix is planned after
+  ucmd-engine#26.
+- **No submitted arm of this study takes that path, so none waits for the fix.**
+
+  | arm | thermostat, constraints | reads K before RATTLE? |
+  |---|---|---|
+  | `step0` (GPU) | bridge `langevin_baoab`: velocities constrained after O and at the end; Monte Carlo barostat (no K) | no |
+  | `step0_cpu` | engine BAOAB: R after O; C-rescale reads the committed (constrained) velocities (`dynamics.rs`, `scaling_pressure`) | no |
+  | production, extensions | as `step0` | no |
+  | `step0_nhc` | velocity Verlet with the Nosé–Hoover chain: the defect | yes |
+
+- **`step0_nhc` is left out of `submit`.**
+  1. One study runs on one build (§8), so it cannot hold a before/after test of the fix. That test belongs to the fix
+     in ucmd-engine.
+  2. On a build that carries the fix, it should read T₀, and `step0.py nhc` would print "not consistent with the
+     hypothesis". On a build without the fix it only repeats what is already confirmed.
+  3. The size for this system needs no Nosé–Hoover run. `step0.py gate` reports T_c/2 from the BAOAB frames of
+     `step0` (`reported.half_T_c_K`), beside the cancelled run's 17.55 K.
+- **The stage stays for the record.** `control.py step0-nhc` and `step0.py nhc` are unchanged. Run on the author's
+  request only, as a queued CPU job, and only on a build without the fix. With the fix, the expected reading is T₀, not
+  T₀ − T_c/2.
+- **If any arm of this study ever uses Nosé–Hoover or CSVR with constraints,** its precondition is that the engine and
+  the bridge of the study's build carry the thermostat/RATTLE order fix (after ucmd-engine#26).
+
+The text below is the plan as written before the update.
+
 **The operator order.**
 - E2.5 §2 places the thermostat before the velocity constraint: O(½) B(½) A(1) S F B(½) O(½) **R**.
 - Both backends do exactly this:
@@ -225,7 +253,7 @@ Still refused at 102 ns, the system is "not resolved". The size check is never e
 |---|---|---|---|
 | `prep` | cpu | `--after` jobs, if any | 30 min |
 | `step0` | gpu-hip-mixed | prep | 1 h |
-| `step0-cpu`, `step0-nhc` | cpu | step0 | 30 min each |
+| `step0-cpu` | cpu | step0 | 30 min |
 | `gate` | cpu | step0, step0-cpu | minutes |
 | `run SYSTEM` (×4, strongest first) | gpu-hip-mixed | gate | design §9.4 |
 | `extension SYSTEM` (×3) | cpu | its run | minutes; may submit the next segment |
@@ -261,6 +289,8 @@ Before the first submission, the author runs `prep` by hand, or as a CPU job, an
 The questions of design §9.6 (Q1 is decided: option (c), #25), plus three that this study adds:
 1. The tolerances of Step 0's criteria 2 and 3: 2 combined SE, as proposed. Criterion 2 may need "or 0.5 K" (§4.2).
 2. The Nosé–Hoover arm (§4.3): run it (about 30 CPU minutes, reported only) or leave it out of `submit`.
+   *Proposed (2026-12-27):* left out of `submit`. The mechanism is confirmed elsewhere, and the before/after test
+   belongs to the engine fix (§4.3, update).
 3. §6 items 2 and 3: outside the band is a FAIL whatever the SE; a failed T_com check means "not judged".
 
 ## 10. Files

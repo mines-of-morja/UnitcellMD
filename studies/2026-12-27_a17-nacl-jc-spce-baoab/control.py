@@ -6,7 +6,8 @@ PLANNED, NOT APPROVED. Nothing here is submitted before the author approves desi
     control.py prep                build and minimize the four packages (CPU)
     control.py step0               1 ns GPU pilot, 2000 water at 3 mol/kg (BAOAB, Monte Carlo barostat, 2 fs)
     control.py step0-cpu           20 ps on the CPU engine from the pilot's last frame (BAOAB, C-rescale)
-    control.py step0-nhc           20 ps on the CPU engine, Nosé–Hoover chain (README §4.3; reported, never a gate)
+    control.py step0-nhc           20 ps on the CPU engine, Nosé–Hoover chain (README §4.3; reported, never a gate;
+                                   not submitted: its reading assumes a build without the thermostat order fix)
     control.py gate                Step 0's criteria (step0.py gate); exit 0 only on a pass
     control.py run SYSTEM          the production run, or its next 20 ns segment after `extension` asked for one
     control.py extension SYSTEM    the extension rule (README §5.3); on "extend" it raises the run's steps by 20 ns
@@ -374,12 +375,12 @@ def job(key: str, argv: list[str], needs: str, priority: int, after: list[str], 
 
 
 def plan() -> list[tuple[str, list[str], str, str, list[str]]]:
-    """(key, arguments, tag, title, keys it waits for), in the order of submission (README §8)."""
+    """(key, arguments, tag, title, keys it waits for), in the order of submission (README §8). Every engine job uses
+    BAOAB, which does not read K before RATTLE; the Nose-Hoover arm is left out (README §4.3, proposed)."""
     out = [
         ("prep", ["prep"], "cpu", "build and minimize the four packages (about 30 min)", []),
         ("step0", ["step0"], "gpu-hip-mixed", "Step 0, 1 ns GPU pilot (about 1 h)", ["prep"]),
         ("step0_cpu", ["step0-cpu"], "cpu", "Step 0, 20 ps on the CPU engine (about 30 min)", ["step0"]),
-        ("step0_nhc", ["step0-nhc"], "cpu", "Step 0, Nose-Hoover arm, reported (about 30 min)", ["step0"]),
         ("gate", ["gate"], "cpu", "Step 0 gate (minutes)", ["step0", "step0_cpu"]),
     ]
     for name in SYSTEMS:

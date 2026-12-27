@@ -102,6 +102,16 @@ def test_every_job_waits_only_for_earlier_ones_and_the_runs_wait_for_the_gate():
     assert [k for k in after if k.startswith("ext_")] == [f"ext_{s}" for s in control.JUDGED]
 
 
+def test_every_submitted_run_uses_baoab_so_none_waits_for_the_thermostat_order_fix():
+    # README §4.3 (proposed, 2026-12-27): Nosé–Hoover and CSVR read K before RATTLE; BAOAB does not take that path.
+    # So no job of `submit` may run a Nosé–Hoover or CSVR kind; the Nose-Hoover arm is not submitted.
+    stage_kind = {"step0": "step0", "step0-cpu": "step0-cpu", "step0-nhc": "step0-nhc", "run": "production"}
+    kinds = [stage_kind[argv[0]] for _, argv, *_ in control.plan() if argv[0] in stage_kind]
+    assert kinds.count("production") == len(control.SYSTEMS) and {"step0", "step0-cpu"} <= set(kinds)
+    for kind in kinds:
+        assert control.KINDS[kind][:2] == ("langevin-baoab", "langevin"), kind
+
+
 def test_dry_submission_prints_the_queue_commands(capsys):
     assert control.submit(0, -2, "test-session", ["j20261227-000000-abcd"], dry=True) == 0
     out = capsys.readouterr().out
