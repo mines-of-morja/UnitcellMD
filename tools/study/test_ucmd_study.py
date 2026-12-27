@@ -11,6 +11,7 @@ import signal
 import stat
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 from pathlib import Path
@@ -571,3 +572,126 @@ def test_temperatures_of_an_unknown_system_are_refused(study: Path) -> None:
     toml.write_text(text)
     with pytest.raises(SystemExit, match="mixc_1.0M"):
         us.load_study(study)
+
+
+# -- stops and failures while a system is prepared (UnitcellMD#155), repeated signals (#157) ---
+
+
+def _drive(study: Path, retry_failed: bool = False, stop_during: str | None = None) -> dict:
+    """The first run of the study with a driver in this process. `stop_during` sends the stop as
+    soon as the fake program is in that command, which then waits (see `_slow`)."""
+    plan = us.load_study(study)
+    driver = us.Driver(plan, *us.find_executables(None), 0)
+    marker = study.parents[1] / "waiting"
+
+    def stop() -> None:
+        while not marker.exists():
+            time.sleep(0.01)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    before = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
+    try:
+        if stop_during:
+            threading.Thread(target=stop, daemon=True).start()
+        driver.run(None, retry_failed, [plan.tasks[0].id])
+    finally:
+        for s, handler in before.items():
+            signal.signal(s, handler)
+    return {
+        "system": us.read_json(us.system_dir(plan, plan.tasks[0].system) / "status.json"),
+        "run": us.read_json(us.run_dir(plan, plan.tasks[0]) / "status.json"),
+    }
+
+
+def _programs(study: Path) -> list[Path]:
+    return [study.parents[1] / "bin" / name for name in ("ucmd", "ucmd-build")]
+
+
+def _change(study: Path, command: str, code: str) -> dict[Path, str]:
+    """Let the fake programs run `code` first when called with `command`; returns the originals."""
+    good = {p: p.read_text() for p in _programs(study)}
+    for path, text in good.items():
+        new = text.replace(
+            "cmd = args[0]\n", f"cmd = args[0]\nif cmd == {command!r}:\n    {code}\n"
+        )
+        assert new != text
+        path.write_text(new)
+    return good
+
+
+@pytest.mark.parametrize("command", ["build", "minimize"])
+def test_a_stop_while_a_system_is_prepared_is_no_failure(study: Path, command: str) -> None:
+    marker = study.parents[1] / "waiting"
+    good = _change(study, command, f"import time; open({str(marker)!r}, 'w'); time.sleep(60)")
+    after = _drive(study, stop_during=command)
+    assert after["system"]["state"] != "failed" and not after["run"]
+    for path, text in good.items():
+        path.write_text(text)
+    after = _drive(study)  # an ordinary run continues, without --retry-failed
+    assert after["system"]["state"] == "minimized" and after["run"]["state"] == "done"
+
+
+@pytest.mark.parametrize("command", ["build", "minimize"])
+def test_retry_failed_prepares_a_failed_system_again(study: Path, command: str) -> None:
+    calls = study.parents[1] / "calls.log"
+    good = _change(study, command, "sys.exit(1)")
+    assert _drive(study)["system"]["reason"].startswith(f"{command} exit 1")
+    for path, text in good.items():
+        path.write_text(text)
+    assert _drive(study)["system"]["state"] == "failed"  # only when asked to
+    after = _drive(study, retry_failed=True)
+    assert after["system"]["state"] == "minimized" and "reason" not in after["system"]
+    assert after["run"]["state"] == "done"
+    assert calls.read_text().count("ucmd-build build") == (2 if command == "build" else 1)
+
+
+def test_a_failed_system_is_tried_once_per_driver_not_once_per_run(study: Path) -> None:
+    _change(study, "build", "sys.exit(1)")
+    us.main(["run", str(study), "--nice", "0"])
+    calls = study.parents[1] / "calls.log"
+    calls.write_text("")
+    us.main(["run", str(study), "--nice", "0", "--retry-failed"])
+    assert calls.read_text().count("ucmd-build build") == 3  # three systems, two runs each
+
+
+def test_a_recipe_corrected_after_the_failure_is_built(study: Path) -> None:
+    good = _change(study, "minimize", "sys.exit(1)")
+    first = us.load_study(study).tasks[0].system
+    assert _drive(study)["system"]["state"] == "failed"
+    for path, text in good.items():
+        path.write_text(text)
+    first.recipe.write_text(first.recipe.read_text() + "# corrected\n")
+    status = _drive(study, retry_failed=True)["system"]
+    assert status["state"] == "minimized"
+    assert status["recipe_sha256"] == us.sha256(first.recipe)
+    calls = (study.parents[1] / "calls.log").read_text()
+    assert calls.count("ucmd-build build") == 2
+
+
+def test_stop_signals_in_a_row_are_one_request(study: Path, monkeypatch) -> None:
+    """`timeout` signals the driver and then its group; the engine still writes its checkpoint."""
+
+    class Child:
+        def __init__(self) -> None:
+            self.got: list = []
+
+        def poll(self) -> None:
+            return None
+
+        def send_signal(self, signum: int) -> None:
+            self.got.append(signum)
+
+        def kill(self) -> None:
+            self.got.append("kill")
+
+    clock = [100.0]
+    monkeypatch.setattr(us.time, "monotonic", lambda: clock[0])
+    driver = us.Driver(us.load_study(study), *us.find_executables(None), 0)
+    driver.child = child = Child()
+    driver.request_stop(signal.SIGTERM, None)
+    clock[0] += 0.5 * us.SAME_REQUEST_S
+    driver.request_stop(signal.SIGTERM, None)
+    assert child.got == [signal.SIGTERM]
+    clock[0] += us.SAME_REQUEST_S
+    driver.request_stop(signal.SIGTERM, None)
+    assert child.got == [signal.SIGTERM, "kill"]

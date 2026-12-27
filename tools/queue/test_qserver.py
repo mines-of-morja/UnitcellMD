@@ -430,6 +430,69 @@ def test_a_stop_reaches_the_driver_exactly_once_and_never_its_engine(
     assert env["spool"].get(j["id"])["state"] == "cancelled"
 
 
+@pytest.mark.parametrize("answered", ["/api/claim", "/api/workers/hello"])
+def test_a_worker_stopped_while_it_claims_gives_the_job_back(env, monkeypatch, answered) -> None:
+    """SIGTERM while the server answers: the job used to start, never heard of the stop and was
+    killed after STOP_WAIT_S (UnitcellMD#156)."""
+    started = env["tmp"] / "started"
+    j = env["spool"].submit(kind="command", needs="cpu", argv=["touch", str(started)])
+    worker = make_worker(env, allow_command=True)
+    post = worker.api.post
+
+    def stopped_meanwhile(path, body):
+        answer = post(path, body)
+        if path == answered:
+            worker.request_stop()
+        return answer
+
+    monkeypatch.setattr(worker.api, "post", stopped_meanwhile)
+    worker.step()
+    assert not started.exists()
+    job = env["spool"].get(j["id"])
+    assert (job["state"], job["claimed_by"]) == ("queued", None)
+
+
+def test_a_worker_stopped_while_the_job_starts_passes_the_stop_on(env, monkeypatch) -> None:
+    """The signal can also come between the start of the process and its registration."""
+    line = "trap 'exit 0' TERM; while :; do sleep 0.05; done"
+    j = env["spool"].submit(kind="command", needs="cpu", argv=["bash", "-c", line])
+    worker = make_worker(env, allow_command=True)
+    popen = qworker.subprocess.Popen
+
+    def start_then_signal(*args, **kwargs):
+        child = popen(*args, **kwargs)
+        worker.request_stop()  # worker.child is not set yet
+        return child
+
+    monkeypatch.setattr(qworker.subprocess, "Popen", start_then_signal)
+    monkeypatch.setattr(qworker, "STOP_WAIT_S", 20.0)
+    messages = []
+    worker.log = messages.append
+    worker.step()
+    assert not any("killing" in m for m in messages), messages
+    assert env["spool"].get(j["id"])["state"] == "queued"
+
+
+def test_heartbeats_go_on_while_a_stopped_job_ends(env, monkeypatch) -> None:
+    """A job may take longer to stop than the server waits for a heartbeat (UnitcellMD#156)."""
+    monkeypatch.setattr(qworker, "HEARTBEAT_S", 0.2)
+    line = "trap 'sleep 2; exit 0' TERM; while :; do sleep 0.05; done"
+    j = env["spool"].submit(kind="command", needs="cpu", argv=["bash", "-c", line])
+    worker = make_worker(env, allow_command=True)
+    post, beats = worker.api.post, []
+
+    def counted(path, body):
+        if path.endswith("/heartbeat") and worker.stopping:
+            beats.append(path)
+        return post(path, body)
+
+    monkeypatch.setattr(worker.api, "post", counted)
+    _when_running(env, j["id"], lambda: env["spool"].cancel(j["id"]))
+    worker.step()
+    assert len(beats) >= 4
+    assert env["spool"].get(j["id"])["state"] == "cancelled"
+
+
 def test_a_stop_leaves_processes_of_another_session_alone(env, monkeypatch) -> None:
     """A job may leave a daemon in a session of its own on purpose, like the container reaper of
     ucmd-openmm-docker.sh: it is not part of the job, and the stop neither signals nor waits for it."""

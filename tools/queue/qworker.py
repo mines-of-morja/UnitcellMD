@@ -233,8 +233,8 @@ class Worker:
     def stop_child(self) -> None:
         """Graceful: a study driver checkpoints the engine; a command gets one SIGTERM and passes
         it on itself (see signal_orphans for what it leaves behind)."""
-        if self.child is None or self.child.poll() is not None:
-            return
+        if self.child is None or self.child.poll() is not None or self.stopping:
+            return  # nothing to stop, or already asked: a second request would kill the engine
         self.thaw()  # a suspended process cannot act on SIGTERM, a paused container gets nothing
         self.stopping = True
         if self.study_in_progress is not None:
@@ -286,6 +286,9 @@ class Worker:
         job = answer["job"]
         if job is None:
             return False
+        if self.stop_requested:  # the stop came while the server answered: do not start it
+            self.report(job, None, cancelled=False, released=None)
+            return False
         self.log(f"worker {self.name}: took {job['id']} ({job['kind']}: {job['title']})")
         self.run_job(job)
         return True
@@ -321,6 +324,7 @@ class Worker:
             while self.child.poll() is None:
                 time.sleep(1.0)
                 if self.stop_requested:
+                    self.stop_child()  # does nothing if the signal handler has done it
                     break
                 if time.time() - last < HEARTBEAT_S:
                     continue
@@ -368,7 +372,7 @@ class Worker:
                     elif not pause and self.frozen:
                         self.thaw()
                         thawed, last = True, 0.0
-            self.wait_child()
+            self.wait_child(jid)
         code = self.child.returncode
         self.child, self.study_in_progress, self.frozen = None, None, None
         self.report(job, code, cancelled, released)
@@ -385,9 +389,12 @@ class Worker:
                 except ProcessLookupError:
                     pass
 
-    def wait_child(self) -> None:
-        """Wait for the job to end; after a stop, for everything in its session."""
+    def wait_child(self, jid: str) -> None:
+        """Wait for the job to end; after a stop, for everything in its session. The heartbeats go
+        on: the wait may take longer than the server's timeout, and a job that the server takes
+        back meanwhile would start again next to this one."""
         deadline = time.time() + STOP_WAIT_S
+        last = time.time()
         while self.child.poll() is None or (self.stopping and signal_session(self.child.pid, 0)):
             if self.stopping and self.study_in_progress is None:
                 self.child.poll()  # reap, so that what it left behind shows up as orphaned
@@ -396,6 +403,12 @@ class Worker:
                 self.log(f"worker {self.name}: the job does not stop; killing it")
                 signal_session(self.child.pid, signal.SIGKILL)
                 break
+            if time.time() - last >= HEARTBEAT_S:
+                last = time.time()
+                try:
+                    self.api.post(f"/api/jobs/{jid}/heartbeat", {"worker": self.identity()})
+                except ServerError:
+                    pass  # the stop goes on; `report` tells what became of the job
             time.sleep(0.1)
         self.child.wait()
 
