@@ -2931,6 +2931,19 @@
    "version_read": "VoR PDF in ../Lit, read 2026-12-22 (pdftotext text layer; Table 1 checked against the page image)",
    "checked_vor": true,
    "note": "So the apparent coefficient is (1 - c nu_e) times the solvent-frame Fickian coefficient (1 + dln f/dln c)(c_tot/c0) D~ of Eq. 5, i.e. D+-^VOL of UnitcellMD design A11 section 2 (derived 2026-12-22). Landesfeind 2019 Fig. 8e plots this apparent coefficient beside its own D+- (see nyman2008_table3_transport_25C)."
+  },
+  "wales1997_lj7_lj13_global_minima": {
+   "quantity": "energies of the lowest known minima of the free Lennard-Jones clusters LJ7 (point group D5h) and LJ13 (Ih), in units of the pair well depth epsilon",
+   "value": {
+    "LJ7": -16.505384,
+    "LJ13": -44.326801
+   },
+   "source": "D. J. Wales, J. P. K. Doye, J. Phys. Chem. A 101, 5111 (1997)",
+   "doi": "10.1021/jp970984n",
+   "location": "Table I of the preprint, 'Global minima of LJ_N for N <= 110', rows N = 7 and N = 13; the same two numbers in the authors' Cambridge Cluster Database, table 'Global minima of LJ_N' (www-wales.ch.cam.ac.uk/~jon/structures/LJ/tables.150.html and doye.chem.ox.ac.uk/jon/structures/LJ/tables.html)",
+   "version_read": "preprint arXiv:cond-mat/9803344v1 (HTML rendering of ar5iv) and the database pages, read 2026-12-27; bibliographic data from the Crossref record; the VoR was not read (publisher page refused, HTTP 403)",
+   "checked_vor": false,
+   "note": "Used by gate E2 core, row E2.0, and the tests of ucmd-engine crates/ucmd-md/src/minimize.rs: both numbers are the same there, to all six decimals. The paper credits both minima to earlier work (its refs. 2 and 3, Hoare and Pal 1971, not read); it tabulates them, it did not find them first."
   }
  }
 }
