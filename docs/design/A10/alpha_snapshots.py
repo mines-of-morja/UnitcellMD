@@ -5,8 +5,14 @@
    so a criterion on α_mol must lie below it to tell M-lin from no model.
 2. Does the Drude model's molecular polarizability follow the QM polarizability across the
    same liquid geometries?
+3. (2026-12-27, section 14) The held-out criterion of review item 2, as written (relative RMS
+   of α_mol) and restated on the fluctuation (`fluctuation_error`), for the rigid α₀ (no
+   band) and for R0's Drude α_mol.
+4. (2026-12-27, section 14) Review item 2's permutations and conformers: how many snapshots
+   need a relabelling of equivalent atoms (H on one heavy atom, F on P), how far the atoms
+   then still lie from the reference, and which POL-R1 conformer each snapshot is nearest.
 
-    ucmd-analysis/.venv/bin/python docs/design/A10/alpha_snapshots.py            # both tables
+    ucmd-analysis/.venv/bin/python docs/design/A10/alpha_snapshots.py            # all tables
     ucmd-analysis/.venv/bin/python docs/design/A10/alpha_snapshots.py --self-test
 
 Inputs, all in git: the POL-R1 snapshots (tools/qm/results/r1_snapshots_<SP>.json: 10 liquid
@@ -156,6 +162,163 @@ def zero_order(species: str) -> tuple[float, float]:
     return float(d0), float(dm)
 
 
+def _frame_tensors(species: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """QM α and R0's Drude α_mol of the 10 snapshots, and the QM α of the minimum, all in Å³
+    and in the frame of the minimum (identity labels, as in `compare`)."""
+    snap = json.loads((ROOT / f"tools/qm/results/r1_snapshots_{species}.json").read_text())
+    mini = json.loads((ROOT / f"tools/qm/results/r1_minima_{species}.json").read_text())
+    el = snap["elements"]
+    at = r0_alpha(species, el, snap["bonds"])
+    m = np.array([MASS[e] for e in el])
+    desc = mini["conformers"][mini["lowest"]]["desc"]
+    ref = np.array(desc["xyz_com_angstrom"])
+    qm, dr = [], []
+    for s in snap["snapshots"].values():
+        x = np.array(s["desc"]["xyz_com_angstrom"])
+        rot = kabsch(ref, x, m)
+        qm.append(rot.T @ (np.array(s["desc"]["alpha_au"]) * BOHR3_IN_A3) @ rot)
+        dr.append(rot.T @ molecular_alpha(x, at) @ rot)
+    return np.array(qm), np.array(dr), np.array(desc["alpha_au"]) * BOHR3_IN_A3
+
+
+def fluctuation_error(qm: np.ndarray, model: np.ndarray) -> tuple[float, float]:
+    """The restated held-out criterion (proposed, not approved; A10-raman.md §14): the error of
+    a model's α fluctuation relative to the QM fluctuation over held-out geometries, isotropic
+    and anisotropic part apart, each about its own set mean (a constant offset moves no band):
+
+        E_iso = √(Σ_s (δᾱ_QM − δᾱ_M)² / Σ_s δᾱ_QM²),
+        E_aniso = √(Σ_s ‖δβ_QM − δβ_M‖² / Σ_s ‖δβ_QM‖²)   (Frobenius norm, β traceless).
+
+    A model without any vibrational band (∂α/∂x = 0, α constant) scores exactly 1, the
+    model equal to QM 0. Tensors (S, 3, 3) in one frame."""
+
+    def parts(t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        d = t - t.mean(axis=0)
+        iso = np.trace(d, axis1=1, axis2=2) / 3.0
+        return iso, d - iso[:, None, None] * np.eye(3)
+
+    iq, bq = parts(qm)
+    im, bm = parts(model)
+    e_iso = np.sqrt(np.sum((iq - im) ** 2) / np.sum(iq**2))
+    e_aniso = np.sqrt(np.sum((bq - bm) ** 2) / np.sum(bq**2))
+    return float(e_iso), float(e_aniso)
+
+
+def criterion(species: str, n_boot: int = 2000, seed: int = 20261227) -> dict:
+    """Old criterion (relative RMS of α_mol, polarizability-property.md §3) and the restated
+    one (`fluctuation_error`) for the rigid α₀ of the minimum (no band) and for R0's Drude
+    α_mol, with a bootstrap over the snapshots (16–84 %)."""
+    qm, dr, a0 = _frame_tensors(species)
+    rigid = np.broadcast_to(a0, qm.shape)
+
+    def old(model: np.ndarray) -> float:
+        num = np.sqrt(((qm - model) ** 2).sum(axis=(1, 2)).mean())
+        return float(num / np.sqrt((qm**2).sum(axis=(1, 2)).mean()))
+
+    rng = np.random.default_rng(seed)
+    boot = []
+    for _ in range(n_boot):
+        pick = rng.integers(0, len(qm), len(qm))
+        if np.ptp(np.trace(qm[pick], axis1=1, axis2=2)) == 0:
+            continue  # a resample of one geometry has no fluctuation
+        boot.append(fluctuation_error(qm[pick], dr[pick]))
+    lo, hi = np.percentile(np.array(boot), [16, 84], axis=0)
+    return {
+        "old_rigid": old(rigid),
+        "old_drude": old(dr),
+        "new_rigid": fluctuation_error(qm, rigid),
+        "new_drude": fluctuation_error(qm, dr),
+        "new_drude_16_84": ((lo[0], hi[0]), (lo[1], hi[1])),
+    }
+
+
+def equivalent_groups(elements: list[str], bonds: list[list[int]]) -> list[list[int]]:
+    """Atoms the M-lin model can mislabel: the H atoms bonded to one heavy atom, and the F
+    atoms bonded to one P. Equivalence by the bond graph only [mine]."""
+    nb: dict[int, list[int]] = {}
+    for i, j in bonds:
+        nb.setdefault(i, []).append(j)
+        nb.setdefault(j, []).append(i)
+    groups = []
+    for centre, partners in sorted(nb.items()):
+        for el in ("H", "F"):
+            if el == "F" and elements[centre] != "P":
+                continue
+            g = sorted(k for k in partners if elements[k] == el and len(nb[k]) == 1)
+            if len(g) > 1:
+                groups.append(g)
+    return groups
+
+
+def best_labels(ref: np.ndarray, x: np.ndarray, m: np.ndarray, groups: list[list[int]],
+                max_iter: int = 10) -> np.ndarray:  # fmt: skip
+    """Labels p (x[p] matches ref) that minimise the mass-weighted RMSD after Kabsch, searched
+    within each group over all permutations, Kabsch and assignment repeated until stable."""
+    from itertools import permutations
+
+    p = np.arange(len(x))
+    for _ in range(max_iter):
+        rot = kabsch(ref, x[p], m)
+        y = (x[p] - m @ x[p] / m.sum()) @ rot  # into the frame of ref
+        r = ref - m @ ref / m.sum()
+        new = p.copy()
+        for g in groups:
+            best = min(permutations(g), key=lambda q: np.sum((y[list(q)] - r[g]) ** 2))
+            new[g] = p[list(best)]
+        if np.array_equal(new, p):
+            break
+        p = new
+    return p
+
+
+def _aligned(ref: np.ndarray, x: np.ndarray, m: np.ndarray) -> np.ndarray:
+    rot = kabsch(ref, x, m)
+    return (x - m @ x / m.sum()) @ rot - (ref - m @ ref / m.sum())
+
+
+def _rmsd(ref: np.ndarray, x: np.ndarray, m: np.ndarray, groups: list[list[int]]) -> float:
+    """Mass-weighted RMSD (Å) of x from ref after the best relabelling and Kabsch."""
+    d = _aligned(ref, x[best_labels(ref, x, m, groups)], m)
+    return float(np.sqrt(m @ (d**2).sum(axis=1) / m.sum()))
+
+
+def permutation_check(species: str) -> dict:
+    """For the 10 snapshots: how many need a relabelling of equivalent atoms before the
+    single-reference M-lin model applies, the largest atom displacement from the minimum
+    with the labels as stored and after the best relabelling (Å), and, for species with
+    several conformers in POL-R1, which conformer each snapshot lies closest to."""
+    snap = json.loads((ROOT / f"tools/qm/results/r1_snapshots_{species}.json").read_text())
+    mini = json.loads((ROOT / f"tools/qm/results/r1_minima_{species}.json").read_text())
+    el = snap["elements"]
+    m = np.array([MASS[e] for e in el])
+    groups = equivalent_groups(el, snap["bonds"])
+    confs = {k: np.array(v["desc"]["xyz_com_angstrom"]) for k, v in mini["conformers"].items()
+             if not v.get("duplicate_of")}  # fmt: skip
+    ref = confs[mini["lowest"]]
+    relabel, before, after, near_disp, nearest = 0, [], [], [], {}
+    for s in snap["snapshots"].values():
+        x = np.array(s["desc"]["xyz_com_angstrom"])
+        p = best_labels(ref, x, m, groups)
+        relabel += int(not np.array_equal(p, np.arange(len(x))))
+        before.append(np.linalg.norm(_aligned(ref, x, m), axis=1).max())
+        after.append(np.linalg.norm(_aligned(ref, x[p], m), axis=1).max())
+        name = min(confs, key=lambda k, x=x: _rmsd(confs[k], x, m, groups))
+        nearest[name] = nearest.get(name, 0) + 1
+        q = best_labels(confs[name], x, m, groups)
+        near_disp.append(np.linalg.norm(_aligned(confs[name], x[q], m), axis=1).max())
+    return {
+        "groups": [len(g) for g in groups],
+        "relabelled": relabel,
+        "n": len(snap["snapshots"]),
+        "max_disp_stored": float(max(before)),
+        "max_disp_best": float(max(after)),
+        "median_max_disp_best": float(np.median(after)),
+        "median_max_disp_nearest": float(np.median(near_disp)),
+        "nearest_conformer": nearest if len(confs) > 1 else {},
+        "lowest": mini["lowest"],
+    }
+
+
 def self_test() -> None:
     rng = np.random.default_rng(0)
     # 1. the closed-form tensor is the Hessian of S(r)/r (central differences)
@@ -187,7 +350,29 @@ def self_test() -> None:
     x = rng.normal(size=(5, 3)) * 1.3
     al = rng.uniform(0.5, 1.8, size=5)
     assert np.allclose(molecular_alpha(x @ q.T, al), q @ molecular_alpha(x, al) @ q.T)
-    print("self-test passed (Hessian, additivity, two-dipole limit, rotation)")
+    # 5. the restated criterion: 0 for the QM tensors themselves, 1 for a constant model
+    t = rng.normal(size=(10, 3, 3))
+    t = t + t.transpose(0, 2, 1)
+    assert np.allclose(fluctuation_error(t, t), (0.0, 0.0))
+    assert np.allclose(fluctuation_error(t, np.broadcast_to(t[0], t.shape)), (1.0, 1.0))
+    assert np.allclose(fluctuation_error(t, t + 5.0 * np.eye(3)), (0.0, 0.0))  # offset only
+    # 6. relabelling: an O–C–CH3 fragment whose methyl turned by 120° (the H labels cycled
+    #    against the frame that O and the C–C axis fix), then moved rigidly, is recovered;
+    #    with the stored labels the H atoms sit about 1.8 Å from their reference places
+    el = ["O", "C", "C", "H", "H", "H"]
+    bonds = [[0, 1], [1, 2], [2, 3], [2, 4], [2, 5]]
+    ang = 2 * np.pi * np.arange(3) / 3
+    hs = np.stack([1.03 * np.cos(ang), 1.03 * np.sin(ang), np.full(3, 0.36)], axis=1)
+    ref = np.vstack([[0.9, 0.0, -2.0], [0.0, 0.0, -1.5], [0.0, 0.0, 0.0], hs])
+    mm = np.array([MASS[e] for e in el])
+    q, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+    q *= np.sign(np.linalg.det(q))
+    turned = ref[[0, 1, 2, 4, 5, 3]] @ q.T + 0.3
+    assert equivalent_groups(el, bonds) == [[3, 4, 5]]
+    assert np.linalg.norm(_aligned(ref, turned, mm), axis=1).max() > 1.0
+    p = best_labels(ref, turned, mm, [[3, 4, 5]])
+    assert np.allclose(_aligned(ref, turned[p], mm), 0.0, atol=1e-9)
+    print("self-test passed (Hessian, additivity, two-dipole limit, rotation, criterion, labels)")
 
 
 def main() -> int:
@@ -213,6 +398,34 @@ def main() -> int:
             f"{r['corr_tensor']:.2f} | {r['corr_iso']:.2f} | {r['slope_iso_vs_bonds'][0]:.2f} / "
             f"{r['slope_iso_vs_bonds'][1]:.2f} | {r['corr_iso_vs_bonds'][0]:.2f} / "
             f"{r['corr_iso_vs_bonds'][1]:.2f}"
+        )
+    print()
+    print(
+        "species | old: rel RMS α_mol, rigid α₀ / Drude R0 | restated E_iso, E_aniso: rigid α₀ "
+        "| Drude R0 (16–84 % bootstrap over the 10 snapshots)"
+    )
+    for sp in ("EC", "DMC", "PF6"):
+        r = criterion(sp)
+        (il, ih), (al, ah) = r["new_drude_16_84"]
+        print(
+            f"{sp} | {100 * r['old_rigid']:.1f} % / {100 * r['old_drude']:.1f} % | "
+            f"{r['new_rigid'][0]:.2f}, {r['new_rigid'][1]:.2f} | {r['new_drude'][0]:.2f} "
+            f"({il:.2f}–{ih:.2f}), {r['new_drude'][1]:.2f} ({al:.2f}–{ah:.2f})"
+        )
+    print()
+    print(
+        "species | groups of equivalent atoms | snapshots relabelled | max displacement from "
+        "the minimum, stored labels / best labels (Å) | median of the max: best labels / from the "
+        "nearest conformer | nearest conformer"
+    )
+    for sp in ("EC", "EMC", "DMC", "VC", "PF6"):
+        r = permutation_check(sp)
+        near = ", ".join(f"{k} {v}" for k, v in sorted(r["nearest_conformer"].items())) or "—"
+        print(
+            f"{sp} | {r['groups']} | {r['relabelled']} of {r['n']} | {r['max_disp_stored']:.2f} / "
+            f"{r['max_disp_best']:.2f} | {r['median_max_disp_best']:.2f} / "
+            f"{r['median_max_disp_nearest']:.2f} | {near} "
+            f"(lowest {r['lowest']})"
         )
     return 0
 
