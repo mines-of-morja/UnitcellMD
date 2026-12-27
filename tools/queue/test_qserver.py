@@ -353,17 +353,20 @@ def test_the_worker_leaves_the_study_lock_to_the_driver(env) -> None:
     assert lock.exists()
 
 
-# A stand-in for the study driver: counts the SIGTERMs it gets (a second one makes the real driver
-# kill the engine without its stop checkpoint) and has a child of its own, like the engine.
+# A stand-in for the study driver: logs the SIGTERMs it gets, writes a stop checkpoint and has a child
+# of its own, like the engine. As the real driver, it takes signals less than a second apart as one
+# request (SAME_REQUEST_S in tools/study/ucmd_study.py) and gives up its checkpoint at a later one.
 COUNTER = """
 import os, signal, subprocess, sys, time
 from pathlib import Path
 log, name = Path(sys.argv[1]), sys.argv[2]
 got = []
 def on_term(*_):
-    got.append(1)
+    got.append(time.monotonic())
     with log.open("a") as fh:
         fh.write(name + "\\n")
+    if got[-1] - got[0] >= 1.0:
+        os._exit(1)
 signal.signal(signal.SIGTERM, on_term)
 child = None
 if name == "driver":
@@ -372,7 +375,8 @@ if name == "driver":
 t0 = time.time()
 while time.time() - t0 < 30 and not got:
     time.sleep(0.05)
-time.sleep(1.0)  # "writing the stop checkpoint": a second signal would arrive in here
+time.sleep(1.5)  # "writing the stop checkpoint": a second signal would arrive in here
+(log.parent / (name + ".checkpoint")).write_text("complete")
 if child is not None:
     child.send_signal(signal.SIGKILL)
     child.wait()
@@ -420,11 +424,14 @@ def test_a_stop_reaches_the_driver_exactly_once_and_never_its_engine(
     for name in ("driver", "engine"):
         pid = int((env["tmp"] / f"{name}.pid").read_text())
         assert not _alive(pid), f"{name} survived"
+    assert (env["tmp"] / "driver.checkpoint").exists(), "stopped before its checkpoint was written"
     got = log.read_text().split()
     if script.startswith("timeout"):
-        # timeout passes a signal it gets on to its whole group, engine included: the same as
-        # when its own limit runs out. The worker signals only timeout.
-        assert got.count("driver") == 1 and got.count("engine") <= 1, got
+        # timeout passes a signal it gets on to its child and then to its whole group, engine
+        # included: the same as when its own limit runs out. The worker signals only timeout, but
+        # the driver can see one signal or two, so the clean stop above counts, not their number
+        # (author's decision of 2026-12-27, UnitcellMD#157).
+        assert "driver" in got and got.count("engine") <= 1, got
     else:
         assert got == ["driver"]
     assert env["spool"].get(j["id"])["state"] == "cancelled"
