@@ -23,6 +23,14 @@
   optional code, one commit each, on ucmd-analysis branch `claude/10-raman-open-points`
   (defaults unchanged). The issue stays `blocked` on D8.
 
+  **Note, 2026-12-27** (Claude Opus 5.5, `claude-opus-5-5`, the author's agent, for
+  ucmd-analysis#10; nothing decided):
+  - D1 of 2026-12-03 already chose the QM route under delegation, so D8 is the author's
+    confirmation of it (§13.2).
+  - G3's condition, which gates the QM CPU, is neither met nor scheduled (§14.2).
+  - §14 also gives review item 2's evidence with a restated held-out criterion (proposed), and
+    the A10.2 reference (ucmd-analysis `bcbad47`, opt-in).
+
   Originally: draft of 2026-12-05 for
   mines-of-morja/ucmd-analysis#10, labels `needs-design` and `blocked`. The named blockers are (a) the A9 spectra module (VDOS/IR, shared
   pipeline and data segment) and (b) Psi4 runs in the `tools/qm` Docker image at a QM level the
@@ -657,3 +665,199 @@ segment of EC:EMC 1 M (none exists); the author's acceptance of points 1–4 abo
 - What is left: the author's confirmation that D1 stands (D8), which un-parks the software
   (review items 2 and 3, A10.2's pipeline part); and G3's condition, which gates the Psi4 runs
   and A10.3, with the missing 2 fs segment.
+
+## 14. The path to closing #10 (2026-12-27)
+
+Prepared by Claude Opus 5.5 (`claude-opus-5-5`), the author's agent, for ucmd-analysis#10.
+Nothing decided, no run started, no parameter chosen. Numbers from
+[A10/alpha_snapshots.py](A10/alpha_snapshots.py) (data in git, seconds of CPU).
+
+### 14.1 Where #10 stands
+
+The route has been decided since 2026-12-03 (D1 items 2 and 3, under delegation; §13.2). D8 is
+the author's confirmation of it. The issue's first blocker, A9, is gone: merged, and #9 closed
+on 2026-12-27.
+
+| part | state | waits for |
+|---|---|---|
+| spectral core, A10.1 | merged; accepted 2026-12-14 | — |
+| assembly: model reader, α(t), bound/free per block, CLI | merged (ucmd-analysis #13, #19); parked until D8 (author, 2026-12-14) | D8 = D1 confirmed |
+| open points 1–4 of §5 | opt-in code in ucmd-analysis#23 (draft); §13.1 | the author: take or drop each |
+| A10.2 reference: normal modes, ∂α/∂Q, S, ρ, expected band areas | built 2026-12-27, ucmd-analysis `bcbad47` (opt-in; §14.4) | — |
+| review item 2: permutations, conformers, held-out check | evidence, a proposed criterion and method (§14.3) | D8; the author approves criterion and method |
+| review item 3: one QM script | recommendation in §13.2 item 3 | D8 |
+| A10.2 runs (isolated EC, PF₆⁻) | no oracle Hessian, no run (§14.4) | D8 (the assembly is parked) |
+| QM ∂α/∂x (Psi4) | not run; about 1 CPU day at D1's level if EC passes the 5 % check, about 3 if not (M06-2X wall times, probably more for ωB97X-D; §13.2) | G3's condition (the author's rule of 2026-12-14) |
+| A10.3 (liquid 1 M) | no segment | a polarizable 1 M segment with 2 fs frames, G3's condition, the QM ∂α/∂x |
+
+So #10 is blocked in two separate ways:
+
+- **the software** (review items 2 and 3, A10.2) only by D8, a confirmation;
+- **the compute and A10.3** by G3's condition (§14.2).
+
+### 14.2 G3's condition is neither met nor scheduled
+
+G3 ([delegated-2026-12-08-gruber.md](../decisions/delegated-2026-12-08-gruber.md)) runs the QM
+intensities only for "a force field or a machine-learned potential whose vibrations respond to
+Li⁺". The author's review of 2026-12-14 says the same: no CPU for the QM derivatives before
+then. §13.2 proposes to check it with a G2-type bound/free VDOS on the first polarizable 1 M
+segment. State on 2026-12-27:
+
+- **The first polarizable 1 M run is C1** (POL-D5, R0), which comes after C0 (POL-D4)
+  (`docs/tasks.toml`; [polarizability.md](polarizability.md) §6–§7).
+- **C0 is stopped.** Arm L ended on 2026-12-23 after 11 h 13 min with exit 0, but its run
+  `dmc_200/T25C` is marked failed (queue mail of that day). The five C0 jobs behind it wait:
+  the arm-L gate, stage 1, the density gate, the stage-2 packages, stage 2. The cause is in the
+  workstation's logs and was not looked at here.
+- **C1 has no study README.** Its row in polarizability.md §6 asks for T1, T2, T3, T6 and the
+  Li⁺ shell. No document asks for a 2 fs segment with positions and velocities, and none fixes
+  G3's pass rule.
+- [forcefield-iteration.md](forcefield-iteration.md) F3 runs R1 on neat EMC and DMC before its
+  electrolyte point, so C1 with R0 stays the first polarizable 1 M run.
+- The GPU runs the M1 control A1 at priority −1 (7.5–12.8 GPU days from 2026-12-22). Nothing
+  here asks for GPU time.
+
+**Consequence.** The QM derivative job and A10.3 cannot start before three things happen: C0
+is repaired and passes, C1 is planned with a spectral segment, and that segment's VDOS check
+passes. That is weeks away at best. R0 keeps the OPLS-AA bonded terms, and on M1 those gave
+bound/free shifts of at most 6.6 cm⁻¹ (G2), so for R0 the check may never pass.
+
+**What the check needs once C1 is planned** (for its README; proposed, not approved):
+
+- one replica: after its NVT, 60 ps more with positions and velocities every 2 fs (G2's
+  protocol, about 9 GB);
+- G2's analysis (`studies/2026-12-08_gruber-vc-spectra/analyze.py`, `peaks.py`), adapted to
+  EC, EMC and PF₆⁻ (it hard-codes the Gruber species);
+- a pass rule the author fixes before the run. It has to name the bands, the size of the
+  shift and its error. A candidate: EC's ring band (893 → 904 cm⁻¹ free → bound, D1 sources)
+  shifts by at least half the experimental shift, beyond 2 SE of the window-to-window scatter;
+- knowing which EC template C1 uses: task RV-14 (R0 and R1 take EC from the base set without
+  a pin). EC's ring bands depend on it.
+
+### 14.3 Review item 2: evidence, a restated criterion, a proposed method
+
+**The criterion as written cannot tell a model from no model.** Held-out tensors are the 10
+POL-R1 liquid snapshots per species (M06-2X/aug-cc-pVTZ). Both tensors are rotated into the
+frame of the minimum.
+
+| species | old: rel. RMS of α_mol, rigid α₀ / R0 Drude / R0 Drude with QM's mean | restated E_iso, E_aniso: rigid α₀ | R0 Drude (16–84 % bootstrap) |
+|---|---|---|---|
+| EC | 2.6 % / 12.6 % / 2.9 % | 1, 1 | 0.99 (0.84–1.05), 1.50 (1.36–1.63) |
+| DMC | 3.2 % / 23.2 % / 3.7 % | 1, 1 | 1.05 (0.94–1.14), 1.70 (1.41–2.05) |
+| PF₆⁻ | 3.7 % / 5.4 % / 2.2 % | 1, 1 | 1.12 (1.12–1.13), 1.54 (1.40–1.64) |
+
+- **Old criterion** (≤ 5 %, [polarizability-property.md](polarizability-property.md) §3):
+  - the model without any band (rigid α₀) passes it;
+  - the R0 Drude α fails it only through its static offset (DMC: ᾱ 8.14 against 7.48 Å³). With
+    the offset removed it passes at 2.2–3.7 %. An offset moves no band.
+- **Restated criterion, proposed and not approved.** Over held-out geometries s, in the frame of
+  the reference, with δ the deviation from the set mean of the same model:
+
+  > E_iso = √(Σ_s (δᾱ_QM − δᾱ_M)² / Σ_s δᾱ_QM²), E_aniso = √(Σ_s ‖δβ_QM − δβ_M‖² / Σ_s ‖δβ_QM‖²)
+
+  - pass: E_iso ≤ E* and E_aniso ≤ E*. E_iso goes with I_iso, E_aniso with I_VH;
+  - a model with no band scores 1, QM itself 0; the R0 Drude α scores 1 or more on both parts;
+  - E* is the author's, fixed before the QM job. A candidate is E* = 0.3: the model then
+    carries at least 1 − E*² ≈ 91 % of QM's fluctuation variance, comparable with A10.2's
+    ±10 % on areas [mine];
+  - the held-out set has to be at the derivatives' own level. At D1's level that means redoing
+    the 10 snapshots, about 1 h CPU (§13.2 scaling; it runs with the derivative job, behind
+    G3). With 10 snapshots E is uncertain by about ±0.1–0.3 (table above). Taking more
+    snapshots is the author's choice.
+
+**Permutations and conformers.** In the table, "best" means relabelled within groups of
+equivalent atoms to the smallest mass-weighted RMSD after Kabsch (`best_labels`).
+
+| species | equivalent groups | snapshots relabelled | max displacement from the lowest conformer, stored / best labels (Å) | median of the per-snapshot max: best / from the nearest conformer (Å) | nearest conformer |
+|---|---|---|---|---|---|
+| EC | 2 × CH₂ | 0 of 10 | 0.75 / 0.75 | 0.45 / 0.45 | — |
+| EMC | CH₃, CH₂, CH₃ | 10 of 10 | 3.17 / 2.96 | 2.05 / 0.62 | cc-t in 10 (lowest: cc-g) |
+| DMC | 2 × CH₃ | 10 of 10 | 2.38 / 1.12 | 0.68 / 0.68 | cis-cis in 10 |
+| VC | none | 0 of 10 | 0.33 / 0.33 | 0.17 / 0.17 | — |
+| PF₆⁻ | 6 F | 0 of 10 | 0.11 / 0.11 | 0.09 / 0.09 | — |
+
+- **Methyls.** With the labels as stored, every DMC and EMC snapshot has a methyl turned by a
+  multiple of 120° against the reference. M-lin would read that as displacements of 2–3 Å, so
+  relabelling is required.
+- **EMC conformers.** All ten EMC snapshots lie nearest cc-t, not the QM-lowest cc-g. In
+  `r1_minima_EMC.json` the two are 0.16 kJ/mol apart. A single reference chosen by QM energy
+  would be the wrong one.
+- **Large-amplitude motion.** After relabelling, H atoms still move 0.45–0.68 Å (median of the
+  largest displacement): methyl libration and ring twisting, risk 1 of §10. Only the held-out
+  check can say whether this matters for α.
+
+**Proposed method (not approved; to decide with D8):**
+
+1. **Permutations:**
+   - per molecule and frame, relabel within groups of bond-graph-equivalent atoms (H on one
+     heavy atom, F on P) to the smallest mass-weighted RMSD after Kabsch, iterated (the
+     script's `best_labels`; PF₆⁻ has 720 permutations, or use an assignment solver);
+   - then apply the unchanged ∂α/∂x;
+   - symmetrising ∂α/∂x over the group is not proposed, because the references are not exactly
+     symmetric.
+2. **Conformers:**
+   - one reference (model file) per conformer the liquid visits, chosen from a count over a
+     liquid segment, not from QM energies (EMC at least cc-t and cc-g, DMC cis-cis);
+   - per molecule and frame, use the nearest reference after relabelling;
+   - a key `conformer` in the model file is a change of the §3 format, which needs the author's
+     approval;
+   - cost: 6N displaced α per extra reference (EMC 90);
+   - risk: a switch of reference inside a block is a step in α (spurious low-frequency
+     intensity). The number of switches per block goes into the header, like the mixed count
+     of §5.
+3. **Held-out check:** the restated criterion on the relabelled snapshots, each with its
+   nearest reference, at the derivatives' level, before any liquid run.
+
+Steps 1 and 2 are software and can be built test-first with synthetic models as soon as D8 and
+this method are approved. Step 3 needs the QM derivatives, so it waits for G3.
+
+### 14.4 A10.2's reference is built; what A10.2 still needs
+
+- **Built (ucmd-analysis `bcbad47`, tests first):**
+  - `raman_model.normal_modes`: mass-weighted Hessian with translations and rotations projected
+    out; an eigenvalue ≤ 0 is refused;
+  - `raman_model.mode_raman`, per mode:
+    - ∂α/∂Q_k by central differences of the pipeline's own `molecule_alpha`, Kabsch frame
+      included; this equals the chain rule at the reference;
+    - ᾱ′, γ′², S = 45ᾱ′² + 7γ′² (also in Å⁴ amu⁻¹ for §4 item 5) and ρ;
+    - the classical band areas `raman.band` should find: ᾱ′² k_BT/ω² (iso), γ′² k_BT/(15ω²) (VH);
+  - end to end on a slowly rotating synthetic molecule with one mode excited, the pipeline gives
+    these areas within 0.4 % (criterion 2 %, as A10.1).
+  - Both D8 routes would need it (§13.2, "Which tests each route makes possible").
+- **Still needed for A10.2:**
+  1. a Hessian of one molecule at the force field's minimum. tools/oracle has single points
+     and forces (`evaluate`) but no minimiser and no Hessian: about 6N force calls by
+     differences;
+  2. the isolated-molecule MD of §8 (0.25 fs, frames every 2 fs; a second run at the
+     production timestep);
+  3. a model file.
+- **Proposed, not approved: run A10.2's pipeline part with a synthetic model file** (random
+  symmetric ∂α/∂x, as in the tests).
+  - §8 calls A10.2 "independent of QM quality", and the same file enters both sides.
+  - This takes A10.2 off G3's critical path.
+  - The physics part (§4 item 5, against Psi4's activities) stays with the QM job.
+
+### 14.5 For the author
+
+1. **D8: D1 stands** (the QM route, D1 item 2; §13.2). Recommended. This is a confirmation, not
+   a new choice, and it un-parks the software.
+2. **How #10 closes.** Recommended: re-scope.
+   - #10 closes when the analysis side is complete and validated:
+     - #23 taken (or its points dropped);
+     - review items 2 and 3 built and tested;
+     - A10.2's pipeline part passed with a synthetic model file (§14.4).
+   - The production intensities (QM ∂α/∂x, the held-out check, A10.3) move to a new issue,
+     gated on G3's condition checked on C1 (§14.2).
+   - Reason: that condition is weeks away and may never hold for R0; the software does not
+     depend on it; and #10 has been blocked since 2026-12-05.
+   - The alternative: #10 stays open until A10.3.
+3. **The restated held-out criterion** and E* (§14.3; candidate 0.3).
+4. **Review item 2's method** (§14.3), including the model-file key `conformer`.
+5. **QM level:** D1 item 3 stands unless overruled (§11 decision 1). Nothing to decide unless
+   the author wants M06-2X/aug-cc-pVTZ for consistency with POL-R1 (§13.2).
+6. **The G3 check in C1's README** (segment, analysis, pass rule; §14.2). No document has a
+   place for it yet.
+7. **§13.1, points 1–4:** the recommendations are unchanged.
+
+On the workstation nothing has to be queued for #10 now. The C0 failure decides when C1 can
+come; `ucmd_queue.py failed` and `triage` record it (tools/queue/docs/agents.md).
