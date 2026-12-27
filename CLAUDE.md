@@ -27,7 +27,8 @@ UnitcellMD/            this git repo: plan, spec, fixtures, cross-repo tools
 ├── _reference/        read-only clone of NeNePo_builder (gitignored)
 ├── ucmd-engine/       own git repo: Rust Cargo workspace, binary `ucmd`, Python bridge (OpenMM GPU backend)
 ├── ucmd-builder/      own git repo: Python library, CLI `ucmd-build`, PySide6 GUI
-└── ucmd-analysis/     own git repo: Python library, CLI `ucmd-analyze`
+├── ucmd-analysis/     own git repo: Python library, CLI `ucmd-analyze`
+└── ucmd-inverse/      own git repo: Python library, CLI `ucmd-inverse` (diagnosis only, ADR 0030)
 ```
 
 The `ucmd-*` folders are independent git repositories, ignored by this one. Run git commands
@@ -170,6 +171,7 @@ Run these inside the repo concerned, and keep this table current.
 | ucmd-engine | `cargo build --workspace` | `UCMD_REQUIRE_SPEC=1 cargo test --workspace` | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `scripts/check-architecture.sh`; `cargo build --workspace --no-default-features`; physics: `validation/argon/run.sh` |
 | ucmd-builder | `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`; GUI: `'.[dev,gui-test]'` | `.venv/bin/pytest` (GUI tests run headless; skipped without the GUI extras) | `.venv/bin/ruff check .`; `.venv/bin/ruff format --check .`; GUI screenshots: `QT_QPA_PLATFORM=offscreen .venv/bin/python validation/b2a/screenshots.py` |
 | ucmd-analysis | `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'` | `.venv/bin/pytest` | `.venv/bin/ruff check .`; `.venv/bin/ruff format --check .`; CLI: `.venv/bin/ucmd-analyze transport\|rdf\|density TRAJ.h5` |
+| ucmd-inverse | `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'` | `.venv/bin/pytest` | `.venv/bin/ruff check .`; `.venv/bin/ruff format --check .`; recompute: `.venv/bin/ucmd-inverse all`; quotes: `python3 tools/check_transcribed.py ..` |
 | ucmd-engine/bridge (E3.7) | `python3 -m venv .venv && .venv/bin/pip install -e '.[openmm,dev]' ../../spec/validator`; GPU image: `docker build -t ucmd-openmm:gfx906 --build-arg BASE=<ROCm image> docker` | `.venv/bin/pytest` (needs `target/release/ucmd`) | `.venv/bin/ruff check .`; GPU runs: `UCMD_MACHINE_PROFILE=~/.config/ucmd/machine-gpu.toml ucmd run run.toml` |
 
 Each component repo has a CI workflow in `.github/workflows/ci.yml` that runs the same checks.
