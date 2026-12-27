@@ -540,7 +540,7 @@ DMC (≈ 177), EMC (≈ 119) and PF₆⁻ (5–12 paired) had none. **Recommenda
 | code | none: no module evaluates the Drude response, and trajectories hold cores only (spec §5.4) | three α routines in `tools/qm`: `polarizability.py` (finite field, host-tested), `raman_alpha.py` (CPKS, smoke test only, G3), `pol_r1_monomer.finite_field_alpha` (F = ±0.001 a.u., ran in production; its finite field was checked against CPKS for B3LYP5 in the VC `--checks`). Reader and assembly in ucmd-analysis `raman_model` |
 | Psi4 runs | none for α. A10.2's physics check (§4 item 5) still needs one harmonic Raman job per molecule | per species 6N displaced α (EC 60, EMC 90, PF₆⁻ 42; DMC 72 and VC 48 for the Gruber mix), one optimization, one harmonic Raman job; the EC basis check (D1 item 3) and the step halving (§4 item 3) |
 | QM level to confirm | — | D1: ωB97X-D/aug-cc-pVDZ, EC checked at aug-cc-pVTZ (§11 decision 1). Alternative: M06-2X/aug-cc-pVTZ, the level of POL-R1's α (#76) |
-| compute | analysis only. α_mol is an 18×18 solve per EC and frame; α_sys needs an Ewald dipole sum (not estimated) | from POL-R1's wall times (one α = 7 finite-field SCFs + MBIS, 12 threads: EC 933 s, EMC 1874 s, PF₆⁻ 368 s): at M06-2X/aTZ, EC + EMC + PF₆⁻ ≈ 67 h, plus the EC step halving ≈ 16 h. At D1's aDZ, scaling by (basis functions)³ (EC 174 against 368, EMC 233 against 506, PF₆⁻ 165 against 326) [mine]: ≈ 7 h, plus the EC aTZ check ≈ 16 h and the halving ≈ 2 h. That is about 1 CPU day (D1) or 3.5 CPU days (POL-R1 level). The CPU queue is free from about 12-25 apart from the LRZ and R1 jobs (STATUS) |
+| compute | analysis only. α_mol is an 18×18 solve per EC and frame; α_sys needs an Ewald dipole sum (not estimated) | from POL-R1's wall times (one α = 7 finite-field SCFs + MBIS, 12 threads: EC 933 s, EMC 1874 s, PF₆⁻ 368 s): at M06-2X/aTZ, EC + EMC + PF₆⁻ ≈ 67 h, plus the EC step halving ≈ 16 h. At D1's aDZ, scaling by (basis functions)³ (EC 174 against 368, EMC 233 against 506, PF₆⁻ 165 against 326) [mine]: ≈ 7 h, plus the EC aTZ check ≈ 16 h and the halving ≈ 2 h. That is about 1 CPU day (D1) if EC passes D1's 5 % basis check; if it does not, TZ becomes the level for every molecule and EMC and PF₆⁻ at aug-cc-pVTZ add about 51 h (90 × 1874 s + 42 × 368 s), about 3 CPU days in all. 3.5 CPU days at the POL-R1 level. All of these times are M06-2X wall times; ωB97X-D, a range-separated hybrid, is probably slower per SCF [not measured], so the numbers are lower bounds, and P0 of polarizability-property.md §5 measures the real time per geometry in minutes. The CPU queue is free from about 12-25 apart from the LRZ and R1 jobs (STATUS) |
 | trajectory | α as a property runs on any trajectory, but D8's premise is α from the model that ran: no polarizable trajectory exists yet (C0 is queued into January, C1 has not run) | any segment with 2 fs positions. G2's (Gruber mix, M1) exists locally; no EC:EMC 1 M segment exists |
 | intermolecular α | included through the Thole coupling within 1.2 nm, if α_sys is built | not included (§2, neglected effect 1) |
 
@@ -607,7 +607,9 @@ DMC (≈ 177), EMC (≈ 119) and PF₆⁻ (5–12 paired) had none. **Recommenda
    Drude α misses the isotropic derivatives of exactly the bands A10 is for. The Drude model
    stays the force field; Raman takes ∂α/∂x from QM. That is also what R5/R6 §4 assumed
    ("the Raman intensities use R1's QM ∂α/∂x, not the Drude model").
-2. **Level:** confirm D1 (ωB97X-D/aug-cc-pVDZ with the EC aTZ check), about 1 CPU day. Choose
+2. **Level:** confirm D1 (ωB97X-D/aug-cc-pVDZ with the EC aTZ check): about 1 CPU day if EC
+   passes the 5 % check, about 3 if not (from M06-2X wall times; probably more for ωB97X-D, see
+   the table). Choose
    M06-2X/aug-cc-pVTZ instead (about 3.5 CPU days) only if the consistency with R1's α and the
    free held-out set are worth the factor of three.
 3. **One QM script (review item 3):** build the derivative job on
