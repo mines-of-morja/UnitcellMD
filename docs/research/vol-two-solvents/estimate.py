@@ -16,9 +16,14 @@ zero only for equal partial specific volumes (phi_EC = w_EC) or equal per-solven
 
 phi_EC needs the partial molar volumes of EC and EMC in the electrolyte, which no ledger entry
 gives. Here they are approximated by the pure liquids (ideal mixing): phi_EC = (w/rho_EC) /
-(w/rho_EC + (1 - w)/rho_EMC). Every input is read from the literature ledger or from trial T1's
-committed result; temperatures that a ledger entry states only in its text are typed below with
-the entry they come from.
+(w/rho_EC + (1 - w)/rho_EMC). Every input is read from the literature ledger, from trial T1's
+committed result or (one reading, 2026-12-27) from the model's own pure-solvent densities committed
+by V-4; temperatures that a ledger entry states only in its text are typed below with the entry
+they come from.
+
+Only the density ratio enters phi_EC, so the sensitivity of the coefficient c0 nu0 (phi_EC - w_EC)
+to the source of the volumes is d coeff / d ln(rho_EMC / rho_EC) = c0 nu0 phi_EC (1 - phi_EC)
+(2026-12-27).
 
     python3 docs/research/vol-two-solvents/estimate.py [OUT.json]
 
@@ -37,6 +42,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LEDGER = ROOT / "docs/research/summary/literature.json"
 T1_RESULT = ROOT / "docs/research/trials/T1/t1_result.json"
+# V-4 (studies/2026-11-28_solvent-density-M1): the model's own pure-solvent densities, M1's EC
+# (Caleman OPLS-AA, 39 C, 1 fs, studies/2026-11-20_ec-opls-test) and LigParGen EMC (25 C, 0.5 fs,
+# SC-1, docs/research/timestep/sc1.json). The pilot is M0, whose EMC is the same LigParGen EMC.
+V4_RESULT = ROOT / "docs/research/density-c-T/v4.json"
 
 T_EC_CALEMAN_K = 312.15  # caleman2012_ec_oplsaa, quantity text: "EC at 312.15 K"
 T_PILOT_K = 293.15  # T1-tplus-frames.md:8, the pilot at 20 C
@@ -63,8 +72,9 @@ def phi_ideal(w: float, rho_ec: float, rho_emc: float) -> float:
     return v_ec / (v_ec + v_emc)
 
 
-def density_variants(lit: dict) -> dict:
-    """Pure-liquid densities (g/cm3) of EC and EMC, four readings of the ledger."""
+def density_variants(lit: dict, v4: dict) -> dict:
+    """Pure-liquid densities (g/cm3) of EC and EMC: four readings of the ledger and the model's own
+    (V-4)."""
     s2 = lit["lehnert2025_si_table_s2_component_densities"]["value"]
     oh = lit["oh2018_table1_emc_density_nd"]["value"]
     fluid = lit["density_dmc_emc_ec_fluid2018"]["value"]
@@ -97,6 +107,12 @@ def density_variants(lit: dict) -> dict:
                       f"(supercooled; slope {slope * 1000:.3f} kg/m3/K, my extrapolation); "
                       f"EMC at 25 C ({emc_src}; no 20 C value in the ledger)",
         },
+        "model M1, own pure liquids": {
+            "rho_EC": v4["ideal_mixing"]["EC_model_39C_1fs"],
+            "rho_EMC": v4["ideal_mixing"]["EMC_model_25C_0p5fs"],
+            "source": f"{V4_RESULT.relative_to(ROOT)} ideal_mixing: M1 EC 39 C (1 fs), LigParGen "
+                      "EMC 25 C (0.5 fs); not a ledger entry, the model's own densities",
+        },
     }  # fmt: skip
 
 
@@ -109,6 +125,7 @@ def landesfeind_rho0(lit: dict, t_k: float) -> float:
 def main(out: Path | None) -> dict:
     lit = ledger()
     t1 = json.loads(T1_RESULT.read_text())
+    v4 = json.loads(V4_RESULT.read_text())
     b = t1["blocks"]
     nu_e = t1["nu_e_cm3_per_mol"]
     nu_plus = t1["nu_plus_cm3_per_mol"]
@@ -128,7 +145,7 @@ def main(out: Path | None) -> dict:
     band = t1["a_delta_AB"]["mean"]
 
     variants = {}
-    for label, v in density_variants(lit).items():
+    for label, v in density_variants(lit, v4).items():
         phi = phi_ideal(w, v["rho_EC"], v["rho_EMC"])
         delta = [c0nu0[k] * (phi - w) * diff[k] for k in range(n)]
         exact = {
@@ -164,10 +181,22 @@ def main(out: Path | None) -> dict:
             row[tag] = {"ratio": ratio, "t_EC_minus_t_EMC": dt, "delta": coeff_ref * dt}
         scenario[label] = row
 
+    # Sensitivity to the source of the volumes (2026-12-27): only rho_EMC / rho_EC enters phi_EC
+    phi_ref = variants["measured, EC 39 C"]["phi_EC"]
+    coeffs = [v["coefficient_c0nu0_phi_minus_w"] for v in variants.values()]
+    deltas = [v["delta_mean_se"][0] for v in variants.values()]
+    sensitivity = {
+        "d_coeff_d_ln_density_ratio": statistics.fmean(c0nu0) * phi_ref * (1 - phi_ref),
+        "coefficient_range": [min(coeffs), max(coeffs)],
+        "delta_range_on_pilot": [min(deltas), max(deltas)],
+        "max_delta_change_on_pilot": max(deltas) - min(deltas),
+    }
+
     t_room = 298.15
     result = {
         "inputs": {
             "t1_result": str(T1_RESULT.relative_to(ROOT)),
+            "v4_result": str(V4_RESULT.relative_to(ROOT)),
             "nu_e_cm3_per_mol": nu_e,
             "nu_plus_cm3_per_mol": nu_plus,
             "c_e_mol_per_L": b["c_e_mol_per_L"],
@@ -180,6 +209,7 @@ def main(out: Path | None) -> dict:
         },
         "c0nu0_mean": statistics.fmean(c0nu0),
         "variants": variants,
+        "sensitivity_to_volume_source": sensitivity,
         "landesfeind_rho0_c0_298K": landesfeind_rho0(lit, t_room),
         "landesfeind_rho0_c0_pilot_T": landesfeind_rho0(lit, T_PILOT_K),
         "fang_scenario": scenario,
@@ -204,6 +234,12 @@ def main(out: Path | None) -> dict:
     print(
         f"rho0 at c = 0, 25 C: Landesfeind fit {result['landesfeind_rho0_c0_298K']:.4f}, ideal "
         f"mixing {variants['measured, EC 39 C']['rho0_ideal_mixing_g_cm3']:.4f} g/cm3"
+    )
+    print(
+        f"source of the volumes: d coeff / d ln(rho_EMC/rho_EC) = "
+        f"{sensitivity['d_coeff_d_ln_density_ratio']:.4f}; coefficient "
+        f"{sensitivity['coefficient_range'][0]:+.4f} .. {sensitivity['coefficient_range'][1]:+.4f}; "
+        f"delta on the pilot moves by {sensitivity['max_delta_change_on_pilot']:.4f}"
     )
     for label, row in scenario.items():
         print(

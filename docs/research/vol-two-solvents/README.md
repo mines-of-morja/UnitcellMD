@@ -35,6 +35,7 @@ Since φ_EMC − w_EMC = −(φ_EC − w_EC):
 | w_EC (EC mass fraction within the solvent) | 0.29974 | recovered from T1 as (SOL − EMC)/(EC − EMC); the same in all five blocks to 2.5e-13; nominal 0.3 (3:7 w:w, T1-tplus-frames.md:8) |
 | A/B band | 0.0100 | T1 `a_delta_AB`; ADR 0013:14 |
 | ρ_EC, ρ_EMC (four readings) | see the table below | ledger `lehnert2025_si_table_s2_component_densities` (RV-4's numbers, `solvent-densities/README.md:13-15`), `caleman2012_ec_oplsaa` (EC, 312.15 K, DIPPR, `checked_vor` false), `density_dmc_emc_ec_fluid2018` (EC, 318.15 K, `checked_vor` false), `oh2018_table1_emc_density_nd` (EMC, 298.15 K, `checked_vor` true) |
+| ρ_EC, ρ_EMC of the model (added 2026-12-27) | M1 EC 39 °C (1 fs), LigParGen EMC 25 °C (0.5 fs) | `../density-c-T/v4.json` `ideal_mixing` (V-4, `studies/2026-11-28_solvent-density-M1`): the model's own densities, not a ledger entry. The pilot is M0; its EMC is the same LigParGen EMC, its EC is not |
 | ρ₀ check | p₁ + p₃T | ledger `landesfeind2019_density_fit_ec_emc_3_7` |
 | scenario only | t₊^EMC/t₊^EC = 1.24 ± 0.25 (eNMR), 1.48 ± 0.21 (MD) | Fang 2023 as read in A1.5.md:45. **Not in the ledger**, one reading, EC:EMC 1:1 v:v |
 | scenario only | t₊^SOL(1 M) = 0.331 | ledger `lehnert2025_tplus_com_sol_fit_ec_emc` (SI Table S6) |
@@ -52,9 +53,19 @@ c₀ν₀ = 0.9450 (pilot box, 0.987 mol/L); t₊^EC − t₊^EMC = 0.454 ± 0.3
 | measured, EC 39 °C | 1.3214 | 1.00688 | 0.2459 | −0.0538 | −0.0508 | −0.0231 ± 0.0193 | 0.196 |
 | measured, EC 45 °C | 1.3157 | 1.00688 | 0.2467 | −0.0530 | −0.0501 | −0.0228 ± 0.0190 | 0.199 |
 | EC extrapolated to 20 °C ᵃ | 1.3395 | 1.00688 | 0.2434 | −0.0563 | −0.0532 | −0.0242 ± 0.0202 | 0.187 |
+| model M1, own pure liquids ᵇ | 1.3193 | 1.03732 | 0.2518 | −0.0479 | −0.0453 | −0.0206 ± 0.0172 | 0.220 |
 
 ᵃ Linear through the two measured EC points to 293.15 K: a supercooled liquid, my extrapolation.
 EMC stays at 25 °C (no 20 °C value in the ledger).
+ᵇ Added 2026-12-27: the densities of the model's own pure liquids (row above in the inputs).
+
+- **Sensitivity to the source of the volumes (2026-12-27):** only ρ_EMC/ρ_EC enters φ_EC, and
+  d[c₀ν₀(φ_EC − w_EC)]/d ln(ρ_EMC/ρ_EC) = c₀ν₀ φ_EC(1 − φ_EC) = 0.175. So 1 % in the density ratio
+  moves the coefficient by 0.0018. Over the five readings it lies in −0.053 … −0.045, and δ on the
+  pilot moves by 0.004, well inside its SE (0.019) and below the band. M0's own EC (LigParGen,
+  −3.4 % at 40 °C, `../solvent-densities/README.md`) and EMC (+2.8 % at 25 °C) would lower the
+  ratio by about 6 % and give about −0.041 (my arithmetic with the slope above). The source of the
+  ν_s matters much less than t₊^EC − t₊^EMC, which sets δ.
 
 - On the pilot, t₊^VOL(A) is 0.2426 ± 0.1193 by Eq. 3 and 0.2195 ± 0.1107 with the volume split
   (ideal mixing, EC 39 °C). B is lower by the same 0.0100 in both.

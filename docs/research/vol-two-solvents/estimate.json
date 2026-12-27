@@ -1,6 +1,7 @@
 {
  "inputs": {
   "t1_result": "docs/research/trials/T1/t1_result.json",
+  "v4_result": "docs/research/density-c-T/v4.json",
   "nu_e_cm3_per_mol": 55.7,
   "nu_plus_cm3_per_mol": {
    "A": -9.0,
@@ -148,7 +149,50 @@
    },
    "delta_t_for_band": 0.1873519485601235,
    "rho0_ideal_mixing_g_cm3": 1.0878395430731185
+  },
+  "model M1, own pure liquids": {
+   "rho_EC": 1.3192500268670484,
+   "rho_EMC": 1.0373201616071281,
+   "source": "docs/research/density-c-T/v4.json ideal_mixing: M1 EC 39 C (1 fs), LigParGen EMC 25 C (0.5 fs); not a ledger entry, the model's own densities",
+   "phi_EC": 0.2518155475084989,
+   "phi_minus_w": -0.04792579153946863,
+   "coefficient_c0nu0_phi_minus_w": -0.045290962685972644,
+   "delta_per_block": [
+    0.012667705762539588,
+    -0.030933250552066433,
+    -0.02923396539959376,
+    0.01982527158342677,
+    -0.07522770027941823
+   ],
+   "delta_mean_se": [
+    -0.020580387777022414,
+    0.017184946856786298
+   ],
+   "VOL_exact_mean_se": {
+    "A": [
+     0.22206016538767984,
+     0.11154063096110954
+    ],
+    "B": [
+     0.21209121820831597,
+     0.11154063096110954
+    ]
+   },
+   "delta_t_for_band": 0.22010897071197358,
+   "rho0_ideal_mixing_g_cm3": 1.1083144849865523
   }
+ },
+ "sensitivity_to_volume_source": {
+  "d_coeff_d_ln_density_ratio": 0.1752594917627417,
+  "coefficient_range": [
+   -0.05320973310381496,
+   -0.045290962685972644
+  ],
+  "delta_range_on_pilot": [
+   -0.024178707535566286,
+   -0.020580387777022414
+  ],
+  "max_delta_change_on_pilot": 0.0035983197585438727
  },
  "landesfeind_rho0_c0_298K": 1.0850165,
  "landesfeind_rho0_c0_pilot_T": 1.0904665,
@@ -192,6 +236,7 @@
   "S2 (RV-4's inputs)": 0.006442833791641394,
   "measured, EC 39 C": 0.006430164954601716,
   "measured, EC 45 C": 0.006334235401488466,
-  "EC extrapolated to 20 C": 0.006729866780067725
+  "EC extrapolated to 20 C": 0.006729866780067725,
+  "model M1, own pure liquids": 0.005728315618928765
  }
 }
