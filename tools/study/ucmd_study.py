@@ -392,6 +392,7 @@ class Driver:
         self.child: subprocess.Popen | None = None
         self.stop_requested = False
         self.stop_time = 0.0  # time.monotonic() of the first stop signal
+        self.prepared: set[str] = set()  # systems this driver has built or minimized itself
         self.stalled = False  # the last call was ended by the watchdog
         self.write_index = True  # False: only runs/, systems/ and logs/ are written (--no-index)
         self.log_path = study.dir / "logs" / "driver.log"
@@ -468,15 +469,19 @@ class Driver:
             pass
 
     # one system: build + minimize, once
-    def prepare(self, system: System) -> bool:
+    def prepare(self, system: System, retry_failed: bool = False) -> bool:
         d = system_dir(self.study, system)
         d.mkdir(parents=True, exist_ok=True)
         status_path = d / "status.json"
         status = read_json(status_path)
         if status.get("state") == "minimized" and (d / "minimized.ucsys").is_dir():
             return True
-        if status.get("state") == "failed":
+        if status.get("state") == "failed" and (
+            not retry_failed or system.name in self.prepared  # one new attempt, not one per run
+        ):
             return False
+        self.prepared.add(system.name)
+        status.pop("reason", None)  # it belongs to the attempt that failed
         status.update(system=system.name, labels=system.labels)
         if system.ready:
             # a ready package: copied once as the run's start, without build or minimization
@@ -495,7 +500,11 @@ class Driver:
             write_json(status_path, status)
             self.log(f"{system.name}: ready package {status['package']}")
             return True
-        if not (d / "built.ucsys").is_dir():
+        built = d / "built.ucsys"
+        old_recipe = status.get("recipe_sha256") if status.get("state") == "failed" else None
+        if built.is_dir() and old_recipe not in (None, sha256(system.recipe)):
+            shutil.rmtree(built)  # the recipe was changed after the failure: build the new one
+        if not built.is_dir():
             shutil.copyfile(system.recipe, d / "recipe.toml")
             status.update(state="building", recipe=self.study.rel(system.recipe))
             status["recipe_sha256"] = sha256(d / "recipe.toml")
@@ -506,7 +515,10 @@ class Driver:
                 [self.builder, "build", "recipe.toml", "-o", "built.ucsys"], d, d / "build.log"
             )
             if code != 0:
-                status.update(state="failed", reason=f"build exit {code}; see build.log")
+                if self.stop_requested:  # no verdict on the system: the next run builds it
+                    status["state"] = "stopped"
+                else:
+                    status.update(state="failed", reason=f"build exit {code}; see build.log")
                 write_json(status_path, status)
                 return False
             status.update(build_s=round(time.time() - t0, 1), builder=version_of(self.builder))
@@ -532,7 +544,7 @@ class Driver:
         t0 = time.time()
         args = [self.engine, "minimize", "minimize.toml", "--out", "minimized.ucsys"]
         code = self.call(args, d, d / "minimize.log")
-        if self.stop_requested and code in STOPPED + (-signal.SIGTERM,):
+        if self.stop_requested and code != 0:
             status["state"] = "built"
             write_json(status_path, status)
             return False
@@ -635,7 +647,7 @@ class Driver:
                 state = read_json(run_dir(self.study, task) / "status.json").get("state")
                 if state == "done" or (state == "failed" and not retry_failed):
                     continue
-                if not self.prepare(task.system):
+                if not self.prepare(task.system, retry_failed):
                     if self.stop_requested:
                         break
                     continue
@@ -972,7 +984,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--retry-failed",
         action="store_true",
-        help="run failed runs again (from their checkpoint, if they have one)",
+        help="run failed runs again (from their checkpoint, if they have one), and build and\n"
+        "minimize failed systems again",
     )
     ap.add_argument(
         "--only",
