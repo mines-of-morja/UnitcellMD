@@ -30,6 +30,20 @@ Last update: 2026-12-27.
 
 ## Current
 
+- **2026-12-27 — bug hunt over all repos: 22 issues, each with a fix and a test that failed before it.** One PR per repo,
+  branch `claude/bug-hunt-fixes`.
+  - **Force field and dynamics** (ucmd-engine#11–#25, ucmd-ff#1): Ewald and PME for slabs, α ≤ 0 and the k range in skewed
+    cells; the minimizer's step back; the state after a failed step; providers in a composite; package velocities with a
+    drift, NaN in the conformance check and the emergency checkpoint of the OpenMM bridge.
+  - **Stops:** SIGKILL made a trajectory unreadable, and `timeout` could cause one (it signals twice). Now 60 of 60 runs
+    under `timeout` stop with their checkpoint (before: 34 of 60), and 45 of 45 killed runs restart with every frame.
+  - **Builder, analysis, tools** (ucmd-builder#10, #11, ucmd-analysis#26, #155–#157): ions from XYZ and PDB files,
+    `#else` of POSRES blocks, uneven thermo rows in the viscosity, a stop during a build, lost cancels in the queue.
+  - **Not affected:** energies and forces of fully periodic, orthorhombic boxes with default settings.
+  - **Open for the author:** the queue test `[timeout-wrapper]` asserts that the driver gets exactly one signal, which
+    `timeout` does not promise, so it fails now and then (#157). ucmd-engine uses the ucmd-ff fix only after a new ucmd-ff
+    tag.
+
 - **2026-12-24 — Agents worked on the five open ucmd-analysis issues; the results are in pull requests, for the
   author.** State 2026-12-27: the pull requests named below are open. #1, #3 and #9 are closed; #2 and #10
   stay open.
