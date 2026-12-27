@@ -30,12 +30,16 @@ Last update: 2026-12-27.
 
 ## Current
 
-- **2026-12-27 — review tasks: decisions under the author's delegation, and merges.**
-  - Decisions, merged pull requests and what is left to the author:
+- **2026-12-27 — decisions, review tasks and merges.**
+  - The author's answers, the delegated decisions, the merged pull requests and what is left to the author:
     [delegated-2026-12-27.md](decisions/delegated-2026-12-27.md).
-  - **Done:** RV-12 (ledger entries for the references the wiki cites), RV-14 (R0 and R1 pin their library templates).
-  - **Partly done:** RV-4 (Eq. 3 stays, with its error stated; #149 and ucmd-analysis#21 open), RV-5 (the wiki sentence is
-    missing), RV-7 (harmonic MSD tests), RV-10 (points 2 and 6).
+  - **Thermostat defect, fixed (ucmd-engine#28):** with constraints, the Nosé–Hoover chain and CSVR held molecules too cold
+    (278 K instead of 300 K in the new tests). Runs without constraints are not affected, so all runs with flexible bonds stand.
+  - **Done:** RV-5 (what a configurational thermometer reads), RV-12 (ledger entries for the references the wiki cites),
+    RV-14 (R0 and R1 pin their library templates).
+  - **Partly done:** RV-4 (the source of ν per solvent is the author's), RV-7 (harmonic MSD tests), RV-10 (points 2 and 6).
+  - **Next:** CPU job of `2026-12-07_sc2-a15-gk-velocities` README §10 E; the NaCl pre-test once #151 and its study are merged;
+    rigid water before and after ucmd-engine#28. All three need the workstation's queue.
 
 - **2026-12-27 — bug hunt over all repos: 22 issues, each with a fix and a test that failed before it.** One PR per repo,
   branch `claude/bug-hunt-fixes`.
@@ -47,9 +51,8 @@ Last update: 2026-12-27.
   - **Builder, analysis, tools** (ucmd-builder#10, #11, ucmd-analysis#26, #155–#157): ions from XYZ and PDB files,
     `#else` of POSRES blocks, uneven thermo rows in the viscosity, a stop during a build, lost cancels in the queue.
   - **Not affected:** energies and forces of fully periodic, orthorhombic boxes with default settings.
-  - **Open for the author:** the queue test `[timeout-wrapper]` asserts that the driver gets exactly one signal, which
-    `timeout` does not promise, so it fails now and then (#157). ucmd-engine uses the ucmd-ff fix only after a new ucmd-ff
-    tag.
+  - **Queue test `[timeout-wrapper]` (#157):** it now asks for a clean stop with a checkpoint (author's decision, #166).
+  - **Open for the author:** ucmd-engine uses the ucmd-ff fix only after a new ucmd-ff tag.
 
 - **2026-12-27 — `ucmd-inverse` phase I2: Lennard-Jones or charges in EMC, and on which atoms? Stage A prepared, not run.**
   - **Design** (`ucmd-inverse` pull request 1): stage A approved by the author. Stage B needs about 5 h of GPU and waits for D5, R1 on
@@ -58,8 +61,8 @@ Last update: 2026-12-27.
     frames and nine gas runs. CPU only, about 1.5 h. An independent review found a path error that would have stopped the job
     after the gas runs; fixed, with a test.
   - **It may not decide.** 150 frames per run are just enough at best ("too noisy").
-  - **Open for the author, before the job is submitted:** R8's limit, 2.64 or 3.36 SE. 2.64 gives about 15 % false alarms, not the
-    intended 5 %.
+  - **Before the job is submitted:** R8's limit goes from 2.64 to 3.36 SE (author, 2026-12-27; not applied yet). 2.64 gives about
+    15 % false alarms, not the intended 5 %.
   - **ADR 0030:** one sentence added on invariant 2, approved by the author.
   - **Waiting for the compute workstation:** this job and INV-1 (t₊ of M1).
 
@@ -87,7 +90,7 @@ Last update: 2026-12-27.
   - **Open for the author:** review `ucmd-inverse/docs/design.md` and the findings.
 
 - **2026-12-24 — Agents worked on the five open ucmd-analysis issues; the results are in pull requests, for the
-  author.** State 2026-12-27: the pull requests named below are open. #1, #3 and #9 are closed; #2 and #10
+  author.** State 2026-12-27: all are merged except #151. #1, #3 and #9 are closed; #2 and #10
   stay open.
   - **#9 (A9) and #1 (A1.5):** every acceptance criterion is met; closed 2026-12-27. RV-4, found on #1, goes on in the
     next point.
@@ -95,8 +98,8 @@ Last update: 2026-12-27.
     the volume average by volume. On the T1 pilot δ = −0.023 ± 0.019: above the A/B band of 0.010, not resolved.
     - Estimate: `docs/research/vol-two-solvents/`. Dated notes in A1.5 §2.2 and ADR 0013.
     - ucmd-analysis: an opt-in `t_plus_VOLsp_A/B` with a partial molar volume per solvent; no default changes.
-    - Drafts #149 (here) and ucmd-analysis#21. Open: (a) keep Eq. 3 and state it, or (b)
-      report VOLsp, with the source of ν per solvent chosen by the author.
+    - Merged: #149 (here) and ucmd-analysis#21. Eq. 3 stays, with δ stated beside each value (delegated decision D1 of
+      2026-12-27). Open: the source of ν per solvent, the author's choice.
   - **#2, the L₊₊ gap (Green–Kubo − Einstein, 3.7 SEM):**
     - Not the thermostat: the bridge writes velocities whose trapezoid integral is the positions, so both
       estimators see one trajectory. An NVE segment cannot test the gap.
@@ -104,7 +107,7 @@ Last update: 2026-12-27.
     - The window weighting explains 0.82 of the 1.33; the rest is consistent with statistics at 5 blocks.
     - One CPU job on the existing trajectory decides it: study `2026-12-07_sc2-a15-gk-velocities` README §10 E,
       verdict rule fixed before it runs. A one-frame shift of the "same window" Einstein fit is fixed in
-      ucmd-analysis. Pull requests #150 (here) and ucmd-analysis#22.
+      ucmd-analysis. Merged: #150 (here) and ucmd-analysis#22.
   - **#3, the TDF:** option (c) is written up. A1.7 §9 proposes Mester & Panagiotopoulos 2015 (JC/SPC/E NaCl,
     Γ at 1–3 mol/kg) as a new study, after a Step 0 that answers the 280.6 K question; about 1–4 GPU days. No MD
     TDF of LiPF₆ in carbonates exists. Draft #151. The issue was closed on 2026-12-27 as "method delivered"; its
@@ -113,7 +116,7 @@ Last update: 2026-12-27.
     - The four open points of 2026-12-22 are answered: three opt-in commits in ucmd-analysis, and a NaN in the
       per-block depolarization ratio of an empty block fixed.
     - D8 material in A10-raman.md §13: R0's Drude α does not follow the QM α at liquid geometries. Recommended:
-      the QM route at D1's level, after a bound/free VDOS check. Drafts #152 (here) and ucmd-analysis#23.
+      the QM route at D1's level, after a bound/free VDOS check. Merged: #152 (here) and ucmd-analysis#23.
 
 - **2026-12-23 — The project wiki is written, reviewed and published; the review's findings are fixed in pull
   requests or filed as RV-1 to RV-14.**
