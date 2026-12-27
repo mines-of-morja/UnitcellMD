@@ -425,7 +425,9 @@ ledgered/verified].
 ## 13. For the author's decision (2026-12-24): the open points of §5, and D8
 
 Prepared by Claude Opus 5.5 (`claude-opus-5-5`), the author's agent, for ucmd-analysis#10. No
-run was started, no parameter chosen, no default changed. Code: ucmd-analysis branch
+run was started, no parameter chosen, no default changed, with one exception: `raman.band`
+leaves blocks without a member out of the depolarization ratio ρ, where it used to return NaN
+(point 4). Code: ucmd-analysis branch
 `claude/10-raman-open-points`, one commit per point, so each can be taken or dropped (point 3
 builds on point 2). Scripts: [A10/check_interval.py](A10/check_interval.py) (point 1),
 [A10/alpha_snapshots.py](A10/alpha_snapshots.py) (D8; `--self-test` checks the Thole tensor
@@ -519,7 +521,9 @@ ratio per block: an empty block gave 0/0 and turned ρ into NaN with only a nump
 
 - `raman_spectrum` lists blocks whose α is zero in every frame;
 - `band` leaves them out of ρ and says which blocks entered;
-- a series with no member at all has no ρ (ValueError);
+- a series with no member at all keeps its zero areas and gets ρ = NaN with `n_blocks` = 0
+  (changed 2026-12-27 after review: it raised a ValueError, which dropped the valid zero areas
+  and would stop a loop over all series, e.g. at VC:bound);
 - the table header names every empty class block.
 
 In G2's segment only VC:bound (0–2 molecules per window) had empty windows. EC (45–61 bound),
