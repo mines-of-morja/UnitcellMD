@@ -451,20 +451,30 @@ What the run reports:
 Expected if positions and velocities agree: consistency between −0.14 (−1.1 % of L₊₊, the 10 fs aliasing bounded
 by C6) and 0, with a small scatter.
 
-Verdict on L₊₊, 5 blocks:
-- **(a) Statistics.** |consistency| ≤ 0.2 and a Li⁺ path mismatch < 0.5 nm: positions and velocities agree, and the
-  gap is the kernel and edge terms of one 1 ns trajectory. Then:
+Verdict on L₊₊, 5 blocks (the conditions of (a) and (b) as fixed on 2026-12-24 are kept here for the record; they
+are superseded by the amendment below the list):
+- **(a) Statistics.** |consistency| ≤ 0.2 and a Li⁺ path mismatch < 0.5 nm (superseded): positions and velocities
+  agree, and the gap is the kernel and edge terms of one 1 ns trajectory. Then:
   - C2 needs nothing more, and ucmd-analysis#2 closes on this result;
   - the NVE segment is not needed for this question.
-- **(b) Positions and velocities disagree.** Consistency ≥ 0.66 (half the gap) and beyond 3 SEM with 20 blocks.
-  Then the stored positions carry motion the velocities lack, or the velocities are too small.
+- **(b) Positions and velocities disagree.** Consistency ≥ 0.66 (half the gap) and beyond 3 SEM with 20 blocks
+  (superseded). Then the stored positions carry motion the velocities lack, or the velocities are too small.
   - It is a question for the bridge's output, independent of the thermostat.
   - A path mismatch ≥ 0.5 nm points to jumps of the positions; a smooth growth points to a scale error.
   - It goes to the author. A short run with every-step output on OpenMM's CPU platform would localise it; a GPU
     segment would not.
 - **(c) Anything else:** reported as open, with the numbers.
 
-How it runs (changed 2026-12-27, section 10 H; the rule above is unchanged):
+**Amended 2026-12-27, the author's decision (given in the coordinating session), before any run.** The conditions
+now read:
+- **(a)** |consistency| ≤ 0.2 (the 5-block mean), **its 20-block SEM ≤ 0.1**, and a Li⁺ path mismatch < 0.5 nm.
+  New: a condition on the term's error, so that a value such as 0.1 ± 0.5 is not read as agreement.
+- **(b)** Consistency ≥ 0.66 (half the gap; the 5-block mean, as everywhere in this verdict), and its 20-block mean
+  beyond 3 of its SEM (mean/SEM > 3). This states what the 2026-12-24 wording meant; it changes no outcome.
+- **(c)** Unchanged: anything else.
+- What follows from each outcome is unchanged. The review of #150 raised both points; section 10 H recommended them.
+
+How it runs (changed 2026-12-27, section 10 H; the rule is that of the amendment above):
 - A CPU job from the root of the queue's checkout, once this section's pull request is merged and that checkout is
   updated (`python3 tools/queue/update_checkout.py --links`). `--runs` names the folder that holds `nvt-long/`:
   section 8 wrote it under `../UnitcellMD-wtsc2`. The result goes next to the data, outside the live checkout.
@@ -480,8 +490,8 @@ python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 1 --as <
 
 - **What it checks first:** the file must be section 9's run (package hash, engine commit, 100 001 frames over
   20–1020 ps, from `result/sc2_a15_long.json`); anything else, or no file, ends with exit 2 and writes nothing.
-- **What it prints last:** the terms of L₊₊ and the verdict, (a), (b) or (c), by the rule above. The rule's numbers
-  are constants at the top of `analyze.py`.
+- **What it prints last:** the terms of L₊₊ with 5 and 20 blocks, each with the Li⁺ path mismatch, and the verdict,
+  (a), (b) or (c), by the amended rule above. The rule's numbers are constants at the top of `analyze.py`.
 - **Cost:** reading 17 GB once and the C2 analysis of job 5e29 again, about 10–30 min on one core. Memory up to
   about 8 GB (section 10 H).
 - **Window fix:** ucmd-analysis main has it since 2026-12-27 (#22, `84be7b9`). With it, `C2_reference` moves by
@@ -514,7 +524,8 @@ python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 1 --as <
 
 ### H. Readiness of E (2026-12-27, before it runs)
 
-A review of E's job before submitting it. The rule of E, the window and every criterion stay as they are.
+A review of E's job before submitting it. The window and every criterion of sections 4–9 stay as they are. E's rule
+was amended by the author on 2026-12-27, before any run (E).
 
 **What was wrong with the job as written:**
 - **Memory.** `com_trajectory` kept every chunk of atoms until the end, contrary to section 5 ("reduced on the
@@ -545,10 +556,10 @@ the largest of five block maxima reaches 0.5 nm only near that edge. A path mism
 consistency of −0.2 to 0 is then most likely this walk. A mismatch near a box vector (4.28 nm) is a jump of a
 Li⁺ (a solvent molecule's jump moves the sum by 0.31–0.37 nm only, part E).
 
-**For reading an (a), not a rule:** (a) does not look at the consistency term's SEM. For consistent data the term is
-≤ 0 (minus the aliasing). A positive value inside (a)'s band that stands beyond 3 SEM with 20 blocks is still (a) by
-the rule, because it is too small to explain the gap, but section 11 should say so: positions would then carry a
-little motion that the velocities lack.
+**For reading an (a), not a rule:** since the amendment of 2026-12-27, (a) also requires the consistency term's
+20-block SEM to be ≤ 0.1. For consistent data the term is ≤ 0 (minus the aliasing). A positive value inside (a)'s
+band that stands beyond 3 SEM with 20 blocks is still (a), because it is too small to explain the gap. Section 11
+should say so: positions would then carry a little motion that the velocities lack.
 
 **What follows from each outcome** (recommendation; closing the issue is the author's call):
 - **(a):** the result and a section 11 with the numbers are committed, with a STATUS entry; ucmd-analysis#2 closes.
@@ -564,5 +575,6 @@ little motion that the velocities lack.
 percentages behind it (D); the thermostat leftover (about 10⁻⁷, not 10⁻⁹, of v dt per step; A); the strength of
 the evidence (Verdict, D); the kernel's grid error (B); "in expectation" and "consistent with" for the aliasing
 (C); solvent jumps in the path mismatch (E); the window fix on main (F, G). The review reproduced the kernel term
-(0.816) and `--diagnose` to 3·10⁻¹², and re-derived the thermostat exclusion from the bridge's code. The rule of E
-is not changed.
+(0.816) and `--diagnose` to 3·10⁻¹², and re-derived the thermostat exclusion from the bridge's code. Its two
+questions on the rule of E (no error condition in (a); which block count (b) means) were decided by the author:
+the amendment in E.

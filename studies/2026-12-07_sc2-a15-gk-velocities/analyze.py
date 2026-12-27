@@ -55,11 +55,13 @@ NVE_SEM = 2.0  # C4: |NVT - NVE| <= 2 combined SEM
 CHUNK = 2000
 GAP_BLOCKS = (5, 20)  # README section 10: C2's five blocks, and twenty of 50 ps for a firmer SEM
 GAP_TERMS = ("gk", "gk_kernel", "einstein_velocities", "einstein", "kernel", "edge", "consistency", "total")
-# README section 10 E, the verdict on L++ (fixed 2026-12-24, before the diagnosis runs); L in 1/(J m s)
-GAP_CONSISTENCY_SMALL = 0.2e36  # (a): |consistency| <= 0.2 (5 blocks) ...
+# README section 10 E, the verdict on L++ (fixed 2026-12-24 and amended by the author on 2026-12-27, before the
+# diagnosis runs); L in 1/(J m s)
+GAP_CONSISTENCY_SMALL = 0.2e36  # (a): |consistency| <= 0.2 (5-block mean) ...
+GAP_CONSISTENCY_SEM_20_MAX = 0.1e36  # ... its 20-block SEM <= 0.1 (amendment of 2026-12-27) ...
 GAP_PATH_MAX_NM = 0.5  # ... and a Li+ path mismatch below 0.5 nm
-GAP_CONSISTENCY_LARGE = 0.66e36  # (b): consistency >= 0.66, half the gap of section 9 (5 blocks) ...
-GAP_SEM_20 = 3.0  # ... and beyond 3 SEM with 20 blocks; anything else is (c)
+GAP_CONSISTENCY_LARGE = 0.66e36  # (b): consistency >= 0.66, half the gap of section 9 (5-block mean) ...
+GAP_SEM_20 = 3.0  # ... and its 20-block mean beyond 3 of its SEM; anything else is (c)
 IDENTITY_KEYS = ("system_sha256", "engine_git_hash")  # with the frames and their times: the run of section 9
 
 
@@ -395,27 +397,31 @@ def gap_terms(traj: Trajectory, temperature_K: float, cation: str, anion: str, *
 
 
 def verdict(gap: dict) -> dict:
-    """README section 10 E, the verdict on L₊₊ as fixed on 2026-12-24 before the diagnosis ran.
+    """README section 10 E, the verdict on L₊₊ as fixed on 2026-12-24 and amended by the author on 2026-12-27, both
+    before the diagnosis ran.
 
-    (a) statistics: |consistency| ≤ 0.2 (5 blocks) and a Li⁺ path mismatch below 0.5 nm;
-    (b) positions and velocities disagree: consistency ≥ 0.66 (5 blocks) and beyond 3 SEM with 20 blocks;
+    (a) statistics: |consistency| ≤ 0.2 (5-block mean), its 20-block SEM ≤ 0.1, and a Li⁺ path mismatch below
+        0.5 nm;
+    (b) positions and velocities disagree: consistency ≥ 0.66 (5-block mean) and its 20-block mean beyond 3 of
+        its SEM (mean/SEM > 3);
     (c) anything else, reported as open with the numbers. Units of L: 10³⁶ (J m s)⁻¹."""
     c5 = gap["5"]["terms"]["L_pp"]["consistency"]
     c20 = gap["20"]["terms"]["L_pp"]["consistency"]
     path = gap["5"]["path_mismatch_nm"][CATION]["max"]
     z20 = c20["mean"] / c20["sem"] if c20["sem"] > 0 else math.copysign(math.inf, c20["mean"])
-    if abs(c5["mean"]) <= GAP_CONSISTENCY_SMALL and path < GAP_PATH_MAX_NM:
+    if abs(c5["mean"]) <= GAP_CONSISTENCY_SMALL and c20["sem"] <= GAP_CONSISTENCY_SEM_20_MAX and path < GAP_PATH_MAX_NM:
         outcome, reading = "a", "statistics: positions and velocities agree; the gap is the kernel and edge terms"
     elif c5["mean"] >= GAP_CONSISTENCY_LARGE and z20 > GAP_SEM_20:
         outcome, reading = "b", "positions and velocities disagree: a question for the bridge's output"
     else:
         outcome, reading = "c", "anything else: reported as open, with the numbers"
     return {
-        "rule": "README section 10 E (fixed 2026-12-24)",
+        "rule": "README section 10 E (fixed 2026-12-24, amended by the author 2026-12-27, before any run)",
         "outcome": outcome,
         "reading": reading,
         "consistency_5_blocks": c5["mean"],
         "consistency_20_blocks": c20["mean"],
+        "consistency_20_blocks_sem": c20["sem"],
         "consistency_20_blocks_in_sem": z20,
         "li_path_mismatch_nm": path,
     }

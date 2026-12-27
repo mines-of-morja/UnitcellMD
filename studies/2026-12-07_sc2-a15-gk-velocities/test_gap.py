@@ -220,10 +220,13 @@ def gap_result(c5: float, c20: float, sem20: float, li_path_nm: float) -> dict:
 
 
 def test_the_verdict_applies_the_rule_fixed_in_section_10e() -> None:
-    """README section 10 E: (a) |consistency| ≤ 0.2 and a Li⁺ path mismatch < 0.5 nm; (b) consistency ≥ 0.66 and
-    beyond 3 SEM with 20 blocks; (c) anything else. Only the cation's path counts. Units of L: 10³⁶ (J m s)⁻¹."""
-    small, large, u = a.GAP_CONSISTENCY_SMALL, a.GAP_CONSISTENCY_LARGE, 1e36
-    assert (small, large, a.GAP_PATH_MAX_NM, a.GAP_SEM_20) == pytest.approx((0.2 * u, 0.66 * u, 0.5, 3.0), rel=1e-15)
+    """README section 10 E as amended by the author on 2026-12-27, before any run: (a) |consistency| ≤ 0.2 (5-block
+    mean), its 20-block SEM ≤ 0.1 and a Li⁺ path mismatch < 0.5 nm; (b) consistency ≥ 0.66 (5-block mean) and its
+    20-block mean beyond 3 of its SEM; (c) anything else. Only the cation's path counts. Units: 10³⁶ (J m s)⁻¹."""
+    small, large, sem_max, u = a.GAP_CONSISTENCY_SMALL, a.GAP_CONSISTENCY_LARGE, a.GAP_CONSISTENCY_SEM_20_MAX, 1e36
+    assert (small, large, sem_max, a.GAP_PATH_MAX_NM, a.GAP_SEM_20) == pytest.approx(
+        (0.2 * u, 0.66 * u, 0.1 * u, 0.5, 3.0), rel=1e-15
+    )
     cases = [
         (-0.05 * u, -0.05 * u, 0.02 * u, 0.10),  # the expectation: minus the 10 fs aliasing
         (small, small, 0.02 * u, 0.49),  # the bounds of (a) are inclusive for the consistency
@@ -236,9 +239,12 @@ def test_the_verdict_applies_the_rule_fixed_in_section_10e() -> None:
         (1.00 * u, 1.00 * u, 0.10 * u, 2.00),  # with jumps of the positions: still (b)
         (large, large, 0.0, 0.10),  # no scatter at all: beyond any SEM
         (-0.70 * u, -0.70 * u, 0.10 * u, 0.10),  # positions behind the velocities: no rule of its own
+        (0.10 * u, 0.10 * u, 0.50 * u, 0.10),  # inside the band but 0.1 ± 0.5: not (a) (amendment of 2026-12-27)
+        (0.10 * u, 0.10 * u, sem_max, 0.10),  # an SEM of 0.1 is allowed
+        (0.10 * u, 0.10 * u, 0.11 * u, 0.10),
     ]
     out = [a.verdict(gap_result(*case))["outcome"] for case in cases]
-    assert out == ["a", "a", "a", "c", "c", "b", "c", "c", "b", "b", "c"]
+    assert out == ["a", "a", "a", "c", "c", "b", "c", "c", "b", "b", "c", "c", "a", "c"]
 
 
 def test_the_diagnosis_reads_runs_elsewhere_and_refuses_another_trajectory(tmp_path: Path, monkeypatch, capsys):
