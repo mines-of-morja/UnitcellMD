@@ -41,7 +41,8 @@ T_com − T_on does not change. Without constraints K_n = 0, and nothing changes
 (kJ mol⁻¹ nm⁻¹)² amu⁻¹ per water (N_f ≈ 6 per water; the 432 ions dilute it by 5 %). That is an RMS constraint force of
 about 0.9·10³ kJ mol⁻¹ nm⁻¹ on each H along its O–H bond. Order-of-magnitude cross-check (*mine*): SPC/Fw's O–H bond is
 about 0.002 nm longer in the liquid than its r₀, with k_b ≈ 4.4·10⁵ kJ mol⁻¹ nm⁻²; the mean force that stretches it is
-then about 0.9·10³ kJ mol⁻¹ nm⁻¹. In rigid water the constraint carries that force. So the size is right; this toy cannot
+then about 0.9·10³ kJ mol⁻¹ nm⁻¹ (the bond lengths from memory of Wu, Tepper, Voth 2006, not checked against
+the paper). In rigid water the constraint carries that force. So the size is right; this toy cannot
 give the SPC/E number.
 
 **Why V-3's arm X saw little.** C–H constraints carry no hydrogen-bond tension: angle and torsion forces on an H are
