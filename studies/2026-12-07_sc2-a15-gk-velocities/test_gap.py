@@ -161,9 +161,10 @@ def test_the_kernel_term_from_a_result_file_is_the_block_mean_of_the_trajectory_
         assert split["uniform"] == pytest.approx(t[name]["gk"]["mean"], rel=1e-9)
 
 
-def test_the_diagnosis_runs_end_to_end_on_an_h5md_segment(tmp_path: Path, monkeypatch) -> None:
+def test_the_diagnosis_runs_end_to_end_on_an_h5md_segment(tmp_path: Path, monkeypatch, capsys) -> None:
     """`analyze.py --diagnose nvt-long OUT.json` on a written trajectory: 20 ps skipped, then 20 blocks of at least
-    four times the 10 ps lag; the terms add up and C2's Green–Kubo value is reproduced."""
+    four times the 10 ps lag; the terms add up and C2's Green–Kubo value is reproduced. The printed summary carries
+    everything the verdict reads: both block counts and the Li⁺ path mismatch."""
     import json
 
     ta = _load("test_analyze")
@@ -178,6 +179,11 @@ def test_the_diagnosis_runs_end_to_end_on_an_h5md_segment(tmp_path: Path, monkey
     assert a.main(["--diagnose", "nvt-long", str(tmp_path / "gap.json")]) == 0
     res = json.loads((tmp_path / "gap.json").read_text())
     assert res["verdict"]["outcome"] in ("a", "b", "c")
+    printed = capsys.readouterr().out
+    for nb in ("5", "20"):
+        mismatch = res["gap"][nb]["path_mismatch_nm"]["Li"]["max"]
+        assert f"L_pp, {nb} blocks:" in printed and f"Li+ path mismatch {mismatch:.3f} nm" in printed
+    assert f"verdict (README section 10 E): ({res['verdict']['outcome']})" in printed
     assert res["analysis"]["script"].endswith("analyze.py") and "ucmd_analysis_git" in res["analysis"]
     assert res["time_ps"][0] == pytest.approx(a.SKIP_PS)
     assert set(res["gap"]) == {"5", "20"}

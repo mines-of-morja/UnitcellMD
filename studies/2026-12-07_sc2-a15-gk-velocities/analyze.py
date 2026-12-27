@@ -469,8 +469,11 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(res, indent=1) + "\n")
-        t = res["gap"]["5"]["terms"]["L_pp"]
-        print("L_pp, 5 blocks: " + ", ".join(f"{k} {t[k]['mean']:.3e} ± {t[k]['sem']:.1e}" for k in GAP_TERMS[4:]))
+        for nb in GAP_BLOCKS:  # what the verdict reads: both block counts and the Li+ path mismatch
+            g = res["gap"][str(nb)]
+            t = g["terms"]["L_pp"]
+            terms = ", ".join(f"{k} {t[k]['mean']:.3e} ± {t[k]['sem']:.1e}" for k in GAP_TERMS[4:])
+            print(f"L_pp, {nb} blocks: {terms}; Li+ path mismatch {g['path_mismatch_nm'][CATION]['max']:.3f} nm")
         v = res["verdict"]
         print(f"verdict (README section 10 E): ({v['outcome']}) {v['reading']}")
         return 0
