@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -301,6 +303,21 @@ def run_folder(study: str, system: str) -> Path:
     return next((p for p in tried if (p / "out/trajectory.h5").is_file()), tried[0])
 
 
+def input_files(run: Path, package: Path) -> list[Path]:
+    return [run / "out/trajectory.h5", run / "out/thermo.tsv", package / "system.json", package / "positions.npy"]
+
+
+def sha256(path: Path) -> str:
+    with path.open("rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
+
+
+def head_commit() -> str | None:
+    """HEAD of the checkout. Not whether it is clean: a study moved to the Linux disk always looks modified to git."""
+    out = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
 def read_thermo(path: Path, steps: np.ndarray) -> dict[str, np.ndarray]:
     """Potential energy and volume at the given steps; a restarted run may repeat rows, and the last one wins."""
     rows = {}
@@ -321,7 +338,7 @@ def extract(work: Path) -> None:
     import h5py
 
     work.mkdir(parents=True, exist_ok=True)
-    for name, phase, run, _ in runs():
+    for name, phase, run, package in runs():
         with h5py.File(run / "out/trajectory.h5", "r") as fh:
             p = fh["particles/all/position"]
             keep = np.flatnonzero(p["time"][()] > SKIP_PS + 1e-3)
@@ -331,12 +348,14 @@ def extract(work: Path) -> None:
             if phase == "liquid":
                 data["cell_nm"] = np.asarray(fh["particles/all/box/edges/value"][keep], dtype=np.float64)
         data |= read_thermo(run / "out/thermo.tsv", data["step"])
-        np.savez(work / f"{name}.npz", **data)
+        hashes = json.dumps({f.name: sha256(f) for f in input_files(run, package)})
+        np.savez(work / f"{name}.npz", inputs=hashes, **data)
         print(f"{name}: {len(keep)} frames", flush=True)
 
 
 def energies(work: Path) -> None:
     sys.path.insert(0, str(ROOT / "tools/oracle"))
+    import openmm
     import oracle
 
     failed = []
@@ -347,7 +366,7 @@ def energies(work: Path) -> None:
         check = energy_check(oracle, package, frames, out)
         if not check <= ENERGY_CHECK:
             failed.append(f"{name}: the energy differs from the run's by {check:.3f} SD")
-        np.savez(work / f"{name}.du.npz", energy_check=check, **out)
+        np.savez(work / f"{name}.du.npz", energy_check=check, openmm=openmm.__version__, **out)
         print(f"{name}: {time.monotonic() - start:.0f} s, energy within {check:.1e} SD of the run's", flush=True)
     if failed:
         raise SystemExit("checks failed:\n  " + "\n  ".join(failed))
@@ -367,6 +386,7 @@ def energy_check(oracle, package: Path, frames: dict, out: dict) -> float:
 
 
 def report(work: Path, out: Path) -> None:
+    import ucmd_analysis
     from ucmd_analysis.constants import GAS_CONSTANT_KJ_PER_MOL_K
 
     points = json.loads(MAP.read_text())["points"]
@@ -381,6 +401,10 @@ def report(work: Path, out: Path) -> None:
         "units": "slope per unit of ln eps, ln sigma, ln(charge factor), or per e transferred",
         "estimator": {"skip_ps": SKIP_PS, "frames": FRAMES, "liquid_blocks": LIQUID_BLOCKS,
                       "gas_blocks_per_seed": GAS_BLOCKS_PER_SEED, "error": "delete-one-block jackknife"},
+        "provenance": {"umbrella_commit": head_commit(), "script_sha256": sha256(Path(__file__)),
+                       "ucmd_analysis_version": ucmd_analysis.__version__,
+                       "openmm_version": sorted({str(d["openmm"]) for d in data.values()}),
+                       "inputs_sha256": {n: json.loads(str(d["inputs"])) for n, d in data.items()}},
         "energy_check_sd": {n: float(d["energy_check"]) for n, d in data.items()},
         "points": {t: {"s_eps": points[t]["s_eps"], "dh_vap_kjmol": points[t]["dh_vap_kjmol"],
                        "slopes": slopes(data[f"emc_{t}"], [data[f"gas_{t}_s{s}"] for s in SEEDS], molecules,
@@ -399,12 +423,13 @@ def report(work: Path, out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=("inputs", "extract", "energies", "slopes"))
+    parser.add_argument("--phase", choices=("all", "liquids"), default="all", help="for inputs")
     parser.add_argument("--work", type=Path)
     parser.add_argument("--out", type=Path, default=HERE / "result/gradient.json")
     args = parser.parse_args()
     if args.step == "inputs":
-        files = [f for _, _, run, pkg in runs() for f in
-                 (run / "out/trajectory.h5", run / "out/thermo.tsv", pkg / "system.json", pkg / "positions.npy")]  # fmt: skip
+        wanted = ("liquid",) if args.phase == "liquids" else ("liquid", "gas")
+        files = [f for _, phase, run, package in runs() if phase in wanted for f in input_files(run, package)]
         if missing := [str(f) for f in files if not f.is_file()]:
             print("missing:", *missing, sep="\n  ", file=sys.stderr)
             raise SystemExit(2)

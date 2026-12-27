@@ -7,13 +7,14 @@
 import importlib.util
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).absolute().parent  # not resolve(): the folder may be a link to the Linux disk
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 oracle = pytest.importorskip("oracle")
@@ -168,7 +169,7 @@ def test_jackknife_of_a_mean_and_blocks():
 
 
 def test_error_bars_cover_a_known_slope():
-    """Gaussian V, U, dU with a chosen covariance: the true slope is -beta cov(V, dU)/V. 400 cases of 150 frames."""
+    """Gaussian V, U, dU with a chosen covariance: the true slope is +beta cov(V, dU)/V. 400 cases of 150 frames."""
     rng, hits, true = np.random.default_rng(6), 0, 0.4034 * 0.6 * 5.0 * 0.5 / 83
     for _ in range(400):
         a, b = rng.standard_normal((2, 150))
@@ -263,6 +264,12 @@ def test_the_whole_chain(workspace):
     assert list(result["points"]) == list(g.TAGS)
     assert set(result["points"]["e100"]["slopes"]) == {*g.KNOBS, "all_eps", "all_sigma"}
     assert max(result["energy_check_sd"].values()) < g.ENERGY_CHECK
+    origin = result["provenance"]
+    assert origin["script_sha256"] == g.sha256(HERE / "gradient.py")
+    assert set(origin["inputs_sha256"]) == {n for n, *_ in g.runs()}
+    run, package_ = next((r, p) for n, _, r, p in g.runs() if n == "gas_e085_s2")
+    files = {f.name: g.sha256(f) for f in g.input_files(run, package_)}
+    assert origin["inputs_sha256"]["gas_e085_s2"] == files and len(files) == 4
     with pytest.raises(FileExistsError):
         g.report(work, out)
 
@@ -285,3 +292,34 @@ def test_missing_frames_stop_the_chain(workspace, monkeypatch):
     monkeypatch.setitem(g.FRAMES, "liquid", 21)
     with pytest.raises(SystemExit, match="20 frames after 500.0 ps, expected 21"):
         g.extract(workspace / "work")
+
+
+STUB = """#!/usr/bin/env bash
+echo "$(basename "$(dirname "$(dirname "$(dirname "$0")")")") $2 $3 $4 threads=$OPENMM_CPU_THREADS" >> "$LOG"
+[ "$2" != inputs ] || echo "$READABLE"
+"""
+
+
+@pytest.mark.parametrize("phase", ["all", "liquids"])
+def test_the_job_finds_its_tools_when_the_study_is_a_link(tmp_path, phase):
+    """tools/study/runs_on_ext4.sh moves the study to another disk and leaves a link; `..` must not follow it there."""
+    disk, workspace = tmp_path / "disk" / HERE.name, tmp_path / "workspace"
+    disk.mkdir(parents=True)
+    shutil.copy(HERE / "run.sh", disk)
+    (workspace / "studies").mkdir(parents=True)
+    (workspace / "studies" / HERE.name).symlink_to(disk)
+    for venv in ("ucmd-analysis/.venv", "tools/oracle/.venv"):
+        python = workspace / venv / "bin/python"
+        python.parent.mkdir(parents=True)
+        python.write_text(STUB)
+        python.chmod(0o755)
+    log, readable = tmp_path / "log", tmp_path / "input"
+    readable.write_text("x")
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "LOG": str(log), "READABLE": str(readable)}
+    command = ["bash", f"studies/{HERE.name}/run.sh", *(["liquids"] if phase == "liquids" else [])]
+    done = subprocess.run(command, cwd=workspace, env=env, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    calls = [line.split()[:2] for line in log.read_text().splitlines()]
+    steps = [["ucmd-analysis", "extract"], ["oracle", "energies"], ["ucmd-analysis", "slopes"]]
+    assert calls == [["ucmd-analysis", "inputs"], *(steps if phase == "all" else [])]
+    assert f"--phase {phase} threads=4" in log.read_text()
