@@ -7,7 +7,7 @@ adds how to get the current code and where to commit.
 ## Get the current state
 
 `main` is the current state (since the gates B1a, B2a and A1 the review branches were merged into it
-and deleted). All four repos are cloned side by side inside the umbrella repo:
+and deleted). All five repos are cloned side by side inside the umbrella repo:
 
 ```sh
 git clone https://github.com/mines-of-morja/UnitcellMD.git
@@ -15,6 +15,7 @@ cd UnitcellMD
 git clone https://github.com/mines-of-morja/ucmd-engine.git
 git clone https://github.com/mines-of-morja/ucmd-builder.git
 git clone https://github.com/mines-of-morja/ucmd-analysis.git
+git clone https://github.com/mines-of-morja/ucmd-inverse.git
 ```
 
 Setup, test and lint commands for each repo are in the table in CLAUDE.md. Read
