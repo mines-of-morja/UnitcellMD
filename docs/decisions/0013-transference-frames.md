@@ -54,8 +54,9 @@
       `t_plus_VOLsp_A/B`), with a ν source the author picks.
   - Until the author decides nothing changes. The t₊^VOL values reported so far stay on record.
   - Reading of the records, 2026-12-27 (`docs/research/vol-two-solvents/README.md`, last section):
-    - Item 3 and the consequences already fix the lumped form for `t_plus_VOL`. This is Lehnert's
-      convention, so it is like for like with their MD.
+    - Item 3 and the consequences already fix the lumped form for `t_plus_VOL` (lumped-solvent
+      VOL). Lehnert's rules also have one solvent component with one ν₀ (main Eq. 9; SI §S1.5).
+      That their solvent velocity is mass-weighted, as in Eq. 3, is inferred, not printed.
     - Item 1's same-frame rule makes the volume split the value against eNMR. Item 4 defers that
       split to the production runs.
     - The source of the per-solvent volumes is open. The model's own pure-liquid densities by ideal

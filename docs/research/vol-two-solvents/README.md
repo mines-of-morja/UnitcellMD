@@ -147,8 +147,8 @@ what is already fixed and what is not.
    frames for t₊") already states that the code treats the solvents as one species. So (a)'s
    statement corrects the second "=" of Eq. 3. It does not change the method, and the values
    reported so far keep their meaning.
-2. **Each reference needs its own form.** Lehnert's MD value (0.373) is lumped, so Eq. 3 is like
-   for like with it. That their solvent velocity is mass-weighted is inferred, not printed: Eq. 2
+2. **Each reference needs its own form.** Lehnert's MD value (0.373) has one solvent component,
+   so Eq. 3 is the closest form to it. That their solvent velocity is mass-weighted is inferred, not printed: Eq. 2
    reproduces their SOL fit from their COM fit (ADR 0013 item 2). eNMR (0.343) measures in a cell of
    fixed volume (ADR 0013, context), i.e. in the volume split of A1.5 §2.1 (weights c_jν_j over EC,
    EMC, +, −; Kilchert 2023 Eqs. 5–6). ADR 0013 item 1 compares each frame only with data in the
