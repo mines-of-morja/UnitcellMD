@@ -282,10 +282,13 @@ the bridge's code and on synthetic data with a known answer; the trajectories ar
 
 **Verdict.**
 - **Not the thermostat (A), not the frame interval (C).**
-- **0.82 of the 1.33 is the window kernel (B).** Einstein's least-squares slope weights the window like a parabola,
-  Green–Kubo's mean uniformly. The realised running integral is concave across 5–10 ps.
-- **The rest, +0.51, is within its noise (D).** A model matched to this run's own noise puts the whole gap at about
-  2 SEM, not 3.7: the paired SEM of five blocks came out low.
+- **0.82 of the 1.33 is the window kernel (B; grid error up to about 0.15, E gives it exactly).** Einstein's
+  least-squares slope weights the window like a parabola, Green–Kubo's mean uniformly. The realised running
+  integral is concave across 5–10 ps.
+- **The rest, +0.51, is within its noise (D).** The gap is 3.7 paired SEM with 4 degrees of freedom (p = 0.021).
+  With the scatter of a model matched to this run's noise it is 2.1–2.4 SEM (p ≈ 0.02–0.04): the same evidence,
+  stated with a known scatter. That the paired SEM of five blocks came out low is inferred from that model. What
+  weakens the evidence is that C2 tested 12 rows (D).
 - **Not yet proven on the real trajectory:** the result files hold no per-block values. One CPU re-analysis of the
   existing 1 ns trajectory decides it (E). Its decision rule is fixed here, before it runs.
 - **An NVE segment would not answer this question.** On any one trajectory the thermostat leaves Green–Kubo =
@@ -303,9 +306,14 @@ What the bridge writes (ucmd-engine `bridge/src/ucmd_bridge/`):
 One step, with s′ and s″ the scale factors of the opening and closing O(½):
 - The step: x_{n+1} − x_n = dt (s′ v_n + dt a_n/2) and v_{n+1} = s″ (s′ v_n + dt (a_n + a_{n+1})/2).
 - So x_{n+1} − x_n = dt (v_n + v_{n+1})/2 + dt² (a_n − a_{n+1})/4 + dt v_n [(s′ − s″) − (1 − s′)(1 − s″)]/2 + O(dt² (1 − s″) a).
-- The thermostat's first-order terms cancel. What is left is second order in ξ₁ dt/2.
+- The terms first order in ξ₁ dt/2 cancel. What is left is (s′ − s″)/2, set by the change of ξ₁ within one step,
+  and a part second order in ξ₁ dt/2.
 - With ⟨ξ₁²⟩ = k_BT/Q₁ = 1/(N_f τ²) (Martyna, Klein, Tuckerman, J. Chem. Phys. 97, 2635 (1992)), N_f = 21 105 and
-  τ = 0.1 ps, ξ₁ dt/2 ≈ 3·10⁻⁵. The leftover is of order 10⁻⁹ of v dt per step, with random sign.
+  τ = 0.1 ps, ξ₁ dt/2 ≈ 3·10⁻⁵, so the second-order part is about 10⁻⁹ of v dt per step.
+- The change of ξ₁ within a step dominates: the leftover is about 10⁻⁷ of v dt per step (RMS; 1.2·10⁻⁷ in the
+  review of 2026-12-27 with this study's `Chain`, 1.7·10⁻⁷ in a toy system at the same N_f and τ). Its sign
+  follows the kinetic energy, a scalar, not the direction of the current, so it does not build up a slope.
+  Negligible.
 - The a-terms telescope to dt²(a_0 − a_n)/4, which is bounded.
 - The CMMotionRemover shifts every velocity by the same vector, which drops out exactly from the barycentric
   species current and the barycentric species displacement.
@@ -333,6 +341,8 @@ kernel term (+0.39 against −1.20), not in the rest (+1.59 against +1.20).
 - **The kernel term from the stored running integrals.** Both forms are linear, so `gap_from_results.py` can take
   it from the stored block-mean running integral (every 50 fs; 25 fs for the 205 ps segments). The grid check
   compares the uniform mean on that grid with C2's Green–Kubo value; it is ≤ 0.08.
+  - The grid check tests the uniform mean, not the kernel. On every second stored lag the L₊₊ kernel comes out
+    0.96 or 0.67 instead of 0.82, so its grid error is up to about 0.15. E computes it exactly, on every frame.
 
 | segment | coeff. | Einstein − GK ± SEM (C2) | kernel term | rest |
 |---|---|---|---|---|
@@ -357,11 +367,13 @@ kernel term (+0.39 against −1.20), not in the rest (+1.59 against +1.20).
 
 - **Wrong sign.** The trapezoid sum of an even correlation at step Δ is ½ Σ_n Ŝ(n/Δ) (Poisson summation), so the
   frame interval adds Σ_{n≥1} Ŝ(n/Δ). The spectrum Ŝ of an autocorrelation is never negative (Wiener–Khinchin), so
-  for L₊₊ and L₋₋ the frame interval can only push Green–Kubo above Einstein. The gap has the other sign.
+  for L₊₊ and L₋₋ the frame interval can only push Green–Kubo above Einstein, in expectation (single estimates
+  scatter: −2.8 % at 20 fs, below). The gap has the other sign.
 - **Small at 10 fs.** C6 (section 7) measured it at 10 against 5 fs: +0.3 % (NVT) and +1.1 % (NVE), positive as
   predicted.
-- **C6's 40 fs result is this aliasing.** In the synthetic currents of D, a 12 THz cage band of width
-  s_o = 0.037 ps (chosen to match C6's 40 fs factor) gives:
+- **C6's 40 fs result is consistent with this aliasing.** The band's width was fitted to C6's 40 fs factor, so
+  the factor itself is not a test; the test is that nothing changes at 10 and 20 fs and for the anion. In the
+  synthetic currents of D, a 12 THz cage band of width s_o = 0.037 ps gives:
   - Green–Kubo at 10, 20 and 40 fs equal to 0.99, 0.99 and 8.2 × the exact L₊₊ (block means of 200 replicas;
     analytic aliasing +0, +3·10⁻¹⁴ and +7.2);
   - no change for the anion, whose current has no band. C6 measured 7.2× for L₊₊ and −0.4 % for L₋₋.
@@ -382,7 +394,8 @@ kernel term (+0.39 against −1.20), not in the rest (+1.59 against +1.20).
   - The slow negative lobe has width 0.6 ps (model A) or 1.0 ps (model B, noisier). These are a scan, not
     electrolyte values.
   - Model A reproduces the run's block scatter of Green–Kubo L₊₊ (24.7 % of L against 25.7 %), of the C3 drift
-    (29 % against 28 %) and of the L₋₋ difference (10.2 % against 11.1 %).
+    (29 % against 28 %) and of the L₋₋ difference (10.2 % against 11.8 %). The run's values are relative to its
+    Green–Kubo L, as the model's are to its exact L.
   - 200 replicas per model; `result/synthetic_gap.json`.
 
 | model A, L₊₊, 5 blocks | value |
@@ -391,14 +404,20 @@ kernel term (+0.39 against −1.20), not in the rest (+1.59 against +1.20).
 | consistency term | 2·10⁻⁷ of L |
 | share of the difference's variance | kernel 43 %, edge 55 % |
 | fraction with \|t\| > 2, 3, 3.7 | 0.115, 0.045, 0.010 (t₄: 0.116, 0.040, 0.021) |
-| block scatter of the difference | 9.7 % of L (the run: 5.6 %) |
-| spread of the difference / spread of Green–Kubo | median 0.41; ≤ 0.22 (the run's value) in 13.5 % |
+| block scatter of the difference | 9.7 % of L (the run: 6.2 %) |
+| spread of the difference / spread of Green–Kubo | median 0.41; ≤ 0.22 in 13.5 % (the run: 0.24, below) |
 
 - **No bias.** Green–Kubo and Einstein agree in expectation to about 0.5 % for a caged current like Li⁺'s; 9 % is
   out of reach.
 - **The paired t follows t₄.**
-- **The run's paired SEM is low.** It is a 13th-percentile draw. With the model's scatter the gap is
-  1.33 / (0.097 × 13.0–14.3 / √5) = 2.1–2.4 SEM.
+- **The run's paired SEM is low, by this model.** The run's spread ratio is 0.24 (0.36 / 1.49). That is about the
+  17th percentile of the model's, by an F(4,4) estimate scaled to the replicas: 16–17 %. The same estimate gives
+  12.8 % at 0.22, where the replicas gave 13.5 %. The exact fraction needs the replicas rerun with 0.24
+  (`synthetic.py`, about 7 min on 6 cores). The earlier "0.22, 13th percentile" divided 5.6 % of Einstein's L by
+  25.7 % of Green–Kubo's.
+- **The same evidence, with a known scatter.** With the model's scatter the gap is
+  1.33 / (0.097 × 13.0–14.3 / √5) = 2.1–2.4 SEM, p ≈ 0.02–0.04 (normal, two-sided). That is as strong as t₄'s
+  0.021 for 3.7 paired SEM. Only the 12 rows of C2 (first bullet) weaken it.
 - **The same sign in the 205 ps segment is not independent.** The 205 ps NVT segment and block 1 of the 1 ns run
   (20–220 ps) start from the same package, seed and velocities on the same GPU. They are the same trajectory if the
   HIP forces are deterministic, and they share the slow structure of the start in any case.
@@ -419,6 +438,10 @@ exactly (`gap_terms`, tested on synthetic data with known answers):
     a random walk of 30 % of L₊₊ in the positions alone gives 0.30 ± 0.05.
   - `path_mismatch_nm`, max |R(t) − R(0) − R̃(t)| per block, shows jumps of the stored positions. A box vector is
     4.28 nm; the quadrature error of the cage oscillation in the synthetic currents is 0.02–0.03 nm.
+  - Added 2026-12-27 (review): a jump of one Li⁺ by a box vector shows in full. A jump of one solvent molecule
+    moves the barycentric Li⁺ sum by only 47 m L / M = 0.31–0.37 nm (EC, EMC; M ≈ 56 500 amu), below 0.5 nm; it
+    would show in the consistency term. The bridge stops a run in which a molecule moves more than 0.6 nm
+    between two identity reads (ucmd-engine `bridge/src/ucmd_bridge/identity.py`), so no such jump is expected.
 
 What the run reports:
 - The terms, with 5 blocks (C2's) and with 20 blocks of 50 ps for a firmer SEM.
@@ -470,7 +493,8 @@ python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 1 --as <
 - **The defect.** `onsager_green_kubo` passed the fractions lo/(n dt) and hi/(n dt) to `slope`, which truncates.
   With frame times that carry rounding (this run: 0.010000000000012 ps), the Einstein fit of section 9 ran over
   4.99–9.98 ps, and section 7's over 4.995–9.99 ps. The Green–Kubo mean ran over 5–10 ps.
-- **The fix.** It is on the ucmd-analysis branch for issue #2: the fit now uses the window's own first and last lag.
+- **The fix.** It is on ucmd-analysis main since 2026-12-27 (#22, `84be7b9`): the fit now uses the window's own
+  first and last lag.
   The test is an independent least-squares fit over the inclusive window; it failed by 0.25 % before the change.
 - **The effect.** The window centre moves by 15 fs. With the running integral's slope in the window (about −1 per
   ps), that is about 0.02, roughly 0.1 % of L₊₊: not the gap.
@@ -481,7 +505,8 @@ python3 tools/queue/ucmd_queue.py submit command --needs cpu --priority 1 --as <
 - **Part D:** `… synthetic.py result/synthetic_gap.json --replicas 200 --workers 6`, about 7 min on 6 cores.
 - **Tests:** `ucmd-analysis/.venv/bin/python -m pytest studies/2026-12-07_sc2-a15-gk-velocities` passes, 14 tests
   (9 new in `test_gap.py`); 18 since 2026-12-27 (section 10 H).
-- **Versions:** ucmd-analysis branch `claude/2-gk-lpp-gap` (the window fix of F, on ca8d46c); Python 3.13, NumPy
+- **Versions:** ucmd-analysis branch `claude/2-gk-lpp-gap` (the window fix of F, on ca8d46c; merged into main as
+  `84be7b9`, #22); Python 3.13, NumPy
   from its venv. The ucmd-engine bridge was read at 3060cc1 and checked against the run's engine d4aefdc:
   - `integrators.py` differs only in a docstring and an import;
   - `openmm_backend.py` at d4aefdc has the same write path: one `getState` after `integrator.step`, and the same
@@ -517,7 +542,8 @@ trapezoid of the stored velocities takes in the aliased part of the spectrum, wh
 ⟨|ΔR̃ − ΔR|²⟩ grows as 6 k_B T V |consistency| t. Over a block of 200 ps that is an RMS of 0.12 nm for a consistency
 of −0.04 (0.3 % of L₊₊, C6's 10 fs value), 0.23 nm for −0.14 and 0.28 nm for −0.2, the edge of (a). By my estimate
 the largest of five block maxima reaches 0.5 nm only near that edge. A path mismatch of 0.5 nm or more with a
-consistency of −0.2 to 0 is then most likely this walk. A mismatch near a box vector (4.28 nm) is a jump.
+consistency of −0.2 to 0 is then most likely this walk. A mismatch near a box vector (4.28 nm) is a jump of a
+Li⁺ (a solvent molecule's jump moves the sum by 0.31–0.37 nm only, part E).
 
 **For reading an (a), not a rule:** (a) does not look at the consistency term's SEM. For consistent data the term is
 ≤ 0 (minus the aliasing). A positive value inside (a)'s band that stands beyond 3 SEM with 20 blocks is still (a) by
@@ -533,3 +559,10 @@ little motion that the velocities lack.
   CPU platform of E localises it. #2 can then close with a link, since its acceptance items are met.
 - **(c):** the numbers go into section 11 as open. #2 stays open until the author decides, with the paragraph
   above for a path mismatch that alone keeps (a) from applying.
+
+**Review of #150 (2026-12-27), corrected in place above:** the run's spread ratio (0.24, not 0.22) and the
+percentages behind it (D); the thermostat leftover (about 10⁻⁷, not 10⁻⁹, of v dt per step; A); the strength of
+the evidence (Verdict, D); the kernel's grid error (B); "in expectation" and "consistent with" for the aliasing
+(C); solvent jumps in the path mismatch (E); the window fix on main (F, G). The review reproduced the kernel term
+(0.816) and `--diagnose` to 3·10⁻¹², and re-derived the thermostat exclusion from the bridge's code. The rule of E
+is not changed.

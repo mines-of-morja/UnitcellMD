@@ -344,7 +344,9 @@ def summarise(reps: list[dict]) -> dict:
         row: dict = {"exact": exact}
         for nb in ("5", "20"):
             t = np.array([r[nb][name]["total"]["mean"] / r[nb][name]["total"]["sem"] for r in reps])
-            # per replica: the block spread of GK − Einstein against that of GK itself (1 ns run: 0.22 for L++)
+            # per replica: the block spread of GK − Einstein against that of GK itself. The 1 ns run's L++ value is
+            # 0.24 (0.36 / 1.49); the threshold 0.22 below came from 5.6 % of Einstein's L over 25.7 % of GK's
+            # (README section 10 D). It is kept so that this code reproduces result/synthetic_gap.json.
             ratio = np.array([np.std(r[nb][name]["total"]["blocks"], ddof=1) / np.std(r[nb][name]["gk"]["blocks"],
                                                                                         ddof=1) for r in reps])
             terms = {k: np.array([r[nb][name][k]["mean"] for r in reps]) for k in
