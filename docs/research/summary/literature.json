@@ -2944,6 +2944,18 @@
    "version_read": "preprint arXiv:cond-mat/9803344v1 (HTML rendering of ar5iv) and the database pages, read 2026-12-27; bibliographic data from the Crossref record; the VoR was not read (publisher page refused, HTTP 403)",
    "checked_vor": false,
    "note": "Used by gate E2 core, row E2.0, and the tests of ucmd-engine crates/ucmd-md/src/minimize.rs: both numbers are the same there, to all six decimals. The paper credits both minima to earlier work (its refs. 2 and 3, Hoare and Pal 1971, not read); it tabulates them, it did not find them first."
+  },
+  "gee2011_eq10_kb_activity_derivative": {
+   "quantity": "relation: derivative of the molar activity of the cosolvent (the salt as indistinguishable ions, index c) by its number density in water (w), from Kirkwood-Buff integrals G_ij; the one-solvent form of the thermodynamic factor by molarity (design A1.7)",
+   "value": {
+    "eq_10": "a_cc = (dln a_c/dln rho_c)_p,T = 1 + (dln y_c/dln rho_c)_p,T = 1/(1 + rho_c (G_cc - G_cw))"
+   },
+   "source": "M. B. Gee, N. R. Cox, Y. Jiao, N. Bentenitis, S. Weerasinghe, P. E. Smith, J. Chem. Theory Comput. 7, 1369 (2011)",
+   "doi": "10.1021/ct100517z",
+   "location": "Eq. (10); Eq. (8) is the truncated Kirkwood-Buff integral, Eq. (9) the partial molar volumes",
+   "version_read": "AM (PMC3141341, NIHMS307592), Eqs. (8)-(10) read in the PMC XML text, 2026-12-27; bibliographic data from the Crossref and PMC records; the VoR was not read",
+   "checked_vor": false,
+   "note": "rho_c counts all ions: rho_c = n rho_s for a salt of n ions (text before Eq. (5)). Title: 'A Kirkwood-Buff Derived Force Field for Aqueous Alkali Halides'. The PMC record spells the fifth author 'Weeerasinghe', Crossref 'Weerasinghe'."
   }
  }
 }
