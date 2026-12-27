@@ -132,3 +132,59 @@ EMC stays at 25 °C (no 20 °C value in the ledger).
      literature task).
 - In both cases the t₊^VOL values reported so far (T1: 0.243 ± 0.119 for A, 0.233 ± 0.119 for B)
   stay on record, with a dated note saying which split they used.
+
+## What the project's records already decide (2026-12-27; proposed, not approved)
+
+A reading of the existing records, so that the author's choice between (a) and (b) is made on
+what is already fixed and what is not.
+
+1. **`t_plus_VOL_A/B` is the volume frame with EC + EMC lumped into one solvent**, and the
+   records chose that form. ADR 0013 item 3 names ν_e as VOL's only volume input, and its
+   consequences route every comparison across frames through Eq. 3. PLAN.md A1.5 asks for
+   Lehnert's Eqs. 7–9, whose rules have one solvent "0" (Table S4: SOL = δ₀ᵢ; main Eq. 9 with c₀ν₀
+   and ω₀; ledger `lehnert2025_frame_rules_d_pm`), with one EC:DEC solvent volume (A1.5 §3, SI
+   §S1.5). A1.5 §8 approved the implementation as built, and the wiki (Transport-Theory, "Reference
+   frames for t₊") already states that the code treats the solvents as one species. So (a)'s
+   statement corrects the second "=" of Eq. 3. It does not change the method, and the values
+   reported so far keep their meaning.
+2. **Each reference needs its own form.** Lehnert's MD value (0.373) is lumped, so Eq. 3 is like
+   for like with it. That their solvent velocity is mass-weighted is inferred, not printed: Eq. 2
+   reproduces their SOL fit from their COM fit (ADR 0013 item 2). eNMR (0.343) measures in a cell of
+   fixed volume (ADR 0013, context), i.e. in the volume split of A1.5 §2.1 (weights c_jν_j over EC,
+   EMC, +, −; Kilchert 2023 Eqs. 5–6). ADR 0013 item 1 compares each frame only with data in the
+   same frame, and PLAN.md A2.4 compares t₊^VOL(c) with both Lehnert's MD and eNMR. So A2.4 needs
+   Eq. 3 against Lehnert's MD, and against eNMR either the volume split or Eq. 3 with δ stated
+   beside it.
+3. **When the split becomes necessary is also fixed.** ADR 0013 item 4 and A1.5 §8 put the
+   per-solvent frames into step 2, which is designed when a production result resolves the EC and
+   EMC frames. δ is proportional to t₊^EC − t₊^EMC, so the same trigger applies to δ. |δ| exceeds
+   the band only for |t₊^EC − t₊^EMC| > 0.20 (ideal mixing; 0.22 with the model's densities) or
+   > 0.12 (the Nyman stress case with the deficit on EC). If production does not resolve the
+   difference, δ is not resolved either.
+4. **No record decides the source of the ν_s (a scope gap).** A1.5 §3 lists ν₀ and ν_e only. "ν
+   from our own ρ(c, T)" (A1.5 header; publication.md decision 10) cannot split ν₀: ρ(c) at a fixed
+   EC:EMC ratio gives only ν₀ = x_EC ν_EC + x_EMC ν_EMC. The decision belongs in the step-2 part of
+   A1.5 (§3, inputs) and in ADR 0013 item 3. Candidates, with the size of their effect:
+   - the model's own pure liquids by ideal mixing (V-4 has them for M1; for M0, the pilot's model,
+     the EC density is committed only as a deviation). Coefficient −0.045 for M1;
+   - the ledger's pure-liquid densities by ideal mixing, as ADR 0025 does for number densities.
+     Coefficient −0.050 to −0.053;
+   - the model's own NPT runs at two or more EC:EMC ratios at the same c. These give the model's
+     true partial molar volumes and test ideal mixing (GPU, through the queue);
+   - measured per-solvent partial molar volumes in LiPF₆ electrolytes. None is in the ledger, so
+     finding one is a literature task.
+
+   **Recommendation (not decided):** the model's own pure liquids by ideal mixing, with the ledger
+   densities as a cross-check. The reasons:
+   - a frame transformation of a model trajectory needs the model's own volume frame;
+   - ν_e already comes from the model's own ρ(c) (publication.md decision 10, gruber-campaign.md
+     §6.4, design A11);
+   - `volume_closure` (ucmd-analysis PR #21) then tests ideal mixing within the model.
+
+   The choice of densities moves the coefficient by less than 0.008. Ideal mixing itself is the
+   larger uncertainty: −0.040 to −0.084 in the Nyman stress case. So the two-ratio runs are worth
+   doing only if production resolves t₊^EC − t₊^EMC.
+5. **The Gruber electrolyte** (EC, DMC, EMC, VC; gruber-campaign.md §6.4) uses the same lumped VOL.
+   There the difference is c₀ν₀ Σ_s (φ_s − w_s) t₊^(s), which ucmd-analysis PR #21 tests with three
+   solvents. Its t₊ has no measurement and is reported without a band (§7), so this needs nothing
+   now beyond the statement.
