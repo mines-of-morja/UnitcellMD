@@ -13,7 +13,7 @@ chooses a force-field parameter, loosens a tolerance, or starts a GPU job.
 |---|---|---|---|
 | D1 (RV-4) | t₊^VOL stays Eq. 3 of A1.5, with EC + EMC as one mass-weighted solvent, and is named the **lumped-solvent VOL**. Every reported value states δ, its difference from the two-solvent volume average | #149, ucmd-analysis#21 | open |
 | D2 (RV-14) | `opls-pol` (R0) and `qm-pol` (R1) pin all library templates they use by SHA-256; a changed template stops the build | ucmd-builder#13, note in ADR 0014 (#160) | merged |
-| D3 (RV-5) | ADR 0020 says which temperature a configurational thermometer reads: T\* for molecule centres to O(Δt²), T_half for a single harmonic mode. RV-5 had proposed "measured, not derived"; that is not used | ADR 0020, section of 2026-12-27 (#163) | open |
+| D3 (RV-5) | ADR 0020 says which temperature a configurational thermometer reads: T\* for molecule centres to O(Δt²), T_half for a single harmonic mode. RV-5 had proposed "measured, not derived"; that is not used | ADR 0020, section of 2026-12-27 (#163) | merged |
 | D4 (RV-10, points 2 and 6) | One branch name rule in CONTRIBUTING.md; A1.7 says that the compressibility is not implemented | #161 | merged |
 | D5 (RV-7, part of point 1) | Two known-answer tests for the MSD in a harmonic trap. Their tolerances (1e-12 A² from a round-off bound; 5 exact standard errors) were fixed before the first run | ucmd-analysis#29 | merged |
 
@@ -31,7 +31,7 @@ chooses a force-field parameter, loosens a tolerance, or starts a GPU job.
 Each pull request was read in full, by this session or by a review agent whose findings this session checked, and its CI
 was green.
 
-- **UnitcellMD:** #153, #154, #159, #160, #161, #162
+- **UnitcellMD:** #153, #154, #159, #160, #161, #162, #163
 - **ucmd-analysis:** #22, #24, #27, #28, #29
 - **ucmd-builder:** #9, #12, #13
 - **ucmd-engine:** #10
