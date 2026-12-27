@@ -10,7 +10,8 @@
 # Exit: 0 result written; 1 a check failed; 2 not started (a missing or unreadable input, an existing result).
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-py=${UCMD_ANALYSIS_PYTHON:-$here/../../ucmd-analysis/.venv/bin/python}
+root="$(cd "$here/../.." && pwd)" # through the shell: the study folder may be a link to the Linux disk
+py=${UCMD_ANALYSIS_PYTHON:-$root/ucmd-analysis/.venv/bin/python}
 command -v "$py" > /dev/null || { echo "no Python at $py (set UCMD_ANALYSIS_PYTHON)" >&2; exit 2; }
 export HDF5_USE_FILE_LOCKING=FALSE
 

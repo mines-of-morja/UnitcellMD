@@ -19,6 +19,9 @@
   4. Its reading rules are written down before the results. Later changes are dated amendments.
 - **Consequences:**
   - No architecture invariant and no spec format changes.
+  - **Invariant 2 is not touched** (added 2026-12-27, approved by the author): `ucmd-inverse` reads no file of another component,
+    only result files and the literature ledger committed in this repo. They have no spec, so each is checked on reading and
+    pinned by its SHA-256.
   - **Gruber 2026 is affected.** Its κ, η and ρ at 1 M, 0–45 °C were used for the viscosity budget (level 2). They are not in the
     force-field inversion (level 3). The rest of the grid is untouched.
   - The snapshot has to be renewed by hand after new studies (`tools/make_snapshot.py`).

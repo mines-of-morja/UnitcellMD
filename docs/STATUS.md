@@ -51,6 +51,18 @@ Last update: 2026-12-27.
     `timeout` does not promise, so it fails now and then (#157). ucmd-engine uses the ucmd-ff fix only after a new ucmd-ff
     tag.
 
+- **2026-12-27 — `ucmd-inverse` phase I2: Lennard-Jones or charges in EMC, and on which atoms? Stage A prepared, not run.**
+  - **Design** (`ucmd-inverse` pull request 1): stage A approved by the author. Stage B needs about 5 h of GPU and waits for D5, R1 on
+    neat EMC and DMC.
+  - **Study** `studies/2026-12-27_i2a-emc-gradient` (#158, task INV-2): the slopes of ρ and ΔH_vap for 14 parameters from SC-7's liquid
+    frames and nine gas runs. CPU only, about 1.5 h. An independent review found a path error that would have stopped the job
+    after the gas runs; fixed, with a test.
+  - **It may not decide.** 150 frames per run are just enough at best ("too noisy").
+  - **Open for the author, before the job is submitted:** R8's limit, 2.64 or 3.36 SE. 2.64 gives about 15 % false alarms, not the
+    intended 5 %.
+  - **ADR 0030:** one sentence added on invariant 2, approved by the author.
+  - **Waiting for the compute workstation:** this job and INV-1 (t₊ of M1).
+
 - **2026-12-24 — new repository `ucmd-inverse`: the measurements modelled backwards (author's request).**
   - **Question:** what should the MD produce, why does it not, and which mistakes does the force field make? Diagnosis only,
     no parameter ([ADR 0030](decisions/0030-inverse-component.md), accepted 2026-12-24). Published 2026-12-27:
@@ -71,8 +83,7 @@ Last update: 2026-12-27.
     study `studies/2026-12-24_m1-tplus-v2` is prepared and tested on synthetic runs only; the job has to be submitted on the
     workstation (command in its README, a few minutes of CPU, about 6 GB of memory). It may not settle which ion is worse:
     the measured t₊, 0.16 ± 0.1, names an ion only if M1's is at least 0.48.
-  - **After that (author decides):** the gradient with respect to every LJ type and charge from existing neat-liquid
-    trajectories (`ucmd-inverse/docs/roadmap.md`).
+  - **After that:** the gradient with respect to every LJ type and charge, entry of 2026-12-27 above.
   - **Open for the author:** review `ucmd-inverse/docs/design.md` and the findings.
 
 - **2026-12-24 — Agents worked on the five open ucmd-analysis issues; the results are in pull requests, for the

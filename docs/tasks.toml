@@ -772,6 +772,19 @@ goal = "ucmd-inverse asks which ion M1 gets more wrong (its rule R1, docs/design
 deliverable = "studies/2026-12-24_m1-tplus-v2 is ready (README with method, checks and readings; tplus.py, run.sh, tests). Submit run.sh as a CPU command job on the workstation (command in the README), then fill in the README's Result section and commit result/tplus.json."
 acceptance = "kappa, kappa_NE and the ions' D of every run reproduce docs/research/finite-size/v2.json to 1e-6, or the script writes nothing. t+ (SOL and COM), L_ij and sigma+- with jackknife errors over runs. No parameter is chosen from them."
 
+[[task]]
+id = "INV-2"
+title = "I2 stage A: slopes of neat EMC's density and heat of vaporization for 14 force-field parameters"
+state = "open"
+claimed_by = ""
+priority = 2
+needs = "cpu"
+author = false
+after = ["SC-7"]
+goal = "M1's EMC is too cohesive. Which single LJ or charge parameter could be the cause, and which cannot? Design: ucmd-inverse docs/design-i2.md, stage A approved by the author 2026-12-27; stage B (DMC and EC, about 5 GPU h) is not decided and waits for D5."
+deliverable = "studies/2026-12-27_i2a-emc-gradient is ready (README, study.toml for nine gas runs, gradient.py, run.sh, tests). Do not submit before the author has settled question 4 of the design (R8's limit, 2.64 or 3.36 SE). Then follow the README on the compute workstation and commit result/gradient.json."
+acceptance = "The recomputed energy of the first and last frame of all 12 runs matches the run's own within 2 % of its standard deviation, or nothing is written. Rules R8 and R9 are read by ucmd-inverse as written before the run. No parameter is chosen from them."
+
 # ---- 2026-12-23: review of the wiki against the repositories (RV-*) ----
 # Open items that need the author: a tagged spec, which source is normative, an acceptance criterion, a method
 # choice or a physical value. Evidence spot-checked on 2026-12-23; line numbers as of that day (umbrella main
