@@ -811,6 +811,7 @@ author = true
 goal = "docs/design/A1.5.md:42 (Eq. 3) and ucmd-analysis frames.py:6-9 (vol_from_sol) treat EC + EMC as one mass-weighted solvent: t+^VOL = c0 nu0 t+^SOL + c- nu-. Its first form, c_EC nu_EC t+^EC + c_EMC nu_EMC t+^EMC, equals that only if the volume fraction of EC within the solvent equals its mass fraction, i.e. for equal partial specific volumes. The error is c0 nu0 (phi_EC - w_EC)(t+^EC - t+^EMC). Estimate: pure-solvent densities 1.321 (EC, 39 C) and 1.006 g/mL (EMC, 25 C; docs/research/solvent-densities/README.md:13-15) at 3:7 w:w give phi_EC - w_EC = -0.054; c0 nu0 is about 0.94; with T1's EC-EMC frame difference 0.45 +- 0.38 (docs/research/trials/T1-tplus-frames.md:48, ADR 0013:15) the error is about 0.02 (+- 0.02) in t+^VOL, above the A/B ion-volume band of 0.010 (ADR 0013:14). Options: (a) keep Eq. 3 and state the approximation and its size in ADR 0013 and A1.5 section 2.2; (b) use per-solvent partial molar volumes in the first form of Eq. 3 (per-solvent t+ come with the production runs, ADR 0013 decision 4). Recommendation (not decided): (a) now, (b) before any t+^VOL is compared with eNMR; the source of nu_EC and nu_EMC (the model's own densities, or ideal mixing of measured ones) is the author's choice. State 2026-12-27: proposed, not merged. UnitcellMD#149 (draft) has the scripted estimate (delta = -0.023 +- 0.019 on the T1 pilot) and the dated notes, i.e. option (a); ucmd-analysis#21 (draft) has an opt-in t_plus_VOLsp for option (b), no default changed. Open: (a) or (b), and the nu source."
 deliverable = "A dated amendment of A1.5 section 2.2 and ADR 0013 with the estimate; for (b), the nu source fixed in the design, then ucmd-analysis code on a branch."
 acceptance = "The estimate recomputed by a script with its inputs cited; for (b), a known-answer test in which unequal specific volumes give the analytic t+^VOL and equal ones reproduce today's value; t+^VOL values already reported stay on record with a dated note."
+progress = "2026-12-27: option (a), delegated decision D1 (docs/decisions/delegated-2026-12-27.md): Eq. 3 stays, named the lumped-solvent VOL, with delta stated beside each value. Estimate and amendments in #149, opt-in t_plus_VOLsp in ucmd-analysis#21, both open. Open for the author: the nu source per solvent."
 
 [[task]]
 id = "RV-5"
@@ -823,6 +824,7 @@ author = true
 goal = "ADR 0020:16-20 reads SC-1's configurational temperature as the slow-mode temperature T*, and the wiki (Time-Step-and-Temperature.md:25) says T* is the one a configurational thermometer reads. For one harmonic mode under velocity Verlet the exact invariant is 1/2 m v^2 + 1/2 m w^2 x^2 (1 - w^2 dt^2/4); sampling it at the on-step temperature T_on gives T_conf = T_on/(1 - w^2 dt^2/4), which is exactly the half-step temperature T_half = T_on + dT_half = T* + dT_half/3, not T*. The measurements agree with T* instead: SC-1 +3.7 +- 0.5 K (ADR 0020:16) and tconf.py +3.57 +- 1.45 K (studies/2026-11-28_v3-thermo-consistency/README.md:167) above T_on, against +3.6 K for T* and +5.4 K for T_half; SC-1 is 3.4 SE from T_half. So the agreement is empirical; the harmonic argument does not give it. Recommendation (not decided): write 'measured to agree with T*' in ADR 0020 and the wiki, with the harmonic counter-example in one line; derive the many-mode anharmonic case only if a decision rests on it. Nothing has been changed yet."
 deliverable = "Proposed wording for ADR 0020 (dated amendment) and for the wiki page (the author pushes the wiki); optionally a one-mode check (1D oscillator, velocity Verlet, thermostat) that reproduces T_conf = T_on/(1 - w^2 dt^2/4)."
 acceptance = "No text says a configurational thermometer reads T* by theory unless a derivation is given; the harmonic statement is checked numerically if it is quoted."
+progress = "2026-12-27: ADR 0020 has a dated section with derivation and check (docs/research/timestep/conf_thermometer.py), delegated decision D3 (docs/decisions/delegated-2026-12-27.md). Molecule centres, which SC-1 used, read T* to O(dt^2); a single harmonic mode reads T_half. Open: the wiki sentence."
 
 [[task]]
 id = "RV-6"
@@ -847,6 +849,7 @@ author = true
 goal = "The check marks in PLAN.md introduce acceptance criteria (they are there since the first commit, 0081e54, before any code); they do not say done. (1) PLAN.md:708-710 asks for 'ballistic and harmonic cases for the MSD' and 'RDF and MSD agree with MDAnalysis's built-ins'. MDAnalysis is not a dependency of ucmd-analysis (pyproject.toml), no test imports it, and tests/test_a1_core.py:25-33 covers the direct sum and the ballistic MSD only; MDAnalysis was used only to read H5MD in spike S1 (docs/gates/gate-0.md:33). No Gate A1 approval is recorded (RV-10). (2) PLAN.md:438 (E1.6) and :499 (E2.6, 'as in E1.6') ask for '<K> and Var(K) on argon NVT, each within 3 sigma'. The tests use argon-mass oscillator systems with relative deviations (gate-e1.md:30: 100 oscillators, <K> +0.10 %, Var(K) -1.9 %; gate-e2-core.md:43: 64 particles in quartic traps with ring springs), and the gates accepted them; validation/argon/REPORT.md has no canonical-K test. Recommendation (not decided): reword E1.6 and E2.6 to what the gates accepted; for A1 add the harmonic-trap MSD known-answer test (cheap), and either reword the MDAnalysis line to the references actually used or approve MDAnalysis as a test-only dependency (a heavy Python dependency, CLAUDE.md). Nothing has been changed yet."
 deliverable = "The author's choice per criterion; then PLAN.md amended (old text kept) and, where chosen, the tests in ucmd-analysis on a branch."
 acceptance = "Every criterion in PLAN.md E1.6, E2.6 and A1 has a test or report that does what the line says, or an amendment approved by the author; no tolerance loosened."
+progress = "2026-12-27: the harmonic MSD case has two known-answer tests (ucmd-analysis#29, tests/test_msd_harmonic.py). Open for the author: MDAnalysis, and point (2)."
 
 [[task]]
 id = "RV-8"
@@ -883,6 +886,7 @@ author = true
 goal = "(1) CONTRIBUTING.md:9 says 'since the gates B1a, B2a and A1'; STATUS records B1a and B2a as approved (STATUS:18, :25) but no Gate A1 approval, and there is no docs/gates/gate-a1.md. (2) CONTRIBUTING.md names branches '<your-name>/<issue-number>-<short-title>' (:39) and '<your-name>/<task-id>-<short-title>' (:48). (3) CLAUDE.md:184 points to ../Lit/Logan_2018 for transport data; that file is the A3350 paper, which shows the EC:EMC data as figures only; the tables are in A21 (doi 10.1149/2.0271802jes, ledger logan2018a21_eta_ec_emc_3_7, literature.json about line 589-617). (4) CLAUDE.md:151 says Rust 1.99.1; the rust-toolchain.toml of ucmd-engine and of ucmd-ff (cargo checkout 18ed870) pin 1.100.0, the only toolchain installed. (5) CLAUDE.md:149 says 16 cores; ucmd-engine validation/m2a/REPORT.md:50 and HPC-0 record an 8-core Ryzen 7 2700X with 16 threads. (This review ran on another host, a 4-core i7-4770S with an NVIDIA GTX 1050 Ti, which the section does not mention.) (6) docs/design/A1.7-tdf.md:69-70 lists the isothermal compressibility as a TDF by-product; ucmd-analysis thermodynamic_factor.py (main, :137-158) returns the TDF, nu_e and the solvent partial volumes only. Recommendation (not decided): (1) drop 'and A1' unless the author approves Gate A1; (2) issue number when the task has an issue, task id otherwise, stated once; (3) name both Logan papers and say which holds the tables; (4) and (5) correct to 1.100.0 and '8 cores, 16 threads', and say which machine the section describes; (6) amend A1.7-tdf.md to 'not implemented' unless the compressibility is wanted (then with a known-answer test). Nothing has been changed yet."
 deliverable = "The author's answers to (1), (2) and (5); then one proposed diff to CONTRIBUTING.md, CLAUDE.md and A1.7-tdf.md (CLAUDE.md only as the author's edit or an approved diff)."
 acceptance = "Each point corrected, or kept with a reason recorded in this task."
+progress = "2026-12-27: points (2) and (6) corrected (#161). Open for the author: (1), (3), (4), (5)."
 
 [[task]]
 id = "RV-11"
@@ -899,14 +903,15 @@ acceptance = "The value equals the ledger fit at the stated temperature to 4 dec
 [[task]]
 id = "RV-12"
 title = "Literature ledger: the references the wiki cites that no repo source names in full (Banks, Wales and Doye, Newman and Balsara, H5MD, Neumann, Impey et al., Calandrini et al.; Gee 2011 journal)"
-state = "open"
-claimed_by = ""
+state = "done"
+claimed_by = "claude-2026-12-27"
 priority = 4
 needs = "literature"
 author = false
 goal = "The wiki's References page cites, with author initials that appear in no source of the four repos (grep 2026-12-23): J. L. Banks et al. 2005; D. J. Wales, J. P. K. Doye 1997; J. Newman, N. P. Balsara, Electrochemical Systems, 4th ed.; P. de Buyl, P. H. Colberg, F. Hoefling 2014 (H5MD); M. Neumann 1983; R. W. Impey, P. A. Madden, I. R. McDonald 1983; V. Calandrini et al. 2011. Gee et al. 2011 is cited only as PMC3141341, without a journal, everywhere (docs/design/A1.7-tdf.md:144, the wiki). None has an entry in docs/research/summary/literature.json. Some carry numbers we compare with (Wales and Doye: the LJ7 and LJ13 minima of gate E2 core, row E2.0). Recommendation: one ledger entry each, read from the version of record (journal, volume, page, doi; any number used, with table or page); method-only references get an entry without a value. Nothing has been changed yet."
 deliverable = "Ledger entries in docs/research/summary/literature.json; the Gee 2011 journal reference read from PMC3141341."
 acceptance = "Each entry states the version read; checked_vor only when the version of record was read; nothing typed from memory or from search excerpts as checked."
+result = "2026-12-27, #162: eight ledger entries and the Gee 2011 citation in A1.7-tdf.md. The LJ7 and LJ13 minima of gate E2.0 equal the preprint's Table I and the authors' database to six decimals. checked_vor is false throughout: no version of record was accessible; each entry says what was read."
 
 [[task]]
 id = "RV-13"
@@ -923,11 +928,12 @@ acceptance = "The criterion as written here, fixed before the run; same outcome 
 [[task]]
 id = "RV-14"
 title = "EC template of the polarizable sources (R0, R1): pin it before ADR 0014's Caleman EC enters the library set"
-state = "open"
-claimed_by = ""
+state = "done"
+claimed_by = "claude-2026-12-27"
 priority = 3
 needs = "none"
 author = true
 goal = "ucmd-builder forcefields/opls-pol/source.toml:16 and qm-pol/source.toml:13 take bonded terms, masses and geometry (qm-pol also the LJ) from base_set = 'opls-aa-carbonates', with no pin on EC. That set's EC.toml is LigParGen's (types opls_800-809). ADR 0014:17-18 and :32-34 plan to transcribe Caleman's EC (M1's, opls_771-777; built today through the gromacs-top source, tools/ffcheck/build_packages.sh:53, m1_EC) into that library set. When that happens, R0 switches EC silently (opls_pol.py finds the template by graph isomorphism and labels atoms from the graph, its docstring :9-16); R1 switches silently if the transcription keeps the atom names, and fails if not (qm-pol/source.toml:25). The caution of docs/design/forcefield-iteration.md:111 ('R0 and R1 build EC from LigParGen's LJ and bonded terms, M1 from Caleman's') would then be wrong without anyone noticing. (As written it already fits R1 better than R0, whose EC LJ comes from OPLS&Pol's lj.json, opls-pol/source.toml:8.) Recommendation (not decided): pin the EC template in both pol sources (an explicit template name or hash, with a builder test that fails if it changes), and record the dependency in ADR 0014's open list; which EC R0 and R1 should use is the author's. Nothing has been changed yet."
 deliverable = "The author's decision (pin, note in ADR 0014, or both); then the pin and its test on a ucmd-builder branch and/or the ADR 0014 note."
 acceptance = "A change of the library set's EC cannot change an R0 or R1 package without a failing test or an explicit edit of the pol source; forcefield-iteration.md section 5 stays true."
+result = "2026-12-27, delegated decision D2 (docs/decisions/delegated-2026-12-27.md): R0 and R1 pin their library templates by SHA-256 (ucmd-builder#13), note in ADR 0014 (#160). A changed template stops the build. Which EC they use once Caleman's is in the set stays the author's choice."
