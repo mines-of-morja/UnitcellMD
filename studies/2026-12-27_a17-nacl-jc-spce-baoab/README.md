@@ -292,6 +292,9 @@ The questions of design §9.6 (Q1 is decided: option (c), #25), plus three that 
    **Decided 2026-12-28 (author):** run it, on a build with ucmd-engine#28, reported only (§4.3, update). The
    proposal of 2026-12-27 to leave it out of `submit` is withdrawn.
 3. §6 items 2 and 3: outside the band is a FAIL whatever the SE; a failed T_com check means "not judged".
+4. *Proposed, not approved (2026-12-27):* design §9.5 items 6–8 and §9.6 Q6 now carry items 1 and 3 and say what
+   follows each outcome (Step 0 fails, FAIL, "not resolved", `incomplete`, pass). `incomplete` is the state
+   `analyze.py overall()` gives when Step 0 did not pass or a system is not judged; §6 item 4 does not name it yet.
 
 ## 10. Files
 
