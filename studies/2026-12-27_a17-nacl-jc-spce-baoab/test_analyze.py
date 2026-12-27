@@ -94,6 +94,14 @@ def test_extension_segments_end_at_102_ns():
     assert lengths == [42.0, 62.0, 82.0, 102.0]
 
 
+def test_length_reads_the_timestep_of_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(analyze, "run_dir", lambda name: tmp_path / name)
+    for name, dt_fs, steps in (("a", 2.0, 21_000_000), ("b", 1.0, 42_000_000)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "run.toml").write_text(f"[run]\ntimestep_fs = {dt_fs}\nsteps = {steps}\n")
+        assert analyze.length_ns(name) == pytest.approx(42.0)
+
+
 def test_ln_gamma_uses_gamma_minus_1():
     # Gamma - 1 constant c: integral c ln 3
     val, err = analyze.trapezoid_ln_gamma({1.0: (1.5, 0.1), 2.0: (1.5, 0.1), 3.0: (1.5, 0.1)})

@@ -42,15 +42,22 @@ CLIENT = Path(os.environ.get("A17_OPENMM_CLIENT", ENGINE / "bridge" / "docker" /
 PY = Path(os.environ.get("A17_ANALYSIS_PY", ROOT / "ucmd-analysis" / ".venv" / "bin" / "python"))
 BUILDER = ROOT / "ucmd-builder" / ".venv" / "bin"
 T0_K = 298.15
-DT_FS = 2.0
-STEPS_PER_NS = 500_000
+DT_FS = 2.0  # Mester's step (design §9.6 Q4, the author's); for 1 fs change only this line
 SYSTEMS = ("nacl_m3_w4000", "nacl_m2_w4000", "nacl_m1_w4000", "nacl_m3_w2000")  # strongest test first; size check last
 JUDGED = SYSTEMS[:3]
 PILOT = "nacl_m3_w2000"
-PRODUCTION_STEPS = 42 * STEPS_PER_NS  # 42 ns, the first 2 ns not analysed
-SEGMENT_STEPS = 20 * STEPS_PER_NS
-MAX_STEPS = 102 * STEPS_PER_NS
+PRODUCTION_PS = 42_000.0  # 42 ns, the first 2 ns not analysed
+SEGMENT_PS = 20_000.0
+MAX_PS = 102_000.0
 SEED = 20261227000
+
+
+def steps_of(ps: float) -> int:
+    """Steps for a time in ps at the study's one time step DT_FS."""
+    n = ps * 1000.0 / DT_FS
+    if abs(n - round(n)) > 1e-6:
+        raise ValueError(f"{ps} ps is not a whole number of {DT_FS} fs steps")
+    return round(n)
 
 
 def seed(stage: int, index: int = 0) -> int:
@@ -70,17 +77,19 @@ ewald_tolerance = 1e-6
 dispersion_correction = false
 """
 
-# kind: (integrator, thermostat, barostat, trajectory every, forces, thermo every, checkpoint every, velocities from)
+# kind: (integrator, thermostat, barostat, trajectory every, forces, thermo every, checkpoint every, velocities from);
+# the intervals in ps
 KINDS = {
-    "step0": ("langevin-baoab", "langevin", True, 500, True, 500, 100_000, "generate"),
-    "step0-cpu": ("langevin-baoab", "langevin", True, 50, True, 50, 10_000, "package"),
-    "step0-nhc": ("velocity-verlet", "nose-hoover-chain", False, 50, True, 50, 10_000, "package"),
-    "production": ("langevin-baoab", "langevin", True, 2500, False, 500, STEPS_PER_NS, "generate"),
+    "step0": ("langevin-baoab", "langevin", True, 1.0, True, 1.0, 200.0, "generate"),
+    "step0-cpu": ("langevin-baoab", "langevin", True, 0.1, True, 0.1, 20.0, "package"),
+    "step0-nhc": ("velocity-verlet", "nose-hoover-chain", False, 0.1, True, 0.1, 20.0, "package"),
+    "production": ("langevin-baoab", "langevin", True, 5.0, False, 1.0, 1000.0, "generate"),
 }
 
 
-def run_toml(kind: str, system: str, title: str, steps: int, seed_: int) -> str:
+def run_toml(kind: str, system: str, title: str, length_ps: float, seed_: int) -> str:
     integrator, thermostat, barostat, frame, forces, thermo, checkpoint, start = KINDS[kind]
+    steps, frame, thermo, checkpoint = (steps_of(t) for t in (length_ps, frame, thermo, checkpoint))
     text = f"""# {NAME} (README.md), {kind}: planned, not approved
 spec_version = "0.1.0"
 system = "{system}"
@@ -138,12 +147,20 @@ def only_steps_differ(old: str, new: str) -> bool:
     return a == b
 
 
+def length_ps(text: str) -> float:
+    """The length of a run.toml in ps, from its own steps and time step."""
+    run = tomllib.loads(text)["run"]
+    return run["steps"] * run["timestep_fs"] / 1000.0
+
+
 def extended(text: str) -> str | None:
     """run.toml with 20 ns more, or None at the cap of 102 ns."""
-    steps = tomllib.loads(text)["run"]["steps"]
-    if steps + SEGMENT_STEPS > MAX_STEPS:
+    run = tomllib.loads(text)["run"]
+    new_ps = length_ps(text) + SEGMENT_PS
+    if new_ps > MAX_PS + 1e-6:
         return None
-    out = re.sub(r"(?m)^steps = \d+$", f"steps = {steps + SEGMENT_STEPS}", text, count=1)
+    steps = round(new_ps * 1000.0 / run["timestep_fs"])
+    out = re.sub(r"(?m)^steps = \d+$", f"steps = {steps}", text, count=1)
     assert only_steps_differ(text, out)
     return out
 
@@ -296,14 +313,14 @@ def stage_inputs() -> dict[str, tuple[str, bool]]:
     start = STUDY / "packages" / "step0_end.ucsys"
     out = {
         "step0": (run_toml("step0", rel(package(PILOT), runs / "step0"), f"{NAME}: Step 0, GPU pilot",
-                           1 * STEPS_PER_NS, seed(1)), True),
+                           1000.0, seed(1)), True),
         "step0_cpu": (run_toml("step0-cpu", rel(start, runs / "step0_cpu"), f"{NAME}: Step 0, CPU engine",
-                               10_000, seed(2)), False),
+                               20.0, seed(2)), False),
         "step0_nhc": (run_toml("step0-nhc", rel(start, runs / "step0_nhc"), f"{NAME}: Step 0, Nose-Hoover arm",
-                               10_000, seed(3)), False),
+                               20.0, seed(3)), False),
     }  # fmt: skip
     for i, name in enumerate(SYSTEMS):
-        out[name] = (run_toml("production", rel(package(name), runs / name), f"{NAME}: {name}", PRODUCTION_STEPS,
+        out[name] = (run_toml("production", rel(package(name), runs / name), f"{NAME}: {name}", PRODUCTION_PS,
                               seed(4, i)), True)  # fmt: skip
     return out
 
@@ -404,7 +421,7 @@ def extension(name: str) -> int:
         toml.write_text(more)
         jobs = json.loads((STUDY / "jobs.json").read_text())
         session, prio = jobs["session"], jobs["priority_runs"]
-        n = tomllib.loads(more)["run"]["steps"] // STEPS_PER_NS
+        n = round(length_ps(more) / 1000.0)
         rid = job(f"run_{name}", ["run", name], "gpu-hip-mixed", prio, [], session, f"{name}, to {n} ns", False)
         job(f"ext_{name}", ["extension", name], "cpu", PRIORITY["cpu"], [rid], session,
             f"{name}, extension rule at {n} ns", False)  # fmt: skip

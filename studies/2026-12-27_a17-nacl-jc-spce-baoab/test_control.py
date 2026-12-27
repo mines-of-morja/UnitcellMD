@@ -55,6 +55,26 @@ def test_lengths_and_outputs():
         assert d["run"]["steps"] % d["output"]["checkpoint"]["every"] == 0  # an extension restarts at the end
 
 
+def test_intervals_are_set_in_picoseconds_from_the_one_timestep(monkeypatch):
+    """Design §9.6 Q4 is open (2 fs or 1 fs): the step counts follow DT_FS, the times stay."""
+
+    def times(docs: dict, name: str) -> tuple[float, ...]:
+        d = docs[name]
+        dt_ps = d["run"]["timestep_fs"] / 1000
+        out = d["output"]
+        return tuple(round(n * dt_ps, 9) for n in (d["run"]["steps"], out["trajectory"]["every"],
+                                                   out["thermo"]["every"], out["checkpoint"]["every"]))  # fmt: skip
+
+    want = {"step0": (1000.0, 1.0, 1.0, 200.0), "step0_cpu": (20.0, 0.1, 0.1, 20.0),
+            "step0_nhc": (20.0, 0.1, 0.1, 20.0), "nacl_m1_w4000": (42_000.0, 5.0, 1.0, 1000.0)}  # fmt: skip
+    for dt_fs in (2.0, 1.0):
+        monkeypatch.setattr(control, "DT_FS", dt_fs)
+        docs = inputs()
+        for name, t in want.items():
+            assert docs[name]["run"]["timestep_fs"] == dt_fs and times(docs, name) == t, (dt_fs, name)
+    assert control.steps_of(1000.0) == 1_000_000
+
+
 def test_systems_point_at_their_packages():
     docs = inputs()
     assert docs["step0"]["system"] == "../../packages/nacl_m3_w2000.ucsys"
@@ -99,7 +119,7 @@ def test_extension_changes_only_the_steps_and_stops_at_102_ns():
         assert control.only_steps_differ(text, more)
         text = more
         lengths.append(tomllib.loads(text)["run"]["steps"])
-    assert [n // control.STEPS_PER_NS for n in lengths] == [42, 62, 82, 102]
+    assert [n * 2e-6 for n in lengths] == pytest.approx([42, 62, 82, 102])  # 2 fs
     other = text.replace("friction_per_ps = 1.0", "friction_per_ps = 0.1")
     assert not control.only_steps_differ(text, other)
 

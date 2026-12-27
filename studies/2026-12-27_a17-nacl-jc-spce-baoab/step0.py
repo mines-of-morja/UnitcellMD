@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +23,6 @@ sys.path.insert(0, str(HERE))
 import rigid
 
 T0_K = 298.15
-DT_PS = 0.002
 SKIP_GPU_PS = 100.0  # fresh velocities at t = 0 (as V-3)
 SKIP_CPU_PS = 2.0  # the CPU runs start from the pilot's last frame with its velocities
 CANCELLED_T_ON_K = 280.6  # nacl_m3_w4000, 17.6-35.3 ns (studies/2026-11-27_a17-nacl-jc-spce/README.md, "On hold")
@@ -78,7 +78,9 @@ def nhc_reading(nhc: dict) -> dict:
 
 
 def stats(name: str, skip_ps: float) -> dict:
-    return rigid.trajectory_stats(str(HERE / "runs" / name / "out" / "trajectory.h5"), DT_PS, skip_ps)
+    run = HERE / "runs" / name
+    dt_ps = tomllib.loads((run / "run.toml").read_text())["run"]["timestep_fs"] / 1000.0  # the run's own step
+    return rigid.trajectory_stats(str(run / "out" / "trajectory.h5"), dt_ps, skip_ps)
 
 
 def dump(path: Path, doc: dict) -> None:

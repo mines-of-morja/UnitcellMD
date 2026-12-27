@@ -61,3 +61,14 @@ def test_nhc_reading_against_the_hypothesis():
     assert out["cancelled_run"]["deficit_K"] == round(T0 - 280.6, 2)
     fixed = series(rng, 180, T0, T0 + 4.0, 6.0, 17.0, noise=3.0)  # an engine that thermostats after RATTLE
     assert step0.nhc_reading(fixed)["reading"] == "not consistent with the hypothesis"
+
+
+def test_stats_take_the_timestep_from_the_run(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(step0, "HERE", tmp_path)
+    monkeypatch.setattr(step0.rigid, "trajectory_stats", lambda path, dt_ps, skip_ps: seen.append((dt_ps, skip_ps)))
+    for name, dt_fs in (("step0", 2.0), ("step0_cpu", 1.0)):
+        (tmp_path / "runs" / name).mkdir(parents=True)
+        (tmp_path / "runs" / name / "run.toml").write_text(f"[run]\ntimestep_fs = {dt_fs}\nsteps = 10\n")
+        step0.stats(name, 2.0)
+    assert seen == [(0.002, 2.0), (0.001, 2.0)]

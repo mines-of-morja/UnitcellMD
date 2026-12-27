@@ -38,7 +38,6 @@ JUDGED = {"nacl_m1_w4000": "1", "nacl_m2_w4000": "2", "nacl_m3_w4000": "3"}
 PRECISION = ("nacl_m2_w4000", "nacl_m3_w4000")  # SE <= sigma_ref required (design §9.5 item 2)
 SIZE_CHECK = ("nacl_m3_w2000", "nacl_m3_w4000")
 MOLALITY = {"nacl_m1_w4000": 1.0, "nacl_m2_w4000": 2.0, "nacl_m3_w4000": 3.0, "nacl_m3_w2000": 3.0}
-NS_PER_STEP = 2e-6  # 2 fs
 MAX_NS = 102.0  # extension cap (design §9.4)
 SEGMENT_NS = 20.0
 
@@ -190,7 +189,8 @@ def finished(name: str) -> bool:
 
 
 def length_ns(name: str) -> float:
-    return tomllib.loads((run_dir(name) / "run.toml").read_text())["run"]["steps"] * NS_PER_STEP
+    run = tomllib.loads((run_dir(name) / "run.toml").read_text())["run"]
+    return run["steps"] * run["timestep_fs"] * 1e-6
 
 
 def provenance() -> dict:

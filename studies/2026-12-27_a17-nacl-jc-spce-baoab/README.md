@@ -145,7 +145,8 @@ puts this system where ADR 0020 says it should be, before any target run.
 - **Integration** (ADR 0020 for statics): Langevin BAOAB, γ = 1 ps⁻¹, at T₀ = 298.15 K.
 - **Barostat:** Mester's 1 bar and 2 ps; on the GPU the bridge's Monte Carlo barostat, every 25 steps.
 - **Precision:** mixed, as ADR 0012 admits for thermostatted runs.
-- **Time step:** 2 fs, Mester's (design §9.6 Q4).
+- **Time step:** 2 fs, Mester's (design §9.6 Q4). For 1 fs only `DT_FS` in `control.py` changes: its intervals are set
+  in ps, and `analyze.py` and `step0.py` read the step from each run's `run.toml`.
 - **Velocities:** fresh at T₀. Centre-of-mass motion is removed every 1000 steps.
 - **Length:** 42 ns per system (21·10⁶ steps); the first 2 ns are not analysed.
 
