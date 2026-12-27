@@ -436,7 +436,7 @@ files in git and run in seconds with `ucmd-analysis/.venv/bin/python`.
 
 | # | point | consequence (evidence) | built | recommendation |
 |---|---|---|---|---|
-| 1 | contact checked every frame, G2's script every 0.1 ps | between nothing and half the bound class, depending on how often a carbonyl O crosses r_cut for less than 0.1 ps; nobody has measured that | nothing | keep every frame; a tolerance, if wanted, by the existing t* rule |
+| 1 | contact checked every frame, G2's script every 0.1 ps | from almost nothing up to 0.7 of the bound class in the scanned range, depending on how often a carbonyl O crosses r_cut for less than 0.1 ps; nobody has measured that | nothing | keep every frame; a tolerance, if wanted, by the existing t* rule |
 | 2 | one pooled r_cut, G2 one per species | the minority species gets the majority's minimum; its counts carry the whole sensitivity | `r_cut_nm` per species, optional | per species for A10.3, values given explicitly |
 | 3 | PF₆⁻ not split by the Li–P contact | the contact-pair share of ν₁ cannot be separated | `split_sites`, optional | use it in A10.3 with G2's contact definition |
 | 4 | a block with no member gives a zero spectrum | correct for the totals; a real defect in the per-block ratio ρ (NaN) | fix | accept |
@@ -446,12 +446,14 @@ files in git and run in seconds with `ucmd-analysis/.venv/bin/python`.
 excursions that arrive as a Poisson process (λ per 10 ps block, mean duration τ), the share of
 molecules that the per-frame rule drops as mixed while G2's rule keeps them bound is
 e^{−λp} − e^{−λ}, p = (τ/0.1 ps)(1 − e^{−0.1 ps/τ}) [mine]. Synthetic check
-(`A10/check_interval.py`, with `raman_model.block_membership`; Monte Carlo and formula agree
-within 0.01), share of molecules reclassified:
+(`A10/check_interval.py`, with `raman_model.block_membership`; the Monte Carlo, 4000
+molecules per cell, agrees with the formula within 0.011). Share of molecules reclassified,
+from the formula:
 
 | τ | λ = 0.1 | 0.5 | 1 | 3 |
 |---|---|---|---|---|
-| 20 fs | 0.07 | 0.30 | 0.45 | 0.50 |
+| 10 fs | 0.09 | 0.34 | 0.54 | 0.69 |
+| 20 fs | 0.08 | 0.30 | 0.45 | 0.50 |
 | 100 fs | 0.03 | 0.12 | 0.16 | 0.10 |
 
 - λ and τ are not measured: the residence studies stored a frame every 2 ps
