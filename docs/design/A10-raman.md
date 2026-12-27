@@ -549,21 +549,27 @@ DMC (≈ 177), EMC (≈ 119) and PF₆⁻ (5–12 paired) had none. **Recommenda
 1. **The Drude α does not follow the QM α across liquid geometries.** R0's Drude α_mol against
    the QM α at the same 10 snapshots per species, both rotated into the frame of the minimum:
 
-   | species | ᾱ QM / Drude (Å³) | rms δα QM / Drude (Å³) | corr. of δα (6 components) | corr. of δᾱ | dᾱ/dΣr_heavy QM / Drude (Å²) |
+   | species | ᾱ QM / Drude (Å³) | rms δα QM / Drude (Å³) | corr. of δα (6 components) | corr. of δᾱ | dᾱ/dΣr_heavy QM / Drude (Å², ± SE of the fit) |
    |---|---|---|---|---|---|
-   | EC | 6.58 / 6.53 | 0.097 / 0.087 | 0.05 | 0.14 | 0.86 / 0.02 |
-   | DMC | 7.48 / 8.14 | 0.127 / 0.138 | 0.07 | 0.05 | 1.53 / −0.12 |
-   | PF₆⁻ | 4.71 / 4.95 | 0.050 / 0.041 | −0.19 | −1.00 | 0.94 / −0.11 |
+   | EC | 6.58 / 6.53 | 0.097 / 0.087 | 0.05 | 0.14 | 0.86 ± 0.42 / 0.02 ± 0.12 |
+   | DMC | 7.48 / 8.14 | 0.127 / 0.138 | 0.07 | 0.05 | 1.53 ± 0.35 / −0.12 ± 0.23 |
+   | PF₆⁻ | 4.71 / 4.95 | 0.050 / 0.041 | −0.19 | −1.00 | 0.94 ± 0.01 / −0.11 ± < 0.01 |
 
-   - The Drude α fluctuates by a similar amount, but not with QM's fluctuation.
+   - **Uncertainty** (added 2026-12-27 after review): the correlations of EC and DMC rest on
+     10 snapshots, and their 95 % intervals run from about −0.6 to 0.7 (Fisher z), so on their
+     own they show nothing. The argument rests on PF₆⁻ (correlation −1.00, a slope of the wrong
+     sign) and on the slopes: DMC's QM and Drude slopes differ by about 4 combined SE, EC's by
+     about 2 (suggestive only).
+   - The Drude α fluctuates by a similar amount; whether it follows QM's fluctuation is
+     resolved only for PF₆⁻, where it does not.
    - QM's isotropic α grows with the bond lengths (correlation with the summed heavy-atom bond
      length 0.59, 0.84, 1.00); the Drude ᾱ does not (0.06, −0.19, −1.00). For PF₆⁻ the slope is
      +5.6 Å² per Å of P–F in QM and −0.7 Å² in the Drude model.
    - The Raman intensity of a totally symmetric stretch scales with (∂ᾱ/∂Q)², so PF₆⁻ ν₁
      would get about (0.11/0.94)² ≈ 1.4 % of the QM intensity, from a derivative of the wrong
-     sign. For EC and DMC the summed bond length, a breathing-like coordinate, shows the same
-     pattern, so their ring and O–CH₃ stretches should fare no better [mine]. These are the
-     bands of A10.3.
+     sign. For DMC the summed bond length, a breathing-like coordinate, shows the same pattern
+     beyond its error, for EC within about 2 SE; so their ring and O–CH₃ stretches should fare
+     no better [mine], with EC the less certain case. These are the bands of A10.3.
    - Reason [mine]: the atomic α are constants in this form; α_mol depends on geometry only
      through the Thole coupling T_ij(r), which moves α∥ and α⊥ in opposite directions and
      leaves ᾱ nearly unchanged. QM's ᾱ grows because a stretched bond's electrons are more
