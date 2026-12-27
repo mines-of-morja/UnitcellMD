@@ -54,6 +54,69 @@ Last update: 2026-12-27.
     trajectories (`ucmd-inverse/docs/roadmap.md`).
   - **Open for the author:** review `ucmd-inverse/docs/design.md` and the findings.
 
+- **2026-12-24 — Agents worked on the five open ucmd-analysis issues; the results are in pull requests, for the
+  author.** State 2026-12-27: the pull requests named below are open. #1, #3 and #9 are closed; #2 and #10
+  stay open.
+  - **#9 (A9) and #1 (A1.5):** every acceptance criterion is met; closed 2026-12-27. RV-4, found on #1, goes on in the
+    next point.
+  - **RV-4, t₊ in the VOL frame with two solvents:** holds. Eq. 3 splits the solvent between EC and EMC by mass,
+    the volume average by volume. On the T1 pilot δ = −0.023 ± 0.019: above the A/B band of 0.010, not resolved.
+    - Estimate: `docs/research/vol-two-solvents/`. Dated notes in A1.5 §2.2 and ADR 0013.
+    - ucmd-analysis: an opt-in `t_plus_VOLsp_A/B` with a partial molar volume per solvent; no default changes.
+    - Drafts #149 (here) and ucmd-analysis#21. Open: (a) keep Eq. 3 and state it, or (b)
+      report VOLsp, with the source of ν per solvent chosen by the author.
+  - **#2, the L₊₊ gap (Green–Kubo − Einstein, 3.7 SEM):**
+    - Not the thermostat: the bridge writes velocities whose trapezoid integral is the positions, so both
+      estimators see one trajectory. An NVE segment cannot test the gap.
+    - Not the frame interval: aliasing can only raise Green–Kubo.
+    - The window weighting explains 0.82 of the 1.33; the rest is consistent with statistics at 5 blocks.
+    - One CPU job on the existing trajectory decides it: study `2026-12-07_sc2-a15-gk-velocities` README §10 E,
+      verdict rule fixed before it runs. A one-frame shift of the "same window" Einstein fit is fixed in
+      ucmd-analysis. Pull requests #150 (here) and ucmd-analysis#22.
+  - **#3, the TDF:** option (c) is written up. A1.7 §9 proposes Mester & Panagiotopoulos 2015 (JC/SPC/E NaCl,
+    Γ at 1–3 mol/kg) as a new study, after a Step 0 that answers the 280.6 K question; about 1–4 GPU days. No MD
+    TDF of LiPF₆ in carbonates exists. Draft #151. The issue was closed on 2026-12-27 as "method delivered"; its
+    acceptance is not met and moved to ucmd-analysis#25. Until that passes, every electrolyte TDF stays "not validated".
+  - **#10, Raman:** still blocked on D8.
+    - The four open points of 2026-12-22 are answered: three opt-in commits in ucmd-analysis, and a NaN in the
+      per-block depolarization ratio of an empty block fixed.
+    - D8 material in A10-raman.md §13: R0's Drude α does not follow the QM α at liquid geometries. Recommended:
+      the QM route at D1's level, after a bound/free VDOS check. Drafts #152 (here) and ucmd-analysis#23.
+
+- **2026-12-23 — The project wiki is written, reviewed and published; the review's findings are fixed in pull
+  requests or filed as RV-1 to RV-14.**
+  - **Wiki:** https://github.com/mines-of-morja/UnitcellMD/wiki, 27 pages. They cover the project and its spec, the
+    mathematical model (force field, Ewald and PME, integrators, thermostats and barostats, constraints, pressure,
+    the time-step temperature offset, Drude polarization), transport and structure theory, the components,
+    validation, the science programme, reproducibility and the process. An AI statement (the author's): the code is
+    fully AI-generated; the results are reviewed by AI and by humans. Source: the wiki's own git repo
+    (`UnitcellMD.wiki.git`); the author pushes.
+  - **Review:** nine agents checked every page against the spec, the ADRs, the design docs, this file and the
+    component code, and re-derived the equations (finite differences for the bonded terms, Ewald and PME). All 911
+    formulas pass GitHub's whole path: markdown renderer, DOMPurify, blocked macros such as `\operatorname`,
+    MathJax 4.1.3. A raw `<` in a ```math block is eaten by the sanitizer, so the wiki writes `\lt`.
+  - **On ucmd-engine `main` since 2026-12-23** (4cd6148, by a direct push rather than a pull request: the branch
+    tracked `origin/main`; CI passed):
+    - `claude/pme-grid-restart`: a restart built its providers from the checkpoint's state. Under NPT the automatic
+      PME grid, and the anchors of `harmonic-tether` with `anchor = "initial"`, then differed from the continuous
+      run (invariant 8). Now they come from the package's state. Tests
+      `restart_with_pme_under_npt_keeps_the_automatic_grid` and `restart_keeps_the_initial_tether_anchors` failed
+      before the fix; fmt, clippy, all tests and the architecture check pass. The tether change is a behaviour
+      change.
+  - **Fixed in pull requests** (opened 2026-12-27; open when this was written):
+    - Documentation only:
+      - ucmd-engine#10: theory.md §5.4, §6.8, §15.1; the "spec 0.2.0 proposal" wording;
+        the README; the bridge's tolerance text; the Suzuki–Yoshida order; dated notes in two validation reports.
+      - ucmd-builder#9 and ucmd-analysis#24: READMEs, the
+        lp57 comment, the units docstring.
+      - This repo, #153: E2.5's rigid-dimer kinetic pressure is 5/3, not 2, N_mol k_BT/V; E2.7's
+        noise wording, with notes on the PME grid and the water rung; R0's and R1's EC is LigParGen's, not Caleman's.
+  - **Open for the author:**
+    - Tasks RV-1 to RV-14 in tasks.toml, each with evidence and a recommendation.
+    - `validation/e37-precision/REPORT.md` never existed, and the committed evidence is not enough to write it.
+      `validation/nenepo-vv/REPORT.md` can be written from committed evidence (ucmd-engine a27fe36,
+      `make_golden.py`, `golden.txt`, gate-e1.md §2) if wanted.
+
 - **2026-12-23 — Set B of #105: DMC–DMC and EC–EC pairs agree with SAPT2+ within the band.**
   - **Result:** Σ E_M1 / Σ E_SAPT2+/aDZ over 12 pairs each: DMC 1.188 ± 0.099, EC (M1's Caleman EC) 0.803 ± 0.120. Both
     inside the band fixed before the run, so README §5's last row applies: pair energies do not explain the excess
