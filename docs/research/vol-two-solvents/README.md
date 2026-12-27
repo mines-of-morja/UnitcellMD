@@ -37,10 +37,12 @@ Since φ_EMC − w_EMC = −(φ_EC − w_EC):
 | ρ_EC, ρ_EMC (four readings) | see the table below | ledger `lehnert2025_si_table_s2_component_densities` (RV-4's numbers, `solvent-densities/README.md:13-15`), `caleman2012_ec_oplsaa` (EC, 312.15 K, DIPPR, `checked_vor` false), `density_dmc_emc_ec_fluid2018` (EC, 318.15 K, `checked_vor` false), `oh2018_table1_emc_density_nd` (EMC, 298.15 K, `checked_vor` true) |
 | ρ_EC, ρ_EMC of the model (added 2026-12-27) | M1 EC 39 °C (1 fs), LigParGen EMC 25 °C (0.5 fs) | `../density-c-T/v4.json` `ideal_mixing` (V-4, `studies/2026-11-28_solvent-density-M1`): the model's own densities, not a ledger entry. The pilot is M0; its EMC is the same LigParGen EMC, its EC is not |
 | ρ₀ check | p₁ + p₃T | ledger `landesfeind2019_density_fit_ec_emc_3_7` |
+| stress case for ideal mixing (added 2026-12-27) | ν₀ = 87 cm³/mol, 3:7 solvent in the electrolyte, 25 °C; M_EC, M_EMC from the formulas | ledger `nyman2008_partial_molar_volumes_ec_emc` (`checked_vor` true; the entry notes it is not usable for ρ₀), `iupac_atomic_weights` |
 | scenario only | t₊^EMC/t₊^EC = 1.24 ± 0.25 (eNMR), 1.48 ± 0.21 (MD) | Fang 2023 as read in A1.5.md:45. **Not in the ledger**, one reading, EC:EMC 1:1 v:v |
 | scenario only | t₊^SOL(1 M) = 0.331 | ledger `lehnert2025_tplus_com_sol_fit_ec_emc` (SI Table S6) |
 
-No ledger entry gives the partial molar volumes of EC and EMC **in the electrolyte**. The estimate
+No ledger entry gives the partial molar volumes of EC and EMC **in the electrolyte**. Nyman 2008
+give one for the 3:7 solvent taken as one species (87 cm³/mol), not per solvent. The estimate
 uses the pure liquids (ideal mixing): φ_EC = (w/ρ_EC) / (w/ρ_EC + (1 − w)/ρ_EMC).
 
 ## Result
@@ -73,6 +75,23 @@ EMC stays at 25 °C (no 20 °C value in the ledger).
   and 1.0850 from Landesfeind's fit (−0.07 %, inside the fit's rounding of ±0.0065). The fit is
   extrapolated below its 0.1 M range. This tests the total volume of the solvent, not how it
   splits between EC and EMC; the split is what δ depends on.
+- **Nyman 2008 disagrees with ideal mixing (added 2026-12-27, review finding D2):** their partial
+  molar volume of the 3:7 solvent in the electrolyte, 87 cm³/mol at 25 °C, is 4.05 cm³/mol (4.4 %)
+  below ideal mixing of the measured pure liquids (91.05, M₀ = 98.71 g/mol, x_EC = 0.336). The
+  ledger entry notes the 87 is not usable for ρ₀ (it implies ρ₀ 4.6 % above Landesfeind's fit),
+  so it is a stress case, not a correction. Where the deficit sits sets φ_EC
+  (`estimate.json` `nyman_stress_case`):
+
+  | deficit | φ_EC | c₀ν₀(φ − w) | δ on the pilot |
+  |---|---|---|---|
+  | none (ideal mixing, EC 39 °C) | 0.2459 | −0.0508 | −0.0231 ± 0.0193 |
+  | on EC only | 0.2109 | −0.0840 | −0.0382 ± 0.0319 |
+  | on EMC only | 0.2574 | −0.0400 | −0.0182 ± 0.0152 |
+  | in proportion to the volumes | 0.2459 | −0.0508 | −0.0231 ± 0.0193 |
+
+  So a deficit of this size could move the coefficient from −0.051 to between −0.084 and −0.040.
+  Its sign stays; δ stays unresolved on the pilot in every case. Electrostriction around Li⁺,
+  which prefers EC (A1.5 §2.3), would put more of a deficit on EC.
 - **Scenario, not a result:** with Fang's ratio and Lehnert's SOL fit, t₊^EC − t₊^EMC ≈ −0.07 (eNMR)
   or −0.12 (MD). Then δ = +0.0035 (−0.0002 … +0.0061) or +0.0060 (+0.0038 … +0.0078): below the
   band, and of the **opposite sign** to the pilot. In Fang's data Li⁺ drags EC preferentially

@@ -194,6 +194,58 @@
   ],
   "max_delta_change_on_pilot": 0.0035983197585438727
  },
+ "nyman_stress_case": {
+  "M_EC_g_per_mol": 88.062,
+  "M_EMC_g_per_mol": 104.10499999999999,
+  "M0_g_per_mol": 98.71455199999996,
+  "x_EC": 0.33600000000000235,
+  "nu0_ideal_cm3_per_mol": 91.04541740577204,
+  "nu0_nyman_cm3_per_mol": 87,
+  "deficit_cm3_per_mol": -4.045417405772042,
+  "densities": "measured, EC 39 C",
+  "cases": {
+   "ideal mixing": {
+    "nu_EC_cm3_per_mol": 66.6429544422582,
+    "nu_EMC_cm3_per_mol": 103.39365167646591,
+    "phi_EC": 0.24594354477833738,
+    "coefficient_c0nu0_phi_minus_w": -0.05084013877677661,
+    "delta_mean_se": [
+     -0.023101954752393815,
+     0.019290494863805158
+    ]
+   },
+   "deficit on EC only": {
+    "nu_EC_cm3_per_mol": 54.60302168698435,
+    "nu_EMC_cm3_per_mol": 103.39365167646591,
+    "phi_EC": 0.2108806354807686,
+    "coefficient_c0nu0_phi_minus_w": -0.08397538528282603,
+    "delta_mean_se": [
+     -0.03815873830786748,
+     0.03186314548819417
+    ]
+   },
+   "deficit on EMC only": {
+    "nu_EC_cm3_per_mol": 66.6429544422582,
+    "nu_EMC_cm3_per_mol": 97.3011555834357,
+    "phi_EC": 0.2573796861218266,
+    "coefficient_c0nu0_phi_minus_w": -0.040032725185434555,
+    "delta_mean_se": [
+     -0.01819102441693929,
+     0.015189790943814402
+    ]
+   },
+   "deficit in proportion": {
+    "nu_EC_cm3_per_mol": 63.68181070153334,
+    "nu_EMC_cm3_per_mol": 98.79956566910371,
+    "phi_EC": 0.24594354477833735,
+    "coefficient_c0nu0_phi_minus_w": -0.050840138776776636,
+    "delta_mean_se": [
+     -0.023101954752393825,
+     0.019290494863805168
+    ]
+   }
+  }
+ },
  "landesfeind_rho0_c0_298K": 1.0850165,
  "landesfeind_rho0_c0_pilot_T": 1.0904665,
  "fang_scenario": {

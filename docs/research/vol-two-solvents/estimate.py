@@ -55,6 +55,9 @@ W_EC_NOMINAL = 0.3  # EC:EMC 3:7 w:w, T1-tplus-frames.md:8 and Lehnert's mixture
 FANG_RATIO = {"eNMR": (1.24, 0.25), "MD": (1.48, 0.21)}
 # T1-tplus-frames.md:25: the production runs "have about 3x smaller errors"
 PRODUCTION_SE_FACTOR = 1 / 3
+# Molecular formulas (ethylene carbonate C3H4O3, ethyl methyl carbonate C4H8O3); atomic weights
+# from the ledger entry iupac_atomic_weights.
+FORMULA = {"EC": {"C": 3, "H": 4, "O": 3}, "EMC": {"C": 4, "H": 8, "O": 3}}
 
 
 def ledger() -> dict:
@@ -113,6 +116,48 @@ def density_variants(lit: dict, v4: dict) -> dict:
             "source": f"{V4_RESULT.relative_to(ROOT)} ideal_mixing: M1 EC 39 C (1 fs), LigParGen "
                       "EMC 25 C (0.5 fs); not a ledger entry, the model's own densities",
         },
+    }  # fmt: skip
+
+
+def molar_mass(lit: dict, formula: dict[str, int]) -> float:
+    """g/mol from the ledger's standard atomic weights."""
+    weights = lit["iupac_atomic_weights"]["value"]
+    return sum(weights[el] * k for el, k in formula.items())
+
+
+def nyman_stress(lit: dict, w: float, rho_ec: float, rho_emc: float, c0nu0: list[float],
+                 diff: list[float]) -> dict:  # fmt: skip
+    """Stress case for ideal mixing (review finding D2, 2026-12-27). Nyman 2008 give one partial
+    molar volume of the 3:7 solvent in the electrolyte, 87 cm3/mol at 25 C (ledger
+    nyman2008_partial_molar_volumes_ec_emc; the ledger notes it is not usable for rho0). Ideal
+    mixing of the pure liquids gives more. Where the deficit sits sets phi_EC: on EC alone, on
+    EMC alone, or in proportion (which leaves phi_EC as in ideal mixing)."""
+    nu0_nyman = lit["nyman2008_partial_molar_volumes_ec_emc"]["value"]["V_solvent_cm3_per_mol"]
+    m_ec, m_emc = molar_mass(lit, FORMULA["EC"]), molar_mass(lit, FORMULA["EMC"])
+    n_ec, n_emc = w / m_ec, (1 - w) / m_emc
+    x_ec = n_ec / (n_ec + n_emc)
+    nu_ec, nu_emc = m_ec / rho_ec, m_emc / rho_emc
+    nu0_ideal = x_ec * nu_ec + (1 - x_ec) * nu_emc
+    deficit = nu0_nyman - nu0_ideal  # per mole of solvent
+    cases = {
+        "ideal mixing": (nu_ec, nu_emc),
+        "deficit on EC only": (nu_ec + deficit / x_ec, nu_emc),
+        "deficit on EMC only": (nu_ec, nu_emc + deficit / (1 - x_ec)),
+        "deficit in proportion": (nu_ec * nu0_nyman / nu0_ideal, nu_emc * nu0_nyman / nu0_ideal),
+    }
+    out = {}
+    for label, (a, b) in cases.items():
+        phi = x_ec * a / (x_ec * a + (1 - x_ec) * b)
+        delta = [c0 * (phi - w) * d for c0, d in zip(c0nu0, diff, strict=True)]
+        out[label] = {
+            "nu_EC_cm3_per_mol": a, "nu_EMC_cm3_per_mol": b, "phi_EC": phi,
+            "coefficient_c0nu0_phi_minus_w": statistics.fmean(c0nu0) * (phi - w),
+            "delta_mean_se": mean_se(delta),
+        }  # fmt: skip
+    return {
+        "M_EC_g_per_mol": m_ec, "M_EMC_g_per_mol": m_emc, "M0_g_per_mol": 1 / (n_ec + n_emc),
+        "x_EC": x_ec, "nu0_ideal_cm3_per_mol": nu0_ideal, "nu0_nyman_cm3_per_mol": nu0_nyman,
+        "deficit_cm3_per_mol": deficit, "densities": "measured, EC 39 C", "cases": out,
     }  # fmt: skip
 
 
@@ -192,6 +237,9 @@ def main(out: Path | None) -> dict:
         "max_delta_change_on_pilot": max(deltas) - min(deltas),
     }
 
+    ref = variants["measured, EC 39 C"]
+    nyman = nyman_stress(lit, w, ref["rho_EC"], ref["rho_EMC"], c0nu0, diff)
+
     t_room = 298.15
     result = {
         "inputs": {
@@ -210,6 +258,7 @@ def main(out: Path | None) -> dict:
         "c0nu0_mean": statistics.fmean(c0nu0),
         "variants": variants,
         "sensitivity_to_volume_source": sensitivity,
+        "nyman_stress_case": nyman,
         "landesfeind_rho0_c0_298K": landesfeind_rho0(lit, t_room),
         "landesfeind_rho0_c0_pilot_T": landesfeind_rho0(lit, T_PILOT_K),
         "fang_scenario": scenario,
@@ -241,6 +290,12 @@ def main(out: Path | None) -> dict:
         f"{sensitivity['coefficient_range'][0]:+.4f} .. {sensitivity['coefficient_range'][1]:+.4f}; "
         f"delta on the pilot moves by {sensitivity['max_delta_change_on_pilot']:.4f}"
     )
+    print(f"Nyman 2008 solvent volume {nyman['nu0_nyman_cm3_per_mol']} against ideal mixing "
+          f"{nyman['nu0_ideal_cm3_per_mol']:.2f} cm3/mol (M0 {nyman['M0_g_per_mol']:.2f} g/mol):")
+    for label, case in nyman["cases"].items():
+        d, se = case["delta_mean_se"]
+        print(f"  {label:22s} phi_EC {case['phi_EC']:.4f}  coeff "
+              f"{case['coefficient_c0nu0_phi_minus_w']:+.4f}  delta {d:+.4f} +- {se:.4f}")
     for label, row in scenario.items():
         print(
             f"scenario Fang {label}: delta = {row['central']['delta']:+.4f} "
