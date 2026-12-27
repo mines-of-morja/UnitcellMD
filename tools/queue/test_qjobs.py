@@ -106,6 +106,25 @@ def test_a_silent_worker_loses_the_job_which_keeps_its_place(spool) -> None:
     assert "stopped answering" in again["note"]
 
 
+def test_a_cancel_survives_a_silent_worker_and_a_release(spool) -> None:
+    """Both used to clear the request, and the cancelled job ran again (UnitcellMD#156)."""
+    silent = study_job(spool)
+    spool.claim(GPU)
+    spool.cancel(silent["id"])
+    time.sleep(0.01)
+    assert spool.requeue_stale(timeout_s=0.001) == []
+    job = spool.get(silent["id"])
+    assert job["state"] == "cancelled" and job["finished"] and "stopped answering" in job["note"]
+
+    released = study_job(spool)
+    spool.claim(GPU)
+    spool.cancel(released["id"])
+    spool.release(released["id"], "gpu-a", "released: the GPU is needed elsewhere")
+    job = spool.get(released["id"])
+    assert job["state"] == "cancelled" and job["finished"] and "needed elsewhere" in job["note"]
+    assert spool.claim(GPU) is None
+
+
 def test_release_returns_the_job(spool) -> None:
     j = study_job(spool)
     spool.claim(GPU)
