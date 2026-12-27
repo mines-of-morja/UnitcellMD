@@ -531,6 +531,21 @@ DMC (≈ 177), EMC (≈ 119) and PF₆⁻ (5–12 paired) had none. **Recommenda
 
 ### 13.2 D8: α from the Drude model or from QM
 
+**D8 is not a new choice** (added 2026-12-27 after review):
+
+- D1 of [delegated-2026-12-03.md](../decisions/delegated-2026-12-03.md) already chose the route
+  under the author's delegation. Item 2 takes route B, per-molecule QM α and ∂α/∂x (Psi4,
+  `tools/qm`) in the Eckart frame, and says "Drude (route C) is not needed for this". Item 3
+  takes the level, ωB97X-D/aug-cc-pVDZ with the EC aug-cc-pVTZ check.
+- The approved plan [polarizability.md](polarizability.md) (Part B, 2026-12-09) reopened the
+  source of α as gate D8 when the polarizable model came. The author's review of 2026-12-14
+  parked the assembly until D8.
+- So D8 asks one thing: should the Drude α overrule D1? The evidence below says no. What D8
+  needs from the author is a confirmation that D1 stands, or an overrule.
+- The QM CPU stays behind the author's own rule of 2026-12-14 ("no CPU should go to the QM
+  derivatives" before a force field whose bands sit right and shift on Li⁺ binding), that is,
+  behind G3's condition. D8 does not lift that rule.
+
 **What each route needs, and what exists today:**
 
 | | Drude route: α of the polarizable model | QM route: M-lin of §2–§4 |
@@ -609,7 +624,7 @@ DMC (≈ 177), EMC (≈ 119) and PF₆⁻ (5–12 paired) had none. **Recommenda
 
 **Recommendation.**
 
-1. **D8: the QM route; drop the Drude route for Raman intensities.** Item 1 above shows the
+1. **D8: D1 stands, the QM route; drop the Drude route for Raman intensities.** Item 1 above shows the
    Drude α misses the isotropic derivatives of exactly the bands A10 is for. The Drude model
    stays the force field; Raman takes ∂α/∂x from QM. That is also what R5/R6 §4 assumed
    ("the Raman intensities use R1's QM ∂α/∂x, not the Drude model").
@@ -625,11 +640,20 @@ DMC (≈ 177), EMC (≈ 119) and PF₆⁻ (5–12 paired) had none. **Recommenda
 4. **Order:** queue no derivatives until G3's condition is checked. Store a 60 ps segment of
    the first polarizable 1 M run (C1; C0 is salt-free) with positions and velocities every 2 fs,
    and run G2's bound/free VDOS on it, with a pass criterion fixed by the author before the
-   run. If the shift appears, queue the QM job (point 2) and un-park review items 2 and 3. If
-   not, Raman stays where G3 left it. #10 could then close with the core and the assembly
+   run. If the shift appears, queue the QM job (point 2). If not, Raman stays where G3 left it.
+   *2026-12-27:* review items 2 and 3 are software and cost no CPU. They need only D8's
+   confirmation of D1 and the approval of item 2's method (§14.3), not G3's condition. #10 could then close with the core and the assembly
    merged, and the intensity run would go to a new issue gated on such a model; whether to do
    that is the author's choice.
 
 **What still blocks #10:** the D8 decision; G3's condition (a model whose vibrations respond to
 Li⁺), unchecked; Psi4 runs at a confirmed level; review items 2 and 3 (parked); a 2 fs liquid
 segment of EC:EMC 1 M (none exists); the author's acceptance of points 1–4 above.
+
+*Restated 2026-12-27* (§14.1):
+
+- The issue named two blockers. The A9 module is merged, and #9 closed on 2026-12-27. The QM
+  level is D1 item 3's (§11 decision 1: "not an open choice").
+- What is left: the author's confirmation that D1 stands (D8), which un-parks the software
+  (review items 2 and 3, A10.2's pipeline part); and G3's condition, which gates the Psi4 runs
+  and A10.3, with the missing 2 fs segment.
