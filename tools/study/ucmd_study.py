@@ -49,6 +49,9 @@ GRAM_PER_AMU = 1.66053906660e-24  # CODATA 2018 atomic mass constant
 CM3_PER_NM3 = 1e-21
 STOPPED = (130, 143)  # the engine stopped gracefully on SIGINT / SIGTERM
 RESUMABLE = ("running", "stopped", "stalled")  # continue from the checkpoint, if there is one
+# Signals this soon after the first are the same request (as in the engine): `timeout` sends
+# SIGTERM twice in a row, to its child and to the process group.
+SAME_REQUEST_S = 1.0
 KILL_GRACE_S = 60.0  # after SIGTERM, how long a stalled engine gets to exit before SIGKILL
 # thermo columns of a run with Drude particles (run-config.md §2, since spec 0.2.0)
 DRUDE_COLUMNS = ("drude_temperature_K", "drude_max_distance_nm")
@@ -388,6 +391,7 @@ class Driver:
         self.stall_s = 60.0 * stall_minutes  # 0: no watchdog
         self.child: subprocess.Popen | None = None
         self.stop_requested = False
+        self.stop_time = 0.0  # time.monotonic() of the first stop signal
         self.stalled = False  # the last call was ended by the watchdog
         self.write_index = True  # False: only runs/, systems/ and logs/ are written (--no-index)
         self.log_path = study.dir / "logs" / "driver.log"
@@ -400,10 +404,11 @@ class Driver:
             fh.write(line + "\n")
 
     def request_stop(self, signum, _frame) -> None:
-        if self.stop_requested and self.child is not None:
-            self.child.kill()  # second signal: no more waiting
+        if self.stop_requested:
+            if self.child is not None and time.monotonic() - self.stop_time >= SAME_REQUEST_S:
+                self.child.kill()  # asked again: no more waiting
             return
-        self.stop_requested = True
+        self.stop_requested, self.stop_time = True, time.monotonic()
         self.log(f"signal {signum}: stopping after the engine has written its checkpoint")
         if self.child is not None and self.child.poll() is None:
             self.child.send_signal(signal.SIGTERM)

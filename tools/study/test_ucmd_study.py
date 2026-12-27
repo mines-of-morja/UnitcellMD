@@ -571,3 +571,32 @@ def test_temperatures_of_an_unknown_system_are_refused(study: Path) -> None:
     toml.write_text(text)
     with pytest.raises(SystemExit, match="mixc_1.0M"):
         us.load_study(study)
+
+
+def test_stop_signals_in_a_row_are_one_request(study: Path, monkeypatch) -> None:
+    """`timeout` signals the driver and then its group; the engine still writes its checkpoint."""
+
+    class Child:
+        def __init__(self) -> None:
+            self.got: list = []
+
+        def poll(self) -> None:
+            return None
+
+        def send_signal(self, signum: int) -> None:
+            self.got.append(signum)
+
+        def kill(self) -> None:
+            self.got.append("kill")
+
+    clock = [100.0]
+    monkeypatch.setattr(us.time, "monotonic", lambda: clock[0])
+    driver = us.Driver(us.load_study(study), *us.find_executables(None), 0)
+    driver.child = child = Child()
+    driver.request_stop(signal.SIGTERM, None)
+    clock[0] += 0.5 * us.SAME_REQUEST_S
+    driver.request_stop(signal.SIGTERM, None)
+    assert child.got == [signal.SIGTERM]
+    clock[0] += us.SAME_REQUEST_S
+    driver.request_stop(signal.SIGTERM, None)
+    assert child.got == [signal.SIGTERM, "kill"]
