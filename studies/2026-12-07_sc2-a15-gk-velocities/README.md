@@ -519,6 +519,11 @@ of −0.04 (0.3 % of L₊₊, C6's 10 fs value), 0.23 nm for −0.14 and 0.28 nm
 the largest of five block maxima reaches 0.5 nm only near that edge. A path mismatch of 0.5 nm or more with a
 consistency of −0.2 to 0 is then most likely this walk. A mismatch near a box vector (4.28 nm) is a jump.
 
+**For reading an (a), not a rule:** (a) does not look at the consistency term's SEM. For consistent data the term is
+≤ 0 (minus the aliasing). A positive value inside (a)'s band that stands beyond 3 SEM with 20 blocks is still (a) by
+the rule, because it is too small to explain the gap, but section 11 should say so: positions would then carry a
+little motion that the velocities lack.
+
 **What follows from each outcome** (recommendation; closing the issue is the author's call):
 - **(a):** the result and a section 11 with the numbers are committed, with a STATUS entry; ucmd-analysis#2 closes.
   No NVE segment and no further run are needed for #2. Whether τ = 0.1 ps changes L itself (C4 over 1 ns) is a
