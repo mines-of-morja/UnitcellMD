@@ -30,6 +30,27 @@ Last update: 2026-12-27.
 
 ## Current
 
+- **2026-12-27 — review tasks: decisions under the author's delegation, and merges.**
+  - Decisions, merged pull requests and what is left to the author:
+    [delegated-2026-12-27.md](decisions/delegated-2026-12-27.md).
+  - **Done:** RV-12 (ledger entries for the references the wiki cites), RV-14 (R0 and R1 pin their library templates).
+  - **Partly done:** RV-4 (Eq. 3 stays, with its error stated; #149 and ucmd-analysis#21 open), RV-5 (the wiki sentence is
+    missing), RV-7 (harmonic MSD tests), RV-10 (points 2 and 6).
+
+- **2026-12-27 — bug hunt over all repos: 22 issues, each with a fix and a test that failed before it.** One PR per repo,
+  branch `claude/bug-hunt-fixes`.
+  - **Force field and dynamics** (ucmd-engine#11–#25, ucmd-ff#1): Ewald and PME for slabs, α ≤ 0 and the k range in skewed
+    cells; the minimizer's step back; the state after a failed step; providers in a composite; package velocities with a
+    drift, NaN in the conformance check and the emergency checkpoint of the OpenMM bridge.
+  - **Stops:** SIGKILL made a trajectory unreadable, and `timeout` could cause one (it signals twice). Now 60 of 60 runs
+    under `timeout` stop with their checkpoint (before: 34 of 60), and 45 of 45 killed runs restart with every frame.
+  - **Builder, analysis, tools** (ucmd-builder#10, #11, ucmd-analysis#26, #155–#157): ions from XYZ and PDB files,
+    `#else` of POSRES blocks, uneven thermo rows in the viscosity, a stop during a build, lost cancels in the queue.
+  - **Not affected:** energies and forces of fully periodic, orthorhombic boxes with default settings.
+  - **Open for the author:** the queue test `[timeout-wrapper]` asserts that the driver gets exactly one signal, which
+    `timeout` does not promise, so it fails now and then (#157). ucmd-engine uses the ucmd-ff fix only after a new ucmd-ff
+    tag.
+
 - **2026-12-24 — new repository `ucmd-inverse`: the measurements modelled backwards (author's request).**
   - **Question:** what should the MD produce, why does it not, and which mistakes does the force field make? Diagnosis only,
     no parameter ([ADR 0030](decisions/0030-inverse-component.md), accepted 2026-12-24). Published 2026-12-27:

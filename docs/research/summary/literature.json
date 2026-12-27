@@ -2931,6 +2931,91 @@
    "version_read": "VoR PDF in ../Lit, read 2026-12-22 (pdftotext text layer; Table 1 checked against the page image)",
    "checked_vor": true,
    "note": "So the apparent coefficient is (1 - c nu_e) times the solvent-frame Fickian coefficient (1 + dln f/dln c)(c_tot/c0) D~ of Eq. 5, i.e. D+-^VOL of UnitcellMD design A11 section 2 (derived 2026-12-22). Landesfeind 2019 Fig. 8e plots this apparent coefficient beside its own D+- (see nyman2008_table3_transport_25C)."
+  },
+  "wales1997_lj7_lj13_global_minima": {
+   "quantity": "energies of the lowest known minima of the free Lennard-Jones clusters LJ7 (point group D5h) and LJ13 (Ih), in units of the pair well depth epsilon",
+   "value": {
+    "LJ7": -16.505384,
+    "LJ13": -44.326801
+   },
+   "source": "D. J. Wales, J. P. K. Doye, J. Phys. Chem. A 101, 5111 (1997)",
+   "doi": "10.1021/jp970984n",
+   "location": "Table I of the preprint, 'Global minima of LJ_N for N <= 110', rows N = 7 and N = 13; the same two numbers in the authors' Cambridge Cluster Database, table 'Global minima of LJ_N' (www-wales.ch.cam.ac.uk/~jon/structures/LJ/tables.150.html and doye.chem.ox.ac.uk/jon/structures/LJ/tables.html)",
+   "version_read": "preprint arXiv:cond-mat/9803344v1 (HTML rendering of ar5iv) and the database pages, read 2026-12-27; bibliographic data from the Crossref record; the VoR was not read (publisher page refused, HTTP 403)",
+   "checked_vor": false,
+   "note": "Used by gate E2 core, row E2.0, and the tests of ucmd-engine crates/ucmd-md/src/minimize.rs: both numbers are the same there, to all six decimals. The paper credits both minima to earlier work (its refs. 2 and 3, Hoare and Pal 1971, not read); it tabulates them, it did not find them first."
+  },
+  "gee2011_eq10_kb_activity_derivative": {
+   "quantity": "relation: derivative of the molar activity of the cosolvent (the salt as indistinguishable ions, index c) by its number density in water (w), from Kirkwood-Buff integrals G_ij; the one-solvent form of the thermodynamic factor by molarity (design A1.7)",
+   "value": {
+    "eq_10": "a_cc = (dln a_c/dln rho_c)_p,T = 1 + (dln y_c/dln rho_c)_p,T = 1/(1 + rho_c (G_cc - G_cw))"
+   },
+   "source": "M. B. Gee, N. R. Cox, Y. Jiao, N. Bentenitis, S. Weerasinghe, P. E. Smith, J. Chem. Theory Comput. 7, 1369 (2011)",
+   "doi": "10.1021/ct100517z",
+   "location": "Eq. (10); Eq. (8) is the truncated Kirkwood-Buff integral, Eq. (9) the partial molar volumes",
+   "version_read": "AM (PMC3141341, NIHMS307592), Eqs. (8)-(10) read in the PMC XML text, 2026-12-27; bibliographic data from the Crossref and PMC records; the VoR was not read",
+   "checked_vor": false,
+   "note": "rho_c counts all ions: rho_c = n rho_s for a salt of n ions (text before Eq. (5)). Title: 'A Kirkwood-Buff Derived Force Field for Aqueous Alkali Halides'. The PMC record spells the fifth author 'Weeerasinghe', Crossref 'Weerasinghe'."
+  },
+  "banks2005_impact_opls": {
+   "quantity": "method reference, no value: the program IMPACT and its force fields (OPLS-AA, OPLS_2001, OPLS_2003); the paper Lehnert 2025 (SI S1.1) cites for the OPLS solvent parameters of Maestro 2021-1",
+   "value": null,
+   "source": "J. L. Banks, H. S. Beard, Y. Cao, A. E. Cho, W. Damm, R. Farid, A. K. Felts, T. A. Halgren, D. T. Mainz, J. R. Maple, R. Murphy, D. M. Philipp, M. P. Repasky, L. Y. Zhang, B. J. Berne, R. A. Friesner, E. Gallicchio, R. M. Levy, J. Comput. Chem. 26, 1752 (2005)",
+   "doi": "10.1002/jcc.20292",
+   "location": "whole paper; organic molecules in the section 'Force Field for Pharmaceutically Relevant Organic Molecules'",
+   "version_read": "AM (PMC2742605, NIHMS129108), searched through a page reader, not read line by line, 2026-12-27; bibliographic data from the Crossref record; the VoR was not read",
+   "checked_vor": false,
+   "note": "Title: 'Integrated Modeling Program, Applied Chemical Theory (IMPACT)'. The search found no carbonate solvent, no Li+ or PF6- and no 'OPLS_2005', so the paper is a citation for the force-field family, not a source of the parameters Lehnert used."
+  },
+  "newman_balsara_electrochemical_systems_4th": {
+   "quantity": "method reference, no value: textbook, concentrated-solution theory, reference frames of transference numbers, partial molar volumes",
+   "value": null,
+   "source": "J. Newman, N. P. Balsara, Electrochemical Systems, 4th ed., Wiley, Hoboken, NJ (2021), ISBN 978-1-119-51460-2",
+   "doi": null,
+   "location": "cited in design A1.5 as section 12.3, Problem 12.2 and Appendix A (Eqs. A.7-A.9); these places were not checked for this entry",
+   "version_read": "catalogue records only, 2026-12-27: K10plus union catalogue (Fourth edition, Hoboken, NJ: Wiley, 2021, xxii + 577 pages) and the press page of The Electrochemical Society (4th Edition, John Wiley & Sons, 2021); the book was not read",
+   "checked_vor": false,
+   "note": "No DOI found in Crossref (searched by title and by ISBN). The Library of Congress record, made from pre-publication data, says [2019]; counted in its table of contents, chapter 12 is 'Concentrated solutions'."
+  },
+  "debuyl2014_h5md": {
+   "quantity": "method reference, no value: the H5MD file format for molecular data, on which spec/trajectory-h5md.md builds",
+   "value": null,
+   "source": "P. de Buyl, P. H. Colberg, F. Hoefling, Comput. Phys. Commun. 185, 1546 (2014)",
+   "doi": "10.1016/j.cpc.2014.01.018",
+   "location": "section 3, 'H5MD format specification version 1.0.0'",
+   "version_read": "preprint arXiv:1308.6382 (HTML rendering of ar5iv), section headings and version statements only, 2026-12-27; bibliographic data from the Crossref record; the VoR was not read (publisher page refused, HTTP 403)",
+   "checked_vor": false,
+   "note": "The paper specifies version 1.0.0. Version 1.1, which the project's profile follows, is specified on the H5MD web site (www.nongnu.org/h5md, page 'Changes in the H5MD file format': optional time dataset, fixed-interval step and time, particle and tuple lists, charges, connectivity); that site names this paper as the presentation of H5MD."
+  },
+  "neumann1983_dipole_fluctuations": {
+   "quantity": "method reference, no value: static dielectric constant from the equilibrium fluctuations of the total dipole moment under periodic boundary conditions (ucmd-analysis dielectric.py)",
+   "value": null,
+   "source": "M. Neumann, Mol. Phys. 50, 841 (1983)",
+   "doi": "10.1080/00268978300102721",
+   "location": "not located: the equation for conducting boundaries that the code uses was not compared with the paper",
+   "version_read": "abstract (OpenAlex record) and Crossref record only, 2026-12-27; the paper was not read (publisher page refused, HTTP 403; no open copy found)",
+   "checked_vor": false,
+   "note": "Title: 'Dipole moment fluctuation formulas in computer simulations of polar systems'. The abstract states expressions for the equilibrium dipole moment fluctuations as a function of the dielectric constant, for the Ewald sum and for a spherical cutoff with reaction field."
+  },
+  "impey1983_residence_time": {
+   "quantity": "method reference, no value: residence time of a particle in the shell of an ion, with a tolerance time t* for short absences (ucmd-analysis association.py)",
+   "value": null,
+   "source": "R. W. Impey, P. A. Madden, I. R. McDonald, J. Phys. Chem. 87, 5071 (1983)",
+   "doi": "10.1021/j150643a008",
+   "location": "not located: the definition of the residence time and the authors' t* were not compared with the paper",
+   "version_read": "Crossref record only, 2026-12-27; the paper was not read (publisher page refused, HTTP 403; no abstract and no open copy found)",
+   "checked_vor": false,
+   "note": "Title: 'Hydration and mobility of ions in solution'. Second-hand support for the use: I. S. Joung, T. E. Cheatham (PMC2755304, doi 10.1021/jp902584c) name 'the autocorrelation function designed by Impey et al.' for residence times and its tolerance time."
+  },
+  "calandrini2011_nmoldyn": {
+   "quantity": "method reference, no value: mean-squared displacement from time correlation functions by fast Fourier transform (ucmd-analysis msd.py)",
+   "value": null,
+   "source": "V. Calandrini, E. Pellegrini, P. Calligari, K. Hinsen, G. R. Kneller, Collection SFN 12, 201 (2011)",
+   "doi": "10.1051/sfn/201112010",
+   "location": "not located: the equations of the FFT algorithm were not compared with the paper",
+   "version_read": "abstract (HAL record hal-00720549) and Crossref record only, 2026-12-27; the paper was not read (publisher page refused, HTTP 403)",
+   "checked_vor": false,
+   "note": "Title: 'nMoldyn - Interfacing spectroscopic experiments, molecular dynamics simulations and models for time correlation functions'. Crossref names the series 'Ecole thematique de la Societe Francaise de la Neutronique', HAL 'Collection SFN'. The abstract does not mention the mean-squared displacement; second-hand support for the use: the MDAnalysis documentation cites this paper for its FFT algorithm of the MSD."
   }
  }
 }

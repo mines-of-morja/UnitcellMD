@@ -160,13 +160,19 @@ class Spool:
 
     # -- scheduling ------------------------------------------------------------------------
     def requeue_stale(self, timeout_s: float = HEARTBEAT_TIMEOUT_S) -> list[str]:
-        """Jobs whose worker has been silent for `timeout_s` go back to the queue."""
+        """Jobs whose worker has been silent for `timeout_s` go back to the queue; one that was to
+        be cancelled is cancelled. Returns the ids of the jobs that are queued again."""
         out = []
         with self.locked():
             now = time.time()
             for job in self.jobs():
                 if job["state"] in ACTIVE and now - (job["heartbeat_ts"] or 0) > timeout_s:
                     iso, _ = _now()
+                    if job["cancel_requested"]:
+                        note = f"cancelled; {job['claimed_by']} stopped answering"
+                        job.update(state="cancelled", finished=iso, note=note)
+                        self._write(job)
+                        continue
                     job.update(
                         state="queued",
                         requeued=job["requeued"] + 1,
@@ -258,9 +264,14 @@ class Spool:
             return job
 
     def release(self, job_id: str, worker: str, note: str) -> dict:
-        """The worker gives the job back (e.g. the GPU was needed elsewhere); it keeps its place."""
+        """The worker gives the job back (e.g. the GPU was needed elsewhere); it keeps its place.
+        If it was to be cancelled meanwhile, it is cancelled."""
         with self.locked():
             job = self._held(job_id, worker)
+            if job["cancel_requested"]:
+                job.update(state="cancelled", finished=_now()[0], note=f"cancelled; {note}")
+                self._write(job)
+                return job
             job.update(
                 state="queued",
                 claimed_by=None,

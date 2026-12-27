@@ -179,9 +179,10 @@ were rerun on another build and hold them.
 
 States: `queued` → `claimed`/`running` (a worker holds it; it sends a heartbeat every 15 s) →
 `done` | `failed` | `cancelled`. A worker that stops answering for two minutes loses its job: it is
-queued again (`requeued` counts) and continues from the last checkpoint. A stopped or freed *command*
-job starts again from its beginning (only study jobs continue from checkpoints). A job is released back to
-the queue when the machine is needed otherwise (the game pause).
+queued again (`requeued` counts) and continues from the last checkpoint, or it is `cancelled` if a cancel
+was under way. A stopped or freed *command* job starts again from its beginning (only study jobs continue
+from checkpoints). A job is released back to the queue when the machine is needed otherwise (the game
+pause).
 
 A stop (stop, cancel, free, a new thread count) reaches everything the job started: the worker runs
 each job in a session of its own and waits until no process of that session is left. This includes

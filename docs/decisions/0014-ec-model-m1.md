@@ -32,4 +32,10 @@
     - The parameters come from a local explicit itp (`studies/2026-11-20_ec-opls-test`, not in
       git). Before the library set can carry them, they have to be transcribed into the library
       format with their citation, as ADR 0009 requires for every source.
+    - Note of 2026-12-27 (task RV-14, the decision above is unchanged): the polarizable sources
+      of ucmd-builder build on the same library set. For EC, `opls-pol` (R0) takes the bonded
+      terms, masses and geometry from it, `qm-pol` (R1) also the LJ. Both now pin today's
+      LigParGen template by its SHA-256 in their `source.toml`, like every other template they
+      use. Once Caleman's EC replaces it in the set, both refuse to build until their
+      `source.toml` is edited. Which EC R0 and R1 then use is still to be decided by the author.
   - Until then, recipes use the `gromacs-top` source as in T2.

@@ -37,8 +37,7 @@ acceptance criteria and the base branch.
 - **`discussion`:** a contested choice decided by a trial ([docs/research/trials/](docs/research/trials/README.md)):
   both options run, a test fixed in advance decides. Argue for another option or test in the
   issue before the runs; don't implement either option until the trial is decided.
-- Name the branch `<your-name>/<issue-number>-<short-title>` and write `Closes #<n>` in the pull
-  request.
+- Write `Closes #<n>` in the pull request. How to name the branch: [Where to commit](#where-to-commit).
 - Found more work? Open an issue without the `task` label; the author decides whether it
   becomes one.
 
@@ -46,8 +45,10 @@ acceptance criteria and the base branch.
 
 - **`main`:** protected by convention: nobody commits to it directly. The author (or the author's
   agent) merges pull requests into it after review, with `--no-ff`.
-- **Your work:** one branch per task, `<your-name>/<task-id>-<short-title>`, made from the current
-  `main` of that repo. Open a pull request into `main`. Rebase on `main` before asking for review.
+- **Your work:** one branch per task, made from the current `main` of that repo. Open a pull request
+  into `main`. Rebase on `main` before asking for review.
+- **Branch name:** `<your-name>/<issue-number>-<short-title>` when the task has an issue,
+  `<your-name>/<task-id>-<short-title>` otherwise. Agents of the author use `claude/<topic>`.
 - **Tasks** come from [docs/tasks.toml](docs/tasks.toml) (its open entries are mirrored as issues),
   [PLAN.md](PLAN.md) (IDs like `A1.5`) or from the author. A new task, or a change to an
   interface, a spec file or a physical parameter, needs the author's approval first: open a draft
