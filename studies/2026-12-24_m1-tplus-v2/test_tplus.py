@@ -10,6 +10,7 @@ real code paths and not against tplus.py itself.
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -298,3 +299,21 @@ def test_the_plan_is_v2s():
     assert ref[tp.OUTLIER]["kappa"] == min(r["kappa"] for r in ref.values())
     assert all(key in r for r in ref.values() for key in tp.SAME_AS_V2.values())
     assert (tp.v2.T_K, tp.v2.SKIP_PS, tp.v2.BLOCKS) == (293.15, 500.0, 5)
+
+
+def test_the_job_finds_its_python_when_the_study_is_a_link(tmp_path):
+    """tools/study/runs_on_ext4.sh can move a study to another disk and leave a link; `..` must not follow it there."""
+    here = Path(__file__).absolute().parent
+    disk, workspace, data = tmp_path / "disk" / here.name, tmp_path / "workspace", tmp_path / "input"
+    disk.mkdir(parents=True)
+    shutil.copy(here / "run.sh", disk)
+    (workspace / "studies").mkdir(parents=True)
+    (workspace / "studies" / here.name).symlink_to(disk)
+    python = workspace / "ucmd-analysis/.venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/usr/bin/env bash\n[ "$2" = --inputs ] && echo "{data}" || echo analysed\n')
+    python.chmod(0o755)
+    data.write_text("x")
+    command = ["bash", f"studies/{here.name}/run.sh"]
+    done = subprocess.run(command, cwd=workspace, env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True, check=False)
+    assert (done.returncode, done.stdout.splitlines()[-1:]) == (0, ["analysed"]), done.stderr
