@@ -90,6 +90,33 @@ def test_centre_of_mass_reduction_read_in_chunks_gives_the_same_onsager_coeffici
     assert abs(full["green_kubo"]["L_pm"]["mean"]) > 0  # the shared part is there
 
 
+def test_centre_of_mass_reading_holds_one_chunk_of_atoms_at_a_time(tmp_path: Path) -> None:
+    """README section 5 promised a reduction 'on the way'; the code of sections 7 and 9 kept every chunk of atoms
+    until the end, 34 GB for the 1 ns segment (README section 10 H). The reduction per chunk gives the same numbers,
+    bit for bit, and its peak stays well below the trajectory of atoms in float64."""
+    import tracemalloc
+
+    d = doc()
+    d["molecule_types"]["S"]["atoms"] *= 4  # twelve atoms per solvent, as heavy as the real system's 7036/594
+    d["molecule_types"]["S"]["bonds"] = [{"atoms": [0, k]} for k in range(1, 12)]
+    d["atom_count"] = 6 * 1 + 6 * 2 + 8 * 12
+    frames, n = 2000, d["atom_count"]
+    rng = np.random.default_rng(4)
+    v = rng.normal(size=(frames, n, 3))
+    x = np.cumsum(v, axis=0) * 0.005
+    path = tmp_path / "t.h5"
+    write_h5md(path, d, np.arange(frames) * 0.005, x, v)
+    one = a.com_trajectory(path, 0, chunk=frames)
+    tracemalloc.start()
+    small = a.com_trajectory(path, 0, chunk=100)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    np.testing.assert_array_equal(small.positions_nm, one.positions_nm)
+    np.testing.assert_array_equal(small.velocities_nm_per_ps, one.velocities_nm_per_ps)
+    atoms_float64 = 2 * frames * n * 3 * 8  # positions and velocities of every atom
+    assert peak < 0.5 * atoms_float64, (peak, atoms_float64)
+
+
 def harmonic_trajectory(frames: int, h: float, omega: float, seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Every atom oscillates with exact derivative: x = x0 + A/omega sin(omega t + phi), v = A cos(omega t + phi),
     with A of the size of the thermal speed of the lightest molecule, so that r = (omega h)^2 / 6 at most."""

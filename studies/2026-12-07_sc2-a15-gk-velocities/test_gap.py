@@ -4,6 +4,7 @@
 """
 
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
@@ -173,8 +174,11 @@ def test_the_diagnosis_runs_end_to_end_on_an_h5md_segment(tmp_path: Path, monkey
     out.mkdir(parents=True)
     ta.write_h5md(out / "trajectory.h5", ta.doc(), times, x, v)
     monkeypatch.setattr(a, "HERE", tmp_path)
+    write_reference(tmp_path, frames - round(a.SKIP_PS / dt), [a.SKIP_PS, times[-1]])
     assert a.main(["--diagnose", "nvt-long", str(tmp_path / "gap.json")]) == 0
     res = json.loads((tmp_path / "gap.json").read_text())
+    assert res["verdict"]["outcome"] in ("a", "b", "c")
+    assert res["analysis"]["script"].endswith("analyze.py") and "ucmd_analysis_git" in res["analysis"]
     assert res["time_ps"][0] == pytest.approx(a.SKIP_PS)
     assert set(res["gap"]) == {"5", "20"}
     for nb in ("5", "20"):
@@ -187,3 +191,87 @@ def test_the_diagnosis_runs_end_to_end_on_an_h5md_segment(tmp_path: Path, monkey
     )
     assert res["gap"]["5"]["window_lags_ps"] == pytest.approx([5.0, 10.0])
     assert "species" in res["label_check_10fs_info"]
+
+
+def write_reference(here: Path, frames: int, time_ps: list[float], **provenance: str) -> None:
+    """A result file of section 9 as the diagnosis reads it: frames, their times and the engine's provenance."""
+    (here / "result").mkdir(exist_ok=True)
+    doc = {"frames": frames, "time_ps": [float(t) for t in time_ps], "provenance": {"engine_version": "synthetic"}}
+    doc["provenance"].update(provenance)
+    (here / "result" / "sc2_a15_long.json").write_text(json.dumps(doc))
+
+
+def gap_result(c5: float, c20: float, sem20: float, li_path_nm: float) -> dict:
+    """A diagnosis reduced to what the verdict reads; consistency in 1/(J m s), the path in nm."""
+
+    def one(mean: float, sem: float) -> dict:
+        return {
+            "terms": {"L_pp": {"consistency": {"mean": mean, "sem": sem}}},
+            "path_mismatch_nm": {"Li": {"max": li_path_nm}, "PF6": {"max": 9.9}},
+        }
+
+    return {"5": one(c5, 0.05e36), "20": one(c20, sem20)}
+
+
+def test_the_verdict_applies_the_rule_fixed_in_section_10e() -> None:
+    """README section 10 E: (a) |consistency| ≤ 0.2 and a Li⁺ path mismatch < 0.5 nm; (b) consistency ≥ 0.66 and
+    beyond 3 SEM with 20 blocks; (c) anything else. Only the cation's path counts. Units of L: 10³⁶ (J m s)⁻¹."""
+    small, large, u = a.GAP_CONSISTENCY_SMALL, a.GAP_CONSISTENCY_LARGE, 1e36
+    assert (small, large, a.GAP_PATH_MAX_NM, a.GAP_SEM_20) == pytest.approx((0.2 * u, 0.66 * u, 0.5, 3.0), rel=1e-15)
+    cases = [
+        (-0.05 * u, -0.05 * u, 0.02 * u, 0.10),  # the expectation: minus the 10 fs aliasing
+        (small, small, 0.02 * u, 0.49),  # the bounds of (a) are inclusive for the consistency
+        (-small, -small, 0.02 * u, 0.10),
+        (0.05 * u, 0.05 * u, 0.02 * u, 0.50),  # a path mismatch of 0.5 nm is not below it
+        (0.21 * u, 0.21 * u, 0.02 * u, 0.10),  # between the bands
+        (large, large, large / 3.3, 0.10),  # 3.3 SEM with 20 blocks
+        (large, large, large / 2.9, 0.10),  # 2.9 SEM: not beyond 3
+        (0.65 * u, 0.65 * u, 0.01 * u, 0.10),  # below half the gap, however firm
+        (1.00 * u, 1.00 * u, 0.10 * u, 2.00),  # with jumps of the positions: still (b)
+        (large, large, 0.0, 0.10),  # no scatter at all: beyond any SEM
+        (-0.70 * u, -0.70 * u, 0.10 * u, 0.10),  # positions behind the velocities: no rule of its own
+    ]
+    out = [a.verdict(gap_result(*case))["outcome"] for case in cases]
+    assert out == ["a", "a", "a", "c", "c", "b", "c", "c", "b", "b", "c"]
+
+
+def test_the_diagnosis_reads_runs_elsewhere_and_refuses_another_trajectory(tmp_path: Path, monkeypatch, capsys):
+    """`--runs` names the folder that holds nvt-long/ (the data stay where section 8 wrote them). The trajectory
+    must be the one of section 9: a missing file, another frame count or another package hash is refused with
+    exit 2 before the frames are read, and nothing is written."""
+    ta = _load("test_analyze")
+    dt = 0.01
+    frames = round(a.SKIP_PS / dt) + 300
+    times, x, v = ta.ou_trajectory(frames, dt, seed=12)
+    out = tmp_path / "elsewhere" / "nvt-long" / "out"
+    out.mkdir(parents=True)
+    ta.write_h5md(out / "trajectory.h5", ta.doc(), times, x, v)
+    monkeypatch.setattr(a, "HERE", tmp_path / "study")
+    (tmp_path / "study").mkdir()
+    result = tmp_path / "gap.json"
+    runs = str(tmp_path / "elsewhere")
+
+    assert a.main(["--diagnose", "nvt-long", str(result)]) == 2  # nothing in runs/ next to the script
+    assert "--runs" in capsys.readouterr().err
+    write_reference(tmp_path / "study", 100001, [20.0, 1020.0])  # section 9's run, not this file
+    assert a.main(["--diagnose", "nvt-long", "--runs", runs, str(result)]) == 2
+    assert "frames: 300 against 100001" in capsys.readouterr().err
+    write_reference(tmp_path / "study", 300, [a.SKIP_PS, times[-1]], system_sha256="19e29a20")
+    assert a.main(["--diagnose", "nvt-long", "--runs", runs, str(result)]) == 2
+    assert "system_sha256" in capsys.readouterr().err
+    assert not result.exists()
+    # the same run: the identity is accepted (the 300 frames are then too short for the 10 ps lags)
+    write_reference(tmp_path / "study", 300, [a.SKIP_PS, times[-1]])
+    identity = a.trajectory_identity(out / "trajectory.h5")
+    assert a.same_trajectory(identity, json.loads((tmp_path / "study/result/sc2_a15_long.json").read_text())) == []
+    with pytest.raises(SystemExit):
+        a.main(["--segment", "nvt-long", "--runs", runs, str(result)])  # --runs goes with --diagnose only
+
+
+def test_the_committed_section_9_result_identifies_its_trajectory() -> None:
+    """The reference the job on the workstation checks against: result/sc2_a15_long.json of section 9."""
+    ref = json.loads((Path(__file__).with_name("result") / "sc2_a15_long.json").read_text())
+    assert ref["frames"] == 100001
+    assert ref["time_ps"] == pytest.approx([20.0, 1020.0], abs=1e-6)
+    for key in a.IDENTITY_KEYS:
+        assert ref["provenance"][key]

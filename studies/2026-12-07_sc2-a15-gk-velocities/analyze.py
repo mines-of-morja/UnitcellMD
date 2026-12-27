@@ -4,10 +4,17 @@
     ... analyze.py --segment nvt-long OUT.json     # the C3 follow-up (README section 8): C2, C3 and C6 only
     ... analyze.py --diagnose nvt-long OUT.json    # README section 10: where the L++ gap of C2 comes from
 
-Run from the workspace root (or anywhere: the segment folders are found next to this file) after both segments are
-done. The criteria are those of README section 4, fixed before the runs; this script only applies them.
+Run from the workspace root (or anywhere: the segment folders are found next to this file, or in the folder that
+`--runs` names) after both segments are done. The criteria are those of README section 4, fixed before the runs; this
+script only applies them.
 
-Memory: each segment is reduced to molecular centres of mass while it is read, in chunks. The Onsager functions of
+    ... analyze.py --diagnose nvt-long --runs ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/runs OUT.json
+
+`--diagnose` reads only the trajectory of section 9 (`result/sc2_a15_long.json`: package hash, engine, frames) and
+refuses any other with exit 2; it applies the verdict rule of README section 10 E.
+
+Memory: each segment is reduced to molecular centres of mass while it is read, one chunk of atoms at a time (since
+2026-12-27, README section 10 H; before, every chunk was kept until the end). The Onsager functions of
 ucmd-analysis see a trajectory with one pseudo-atom per molecule (its mass and summed charge). Centre-of-mass
 positions and velocities are linear in the atoms', so the species currents and the barycentric displacements, and
 with them every Onsager coefficient, are the same as from the full trajectory (test_analyze.py checks this).
@@ -18,8 +25,12 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
+import subprocess
 import sys
 from pathlib import Path
+
+os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")  # as every analysis job of this study ran (README section 6)
 
 import numpy as np
 from ucmd_analysis import constants as c
@@ -44,6 +55,16 @@ NVE_SEM = 2.0  # C4: |NVT - NVE| <= 2 combined SEM
 CHUNK = 2000
 GAP_BLOCKS = (5, 20)  # README section 10: C2's five blocks, and twenty of 50 ps for a firmer SEM
 GAP_TERMS = ("gk", "gk_kernel", "einstein_velocities", "einstein", "kernel", "edge", "consistency", "total")
+# README section 10 E, the verdict on L++ (fixed 2026-12-24, before the diagnosis runs); L in 1/(J m s)
+GAP_CONSISTENCY_SMALL = 0.2e36  # (a): |consistency| <= 0.2 (5 blocks) ...
+GAP_PATH_MAX_NM = 0.5  # ... and a Li+ path mismatch below 0.5 nm
+GAP_CONSISTENCY_LARGE = 0.66e36  # (b): consistency >= 0.66, half the gap of section 9 (5 blocks) ...
+GAP_SEM_20 = 3.0  # ... and beyond 3 SEM with 20 blocks; anything else is (c)
+IDENTITY_KEYS = ("system_sha256", "engine_git_hash")  # with the frames and their times: the run of section 9
+
+
+class Refused(Exception):
+    """The input is not the one the criteria were fixed for: exit 2, nothing written."""
 
 
 def com_doc(doc: dict) -> dict:
@@ -75,25 +96,37 @@ def to_com(traj: Trajectory) -> tuple[np.ndarray, np.ndarray]:
 
 
 def com_trajectory(path: Path, start: int, stop: int | None = None, chunk: int = CHUNK) -> Trajectory:
-    """Frames [start:stop] of an H5MD trajectory with velocities, as a trajectory of molecular centres of mass."""
+    """Frames [start:stop] of an H5MD trajectory with velocities, as a trajectory of molecular centres of mass.
+
+    Each chunk is reduced as soon as it is read, so one chunk of atoms is in memory at a time: for the 1 ns segment
+    0.7 GB, and 2.9 GB of centres of mass, instead of 34 GB of atoms in float64. The numbers are the same, bit for
+    bit, as from keeping every chunk (test_analyze.py)."""
     import h5py
 
     with h5py.File(path, "r") as fh:
         n = fh["particles/all/position/step"].shape[0]
     stop = n if stop is None else min(stop, n)
-    parts = []
+    doc, prov = None, None
+    steps, times, boxes, xs, vs = [], [], [], [], []
     for a in range(start, stop, chunk):
-        parts.append(read_h5md(path, start=a, stop=min(a + chunk, stop), velocities=True))
-    first = parts[0]
-    xv = [to_com(p) for p in parts]
+        part = read_h5md(path, start=a, stop=min(a + chunk, stop), velocities=True)
+        if doc is None:
+            doc, prov = part.system.doc, part.provenance
+        x, v = to_com(part)
+        steps.append(part.steps)
+        times.append(part.times_ps)
+        boxes.append(part.boxes_nm)
+        xs.append(x)
+        vs.append(v)
+        del part  # the atoms of this chunk
     return Trajectory(
-        system_from_json(com_doc(first.system.doc)),
-        np.concatenate([p.steps for p in parts]),
-        np.concatenate([p.times_ps for p in parts]),
-        np.concatenate([x for x, _ in xv]),
-        np.concatenate([p.boxes_nm for p in parts]),
-        first.provenance,
-        np.concatenate([v for _, v in xv]),
+        system_from_json(com_doc(doc)),
+        np.concatenate(steps),
+        np.concatenate(times),
+        np.concatenate(xs),
+        np.concatenate(boxes),
+        prov,
+        np.concatenate(vs),
     )
 
 
@@ -160,13 +193,77 @@ def thermostat_check(nvt: dict, nve: dict) -> dict:
     return {"rows": rows, "consistent": all(r["consistent"] for r in rows.values())}
 
 
-def segment(name: str) -> tuple[Trajectory, dict]:
-    path = HERE / "runs" / name / "out" / "trajectory.h5"
+def trajectory_path(name: str, runs: Path | None = None) -> Path:
+    """The trajectory of segment `name` in `runs` (default: runs/ next to this file)."""
+    path = (HERE / "runs" if runs is None else runs) / name / "out" / "trajectory.h5"
+    if not path.is_file():
+        raise Refused(f"no trajectory {path}: --runs names the folder that holds {name}/ (README section 10 E)")
+    return path
+
+
+def analysed_start(path: Path) -> tuple[int, np.ndarray]:
+    """The first analysed frame (after the skipped 20 ps) and every frame time of the file."""
     import h5py
 
     with h5py.File(path, "r") as fh:
-        times = np.asarray(fh["particles/all/position/time"][()])
-    start = int(np.searchsorted(times, times[0] + SKIP_PS - 1e-9))
+        times = np.asarray(fh["particles/all/position/time"][()], dtype=np.float64)
+    return int(np.searchsorted(times, times[0] + SKIP_PS - 1e-9)), times
+
+
+def trajectory_identity(path: Path) -> dict:
+    """What identifies the analysed part of a segment, read without its frames: the package hash and the engine
+    commit that the engine wrote into the file, the number of analysed frames and their first and last time."""
+    start, times = analysed_start(path)
+    prov = read_h5md(path, start=0, stop=1).provenance
+    return {
+        "provenance": {k: prov.get(k) for k in IDENTITY_KEYS},
+        "frames": int(len(times) - start),
+        "time_ps": [float(times[start]), float(times[-1])],
+    }
+
+
+def same_trajectory(identity: dict, reference: dict) -> list[str]:
+    """The differences between a segment's identity and a result file's record of it (empty: the same run)."""
+    diff = [
+        f"{k}: {identity['provenance'].get(k)} against {reference['provenance'].get(k)}"
+        for k in IDENTITY_KEYS
+        if identity["provenance"].get(k) != reference["provenance"].get(k)
+    ]
+    if identity["frames"] != reference["frames"]:
+        diff.append(f"frames: {identity['frames']} against {reference['frames']}")
+    if not np.allclose(identity["time_ps"], reference["time_ps"], rtol=0, atol=1e-6):
+        diff.append(f"time_ps: {identity['time_ps']} against {reference['time_ps']}")
+    return diff
+
+
+def git_state(path: Path) -> dict:
+    """The commit of the repository that holds `path`, and whether tracked files below `path` differ from it."""
+
+    def git(*args: str) -> str | None:
+        r = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True, check=False)
+        return r.stdout.strip() if r.returncode == 0 else None
+
+    status = git("status", "--porcelain", "--untracked-files=no", "--", ".")
+    return {"commit": git("rev-parse", "HEAD"), "dirty": None if status is None else bool(status)}
+
+
+def analysis_provenance() -> dict:
+    """The analysis code of a result (invariant 9): this script's commit and ucmd-analysis's."""
+    import ucmd_analysis
+
+    return {
+        "script": "studies/2026-12-07_sc2-a15-gk-velocities/analyze.py",
+        "script_git": git_state(HERE),
+        "ucmd_analysis_version": ucmd_analysis.__version__,
+        "ucmd_analysis_git": git_state(Path(ucmd_analysis.__file__).resolve().parent),
+        "numpy": np.__version__,
+        "python": sys.version.split()[0],
+    }
+
+
+def segment(name: str, runs: Path | None = None) -> tuple[Trajectory, dict]:
+    path = trajectory_path(name, runs)
+    start, _ = analysed_start(path)
     traj = com_trajectory(path, start)
     gk = onsager_green_kubo(
         traj, T_K, CATION, ANION, plateau_ps=PLATEAU_PS, max_lag_ps=MAX_LAG_PS, n_blocks=N_BLOCKS,
@@ -297,20 +394,60 @@ def gap_terms(traj: Trajectory, temperature_K: float, cation: str, anion: str, *
     }
 
 
-def diagnose(name: str) -> dict:
-    """README section 10: the C2 values again, and the gap split into its terms with 5 and 20 blocks."""
-    traj, gk = segment(name)
+def verdict(gap: dict) -> dict:
+    """README section 10 E, the verdict on L₊₊ as fixed on 2026-12-24 before the diagnosis ran.
+
+    (a) statistics: |consistency| ≤ 0.2 (5 blocks) and a Li⁺ path mismatch below 0.5 nm;
+    (b) positions and velocities disagree: consistency ≥ 0.66 (5 blocks) and beyond 3 SEM with 20 blocks;
+    (c) anything else, reported as open with the numbers. Units of L: 10³⁶ (J m s)⁻¹."""
+    c5 = gap["5"]["terms"]["L_pp"]["consistency"]
+    c20 = gap["20"]["terms"]["L_pp"]["consistency"]
+    path = gap["5"]["path_mismatch_nm"][CATION]["max"]
+    z20 = c20["mean"] / c20["sem"] if c20["sem"] > 0 else math.copysign(math.inf, c20["mean"])
+    if abs(c5["mean"]) <= GAP_CONSISTENCY_SMALL and path < GAP_PATH_MAX_NM:
+        outcome, reading = "a", "statistics: positions and velocities agree; the gap is the kernel and edge terms"
+    elif c5["mean"] >= GAP_CONSISTENCY_LARGE and z20 > GAP_SEM_20:
+        outcome, reading = "b", "positions and velocities disagree: a question for the bridge's output"
+    else:
+        outcome, reading = "c", "anything else: reported as open, with the numbers"
+    return {
+        "rule": "README section 10 E (fixed 2026-12-24)",
+        "outcome": outcome,
+        "reading": reading,
+        "consistency_5_blocks": c5["mean"],
+        "consistency_20_blocks": c20["mean"],
+        "consistency_20_blocks_in_sem": z20,
+        "li_path_mismatch_nm": path,
+    }
+
+
+def diagnose(name: str, runs: Path | None = None, reference: Path | None = None) -> dict:
+    """README section 10: the C2 values again, and the gap split into its terms with 5 and 20 blocks.
+
+    Only the trajectory of section 9 is read: its identity must match `reference` (default
+    result/sc2_a15_long.json), checked before the frames are read."""
+    path = trajectory_path(name, runs)
+    reference = HERE / "result" / "sc2_a15_long.json" if reference is None else reference
+    identity = trajectory_identity(path)
+    diff = same_trajectory(identity, json.loads(reference.read_text()))
+    if diff:
+        raise Refused(f"{path} is not the trajectory of {reference.name}: " + "; ".join(diff))
+    traj, gk = segment(name, runs)
+    gap = {
+        str(nb): gap_terms(traj, T_K, CATION, ANION, plateau_ps=PLATEAU_PS, max_lag_ps=MAX_LAG_PS, n_blocks=nb)
+        for nb in GAP_BLOCKS
+    }
     return {
         "criteria": "README section 10 (fixed 2026-12-24, before this diagnosis was run)",
         "frames": len(traj),
         "time_ps": [float(traj.times_ps[0]), float(traj.times_ps[-1])],
+        "same_trajectory_as": reference.name,
+        "verdict": verdict(gap),
         "C2_reference": {k: gk[k] for k in ("green_kubo", "einstein_same_window", "difference")},
-        "gap": {
-            str(nb): gap_terms(traj, T_K, CATION, ANION, plateau_ps=PLATEAU_PS, max_lag_ps=MAX_LAG_PS, n_blocks=nb)
-            for nb in GAP_BLOCKS
-        },
+        "gap": gap,
         "label_check_10fs_info": label_check(traj, T_K),  # not a criterion: C1's bound was derived for 5 fs
         "provenance": traj.provenance,
+        "analysis": analysis_provenance(),
     }
 
 
@@ -319,13 +456,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--segment", choices=["nvt-long"], help="analyse only this follow-up segment (README section 8)")
     ap.add_argument("--diagnose", choices=["nvt-long"], help="split the C2 gap of this segment (README section 10)")
+    ap.add_argument("--runs", type=Path, help="with --diagnose: the folder that holds the segment's folder "
+                    "(default: runs/ next to this file)")  # fmt: skip
     args = ap.parse_args(argv)
+    if args.runs is not None and not args.diagnose:
+        ap.error("--runs goes with --diagnose")
     if args.diagnose:
-        res = diagnose(args.diagnose)
+        try:
+            res = diagnose(args.diagnose, args.runs)
+        except Refused as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 2
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(res, indent=1) + "\n")
         t = res["gap"]["5"]["terms"]["L_pp"]
         print("L_pp, 5 blocks: " + ", ".join(f"{k} {t[k]['mean']:.3e} ± {t[k]['sem']:.1e}" for k in GAP_TERMS[4:]))
+        v = res["verdict"]
+        print(f"verdict (README section 10 E): ({v['outcome']}) {v['reading']}")
         return 0
     if args.segment:
         res = long_segment(args.segment)
