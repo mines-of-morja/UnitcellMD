@@ -202,3 +202,56 @@ def test_block_statistics_and_tolerance():
     se = rigid.block_se(np.r_[np.zeros(50), np.ones(50)], 10)
     assert se == pytest.approx(np.std([0] * 5 + [1] * 5, ddof=1) / math.sqrt(10))
     assert rigid.within(0.4, 0.1) and rigid.within(0.9, 0.5) and not rigid.within(0.6, 0.2)
+
+
+def write_h5md(path: Path, doc: dict, frames: list, dt_ps: float = 1.0, forces: bool = True) -> None:
+    """A minimal H5MD file of the spec's layout (the groups rigid.py reads)."""
+    import json
+
+    import h5py
+
+    lay = rigid.Layout.from_system(doc)
+    steps = np.arange(len(frames)) * 500
+    with h5py.File(path, "w") as fh:
+        fh["parameters/ucmd/system_json"] = json.dumps(doc)
+        g = fh.create_group("particles/all")
+        g["mass"] = lay.masses
+        groups = [("position", 0), ("velocity", 1)] + ([("force", 2)] if forces else [])
+        for name, k in groups:
+            g[f"{name}/step"] = steps
+            g[f"{name}/time"] = steps * dt_ps / 500
+            g[f"{name}/value"] = np.array([fr[k] for fr in frames], dtype=np.float32)
+        g["box/edges/step"] = steps
+        g["box/edges/value"] = np.array([np.eye(3) * 3.0] * len(frames))
+
+
+def test_trajectory_readers_agree_with_frame_stats(tmp_path):
+    doc = system_doc(20, 4)
+    lay = rigid.Layout.from_system(doc)
+    rng = np.random.default_rng(8)
+    frames = [thermal_frame(lay, 298.15, rng, 1000.0) for _ in range(12)]
+    path = tmp_path / "t.h5"
+    write_h5md(path, doc, frames)
+    stats = rigid.trajectory_stats(str(path), 0.002, 2.0)  # frames at 2..11 ps
+    assert len(stats["time_ps"]) == 10 and stats["n_dof"] == lay.n_dof
+    f32 = [tuple(np.asarray(a, dtype=np.float32) for a in fr) for fr in frames[2:]]
+    direct = [rigid.frame_stats(*fr, np.array([3.0] * 3), lay, 0.002) for fr in f32]
+    for key in ("T_on_K", "T_com_K", "dT_half_K", "half_T_c_K", "dT_half_raw_K"):
+        np.testing.assert_allclose(stats[key], [d[key] for d in direct], rtol=1e-9)
+    temps = rigid.velocity_temperatures(str(path), 2.0)
+    np.testing.assert_allclose(temps["T_on_K"], stats["T_on_K"], rtol=1e-12)
+    np.testing.assert_allclose(temps["T_com_K"], stats["T_com_K"], rtol=1e-12)
+    assert temps["counts"] == {"Na": 4, "Cl": 4, "water": 20}
+    s = rigid.summary(stats)
+    assert s["frames"] == 10 and set(s["T_com_K"]) == {"mean", "se"}
+
+
+def test_step0_needs_forces_but_the_production_check_does_not(tmp_path):
+    doc = system_doc(20, 4)
+    lay = rigid.Layout.from_system(doc)
+    rng = np.random.default_rng(9)
+    path = tmp_path / "noforce.h5"
+    write_h5md(path, doc, [thermal_frame(lay, 298.15, rng, 0.0) for _ in range(3)], forces=False)
+    with pytest.raises(ValueError, match="no force"):
+        rigid.trajectory_stats(str(path), 0.002, 0.0)
+    assert len(rigid.velocity_temperatures(str(path), 0.0)["T_com_K"]) == 3

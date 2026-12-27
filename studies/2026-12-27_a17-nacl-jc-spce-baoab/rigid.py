@@ -172,38 +172,67 @@ def within(difference: float, se: float) -> bool:
     return abs(difference) <= max(0.5, 2.0 * se)
 
 
-def trajectory_stats(path: str, dt_ps: float, skip_ps: float) -> dict:
-    """Per-frame arrays of `frame_stats` for the frames at or after `skip_ps`."""
+def _open(path: str, groups: tuple[str, ...]):
+    """The layout, the H5MD particle group and the frame steps, times and boxes; `groups` must be stored at the
+    steps of the positions."""
     import h5py
 
-    with h5py.File(path, "r") as fh:
-        layout = Layout.from_system(json.loads(fh["parameters/ucmd/system_json"][()]))
-        g = fh["particles/all"]
-        if not np.allclose(g["mass"][()], layout.masses):
-            raise ValueError(f"{path}: masses differ from the embedded system.json")
-        for group in ("velocity", "force"):
-            if group not in g:
-                raise ValueError(f"{path}: no {group}; Step 0 asks for velocities and forces")
-        steps = g["position/step"][()]
-        for group in ("velocity", "force"):
-            if not np.array_equal(g[f"{group}/step"][()], steps):
-                raise ValueError(f"{path}: {group} and positions are not stored at the same steps")
-        times = g["position/time"][()]
+    fh = h5py.File(path, "r")
+    doc = json.loads(fh["parameters/ucmd/system_json"][()])
+    layout = Layout.from_system(doc)
+    g = fh["particles/all"]
+    if not np.allclose(g["mass"][()], layout.masses):
+        raise ValueError(f"{path}: masses differ from the embedded system.json")
+    steps = g["position/step"][()]
+    for group in groups:
+        if group not in g:
+            raise ValueError(f"{path}: no {group} group; run with [output.trajectory] {group}s = true")
+        if not np.array_equal(g[f"{group}/step"][()], steps):
+            raise ValueError(f"{path}: {group} and positions are not stored at the same steps")
+    counts = {c["molecule_type"]: c["count"] for c in doc["components"]}
+    return fh, g, layout, steps, g["position/time"][()], counts
+
+
+def _box_diag(g, box_steps: np.ndarray, step: int) -> np.ndarray:
+    j = min(int(np.searchsorted(box_steps, step)), len(box_steps) - 1)
+    box = np.asarray(g["box/edges/value"][j], dtype=float)
+    return np.diag(box) if box.ndim == 2 else box
+
+
+def trajectory_stats(path: str, dt_ps: float, skip_ps: float) -> dict:
+    """Per-frame arrays of `frame_stats` for the frames at or after `skip_ps` (Step 0: velocities and forces)."""
+    fh, g, layout, steps, times, _ = _open(path, ("velocity", "force"))
+    with fh:
         box_steps = g["box/edges/step"][()]
-        boxes = g["box/edges/value"]
         rows: dict[str, list[float]] = {}
         for i in np.flatnonzero(times >= skip_ps):
-            j = min(int(np.searchsorted(box_steps, steps[i])), len(box_steps) - 1)
-            box = np.asarray(boxes[j], dtype=float)
-            diag = np.diag(box) if box.ndim == 2 else box
             s = frame_stats(g["position/value"][i], g["velocity/value"][i], g["force/value"][i],
-                            diag, layout, dt_ps)  # fmt: skip
+                            _box_diag(g, box_steps, steps[i]), layout, dt_ps)  # fmt: skip
             for key, val in s.items():
                 rows.setdefault(key, []).append(val)
-        out = {key: np.array(val) for key, val in rows.items()}
-        out["time_ps"] = times[times >= skip_ps]
-        out["n_dof"] = layout.n_dof
-        return out
+    out: dict = {key: np.array(val) for key, val in rows.items()}
+    out["time_ps"] = times[times >= skip_ps]
+    out["n_dof"] = layout.n_dof
+    return out
+
+
+def velocity_temperatures(path: str, skip_ps: float) -> dict:
+    """T_on and T_com per frame from stored velocities only (the production runs' ADR 0020 check)."""
+    fh, g, layout, _, times, counts = _open(path, ("velocity",))
+    m = layout.masses
+    with fh:
+        t_on, t_com = [], []
+        for i in np.flatnonzero(times >= skip_ps):
+            v = np.asarray(g["velocity/value"][i], dtype=float)
+            v_sys = (m[:, None] * v).sum(0) / m.sum()
+            t_on.append(float(np.sum(m[:, None] * (v - v_sys) ** 2)) / (layout.n_dof * K_B))
+            ke = float(np.sum(m[layout.singles, None] * (v[layout.singles] - v_sys) ** 2))
+            for idx in layout.bodies:
+                mb = m[idx[0]]
+                ke += float(mb.sum() * np.sum((_centre(v[idx], mb) - v_sys) ** 2))
+            t_com.append(ke / ((3 * layout.n_molecules - 3) * K_B))
+    return {"T_on_K": np.array(t_on), "T_com_K": np.array(t_com), "time_ps": times[times >= skip_ps],
+            "counts": counts}  # fmt: skip
 
 
 def summary(stats: dict, n_blocks: int = N_BLOCKS) -> dict:
