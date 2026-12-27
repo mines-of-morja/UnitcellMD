@@ -155,3 +155,18 @@ open to overrule.** Verdict: **stays in force; item 2 amended** as follows.
 
 Nothing since 2026-11-28 has resolved either point. The decisions still do not rest on the 0.5 fs value.
 
+
+## 2026-12-27: what a configurational thermometer reads (task RV-5)
+
+Added by Claude Opus 5.6 under the author's delegation; open to overrule. No decision, target or number above changes.
+
+- **Molecule centres read T\*.** SC-1's configurational temperature is that of molecule-centre translation
+  (`docs/research/water-pressure/tconf.py`). The bonds inside a molecule drop out of it, so to O(Δt²) it is T\* plus a small
+  term from the forces between molecules. Like the rest of this ADR, this assumes one T\* for all modes of the shadow
+  Hamiltonian. The measured +3.7 ± 0.5 K against the predicted +3.6 K agrees with it.
+- **It does not hold for any choice of coordinates.** A single harmonic mode reads T_on/(1 − ω²Δt²/4), which is exactly the
+  half-step temperature, T\* + ΔT_half/3.
+- **Check:** `docs/research/timestep/conf_thermometer.py` (derivation in its header). On a harmonic ring of molecules with
+  ω_bondΔt = 0.6, the centres read T\* + 0.06 %, T_half is T\* + 1.7 %, and a thermometer over all atoms reads T\* + 3.2 %.
+- **Not checked:** the size of the small term in the real 1 M box, and an anharmonic system of many particles.
+- RV-5 had proposed "measured, not derived". That came from the harmonic mode alone and is not used.
