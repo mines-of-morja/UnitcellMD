@@ -102,7 +102,7 @@ EMC stays at 25 °C (no 20 °C value in the ledger).
   printed frame rules write one solvent "0" with c₀ν₀ and ω₀ (main Eq. 9, ledger
   `lehnert2025_frame_rules_d_pm`). If their EC:EMC value used one ν₀ too, which the ledger entry
   does not say, Eq. 3 is the like-for-like form for comparison with their MD.
-- **(b) Use the volume split.** ucmd-analysis branch `claude/1-vol-two-solvents` adds it as an
+- **(b) Use the volume split.** ucmd-analysis PR #21 adds it as an
   opt-in: `transport(..., solvent_volumes={...})` returns `t_plus_VOLsp_A/B`, and no default
   output changes. It needs a ν_s for each solvent, with its source. Candidate sources, none chosen:
   1. the pure-liquid molar volumes M_s/ρ_s (ideal mixing, as here; the same assumption ADR 0025
