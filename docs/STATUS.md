@@ -30,6 +30,13 @@ Last update: 2026-12-27.
 
 ## Current
 
+- **2026-12-27 — review tasks: decisions under the author's delegation, and merges.**
+  - Decisions, merged pull requests and what is left to the author:
+    [delegated-2026-12-27.md](decisions/delegated-2026-12-27.md).
+  - **Done:** RV-12 (ledger entries for the references the wiki cites), RV-14 (R0 and R1 pin their library templates).
+  - **Partly done:** RV-4 (Eq. 3 stays, with its error stated; #149 and ucmd-analysis#21 open), RV-5 (the wiki sentence is
+    missing), RV-7 (harmonic MSD tests), RV-10 (points 2 and 6).
+
 - **2026-12-27 — bug hunt over all repos: 22 issues, each with a fix and a test that failed before it.** One PR per repo,
   branch `claude/bug-hunt-fixes`.
   - **Force field and dynamics** (ucmd-engine#11–#25, ucmd-ff#1): Ewald and PME for slabs, α ≤ 0 and the k range in skewed
