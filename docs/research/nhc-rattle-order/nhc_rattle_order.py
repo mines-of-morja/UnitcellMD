@@ -50,7 +50,7 @@ def bond_vectors(x: np.ndarray) -> np.ndarray:
 
 def _apply(lam: np.ndarray, r: np.ndarray) -> np.ndarray:
     """Σ_c S[a, c] λ_c r_c per atom (a force-like vector)."""
-    return np.einsum("ac,kc,kcx->kax", S, lam, r)
+    return S @ (lam[..., None] * r)
 
 
 def kinetic(v: np.ndarray) -> float:
@@ -64,11 +64,11 @@ def shake(model: Model, x_new: np.ndarray, x_old: np.ndarray, tol: float = 1e-13
     r_u = bond_vectors(x_new)
     lam = np.zeros((x_new.shape[0], 3))
     for _ in range(50):
-        r = r_u + np.einsum("cd,kd,kdx->kcx", W, lam, r_old)
+        r = r_u + W @ (lam[..., None] * r_old)
         f = (r * r).sum(-1) - LENGTHS**2
         if np.abs(f / LENGTHS**2).max() < tol:
             break
-        gram = np.einsum("kcx,kdx->kcd", r, r_old)
+        gram = r @ r_old.transpose(0, 2, 1)
         jac = 2.0 * W[None] * gram
         lam -= np.linalg.solve(jac, f[..., None])[..., 0]
     else:
@@ -80,7 +80,7 @@ def shake(model: Model, x_new: np.ndarray, x_old: np.ndarray, tol: float = 1e-13
 def rattle(x: np.ndarray, v: np.ndarray) -> np.ndarray:
     """Velocities onto the constraint tangent space: the mass-weighted orthogonal projection."""
     r = bond_vectors(x)
-    a = W[None] * np.einsum("kcx,kdx->kcd", r, r)
+    a = W[None] * (r @ r.transpose(0, 2, 1))
     b = -(r * bond_vectors(v)).sum(-1)
     mu = np.linalg.solve(a, b[..., None])[..., 0]
     return v + _apply(mu, r) / MASSES[None, :, None]
@@ -92,7 +92,7 @@ def constraint_forces(x: np.ndarray, v: np.ndarray, f: np.ndarray) -> np.ndarray
     r = bond_vectors(x)
     vc = bond_vectors(v)
     ac = bond_vectors(f / MASSES[None, :, None])
-    a = W[None] * np.einsum("kcx,kdx->kcd", r, r)
+    a = W[None] * (r @ r.transpose(0, 2, 1))
     b = -(vc * vc).sum(-1) - (r * ac).sum(-1)
     lam = np.linalg.solve(a, b[..., None])[..., 0]
     return _apply(lam, r)
@@ -114,9 +114,14 @@ class Model:
         body -= (MASSES[:, None] * body).sum(0) / MASSES.sum()
         out = body.copy()
         out[1:] += delta * (body[1:] - body[0]) / 0.1  # H sites δ beyond the bond ends
+        # The O site balances the pull of the two H sites, so that the start geometry is a
+        # stationary point (no net force, and by symmetry no torque): κa + ηa³ = |F_H1 + F_H2|.
+        pull = (kappa + eta * delta**2) * delta * (body[1:] - body[0]).sum(0) / 0.1
+        a = float(np.max(np.roots([eta, 0.0, kappa, -np.linalg.norm(pull)]).real))
+        out[0] -= a * pull / np.linalg.norm(pull)
         q, _ = np.linalg.qr(rng.standard_normal((n_mol, 3, 3)))
-        x0 = np.einsum("kxy,ay->kax", q, body)
-        sites = np.einsum("kxy,ay->kax", q, out)
+        x0 = body @ q.transpose(0, 2, 1)
+        sites = out @ q.transpose(0, 2, 1)
         return cls(x0, sites, kappa, eta)
 
     def forces(self, x):
@@ -257,7 +262,7 @@ def _blocks(series, n=10):
     return float(a.mean()), float(a.std(ddof=1) / math.sqrt(n))
 
 
-def run_arm(kind, order, dt_fs, *, n_mol=512, t0=298.15, tau=0.1, equil_ps=2.0, prod_ps=20.0,
+def run_arm(kind, order, dt_fs, *, n_mol=512, t0=298.15, tau=0.1, equil_ps=1.0, prod_ps=10.0,
             seed=20261227, every=10):  # fmt: skip
     model = Model.tethered(n_mol, np.random.default_rng(seed))
     dt = dt_fs * 1e-3

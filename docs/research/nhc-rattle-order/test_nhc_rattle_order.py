@@ -13,6 +13,15 @@ def _model(n_mol: int = 8, seed: int = 1) -> t.Model:
     return t.Model.tethered(n_mol, np.random.default_rng(seed))
 
 
+def test_the_start_geometry_is_a_stationary_point():
+    model = _model()
+    f, _ = model.forces(model.x0)
+    m = t.MASSES[None, :, None]
+    com = (m * model.x0).sum(1, keepdims=True) / t.MASSES.sum()
+    assert np.abs(f.sum(1)).max() < 1e-9 * np.abs(f).max()
+    assert np.abs(np.cross(model.x0 - com, f).sum(1)).max() < 1e-9 * np.abs(f).max()
+
+
 def test_shake_puts_positions_on_the_constraints():
     model = _model()
     rng = np.random.default_rng(2)
@@ -64,15 +73,19 @@ def test_rattle_multiplier_of_a_small_step_is_the_exact_constraint_force():
 
 
 def test_nose_hoover_chain_conserves_its_extended_energy_with_r_first():
+    """K + U + bath fluctuates as Δt² (velocity Verlet's shadow energy), with no drift of its own."""
     model = _model(n_mol=16)
-    sim = t.Simulation(model, t.NoseHooverChain(298.15, 0.1, 3), 0.5e-3, "r-first", seed=5)
-    h = []
-    for _ in range(2000):
-        sim.step()
-        h.append(sim.kinetic() + sim.u + sim.thermostat.bath_energy(model.dof))
-    h = np.array(h)
     kt = t.BOLTZMANN_KJMOL_K * 298.15
-    assert np.ptp(h) < 1e-3 * model.dof * kt
+    spread = []
+    for dt in (0.5e-3, 0.25e-3):
+        sim = t.Simulation(model, t.NoseHooverChain(298.15, 0.1, 3), dt, "r-first", seed=5)
+        h = []
+        for _ in range(round(1.0 / (dt * 1e3) * 1000)):  # 1 ps
+            sim.step()
+            h.append(sim.kinetic() + sim.u + sim.thermostat.bath_energy(model.dof))
+        spread.append(np.ptp(h) / (model.dof * kt))
+    assert 3.0 < spread[0] / spread[1] < 5.0
+    assert spread[1] < 1e-3
 
 
 def test_csvr_resamples_with_the_published_mean():
