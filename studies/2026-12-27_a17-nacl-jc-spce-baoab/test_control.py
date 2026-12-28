@@ -4,6 +4,7 @@
 """
 
 import importlib.util
+import json
 import os
 import subprocess
 import tomllib
@@ -122,7 +123,7 @@ def git(repo, *args) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True, env=env).stdout
 
 
-def test_the_nose_hoover_stage_refuses_a_build_without_the_thermostat_order_fix(tmp_path, monkeypatch):
+def test_the_nose_hoover_stage_reads_the_fix_from_the_binary_not_the_checkout(tmp_path, monkeypatch):
     repo = tmp_path / "ucmd-engine"
     (repo / "target" / "release").mkdir(parents=True)
     git(repo, "init", "-q")
@@ -131,31 +132,97 @@ def test_the_nose_hoover_stage_refuses_a_build_without_the_thermostat_order_fix(
     git(repo, "commit", "-q", "--allow-empty", "-m", "the fix")
     fix = git(repo, "rev-parse", "HEAD").strip()
     monkeypatch.setattr(control, "UCMD", repo / "target" / "release" / "ucmd")
+    monkeypatch.setattr(control, "ENGINE", repo)
     monkeypatch.setattr(control, "THERMOSTAT_ORDER_FIX", fix)
-    assert control.has_thermostat_order_fix() is True
+    version = {}
+    monkeypatch.setattr(control, "ucmd_version", lambda: version["v"])
+
+    def reads(v: str) -> bool | None:
+        version["v"] = v
+        return control.has_thermostat_order_fix()
+
+    # `ucmd --version`: "ucmd VERSION (git describe --always --dirty --abbrev=12)", ucmd-cli/build.rs
+    assert reads(f"ucmd 0.1.0 ({fix[:12]})") is True
     control.require_thermostat_order_fix()  # passes
-    git(repo, "checkout", "-q", before)
-    assert control.has_thermostat_order_fix() is False
+    assert reads(f"ucmd 0.1.0 (v0.1.0-1-g{fix[:12]})") is True
+    # the checkout carries the fix, the binary was built before it (git pull without a rebuild)
+    assert git(repo, "rev-parse", "HEAD").strip() == fix
+    assert reads(f"ucmd 0.1.0 ({before[:12]})") is False
     with pytest.raises(SystemExit, match="ucmd-engine#28"):
         control.require_thermostat_order_fix()
-    monkeypatch.setattr(control, "THERMOSTAT_ORDER_FIX", "0" * 40)  # a commit the checkout does not know
-    assert control.has_thermostat_order_fix() is None
-    with pytest.raises(SystemExit, match="ucmd-engine#28"):
-        control.require_thermostat_order_fix()
+    for v in (f"ucmd 0.1.0 ({fix[:12]}-dirty)", "ucmd 0.1.0 (unknown)", f"ucmd 0.1.0 ({'0' * 12})", ""):
+        assert reads(v) is None, v
+        with pytest.raises(SystemExit, match="ucmd-engine#28"):
+            control.require_thermostat_order_fix()
+
+
+def test_build_json_records_the_binarys_version(tmp_path, monkeypatch):
+    binary = tmp_path / "ucmd"
+    binary.write_bytes(b"binary")
+    monkeypatch.setattr(control, "UCMD", binary)
+    monkeypatch.setattr(control, "ucmd_version", lambda: "ucmd 0.1.0 (b2611e2bf854)")
+    assert control.current_build()["ucmd_version"] == "ucmd 0.1.0 (b2611e2bf854)"
 
 
 def test_the_fix_is_the_merge_of_ucmd_engine_28():
     assert control.THERMOSTAT_ORDER_FIX == "b2611e2bf85471f43c4a5f0fdfa8747628922cdd"
 
 
-def test_dry_submission_prints_the_queue_commands(capsys):
-    assert control.submit(0, -2, "test-session", ["j20261227-000000-abcd"], dry=True) == 0
-    out = capsys.readouterr().out
-    lines = [ln for ln in out.splitlines() if ln.startswith("python3 tools/queue/ucmd_queue.py submit command")]
-    assert len(lines) == len(control.plan())
+def queue_lines(out: str) -> list[str]:
+    return [ln for ln in out.splitlines() if ln.startswith("python3 tools/queue/ucmd_queue.py submit command")]
+
+
+def test_submit_step0_queues_step0_and_nothing_after_it(capsys):
+    # design A1.7 §9.6: the author approved Step 0 only; the time step and the GPU time of production are open
+    assert control.submit_step0(0, "test-session", ["j20261227-000000-abcd"], dry=True) == 0
+    lines = queue_lines(capsys.readouterr().out)
+    assert len(lines) == len(control.plan_step0()) == 5
+    assert not any("/control.py run " in ln or "/control.py extension " in ln for ln in lines)
+    assert [ln.split("/control.py ")[1] for ln in lines] == ["prep", "step0", "step0-cpu", "step0-nhc", "gate"]
     assert "--priority 0" in lines[1] and "--needs gpu-hip-mixed" in lines[1]  # step0
-    assert all("--priority -2" in ln for ln in lines if "control.py run" in ln)
     assert "--after j20261227-000000-abcd" in lines[0]
+    assert {key for key, *_ in control.plan_step0()} | {key for key, *_ in control.plan_runs()} == {
+        key for key, *_ in control.plan()}  # fmt: skip
+
+
+def test_submit_runs_waits_for_the_recorded_gate_job(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(control, "STUDY", tmp_path)
+    real_queue = control.queue
+    with pytest.raises(SystemExit, match="submit-step0"):
+        control.submit_runs(-2, "test-session", dry=True)  # Step 0 not submitted
+    ids = iter(f"j20261228-000000-{i:04x}" for i in range(100))
+    monkeypatch.setattr(control, "queue", lambda args, dry: next(ids))
+    assert control.submit_step0(0, "s0", [], dry=False) == 0
+    jobs = json.loads((tmp_path / "jobs.json").read_text())
+    assert jobs["session"] == "s0" and not any(k.startswith(("run_", "ext_")) for k in jobs)
+    with pytest.raises(SystemExit, match="submitted before"):
+        control.submit_step0(0, "s0", [], dry=False)
+    monkeypatch.setattr(control, "queue", real_queue)
+    assert control.submit_runs(-2, "s1", dry=True) == 0
+    lines = queue_lines(capsys.readouterr().out)
+    assert len(lines) == len(control.plan_runs()) == len(control.SYSTEMS) + len(control.JUDGED)
+    runs = [ln for ln in lines if "/control.py run " in ln]
+    assert len(runs) == len(control.SYSTEMS)
+    assert all(f"--after {jobs['gate']}" in ln and "--priority -2" in ln for ln in runs)
+    # Step 0 failed: nothing is submitted
+    (tmp_path / "result").mkdir()
+    (tmp_path / "result" / "step0.json").write_text(json.dumps({"passed": False}))
+    with pytest.raises(SystemExit, match="Step 0 failed"):
+        control.submit_runs(-2, "s1", dry=True)
+    (tmp_path / "result" / "step0.json").write_text(json.dumps({"passed": True}))
+    monkeypatch.setattr(control, "queue", lambda args, dry: next(ids))
+    assert control.submit_runs(-2, "s1", dry=False) == 0
+    jobs = json.loads((tmp_path / "jobs.json").read_text())
+    assert jobs["session"] == "s1" and jobs["priority_runs"] == -2 and jobs["gate"]
+    assert {k for k in jobs if k.startswith(("run_", "ext_"))} == {k for k, *_ in control.plan_runs()}
+    with pytest.raises(SystemExit, match="submitted before"):
+        control.submit_runs(-2, "s1", dry=False)
+
+
+def test_the_command_line_has_no_submission_of_everything_at_once(capsys):
+    assert control.main(["submit", "--priority-step0", "0", "--priority-runs", "-2", "--as", "s"]) == 2
+    assert control.main(["submit-step0", "--priority-step0", "0", "--as", "s", "--dry-run"]) == 0
+    assert len(queue_lines(capsys.readouterr().out)) == 5
 
 
 def test_extension_changes_only_the_steps_and_stops_at_102_ns():
