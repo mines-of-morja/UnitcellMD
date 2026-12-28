@@ -1,6 +1,7 @@
 """A1.7 target 2 (README.md): inputs, stages and queue jobs. Standard library; run from the UnitcellMD root.
 
-PLANNED, NOT APPROVED. Nothing here is submitted before the author approves design A1.7 §9 (ucmd-analysis#25 step 1).
+Step 0 is approved (author, 2026-12-27; design A1.7 §9.6 points 2 and 3): `submit-step0` once this study is merged.
+The production runs (`submit-runs`) wait for the author's decision on the time step and the GPU time (§9.6 points 4, 5).
 
     control.py inputs [DIR]        every run.toml and machine.toml into DIR (default inputs/); runs nothing
     control.py prep                build and minimize the four packages (CPU)
@@ -13,7 +14,10 @@ PLANNED, NOT APPROVED. Nothing here is submitted before the author approves desi
     control.py extension SYSTEM    the extension rule (README §5.3); on "extend" it raises the run's steps by 20 ns
                                    and submits `run` and `extension` again; when every run is complete, `verdict`
     control.py verdict             analyze.py verdict
-    control.py submit --priority-step0 P --priority-runs P --as SESSION [--after JOB...] [--dry-run]
+    control.py submit-step0 --priority-step0 P --as SESSION [--after JOB...] [--dry-run]
+                                   prep, step0, step0-cpu, step0-nhc and gate; records the job ids in jobs.json
+    control.py submit-runs --priority-runs P --as SESSION [--dry-run]
+                                   the four production runs and their extension checks, after the recorded gate job
 
 The build (README §8): `ucmd` and the `ucmd-openmm` client of ucmd-engine/ by default, as M1 control A1 (they write
 trajectory velocities and forces, which the gpu-hip-mixed tag's bridge c2cc427 drops, tools/queue/docs/agents.md).
@@ -86,12 +90,19 @@ KINDS = {
     "step0-nhc": ("velocity-verlet", "nose-hoover-chain", False, 0.1, True, 0.1, 20.0, "package"),
     "production": ("langevin-baoab", "langevin", True, 5.0, False, 1.0, 1000.0, "generate"),
 }
+STEP0_APPROVED = "Step 0, approved by the author on 2026-12-27 (design A1.7 §9.6 points 2 and 3)"
+APPROVAL = {  # the first line of every run.toml
+    "step0": STEP0_APPROVED,
+    "step0-cpu": STEP0_APPROVED,
+    "step0-nhc": STEP0_APPROVED + "; reported arm kept on 2026-12-28 (README §4.3)",
+    "production": "the time step and the GPU time are the author's (design A1.7 §9.6 points 4 and 5)",
+}
 
 
 def run_toml(kind: str, system: str, title: str, length_ps: float, seed_: int) -> str:
     integrator, thermostat, barostat, frame, forces, thermo, checkpoint, start = KINDS[kind]
     steps, frame, thermo, checkpoint = (steps_of(t) for t in (length_ps, frame, thermo, checkpoint))
-    text = f"""# {NAME} (README.md), {kind}: planned, not approved
+    text = f"""# {NAME} (README.md), {kind}: {APPROVAL[kind]}
 spec_version = "0.1.0"
 system = "{system}"
 title = "{title}"
@@ -172,20 +183,45 @@ def extended(text: str) -> str | None:
 THERMOSTAT_ORDER_FIX = "b2611e2bf85471f43c4a5f0fdfa8747628922cdd"  # merge of ucmd-engine#28 (E2.5 §7), 2026-12-27
 
 
+def ucmd_version() -> str:
+    """`ucmd --version`: "ucmd VERSION (COMMIT)", COMMIT from git describe --always --dirty --abbrev=12 at build time."""
+    try:
+        r = subprocess.run([str(UCMD), "--version"], check=False, capture_output=True, text=True)
+    except OSError:
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def build_commit(version: str) -> str | None:
+    """The commit the binary was built from; None for a dirty or unknown build, or no version at all."""
+    found = re.fullmatch(r"ucmd \S+ \((.+)\)", version)
+    if not found or found[1] == "unknown" or found[1].endswith("-dirty"):
+        return None
+    described = re.fullmatch(r"(?:.+-g)?([0-9a-f]{7,40})", found[1])
+    return described[1] if described else found[1]  # otherwise a tag name, which git resolves
+
+
 def has_thermostat_order_fix() -> bool | None:
-    """Whether the engine checkout of UCMD contains ucmd-engine#28; None if git cannot tell (commit unknown there)."""
-    r = subprocess.run(["git", "-C", str(UCMD.parent), "merge-base", "--is-ancestor", THERMOSTAT_ORDER_FIX, "HEAD"],
-                       check=False, capture_output=True, text=True)  # fmt: skip
-    return {0: True, 1: False}.get(r.returncode)
+    """Whether the binary UCMD was built from a commit that contains ucmd-engine#28 (not the checkout's HEAD, which
+    may be newer than the build). None if that cannot be told: a dirty or unknown build, or a commit git does not know."""
+    commit = build_commit(ucmd_version())
+    if commit is None:
+        return None
+    for repo in dict.fromkeys((UCMD.parent, ENGINE)):
+        r = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", THERMOSTAT_ORDER_FIX, commit],
+                           check=False, capture_output=True, text=True)  # fmt: skip
+        if r.returncode in (0, 1):
+            return r.returncode == 0
+    return None
 
 
 def require_thermostat_order_fix() -> None:
     """README §4.3: the Nosé–Hoover arm's reading (T_on at T0) holds only on a build with ucmd-engine#28."""
     found = has_thermostat_order_fix()
     if found is not True:
-        state = "does not contain it" if found is False else "cannot be checked against it"
+        state = "was built before it" if found is False else "is dirty, unknown or not a commit of the engine repository"
         sys.exit(f"step0_nhc needs the thermostat order fix, ucmd-engine#28 ({THERMOSTAT_ORDER_FIX[:7]}); "
-                 f"the engine checkout of {UCMD} {state}")  # fmt: skip
+                 f"{UCMD} reports {ucmd_version()!r}, which {state}")  # fmt: skip
 
 
 def git_head(path: Path) -> str | None:
@@ -195,7 +231,7 @@ def git_head(path: Path) -> str | None:
 
 def current_build() -> dict:
     return {
-        "ucmd": str(UCMD), "ucmd_sha256": hashlib.sha256(UCMD.read_bytes()).hexdigest(),
+        "ucmd": str(UCMD), "ucmd_sha256": hashlib.sha256(UCMD.read_bytes()).hexdigest(), "ucmd_version": ucmd_version(),
         "ucmd_repo_head": git_head(UCMD.parent), "openmm_client": str(CLIENT),
         "bridge_head": git_head(CLIENT.parent),
     }  # fmt: skip
@@ -395,10 +431,10 @@ def job(key: str, argv: list[str], needs: str, priority: int, after: list[str], 
     return jid
 
 
-def plan() -> list[tuple[str, list[str], str, str, list[str]]]:
+def plan_step0() -> list[tuple[str, list[str], str, str, list[str]]]:
     """(key, arguments, tag, title, keys it waits for), in the order of submission (README §8). Every engine job but
     the reported Nose-Hoover arm uses BAOAB; that arm needs ucmd-engine#28 and no job waits for it (README §4.3)."""
-    out = [
+    return [
         ("prep", ["prep"], "cpu", "build and minimize the four packages (about 30 min)", []),
         ("step0", ["step0"], "gpu-hip-mixed", "Step 0, 1 ns GPU pilot (about 1 h)", ["prep"]),
         ("step0_cpu", ["step0-cpu"], "cpu", "Step 0, 20 ps on the CPU engine (about 30 min)", ["step0"]),
@@ -406,6 +442,11 @@ def plan() -> list[tuple[str, list[str], str, str, list[str]]]:
          ["step0"]),
         ("gate", ["gate"], "cpu", "Step 0 gate (minutes)", ["step0", "step0_cpu"]),
     ]
+
+
+def plan_runs() -> list[tuple[str, list[str], str, str, list[str]]]:
+    """The production runs and their extension checks; the runs wait for the gate (README §8)."""
+    out = []
     for name in SYSTEMS:
         out.append((f"run_{name}", ["run", name], "gpu-hip-mixed", f"{name}, 42 ns", ["gate"]))
         if name in JUDGED:
@@ -413,20 +454,49 @@ def plan() -> list[tuple[str, list[str], str, str, list[str]]]:
     return out
 
 
+def plan() -> list[tuple[str, list[str], str, str, list[str]]]:
+    return plan_step0() + plan_runs()
+
+
 PRIORITY = {"cpu": 1}
 
 
-def submit(p_step0: int, p_runs: int, session: str, after: list[str], dry: bool) -> int:
+def priority(key: str, needs: str, p_gpu: int) -> int:
+    return p_gpu if needs != "cpu" else 5 if key == "gate" else PRIORITY["cpu"]
+
+
+def submit_step0(p_step0: int, session: str, after: list[str], dry: bool) -> int:
+    """README §8: Step 0 only (approved, design A1.7 §9.6 points 2 and 3); the job ids go to jobs.json."""
     ids: dict[str, str] = {}
     known = STUDY / "jobs.json"
     if known.exists() and not dry:
-        sys.exit(f"{known} exists: this study was submitted before")
-    for key, argv, needs, title, waits in plan():
-        prio = p_step0 if key == "step0" else p_runs if needs != "cpu" else 5 if key == "gate" else PRIORITY["cpu"]
+        sys.exit(f"{known} exists: Step 0 was submitted before")
+    for key, argv, needs, title, waits in plan_step0():
         deps = [ids[w] for w in waits] + (after if key == "prep" else [])
-        ids[key] = job(key, argv, needs, prio, deps, session, title, dry)
+        ids[key] = job(key, argv, needs, priority(key, needs, p_step0), deps, session, title, dry)
     if not dry:
-        known.write_text(json.dumps({"priority_runs": p_runs, "session": session, **ids}, indent=1) + "\n")
+        known.write_text(json.dumps({"session": session, **ids}, indent=1) + "\n")
+    return 0
+
+
+def submit_runs(p_runs: int, session: str, dry: bool) -> int:
+    """README §8: the production runs after the recorded gate job, and their extension checks. Only once the author
+    has decided the time step and the GPU time (design A1.7 §9.6 points 4 and 5)."""
+    known = STUDY / "jobs.json"
+    if not known.exists():
+        sys.exit(f"{known} is missing: Step 0 comes first (submit-step0)")
+    jobs = json.loads(known.read_text())
+    if any(k.startswith(("run_", "ext_")) for k in jobs):
+        sys.exit(f"{known}: the production runs were submitted before")
+    result = STUDY / "result" / "step0.json"
+    if result.exists() and not json.loads(result.read_text())["passed"]:
+        sys.exit(f"Step 0 failed ({result}); no production run is submitted")
+    ids = {"gate": jobs["gate"]}
+    for key, argv, needs, title, waits in plan_runs():
+        ids[key] = job(key, argv, needs, priority(key, needs, p_runs), [ids[w] for w in waits], session, title, dry)
+    if not dry:
+        del ids["gate"]
+        known.write_text(json.dumps({**jobs, "session": session, "priority_runs": p_runs, **ids}, indent=1) + "\n")
     return 0
 
 
@@ -503,11 +573,13 @@ def main(argv: list[str]) -> int:
             return extension(name)
         case ["verdict"]:
             return verdict()
-        case ["submit", "--priority-step0", p0, "--priority-runs", p1, "--as", session, *rest]:
+        case ["submit-step0", "--priority-step0", p0, "--as", session, *rest]:
             dry = "--dry-run" in rest
             rest = [a for a in rest if a != "--dry-run"]
             after = rest[1:] if rest[:1] == ["--after"] else []
-            return submit(int(p0), int(p1), session, after, dry)
+            return submit_step0(int(p0), session, after, dry)
+        case ["submit-runs", "--priority-runs", p1, "--as", session, *rest] if set(rest) <= {"--dry-run"}:
+            return submit_runs(int(p1), session, "--dry-run" in rest)
     print(__doc__, file=sys.stderr)
     return 2
 

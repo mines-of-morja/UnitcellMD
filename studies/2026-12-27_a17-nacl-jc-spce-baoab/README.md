@@ -1,6 +1,7 @@
 # A1.7 target 2 again: Mester 2015's Γ of NaCl in SPC/E, under ADR 0020 (planned 2026-12-27)
 
-**Status: planned, not approved. Written before any run; nothing has run and nothing is queued.**
+**Status: Step 0 approved (author, 2026-12-27), submitted on its own once this study is merged; production planned,
+not approved. Written before any run; nothing has run and nothing is queued.**
 - Design A1.7 §9 (`docs/design/A1.7-tdf.md`) is merged with #151. The author decided its reference, criterion and
   Step 0 on 2026-12-27 (§9.6 points 2 and 3): Step 0 may be submitted once this study is merged. Nothing after Step 0
   is submitted before the author decides the time step and the GPU time of the full study (§9.6 points 4 and 5). That
@@ -110,10 +111,12 @@ puts this system where ADR 0020 says it should be, before any target run.
   | production, extensions | as `step0` | no |
   | `step0_nhc` | velocity Verlet with the Nosé–Hoover chain, on a build with ucmd-engine#28 | no (the old order: yes) |
 
-- **`step0_nhc` stays in `submit`, on a build with the fix, reported only** (author, 2026-12-28, on the recommendation
+- **`step0_nhc` stays in `submit-step0`, on a build with the fix, reported only** (author, 2026-12-28, on the recommendation
   to keep it; the proposal of 2026-12-27 to leave it out is withdrawn).
-  1. `control.py step0-nhc` refuses an engine checkout that does not contain `b2611e2`
-     (`require_thermostat_order_fix`). One study runs one build (§8), so this arm runs on the build of every other arm.
+  1. `control.py step0-nhc` refuses a binary whose `ucmd --version` names a commit without `b2611e2`, and a dirty or
+     unknown build (`require_thermostat_order_fix`). The checkout's HEAD does not count: after a `git pull` without a
+     rebuild it is newer than the binary. One study runs one build (§8), so this arm runs on the build of every other
+     arm.
   2. **Reading (`step0.py nhc`; it replaces the reading below):** "at T0" if T_on − T₀ lies within 0.5 K or 2 SE,
      criterion 1's rule (ADR 0020 item 2). It is the fix's first test in rigid water with ions.
   3. **Reported, without a verdict:** T_c/2 from the same frames, the deficit the old order would give in this system
@@ -238,7 +241,7 @@ Still refused at 102 ns, the system is "not resolved". The size check is never e
     (`tools/queue/docs/agents.md`, #117), so this study does not use the study driver's build.
   - `A17_UCMD` and `A17_OPENMM_CLIENT` name another build instead, for example the pinned `eb50e42` build of the `-pol`
     tags.
-- The first engine stage writes `build.json` (paths, the binary's sha256, both git heads). Every later stage stops on
+- The first engine stage writes `build.json` (paths, the binary's sha256 and `ucmd --version`, both git heads). Every later stage stops on
   another build: one study, one build (`docs/decisions/delegated-2026-11-28.md` §2 G).
 - While A1 runs, nobody rebuilds `ucmd-engine/` (agents.md). A rebuild between Step 0 and production would stop this
   study at its next stage, which is intended.
@@ -247,16 +250,22 @@ Still refused at 102 ns, the system is "not resolved". The size check is never e
 `tools/study/runs_on_ext4.sh studies/2026-12-27_a17-nacl-jc-spce-baoab`. The GPU worker mounts `~/ucmd-runs`
 (`UCMD_OPENMM_MOUNTS`).
 
-**Jobs** (`control.py submit`; `--dry-run` prints them):
+**Jobs**, submitted in two steps (`--dry-run` prints them):
 
-| job | tag | waits for | about |
-|---|---|---|---|
-| `prep` | cpu | `--after` jobs, if any | 30 min |
-| `step0` | gpu-hip-mixed | prep | 1 h |
-| `step0-cpu`, `step0-nhc` | cpu | step0 | 30 min each |
-| `gate` | cpu | step0, step0-cpu | minutes |
-| `run SYSTEM` (×4, strongest first) | gpu-hip-mixed | gate | design §9.4 |
-| `extension SYSTEM` (×3) | cpu | its run | minutes; may submit the next segment |
+| submitted by | job | tag | waits for | about |
+|---|---|---|---|---|
+| `submit-step0` | `prep` | cpu | `--after` jobs, if any | 30 min |
+| | `step0` | gpu-hip-mixed | prep | 1 h |
+| | `step0-cpu`, `step0-nhc` | cpu | step0 | 30 min each |
+| | `gate` | cpu | step0, step0-cpu | minutes |
+| `submit-runs` | `run SYSTEM` (×4, strongest first) | gpu-hip-mixed | the gate job in `jobs.json` | design §9.4 |
+| | `extension SYSTEM` (×3) | cpu | its run | minutes; may submit the next segment |
+
+- `submit-step0` is what the author approved on 2026-12-27 (design §9.6 points 2 and 3). It writes the job ids to
+  `jobs.json` and refuses a second time.
+- `submit-runs` comes only after the author's decision on the time step and the GPU time (design §9.6 points 4 and
+  5). It refuses if Step 0 was not submitted, if the runs were submitted before, or if `result/step0.json` records a
+  failed gate. A failed gate job also releases none of its waiting jobs in the queue.
 
 When every run is complete and no extension is pending, the last job writes `result/result.json` (`analyze.py verdict`).
 
@@ -271,10 +280,11 @@ When every run is complete and no extension is pending, the last job writes `res
     ucmd-analysis/.venv/bin/python -m pytest studies/2026-12-27_a17-nacl-jc-spce-baoab
     python3 studies/2026-12-27_a17-nacl-jc-spce-baoab/control.py inputs /tmp/a17-inputs      # look at every input
     python3 tools/queue/ucmd_queue.py jobs
-    python3 studies/2026-12-27_a17-nacl-jc-spce-baoab/control.py submit --priority-step0 0 --priority-runs -2 \
-        --as <session> --dry-run
-    python3 studies/2026-12-27_a17-nacl-jc-spce-baoab/control.py submit --priority-step0 0 --priority-runs -2 \
-        --as <session>
+    python3 studies/2026-12-27_a17-nacl-jc-spce-baoab/control.py submit-step0 --priority-step0 0 --as <session> --dry-run
+    python3 studies/2026-12-27_a17-nacl-jc-spce-baoab/control.py submit-step0 --priority-step0 0 --as <session>
+    # only after design §9.6 points 4 and 5 are decided:
+    python3 studies/2026-12-27_a17-nacl-jc-spce-baoab/control.py submit-runs --priority-runs -2 --as <session> --dry-run
+    python3 studies/2026-12-27_a17-nacl-jc-spce-baoab/control.py submit-runs --priority-runs -2 --as <session>
 
 **Not checked here** (this was prepared on another machine, without the engine, Packmol or a GPU):
 - the build and minimization of the packages;
