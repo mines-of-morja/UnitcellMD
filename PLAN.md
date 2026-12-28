@@ -206,7 +206,7 @@ O = stochastic/velocity-rescaling thermostat, N = Nosé–Hoover chain update.
 | CSVR thermostat (Bussi 2007) | O(½) B(½) A(1) F B(½) O(½) |
 | Langevin BAOAB (Leimkuhler–Matthews) | B(½) A(½) O(1) A(½) F B(½) |
 | Nosé–Hoover chains (Martyna–Klein–Tuckerman) | N(½) B(½) A(1) F B(½) N(½) |
-| + RATTLE constraints | position correction after every A, velocity correction after every B/O |
+| + RATTLE constraints | position correction after every A, velocity correction after every B/O; so also between the last B(½) and the thermostat's O(½) or N(½) (E2.5 §7) |
 | + C-rescale barostat (Bernetti–Bussi 2020) | cell and coordinate scaling operator, once every n steps |
 
 Each thermostat and barostat accumulates the energy it exchanges and reports a **conserved

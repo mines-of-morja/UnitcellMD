@@ -152,6 +152,9 @@ strength plays no part.** One bias row (ADR 0020).
   Constraints cut the 1 fs offset to a third. At 2 fs with an on-step thermostat it is +5 K, worse than flexible bonds
   at 1 fs, because the angles and the C=O stretch remain. The pressure difference of these arms (+1.1 kbar) is an
   artefact: the approximate constraint force lacks the centripetal term, which dominates the constraint virial.
+  *Note 2026-12-28:* these arms ran before ucmd-engine#28, when Nosé–Hoover held systems with constraints too cold
+  ([E2.5 §7](../../docs/design/E2.5.md)). Here that is about 0.1 K at 2 fs (estimate; displayed T − T₀ = −0.087 ± 0.042 K).
+  T_com − T_on is not affected.
 - **Shifted target** (C5, pass): `nhc-shift` (NHC τ 0.1 ps, target 289.554 K) puts the molecule centres at
   **293.65 ± 0.49 K** against 293.15 K (displayed 289.50 K).
 - **BAOAB** (C3, both pass): γ 1 ps⁻¹ T_com − T₀ = **+0.22 ± 0.32 K**, T_on − (T₀ − ΔT_half) = +0.08 ± 0.10 K (displayed
