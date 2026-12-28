@@ -67,16 +67,23 @@ puts this system where ADR 0020 says it should be, before any target run.
 | run | engine | protocol | length | frames |
 |---|---|---|---|---|
 | `step0` | GPU (bridge, HIP mixed) | Langevin BAOAB γ = 1 ps⁻¹, Monte Carlo barostat, 2 fs; fresh velocities at T₀ | 1 ns | positions, velocities, forces every 1 ps |
-| `step0_cpu` | CPU reference engine | the same, with C-rescale; starts from the pilot's last frame, its velocities included | 20 ps | all three every 0.1 ps |
+| `step0_cpu` | CPU reference engine | the same, with C-rescale; starts from the pilot's last frame, its velocities included | 60 ps | all three every 0.1 ps |
 
 **Criteria** (`step0.py gate`; the GPU run after 100 ps, the CPU run after 2 ps; standard errors from 10 blocks):
 1. T_com = 298.15 K within 0.5 K or 2 SE. This is the check of ADR 0020 item 2.
 2. The on-step temperature reads T₀ − ΔT_half, as ADR 0020 item 1 expects for BAOAB.
-   - The test is that the per-frame difference T_on − (T₀ − ΔT_half) lies within 2 of its SE.
+   - The test is that the per-frame difference T_on − (T₀ − ΔT_half) lies within 0.5 K or 2 of its SE, whichever is
+     larger, as in criterion 1.
    - ΔT_half is computed on every frame; ADR 0020 asks for at least 20.
-3. The CPU engine's T_on and T_com equal the GPU's, each within 2 combined SE.
+3. The CPU engine's T_on and T_com equal the GPU's, each within 2.7 combined SE, with no 0.5 K floor.
 
-- **Tolerances:** those of criteria 2 and 3 are proposed in design §9.4; the author sets them.
+- **Tolerances** (decided by the author on 2026-12-28; design §9.4):
+  - Criterion 2 has criterion 1's 0.5 K floor, for the terms §4.2 leaves out.
+  - Criterion 3 uses 2.7 combined SE, the 5 % limit for two comparisons: Student's t with 9 degrees of freedom gives
+    2.685 (10 blocks). The CPU run is 60 ps, which makes the limit about 1.2–1.7 K for T_on (reviewer's estimate).
+  - False alarms for correct engines, as estimated by the session that reviewed this study, from a simulation with an
+    assumed correlation time of 0.5–1 ps: below 1 % for criterion 2 and 5–6 % for criterion 3. With 2 SE and a 20 ps
+    CPU run, the whole gate failed wrongly in 29–40 % of cases. That simulation is not in this repository.
 - **Pass:** all three. Only then do the production jobs start; they wait for the gate job.
 - **Fail:** stop and report. No production job runs.
 
@@ -92,8 +99,8 @@ puts this system where ADR 0020 says it should be, before any target run.
   `rigid.py` uses this with N_dof = 3N − N_c − 3. The tests check it against the projection with plain linear algebra.
 - **Left out:** the curvature and centripetal terms of the constrained dynamics.
   - My estimate is a few tenths of a kelvin, up to about 0.5 K for SPC/E at 2 fs (order of magnitude, *mine*).
-  - So criterion 2 at 2 SE alone could fail on this formula rather than on the engine. The author may prefer
-    "2 SE or 0.5 K", as in criterion 1 (§9 of this README).
+  - So criterion 2 at 2 SE alone could fail on this formula rather than on the engine. It therefore has criterion 1's
+    0.5 K floor (author, 2026-12-28; §9 of this README).
 - **Beside it:** the unprojected value, what `dthalf.py` would give, is reported. It is larger by T_c (§4.3).
 
 ### 4.3 A likely cause of the 280.6 K (*proposed, mine*; reported, never a gate)
@@ -256,7 +263,8 @@ Still refused at 102 ns, the system is "not resolved". The size check is never e
 |---|---|---|---|---|
 | `submit-step0` | `prep` | cpu | `--after` jobs, if any | 30 min |
 | | `step0` | gpu-hip-mixed | prep | 1 h |
-| | `step0-cpu`, `step0-nhc` | cpu | step0 | 30 min each |
+| | `step0-cpu` | cpu | step0 | 1.5 h |
+| | `step0-nhc` | cpu | step0 | 30 min |
 | | `gate` | cpu | step0, step0-cpu | minutes |
 | `submit-runs` | `run SYSTEM` (×4, strongest first) | gpu-hip-mixed | the gate job in `jobs.json` | design §9.4 |
 | | `extension SYSTEM` (×3) | cpu | its run | minutes; may submit the next segment |
@@ -298,6 +306,8 @@ Before the first submission, the author runs `prep` by hand, or as a CPU job, an
 
 The questions of design §9.6 (Q1 is decided: option (c), #25), plus three that this study adds:
 1. The tolerances of Step 0's criteria 2 and 3: 2 combined SE, as proposed. Criterion 2 may need "or 0.5 K" (§4.2).
+   **Decided 2026-12-28 (author):** criterion 2 within 0.5 K or 2 SE; criterion 3 within 2.7 combined SE, no floor,
+   with a 60 ps CPU run (§4.1).
 2. The Nosé–Hoover arm (§4.3): run it (about 30 CPU minutes, reported only) or leave it out of `submit`.
    **Decided 2026-12-28 (author):** run it, on a build with ucmd-engine#28, reported only (§4.3, update). The
    proposal of 2026-12-27 to leave it out of `submit` is withdrawn.

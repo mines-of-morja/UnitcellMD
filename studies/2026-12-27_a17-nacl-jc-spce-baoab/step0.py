@@ -25,6 +25,7 @@ import rigid
 T0_K = 298.15
 SKIP_GPU_PS = 100.0  # fresh velocities at t = 0 (as V-3)
 SKIP_CPU_PS = 2.0  # the CPU runs start from the pilot's last frame with its velocities
+CPU_GPU_SE = 2.7  # criterion 3 (author, 2026-12-28): 5 % for two comparisons, Student's t, 9 dof (2.685), no floor
 CANCELLED_T_ON_K = 280.6  # nacl_m3_w4000, 17.6-35.3 ns (studies/2026-11-27_a17-nacl-jc-spce/README.md, "On hold")
 
 
@@ -34,20 +35,20 @@ def mean_se(values) -> tuple[float, float]:
 
 
 def criteria(gpu: dict, cpu: dict) -> dict:
-    """README §4.1. 1: T_com within 0.5 K or 2 SE of T0 (ADR 0020 item 2). 2: T_on - (T0 - ΔT_half) within 2 SE of the
-    per-frame difference. 3: the CPU engine's T_on and T_com equal the GPU's within 2 combined SE. Tolerances 2 and 3
-    are proposed (design §9.4); the author sets them."""
+    """README §4.1, tolerances decided by the author on 2026-12-28. 1: T_com within 0.5 K or 2 SE of T0 (ADR 0020
+    item 2). 2: the per-frame difference T_on - (T0 - ΔT_half) within 0.5 K or 2 SE. 3: the CPU engine's T_on and T_com
+    equal the GPU's within 2.7 combined SE, no floor."""
     out: dict = {}
     t_com, se_com = mean_se(gpu["T_com_K"])
     out["1_T_com"] = {"T_com_K": t_com, "se": se_com, "difference": t_com - T0_K,
                       "pass": rigid.within(t_com - T0_K, se_com)}  # fmt: skip
     d, se_d = mean_se(np.asarray(gpu["T_on_K"]) - (T0_K - np.asarray(gpu["dT_half_K"])))
     out["2_on_step"] = {"T_on_K": float(np.mean(gpu["T_on_K"])), "dT_half_K": float(np.mean(gpu["dT_half_K"])),
-                        "difference": d, "se": se_d, "pass": abs(d) <= 2.0 * se_d}  # fmt: skip
+                        "difference": d, "se": se_d, "pass": rigid.within(d, se_d)}  # fmt: skip
     for key in ("T_on_K", "T_com_K"):
         g, se_g = mean_se(gpu[key])
         c, se_c = mean_se(cpu[key])
-        bound = 2.0 * math.hypot(se_g, se_c)
+        bound = CPU_GPU_SE * math.hypot(se_g, se_c)
         out[f"3_cpu_{key[:-2]}"] = {"gpu": g, "cpu": c, "difference": c - g, "bound": bound,
                                     "pass": abs(c - g) <= bound}  # fmt: skip
     reported = {
