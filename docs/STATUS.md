@@ -36,6 +36,9 @@ Last update: 2026-12-28.
   - **Thermostat defect, fixed (ucmd-engine#28):** with constraints, the Nosé–Hoover chain and CSVR held molecules too cold
     (278 K instead of 300 K in the new tests). Runs without constraints are not affected, so all runs with flexible bonds stand.
     Design and evidence: E2.5 §7 and `docs/research/nhc-rattle-order` (#168).
+  - **Restart with other energy terms (ucmd-engine#27, fixed in #29):** `--restart --force` with other providers lost new terms
+    without a message, in the thermo table and in the trajectory. It now stops with an error before any file is touched, and
+    it can go on under new file names.
   - **Done:** RV-5 (what a configurational thermometer reads), RV-12 (ledger entries for the references the wiki cites),
     RV-14 (R0 and R1 pin their library templates).
   - **Partly done:** RV-4 (the source of ν per solvent is the author's), RV-7 (harmonic MSD tests), RV-10 (points 2 and 6).
@@ -53,7 +56,7 @@ Last update: 2026-12-28.
     `#else` of POSRES blocks, uneven thermo rows in the viscosity, a stop during a build, lost cancels in the queue.
   - **Not affected:** energies and forces of fully periodic, orthorhombic boxes with default settings.
   - **Queue test `[timeout-wrapper]` (#157):** it now asks for a clean stop with a checkpoint (author's decision, #166).
-  - **Open for the author:** ucmd-engine uses the ucmd-ff fix only after a new ucmd-ff tag.
+  - **ucmd-ff `v0.1.1` (2026-12-28):** ucmd-engine now uses the ucmd-ff fix for exactly linear angles (ucmd-engine#30).
 
 - **2026-12-27 — `ucmd-inverse` phase I2: Lennard-Jones or charges in EMC, and on which atoms? Stage A prepared, not run.**
   - **Design** (`ucmd-inverse` pull request 1): stage A approved by the author. Stage B needs about 5 h of GPU and waits for D5, R1 on
