@@ -43,6 +43,10 @@ What follows is the hold of 2026-12-07, kept as the record of why.
      temperature should equal the target (ADR 0020), so the −17.6 K is unexplained. Either the bridge's thermostat
      or the reported temperature is wrong for this rigid-water system at 2 fs. Not investigated yet. Γ is compared
      at 298.15 K, so the run cannot be judged until this is understood.
+     **Note 2026-12-28:** a likely cause is found and fixed (ucmd-engine#28, [E2.5 §7](../../docs/design/E2.5.md)). In
+     runs with constraints the thermostat counted velocities that RATTLE then removed, so the system really was too cold;
+     the reported temperature was right. The size fits rigid water by an estimate. It is not measured there, so it is open
+     whether this explains all of the 17.6 K.
   2. *The protocol is superseded.* ADR 0020 (2026-11-28) puts statics, Γ included, on Langevin BAOAB at 1 fs with
      the Monte Carlo barostat. This study uses Nosé–Hoover at 2 fs. It also runs on the old engine copy
      (`2ea7e826`, bridge `c2cc427`), which it would have to finish on (`docs/decisions/delegated-2026-11-28.md` §2 G).

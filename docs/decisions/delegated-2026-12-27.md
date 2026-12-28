@@ -17,9 +17,9 @@ ahead" (2026-12-27).
 |---|---|---|
 | Merge #148, the component `ucmd-inverse`, with two lines in `CLAUDE.md`? | yes | merged (44e2e70), ADR 0030 |
 | #150: tighten the verdict rule on the L₊₊ gap, before the job runs? | yes: outcome (a) also needs a 20-block SEM ≤ 0.1; (b) states its two conditions in words | merged, README §10 E of the study |
-| #151: accept Mester & Panagiotopoulos 2015 as the TDF reference, with the criterion, and run the short pre-test? | yes. Not asked: the 2 fs time step and the full study of up to 4 GPU days | #151, open |
+| #151: accept Mester & Panagiotopoulos 2015 as the TDF reference, with the criterion, and run the short pre-test? | yes. Not asked: the 2 fs time step and the full study of up to 4 GPU days | #151, merged; the study itself follows |
 | #157: should the `timeout` case of the queue test check for a clean stop with a checkpoint, not for one signal? | yes | #166, merged |
-| #158: raise the limit of rule R8 from 2.64 to 3.36 SE before the run (about 15 % false alarms, now 5 %)? | yes | applied: ucmd-inverse#3 (design, code) and the study README |
+| #158: raise the limit of rule R8 from 2.64 to 3.36 SE before the run (about 15 % false alarms, now 5 %)? | yes | applied: ucmd-inverse#3 (design, code) and #169 (study README), both merged 2026-12-28 |
 
 ## Part B: decided under the delegation
 
@@ -31,7 +31,7 @@ ahead" (2026-12-27).
 | D4 (RV-10, points 2 and 6) | One branch name rule in CONTRIBUTING.md; A1.7 says that the compressibility is not implemented | #161 | merged |
 | D5 (RV-7, part of point 1) | Two known-answer tests for the MSD in a harmonic trap. Their tolerances (1e-12 A² from a round-off bound; 5 exact standard errors) were fixed before the first run | ucmd-analysis#29 | merged |
 | D6 (ucmd-engine#21) | `constraint_forces` also accepts a residual of 4 ε times the summed force magnitudes. This is a rounding bound (worst case about 3.5 ε), not a looser tolerance: it decides only where a constraint's own terms cancel to below about 10⁻⁵ of that sum | ucmd-engine#26 | merged |
-| D7 | RATTLE also acts before the thermostat's second half step, in the engine and in the bridge. This corrects the order approved in E2.5 §2 | ucmd-engine#28 | merged; the amendment of E2.5 follows |
+| D7 | RATTLE also acts before the thermostat's second half step, in the engine and in the bridge. This corrects the order approved in E2.5 §2 | ucmd-engine#28, E2.5 §7 (#168) | merged |
 
 **On D1.**
 - On the T1 pilot δ = −0.023 ± 0.019, larger than the A/B band of 0.010 but not resolved. Values already reported stay.
@@ -56,16 +56,17 @@ ahead" (2026-12-27).
 Each pull request was read in full, by this session or by a review agent whose findings this session checked, and its CI
 was green.
 
-- **UnitcellMD:** #148, #149, #150, #152, #153, #154, #158 to #166
+- **UnitcellMD:** #148 to #154, #158 to #169
 - **ucmd-analysis:** #21, #22, #23, #24, #27, #28, #29
 - **ucmd-builder:** #9, #12, #13
 - **ucmd-engine:** #10, #26, #28 (the fix D7 is this session's own; another session's independent NumPy port of the step
   gives the same result)
 - **ucmd-ff:** #2
+- **ucmd-inverse:** #3
 
 ## Left to the author
 
-- **#151** (NaCl reference for the TDF): the time step (1 or 2 fs) and the GPU time of the full study.
+- **The NaCl study for the TDF** (A1.7 §9): the time step (1 or 2 fs) and the GPU time of the full study.
 - **The source of ν per solvent** for the two-solvent VOL frame: a physical parameter.
 - **ucmd-engine#27:** a restart with `--force` and other energy terms loses the new terms without a message. Recommended: an
   error.
