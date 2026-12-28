@@ -1,7 +1,9 @@
 # A1.7 target 2 again: Mester 2015's Γ of NaCl in SPC/E, under ADR 0020 (planned 2026-12-27)
 
 **Status: planned, not approved. Written before any run; nothing has run and nothing is queued.**
-- Nothing here is submitted before the author approves design A1.7 §9 (`docs/design/A1.7-tdf.md`, draft PR #151). That
+- Design A1.7 §9 (`docs/design/A1.7-tdf.md`) is merged with #151. The author decided its reference, criterion and
+  Step 0 on 2026-12-27 (§9.6 points 2 and 3): Step 0 may be submitted once this study is merged. Nothing after Step 0
+  is submitted before the author decides the time step and the GPU time of the full study (§9.6 points 4 and 5). That
   approval is step 1 of ucmd-analysis#25.
 - This study replaces the cancelled `2026-11-27_a17-nacl-jc-spce`. It reuses that study's reference, recipes and
   criterion, and none of its data.
