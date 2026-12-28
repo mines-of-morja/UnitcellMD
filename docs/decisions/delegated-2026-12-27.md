@@ -19,7 +19,7 @@ ahead" (2026-12-27).
 | #150: tighten the verdict rule on the L₊₊ gap, before the job runs? | yes: outcome (a) also needs a 20-block SEM ≤ 0.1; (b) states its two conditions in words | merged, README §10 E of the study |
 | #151: accept Mester & Panagiotopoulos 2015 as the TDF reference, with the criterion, and run the short pre-test? | yes. Not asked: the 2 fs time step and the full study of up to 4 GPU days | #151, open |
 | #157: should the `timeout` case of the queue test check for a clean stop with a checkpoint, not for one signal? | yes | #166, merged |
-| #158: raise the limit of rule R8 from 2.64 to 3.36 SE before the run (about 15 % false alarms, now 5 %)? | yes | not applied yet; `ucmd-inverse` design, code and study README |
+| #158: raise the limit of rule R8 from 2.64 to 3.36 SE before the run (about 15 % false alarms, now 5 %)? | yes | applied: ucmd-inverse#3 (design, code) and the study README |
 
 ## Part B: decided under the delegation
 

@@ -3,7 +3,7 @@
 - **Label:** exploration (one run per ε value, engine not a tagged release).
 - **State:** prepared 2026-12-27, **not run**. Method, checks and readings were written before any result.
 - **Question:** M1's EMC is too cohesive. Which single parameter could be the cause, and which cannot?
-- **Design:** [ucmd-inverse, docs/design-i2.md at commit c95714e](https://github.com/mines-of-morja/ucmd-inverse/blob/c95714e6663c5ec3109b551d5cf5c204bfea3521/docs/design-i2.md).
+- **Design:** [ucmd-inverse, docs/design-i2.md at commit 1feb658](https://github.com/mines-of-morja/ucmd-inverse/blob/1feb658c82ba6f9572b2ab5111234c96b7c45528/docs/design-i2.md).
   Stage A was approved by the author on 2026-12-27, in the session that wrote it: "continue, agreed", in answer to the question
   whether stage A is approved. Its rules R8 and R9 read the result, in `ucmd-inverse`.
 - **Diagnosis only.** No parameter is chosen from this (ADR 0027). Prepared by Claude Opus 5.6 (`claude-opus-5-6`).
@@ -52,24 +52,24 @@ R8 and R9 of the design at the commit above, evaluated by `ucmd-inverse gradient
 
 - **R8, does the method work?** The slopes for all ε together against SC-7's explicit runs, six comparisons.
   - An error above **25 %** of any of the six slopes: "too noisy".
-  - Otherwise, any difference above **2.64 combined SE**: "disagrees".
+  - Otherwise, any difference above **3.36 combined SE**: "disagrees".
   - In both cases no single parameter is read.
 - **R9, single causes.** A parameter that misses the needed proportion of Δln ρ and Δln ΔH_vap by more than **2.91 SE** at both
   ε × 1.00 and × 0.85 is "ruled out as the only cause".
 
 **How far this can be trusted, known before the run:**
 
-- **R8 may disagree by chance.** The errors come from 10 blocks (Student's t, about 9 degrees of freedom), so 2.64 SE gives about
-  15 % false "disagrees", not 5 %. A changed limit has to be the author's decision and be written into the design before the
-  result exists (its §6, question 4).
+- **R8 may disagree by chance, in about 5 % of cases.** The errors come from 10 blocks (Student's t, about 9 degrees of freedom).
+  The limit was 2.64 SE at first, which gives about 15 %; the author raised it to 3.36 SE before any result existed (design §6,
+  question 4). A real disagreement between the two limits now passes.
 - **It may read "too noisy".** 150 independent frames give a slope to 12 % at best. If V and ∂U/∂θ stay correlated in time, it gets
   worse. For a correlation of 0.65 between the two, one density slope exceeds the 25 % limit in 3 % of cases at 10 ps correlation
   time, 20 % at 20 ps and 56 % at 40 ps.
 
 ## Running it
 
-On the compute workstation, from the workspace root, with this study on its `main` and both pull requests of `ucmd-inverse`
-(the rules) merged:
+On the compute workstation, from the workspace root, with this study on its `main` and the rules, with R8's limit of 3.36 SE, on
+the `main` of `ucmd-inverse`:
 
     tools/study/runs_on_ext4.sh studies/2026-12-27_i2a-emc-gradient    # run data go to the Linux disk (studies/README.md)
     bash studies/2026-12-27_i2a-emc-gradient/run.sh liquids            # seconds: are SC-7's liquid files still readable?

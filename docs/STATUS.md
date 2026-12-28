@@ -61,8 +61,8 @@ Last update: 2026-12-27.
     frames and nine gas runs. CPU only, about 1.5 h. An independent review found a path error that would have stopped the job
     after the gas runs; fixed, with a test.
   - **It may not decide.** 150 frames per run are just enough at best ("too noisy").
-  - **Before the job is submitted:** R8's limit goes from 2.64 to 3.36 SE (author, 2026-12-27; not applied yet). 2.64 gives about
-    15 % false alarms, not the intended 5 %.
+  - **R8's limit is now 3.36 SE, not 2.64** (author, 2026-12-27, before any result). 2.64 gave about 15 % false alarms, not the
+    intended 5 %. Merge ucmd-inverse#3 before the job is submitted.
   - **ADR 0030:** one sentence added on invariant 2, approved by the author.
   - **Waiting for the compute workstation:** this job and INV-1 (t₊ of M1).
 

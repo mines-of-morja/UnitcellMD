@@ -782,7 +782,7 @@ needs = "cpu"
 author = false
 after = ["SC-7"]
 goal = "M1's EMC is too cohesive. Which single LJ or charge parameter could be the cause, and which cannot? Design: ucmd-inverse docs/design-i2.md, stage A approved by the author 2026-12-27; stage B (DMC and EC, about 5 GPU h) is not decided and waits for D5."
-deliverable = "studies/2026-12-27_i2a-emc-gradient is ready (README, study.toml for nine gas runs, gradient.py, run.sh, tests). Do not submit before R8's limit is changed from 2.64 to 3.36 SE in the design, the rule and the README (question 4, decided by the author 2026-12-27). Then follow the README on the compute workstation and commit result/gradient.json."
+deliverable = "studies/2026-12-27_i2a-emc-gradient is ready (README, study.toml for nine gas runs, gradient.py, run.sh, tests). R8's limit is 3.36 SE (question 4, decided by the author 2026-12-27); do not submit before ucmd-inverse main has it. Then follow the README on the compute workstation and commit result/gradient.json."
 acceptance = "The recomputed energy of the first and last frame of all 12 runs matches the run's own within 2 % of its standard deviation, or nothing is written. Rules R8 and R9 are read by ucmd-inverse as written before the run. No parameter is chosen from them."
 
 # ---- 2026-12-23: review of the wiki against the repositories (RV-*) ----
