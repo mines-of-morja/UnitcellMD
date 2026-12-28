@@ -6,8 +6,8 @@
 - **Which G3.** Decision G3 of [delegated-2026-12-08-gruber.md](../decisions/delegated-2026-12-08-gruber.md) ("the QM
   Raman intensities are not run"). Not gate G3 of `docs/publication/roadmap.md` and not band G3 of
   [gruber-campaign.md](gruber-campaign.md) §7.
-- **Reads with:** [polarizability.md](polarizability.md) §6–§7 (C1, D5, D8), [A10-raman.md](A10-raman.md) (§13–§14 on
-  branch `claude/10-raman-open-points`), study `2026-12-08_gruber-vc-spectra` (G2), D1 of
+- **Reads with:** [polarizability.md](polarizability.md) §6–§7 (C1, D5, D8), [A10-raman.md](A10-raman.md) (§13–§14),
+  study `2026-12-08_gruber-vc-spectra` (G2), D1 of
   [delegated-2026-12-03.md](../decisions/delegated-2026-12-03.md).
 
 ## 1. The gap
@@ -18,7 +18,7 @@
   neither sit where experiment has them nor shift on Li⁺ binding, so no CPU should go to the QM derivatives before then."
 - Nothing defines the check. polarizability.md §6 (row C1) asks for T1, T2, T3, T6 and the Li⁺ shell; §7 (row D8) says
   "separate gate"; task POL-D5 asks for "density, viscosity, Onsager conductivity …, self-diffusion, Li⁺ shell"; C1 has
-  no study README. A10-raman.md §13.2 item 4 and §14.2 (other branch) sketch it and leave the pass rule to the author.
+  no study README. A10-raman.md §13.2 item 4 and §14.2 sketch it and leave the pass rule to the author.
 
 ## 2. What the check has to show, and why
 
