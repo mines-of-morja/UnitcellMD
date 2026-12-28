@@ -6,7 +6,7 @@ The production runs (`submit-runs`) wait for the author's decision on the time s
     control.py inputs [DIR]        every run.toml and machine.toml into DIR (default inputs/); runs nothing
     control.py prep                build and minimize the four packages (CPU)
     control.py step0               1 ns GPU pilot, 2000 water at 3 mol/kg (BAOAB, Monte Carlo barostat, 2 fs)
-    control.py step0-cpu           20 ps on the CPU engine from the pilot's last frame (BAOAB, C-rescale)
+    control.py step0-cpu           60 ps on the CPU engine from the pilot's last frame (BAOAB, C-rescale)
     control.py step0-nhc           20 ps on the CPU engine, Nosé–Hoover chain (README §4.3; reported, never a gate;
                                    refuses a build without the thermostat order fix, ucmd-engine#28)
     control.py gate                Step 0's criteria (step0.py gate); exit 0 only on a pass
@@ -371,7 +371,7 @@ def stage_inputs() -> dict[str, tuple[str, bool]]:
         "step0": (run_toml("step0", rel(package(PILOT), runs / "step0"), f"{NAME}: Step 0, GPU pilot",
                            1000.0, seed(1)), True),
         "step0_cpu": (run_toml("step0-cpu", rel(start, runs / "step0_cpu"), f"{NAME}: Step 0, CPU engine",
-                               20.0, seed(2)), False),
+                               60.0, seed(2)), False),  # 60 ps: author, 2026-12-28 (README §4.1)
         "step0_nhc": (run_toml("step0-nhc", rel(start, runs / "step0_nhc"), f"{NAME}: Step 0, Nose-Hoover arm",
                                20.0, seed(3)), False),
     }  # fmt: skip
@@ -437,7 +437,7 @@ def plan_step0() -> list[tuple[str, list[str], str, str, list[str]]]:
     return [
         ("prep", ["prep"], "cpu", "build and minimize the four packages (about 30 min)", []),
         ("step0", ["step0"], "gpu-hip-mixed", "Step 0, 1 ns GPU pilot (about 1 h)", ["prep"]),
-        ("step0_cpu", ["step0-cpu"], "cpu", "Step 0, 20 ps on the CPU engine (about 30 min)", ["step0"]),
+        ("step0_cpu", ["step0-cpu"], "cpu", "Step 0, 60 ps on the CPU engine (about 1.5 h)", ["step0"]),
         ("step0_nhc", ["step0-nhc"], "cpu", "Step 0, Nose-Hoover arm on the fixed engine, reported (about 30 min)",
          ["step0"]),
         ("gate", ["gate"], "cpu", "Step 0 gate (minutes)", ["step0", "step0_cpu"]),

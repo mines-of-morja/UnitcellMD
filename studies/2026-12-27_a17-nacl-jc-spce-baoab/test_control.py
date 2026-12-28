@@ -47,8 +47,8 @@ def test_lengths_and_outputs():
     assert docs["step0"]["run"]["steps"] == 500_000  # 1 ns
     assert docs["step0"]["output"]["trajectory"]["every"] == 500  # 1 ps, with forces for dT_half
     assert docs["step0"]["output"]["trajectory"]["forces"] is True
-    for name in ("step0_cpu", "step0_nhc"):
-        assert docs[name]["run"]["steps"] == 10_000 and docs[name]["output"]["trajectory"]["forces"] is True
+    for name, steps in (("step0_cpu", 30_000), ("step0_nhc", 10_000)):  # 60 ps (author, 2026-12-28) and 20 ps
+        assert docs[name]["run"]["steps"] == steps and docs[name]["output"]["trajectory"]["forces"] is True
         assert "velocities" not in docs[name]  # they start from the pilot's last frame, its velocities included
     for name in control.SYSTEMS:
         d = docs[name]
@@ -68,7 +68,7 @@ def test_intervals_are_set_in_picoseconds_from_the_one_timestep(monkeypatch):
         return tuple(round(n * dt_ps, 9) for n in (d["run"]["steps"], out["trajectory"]["every"],
                                                    out["thermo"]["every"], out["checkpoint"]["every"]))  # fmt: skip
 
-    want = {"step0": (1000.0, 1.0, 1.0, 200.0), "step0_cpu": (20.0, 0.1, 0.1, 20.0),
+    want = {"step0": (1000.0, 1.0, 1.0, 200.0), "step0_cpu": (60.0, 0.1, 0.1, 20.0),
             "step0_nhc": (20.0, 0.1, 0.1, 20.0), "nacl_m1_w4000": (42_000.0, 5.0, 1.0, 1000.0)}  # fmt: skip
     for dt_fs in (2.0, 1.0):
         monkeypatch.setattr(control, "DT_FS", dt_fs)

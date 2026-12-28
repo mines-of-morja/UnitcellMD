@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -49,6 +50,42 @@ def test_t_com_uses_adr_0020s_half_kelvin_floor():
     gpu = series(rng, 900, T0 - 6.0, T0 + 0.45, 6.0, 17.0, noise=0.2)  # SE tiny, 0.45 K off: inside 0.5 K
     cpu = series(rng, 200, T0 - 6.0, T0 + 0.45, 6.0, 17.0, noise=0.2)
     assert step0.criteria(gpu, cpu)["criteria"]["1_T_com"]["pass"] is True
+
+
+def test_criterion_2_uses_adr_0020s_half_kelvin_floor():
+    # author, 2026-12-28: criterion 2 passes within 0.5 K or 2 SE, whichever is larger (rigid.within)
+    rng = np.random.default_rng(5)
+    gpu = series(rng, 900, T0 - 6.0 + 0.45, T0, 6.0, 17.0, noise=0.2)  # SE tiny, 0.45 K above T0 - dT_half
+    cpu = series(rng, 200, T0 - 6.0 + 0.45, T0, 6.0, 17.0, noise=0.2)
+    assert step0.criteria(gpu, cpu)["criteria"]["2_on_step"]["pass"] is True
+    gpu = series(rng, 900, T0 - 6.0 + 0.6, T0, 6.0, 17.0, noise=0.2)  # 0.6 K: outside both
+    assert step0.criteria(gpu, cpu)["criteria"]["2_on_step"]["pass"] is False
+
+
+def test_criterion_3_uses_2_7_combined_se_and_no_floor():
+    # author, 2026-12-28: 2.7 combined SE for T_on and T_com (5 % for two comparisons, Student's t with 9 degrees of
+    # freedom, exact 2.685), no 0.5 K floor
+    assert step0.CPU_GPU_SE == 2.7
+    rng = np.random.default_rng(6)
+    gpu = series(rng, 900, T0 - 6.0, T0, 6.0, 17.0, noise=3.0)
+    cpu = series(rng, 300, T0 - 6.0, T0, 6.0, 17.0, noise=3.0)
+    out = step0.criteria(gpu, cpu)["criteria"]
+    for key in ("T_on_K", "T_com_K"):
+        c = out[f"3_cpu_{key[:-2]}"]
+        assert c["bound"] == 2.7 * math.hypot(step0.mean_se(gpu[key])[1], step0.mean_se(cpu[key])[1])
+    # 0.4 K apart with tiny noise: inside 0.5 K, but far outside 2.7 combined SE, so a fail
+    gpu = series(rng, 900, T0 - 6.0, T0, 6.0, 17.0, noise=0.02)
+    cpu = series(rng, 300, T0 - 6.0 + 0.4, T0 + 0.4, 6.0, 17.0, noise=0.02)
+    out = step0.criteria(gpu, cpu)["criteria"]
+    assert out["3_cpu_T_on"]["pass"] is False and out["3_cpu_T_com"]["pass"] is False
+
+
+def test_2_7_is_the_two_comparison_t_quantile_rounded_up():
+    # t quantile 1 - 0.05/4 for 9 degrees of freedom, by integrating Student's t density
+    nu, x = 9, np.linspace(0.0, 2.685, 200_001)
+    pdf = math.gamma((nu + 1) / 2) / (math.sqrt(nu * math.pi) * math.gamma(nu / 2)) * (1 + x**2 / nu) ** (-(nu + 1) / 2)
+    tail = 0.5 - np.trapezoid(pdf, x)
+    assert abs(tail - 0.0125) < 1e-4 and round(2.685, 1) == step0.CPU_GPU_SE
 
 
 def test_nhc_reading_on_the_fixed_engine():
