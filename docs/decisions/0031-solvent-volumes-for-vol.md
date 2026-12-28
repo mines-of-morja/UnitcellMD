@@ -9,7 +9,7 @@
     of `../design/A1.5.md` §2.2; ADR 0013 item 3). Keeping it, with δ stated beside every t₊^VOL,
     is RV-4 option (a), decided under the author's delegation on 2026-12-27.
   - **VOLsp** splits the solvent's share by volume (A1.5 §2.1, weights c_kν_k). It is opt-in in
-    ucmd-analysis PR #21: `transport(..., solvent_volumes={name: SolventVolume(nu_cm3_per_mol,
+    ucmd-analysis PR #21 (merged 2026-12-27): `transport(..., solvent_volumes={name: SolventVolume(nu_cm3_per_mol,
     err_cm3_per_mol, source)})` gives `t_plus_VOLsp_A/B`.
     - ADR 0013 item 1 (same frame only) and PLAN.md A2.4 make VOLsp, or Eq. 3 with δ stated, the
       value against eNMR.
@@ -158,4 +158,5 @@
 - **Q31.6** Run alternative C only if production resolves |t₊^EC − t₊^EMC| > 0.20 at a state point
   compared with eNMR (the value at which δ exceeds the A/B band; vol-two-solvents README, last section item 3),
   and not for Gruber, which has no measured t₊ (§7)? *Recommendation:* yes.
-- **Q31.7** Numbering: 0031 assumes that 0030 stays with UnitcellMD PR #148 (`0030-inverse-component.md`).
+- **Q31.7** Numbering: 0031 assumed that 0030 stays with UnitcellMD PR #148 (`0030-inverse-component.md`).
+  Settled: #148 was merged with 0030 on 2026-12-27.
