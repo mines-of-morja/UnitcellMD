@@ -17,7 +17,7 @@
 - **Mechanism.** Velocity Verlet samples its shadow Hamiltonian. Its on-step kinetic temperature is lower than
   that of the slow modes, T*, by (2/3)·ΔT_half, where ΔT_half = Δt²⟨Σ F²/(4m)⟩/(N_dof k) is the half-step minus
   on-step kinetic temperature (V-3 README, "Why"). The engine's and the bridge's Nosé–Hoover chain holds the
-  **on-step** kinetic energy at T₀. So the slow modes sit at T₀ + (2/3)·ΔT_half, which is +3.6 K in the 1 M box,
+  **on-step** kinetic energy at T₀ (with constraints only since ucmd-engine#28, see 2026-12-28 below). So the slow modes sit at T₀ + (2/3)·ΔT_half, which is +3.6 K in the 1 M box,
   +4.0 K in EMC and +6.1 K in water at 1 fs.
 - **Measured (V-3, 1 M M1 box, molecule-centre kinetic temperature from stored velocities):**
 
@@ -170,3 +170,16 @@ Added by Claude Opus 5.6 under the author's delegation; open to overrule. No dec
   ω_bondΔt = 0.6, the centres read T\* + 0.06 %, T_half is T\* + 1.7 %, and a thermometer over all atoms reads T\* + 3.2 %.
 - **Not checked:** the size of the small term in the real 1 M box, and an anharmonic system of many particles.
 - RV-5 had proposed "measured, not derived". That came from the harmonic mode alone and is not used.
+
+## 2026-12-28: runs with constraints before ucmd-engine#28
+
+Added by Claude Opus 5.6 under the author's delegation; open to overrule. No decision, target or number above changes.
+
+- **"The chain holds the on-step kinetic energy at T₀" was true only without constraints.** With constraints, the chain and
+  CSVR counted velocities along the constraints that RATTLE removed afterwards. The on-step temperature then settled at
+  T₀ − ΔT_c/2, with ΔT_c = Δt²⟨Σ g²/(4m)⟩/(N_dof k) and g the constraint forces ([E2.5 §7](../design/E2.5.md)).
+- **Fixed in ucmd-engine#28** (merged 2026-12-27): RATTLE now also acts before the thermostat's second half step. With that
+  version or a later one, item 2's target formula also applies to runs with constraints.
+- **Older runs with constraints** were colder throughout, by the same amount in T_on and T_com; T_com − T_on is not affected.
+  On record: V-3's arm X (about 0.1 K at 2 fs, estimate) and the cancelled NaCl run in rigid SPC/E.
+- **Not affected:** runs without constraints, so every M1 run with flexible bonds, and Langevin BAOAB.

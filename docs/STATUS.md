@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-27.
+Last update: 2026-12-28.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -35,10 +35,11 @@ Last update: 2026-12-27.
     [delegated-2026-12-27.md](decisions/delegated-2026-12-27.md).
   - **Thermostat defect, fixed (ucmd-engine#28):** with constraints, the Nosé–Hoover chain and CSVR held molecules too cold
     (278 K instead of 300 K in the new tests). Runs without constraints are not affected, so all runs with flexible bonds stand.
+    Design and evidence: E2.5 §7 and `docs/research/nhc-rattle-order` (#168).
   - **Done:** RV-5 (what a configurational thermometer reads), RV-12 (ledger entries for the references the wiki cites),
     RV-14 (R0 and R1 pin their library templates).
   - **Partly done:** RV-4 (the source of ν per solvent is the author's), RV-7 (harmonic MSD tests), RV-10 (points 2 and 6).
-  - **Next:** CPU job of `2026-12-07_sc2-a15-gk-velocities` README §10 E; the NaCl pre-test once #151 and its study are merged;
+  - **Next:** CPU job of `2026-12-07_sc2-a15-gk-velocities` README §10 E; the NaCl pre-test once its study is merged;
     rigid water before and after ucmd-engine#28. All three need the workstation's queue.
 
 - **2026-12-27 — bug hunt over all repos: 22 issues, each with a fix and a test that failed before it.** One PR per repo,
@@ -62,7 +63,7 @@ Last update: 2026-12-27.
     after the gas runs; fixed, with a test.
   - **It may not decide.** 150 frames per run are just enough at best ("too noisy").
   - **R8's limit is now 3.36 SE, not 2.64** (author, 2026-12-27, before any result). 2.64 gave about 15 % false alarms, not the
-    intended 5 %. Merge ucmd-inverse#3 before the job is submitted.
+    intended 5 %. The rule is on `main` of `ucmd-inverse` (#3).
   - **ADR 0030:** one sentence added on invariant 2, approved by the author.
   - **Waiting for the compute workstation:** this job and INV-1 (t₊ of M1).
 
@@ -90,7 +91,7 @@ Last update: 2026-12-27.
   - **Open for the author:** review `ucmd-inverse/docs/design.md` and the findings.
 
 - **2026-12-24 — Agents worked on the five open ucmd-analysis issues; the results are in pull requests, for the
-  author.** State 2026-12-27: all are merged except #151. #1, #3 and #9 are closed; #2 and #10
+  author.** State 2026-12-28: all are merged. #1, #3 and #9 are closed; #2 and #10
   stay open.
   - **#9 (A9) and #1 (A1.5):** every acceptance criterion is met; closed 2026-12-27. RV-4, found on #1, goes on in the
     next point.
@@ -110,7 +111,7 @@ Last update: 2026-12-27.
       ucmd-analysis. Merged: #150 (here) and ucmd-analysis#22.
   - **#3, the TDF:** option (c) is written up. A1.7 §9 proposes Mester & Panagiotopoulos 2015 (JC/SPC/E NaCl,
     Γ at 1–3 mol/kg) as a new study, after a Step 0 that answers the 280.6 K question; about 1–4 GPU days. No MD
-    TDF of LiPF₆ in carbonates exists. Draft #151. The issue was closed on 2026-12-27 as "method delivered"; its
+    TDF of LiPF₆ in carbonates exists. Merged: #151; reference and criterion accepted by the author. The issue was closed on 2026-12-27 as "method delivered"; its
     acceptance is not met and moved to ucmd-analysis#25. Until that passes, every electrolyte TDF stays "not validated".
   - **#10, Raman:** still blocked on D8.
     - The four open points of 2026-12-22 are answered: three opt-in commits in ucmd-analysis, and a NaN in the
@@ -837,6 +838,7 @@ Last update: 2026-12-27.
     `j20261204-183151-90ec.json` (Gruber batch b, taken before the 2026-12-04 reboot; the study ran again as jobs
     `214e` and `5d92`, so no work is lost). Both entries are gone since the remount of 2026-12-07.
   - The run's temperature reads 280.6 K against 298.15 K, which is unexplained, and its protocol predates ADR 0020.
+    *(2026-12-28: likely cause found and fixed, ucmd-engine#28 and E2.5 §7; not yet measured in rigid water.)*
   - So it is not resumed. `status.json` is set to `stopped`, and the reasons are in the study README, "Status".
   - Disk check (2026-12-07, read-only): `fix_data_disks.sh status` says both disks are OK (ntfs3, rw); a `stat` of every
     entry finds no damage (3.06 M on Volume2, 0.29 M on Volume1), only Wine `dosdevices/c:` links in the Steam

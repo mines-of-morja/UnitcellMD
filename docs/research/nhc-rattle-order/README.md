@@ -55,7 +55,6 @@ unconstrained `nhc-tau0p1`. That is consistent with a deficit of about 0.1 K, an
 
 `nhc_rattle_order.py` (model, port and reading in its docstring): 512 rigid water-shaped triatomics, each atom tied to its
 own site by κ|Δ|²/2 + η|Δ|⁴/4 (κ = 3·10⁴ kJ mol⁻¹ nm⁻², η = 10⁷ kJ mol⁻¹ nm⁻⁴), the H sites 0.02 nm beyond the bond
-bond
 ends, the O site placed so that the start geometry has no net force or torque. **Test values, no physical claim:** they give a mean constraint tension of about 700 kJ mol⁻¹ nm⁻¹ on each H and
 librations near 900 cm⁻¹, the same order as liquid water. N_f = 6 per molecule. T₀ = 298.15 K, τ = 0.1 ps (chain of 3;
 CSVR the same τ). 1 ps discarded, 10 ps measured, at 2 and 1 fs. Errors: SE from 10 contiguous blocks. *(First
