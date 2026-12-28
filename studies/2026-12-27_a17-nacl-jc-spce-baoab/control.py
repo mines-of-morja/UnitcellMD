@@ -7,7 +7,7 @@ PLANNED, NOT APPROVED. Nothing here is submitted before the author approves desi
     control.py step0               1 ns GPU pilot, 2000 water at 3 mol/kg (BAOAB, Monte Carlo barostat, 2 fs)
     control.py step0-cpu           20 ps on the CPU engine from the pilot's last frame (BAOAB, C-rescale)
     control.py step0-nhc           20 ps on the CPU engine, Nosé–Hoover chain (README §4.3; reported, never a gate;
-                                   not submitted: its reading assumes a build without the thermostat order fix)
+                                   refuses a build without the thermostat order fix, ucmd-engine#28)
     control.py gate                Step 0's criteria (step0.py gate); exit 0 only on a pass
     control.py run SYSTEM          the production run, or its next 20 ns segment after `extension` asked for one
     control.py extension SYSTEM    the extension rule (README §5.3); on "extend" it raises the run's steps by 20 ns
@@ -169,6 +169,25 @@ def extended(text: str) -> str | None:
 # -- the build ------------------------------------------------------------------------------------------------------
 
 
+THERMOSTAT_ORDER_FIX = "b2611e2bf85471f43c4a5f0fdfa8747628922cdd"  # merge of ucmd-engine#28 (E2.5 §7), 2026-12-27
+
+
+def has_thermostat_order_fix() -> bool | None:
+    """Whether the engine checkout of UCMD contains ucmd-engine#28; None if git cannot tell (commit unknown there)."""
+    r = subprocess.run(["git", "-C", str(UCMD.parent), "merge-base", "--is-ancestor", THERMOSTAT_ORDER_FIX, "HEAD"],
+                       check=False, capture_output=True, text=True)  # fmt: skip
+    return {0: True, 1: False}.get(r.returncode)
+
+
+def require_thermostat_order_fix() -> None:
+    """README §4.3: the Nosé–Hoover arm's reading (T_on at T0) holds only on a build with ucmd-engine#28."""
+    found = has_thermostat_order_fix()
+    if found is not True:
+        state = "does not contain it" if found is False else "cannot be checked against it"
+        sys.exit(f"step0_nhc needs the thermostat order fix, ucmd-engine#28 ({THERMOSTAT_ORDER_FIX[:7]}); "
+                 f"the engine checkout of {UCMD} {state}")  # fmt: skip
+
+
 def git_head(path: Path) -> str | None:
     r = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], check=False, capture_output=True, text=True)
     return r.stdout.strip() or None
@@ -327,6 +346,8 @@ def stage_inputs() -> dict[str, tuple[str, bool]]:
 
 
 def stage(name: str) -> int:
+    if name == "step0_nhc":
+        require_thermostat_order_fix()
     text, gpu = stage_inputs()[name]
     run = STUDY / "runs" / name
     toml = run / "run.toml"
@@ -375,12 +396,14 @@ def job(key: str, argv: list[str], needs: str, priority: int, after: list[str], 
 
 
 def plan() -> list[tuple[str, list[str], str, str, list[str]]]:
-    """(key, arguments, tag, title, keys it waits for), in the order of submission (README §8). Every engine job uses
-    BAOAB, which does not read K before RATTLE; the Nose-Hoover arm is left out (README §4.3, proposed)."""
+    """(key, arguments, tag, title, keys it waits for), in the order of submission (README §8). Every engine job but
+    the reported Nose-Hoover arm uses BAOAB; that arm needs ucmd-engine#28 and no job waits for it (README §4.3)."""
     out = [
         ("prep", ["prep"], "cpu", "build and minimize the four packages (about 30 min)", []),
         ("step0", ["step0"], "gpu-hip-mixed", "Step 0, 1 ns GPU pilot (about 1 h)", ["prep"]),
         ("step0_cpu", ["step0-cpu"], "cpu", "Step 0, 20 ps on the CPU engine (about 30 min)", ["step0"]),
+        ("step0_nhc", ["step0-nhc"], "cpu", "Step 0, Nose-Hoover arm on the fixed engine, reported (about 30 min)",
+         ["step0"]),
         ("gate", ["gate"], "cpu", "Step 0 gate (minutes)", ["step0", "step0_cpu"]),
     ]
     for name in SYSTEMS:

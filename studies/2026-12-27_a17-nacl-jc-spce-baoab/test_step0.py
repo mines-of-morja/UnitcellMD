@@ -51,16 +51,22 @@ def test_t_com_uses_adr_0020s_half_kelvin_floor():
     assert step0.criteria(gpu, cpu)["criteria"]["1_T_com"]["pass"] is True
 
 
-def test_nhc_reading_against_the_hypothesis():
+def test_nhc_reading_on_the_fixed_engine():
     rng = np.random.default_rng(4)
-    # the hypothesis: a Nose-Hoover chain that reads K before RATTLE holds T_on at T0 - T_c/2
-    nhc = series(rng, 180, T0 - 17.0, T0 - 12.0, 6.0, 17.0, noise=3.0)
-    out = step0.nhc_reading(nhc)
-    assert out["reading"] == "consistent with the hypothesis"
-    assert abs(out["predicted_T_on_K"] - (T0 - 17.0)) < 0.1
-    assert out["cancelled_run"]["deficit_K"] == round(T0 - 280.6, 2)
-    fixed = series(rng, 180, T0, T0 + 4.0, 6.0, 17.0, noise=3.0)  # an engine that thermostats after RATTLE
-    assert step0.nhc_reading(fixed)["reading"] == "not consistent with the hypothesis"
+    # README §4.3 (author, 2026-12-28): the arm runs on a build with ucmd-engine#28, where R acts before the chain's
+    # second half step, so T_on should sit at T0 (E2.5 §7); the rule is criterion 1's (ADR 0020 item 2)
+    fixed = series(rng, 180, T0, T0 + 4.0, 6.0, 17.0, noise=3.0)
+    out = step0.nhc_reading(fixed)
+    assert out["reading"] == "at T0"
+    assert abs(out["difference"]) <= max(0.5, 2.0 * out["se"])
+    # the old order (K read before RATTLE) holds T_on at T0 - T_c/2; on this build that would be a failed fix
+    old = series(rng, 180, T0 - 17.0, T0 - 12.0, 6.0, 17.0, noise=3.0)
+    assert step0.nhc_reading(old)["reading"] == "not at T0"
+    # the size: T_c/2 from the same frames beside the cancelled run's deficit, reported without a verdict
+    size = out["cancelled_run"]
+    assert size["deficit_K"] == round(T0 - 280.6, 2)
+    assert size["half_T_c_K"] == out["half_T_c_K"] and size["difference"] == size["deficit_K"] - out["half_T_c_K"]
+    assert "verdict" not in size and "reading" not in size
 
 
 def test_stats_take_the_timestep_from_the_run(tmp_path, monkeypatch):

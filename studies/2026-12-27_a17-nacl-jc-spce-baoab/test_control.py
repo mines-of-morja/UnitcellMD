@@ -4,6 +4,8 @@
 """
 
 import importlib.util
+import os
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -102,14 +104,48 @@ def test_every_job_waits_only_for_earlier_ones_and_the_runs_wait_for_the_gate():
     assert [k for k in after if k.startswith("ext_")] == [f"ext_{s}" for s in control.JUDGED]
 
 
-def test_every_submitted_run_uses_baoab_so_none_waits_for_the_thermostat_order_fix():
-    # README §4.3 (proposed, 2026-12-27): Nosé–Hoover and CSVR read K before RATTLE; BAOAB does not take that path.
-    # So no job of `submit` may run a Nosé–Hoover or CSVR kind; the Nose-Hoover arm is not submitted.
+def test_only_the_reported_nose_hoover_arm_leaves_baoab_and_no_gate_waits_for_it():
+    # README §4.3 (author, 2026-12-28): the Nosé–Hoover arm is submitted again, on a build with ucmd-engine#28; every
+    # other engine job uses BAOAB, which never read K before RATTLE
     stage_kind = {"step0": "step0", "step0-cpu": "step0-cpu", "step0-nhc": "step0-nhc", "run": "production"}
-    kinds = [stage_kind[argv[0]] for _, argv, *_ in control.plan() if argv[0] in stage_kind]
-    assert kinds.count("production") == len(control.SYSTEMS) and {"step0", "step0-cpu"} <= set(kinds)
-    for kind in kinds:
-        assert control.KINDS[kind][:2] == ("langevin-baoab", "langevin"), kind
+    jobs = {key: (stage_kind[argv[0]], after) for key, argv, _, _, after in control.plan() if argv[0] in stage_kind}
+    assert jobs["step0_nhc"] == ("step0-nhc", ["step0"])
+    for key, (kind, _) in jobs.items():
+        if key != "step0_nhc":
+            assert control.KINDS[kind][:2] == ("langevin-baoab", "langevin"), key
+    assert all("step0_nhc" not in after for _, _, _, _, after in control.plan())
+
+
+def git(repo, *args) -> str:
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "PATH": os.environ["PATH"]}  # fmt: skip
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True, env=env).stdout
+
+
+def test_the_nose_hoover_stage_refuses_a_build_without_the_thermostat_order_fix(tmp_path, monkeypatch):
+    repo = tmp_path / "ucmd-engine"
+    (repo / "target" / "release").mkdir(parents=True)
+    git(repo, "init", "-q")
+    git(repo, "commit", "-q", "--allow-empty", "-m", "before the fix")
+    before = git(repo, "rev-parse", "HEAD").strip()
+    git(repo, "commit", "-q", "--allow-empty", "-m", "the fix")
+    fix = git(repo, "rev-parse", "HEAD").strip()
+    monkeypatch.setattr(control, "UCMD", repo / "target" / "release" / "ucmd")
+    monkeypatch.setattr(control, "THERMOSTAT_ORDER_FIX", fix)
+    assert control.has_thermostat_order_fix() is True
+    control.require_thermostat_order_fix()  # passes
+    git(repo, "checkout", "-q", before)
+    assert control.has_thermostat_order_fix() is False
+    with pytest.raises(SystemExit, match="ucmd-engine#28"):
+        control.require_thermostat_order_fix()
+    monkeypatch.setattr(control, "THERMOSTAT_ORDER_FIX", "0" * 40)  # a commit the checkout does not know
+    assert control.has_thermostat_order_fix() is None
+    with pytest.raises(SystemExit, match="ucmd-engine#28"):
+        control.require_thermostat_order_fix()
+
+
+def test_the_fix_is_the_merge_of_ucmd_engine_28():
+    assert control.THERMOSTAT_ORDER_FIX == "b2611e2bf85471f43c4a5f0fdfa8747628922cdd"
 
 
 def test_dry_submission_prints_the_queue_commands(capsys):

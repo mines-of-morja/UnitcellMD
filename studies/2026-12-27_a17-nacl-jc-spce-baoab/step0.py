@@ -26,7 +26,6 @@ T0_K = 298.15
 SKIP_GPU_PS = 100.0  # fresh velocities at t = 0 (as V-3)
 SKIP_CPU_PS = 2.0  # the CPU runs start from the pilot's last frame with its velocities
 CANCELLED_T_ON_K = 280.6  # nacl_m3_w4000, 17.6-35.3 ns (studies/2026-11-27_a17-nacl-jc-spce/README.md, "On hold")
-NHC_TOLERANCE = 0.1  # of T_c/2: the discrete RATTLE multiplier against the exact constraint force (README §4.3)
 
 
 def mean_se(values) -> tuple[float, float]:
@@ -59,21 +58,22 @@ def criteria(gpu: dict, cpu: dict) -> dict:
 
 
 def nhc_reading(nhc: dict) -> dict:
-    """README §4.3 (proposed, reported only): under the Nosé–Hoover chain of the engine's order, T_on = T0 - T_c/2, with
-    T_c/2 from the same run's frames. Consistent if within 0.5 K, 2 combined SE or 10 % of T_c/2."""
+    """README §4.3 (author, 2026-12-28; reported only, never a gate). The arm runs on a build with ucmd-engine#28, where
+    R acts before the chain's second half step, so T_on should sit at T0 (E2.5 §7). "at T0" if T_on - T0 lies within
+    0.5 K or 2 SE, criterion 1's rule (ADR 0020 item 2). Also reported, without a verdict: T_c/2 from the same frames,
+    the deficit the old order gives in this system, beside the cancelled run's deficit."""
     t_on, se_on = mean_se(nhc["T_on_K"])
     half, se_half = mean_se(nhc["half_T_c_K"])
-    predicted = T0_K - half
-    diff = t_on - predicted
-    tol = max(0.5, 2.0 * math.hypot(se_on, se_half), NHC_TOLERANCE * half)
+    diff = t_on - T0_K
     deficit = round(T0_K - CANCELLED_T_ON_K, 2)
     return {
-        "T_on_K": t_on, "se": se_on, "half_T_c_K": half, "half_T_c_se": se_half, "predicted_T_on_K": predicted,
-        "difference": diff, "tolerance": tol, "T_com_K": mean_se(nhc["T_com_K"]),
-        "reading": "consistent with the hypothesis" if abs(diff) <= tol else "not consistent with the hypothesis",
+        "T_on_K": t_on, "se": se_on, "difference": diff, "T_com_K": mean_se(nhc["T_com_K"]),
+        "reading": "at T0" if rigid.within(diff, se_on) else "not at T0",
+        "half_T_c_K": half, "half_T_c_se": se_half,
         "cancelled_run": {"deficit_K": deficit, "half_T_c_K": half, "difference": deficit - half,
-                          "note": "4000-water box, bridge c2cc427 (same NHC and RATTLE code as main), "
-                                  "Nosé–Hoover tau 1 ps; its SE is not recorded"},
+                          "note": "reported, no verdict: 4000-water box, bridge c2cc427 (the old order), Nosé–Hoover "
+                                  "tau 1 ps; its SE is not recorded. Whether the old order explains all of it stays "
+                                  "open (E2.5 §7)"},
     }  # fmt: skip
 
 
