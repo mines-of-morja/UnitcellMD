@@ -21,6 +21,15 @@ ahead" (2026-12-27).
 | #157: should the `timeout` case of the queue test check for a clean stop with a checkpoint, not for one signal? | yes | #166, merged |
 | #158: raise the limit of rule R8 from 2.64 to 3.36 SE before the run (about 15 % false alarms, now 5 %)? | yes | applied: ucmd-inverse#3 (design, code) and #169 (study README), both merged 2026-12-28 |
 
+On 2026-12-28 the author answered four more questions, again asked with a recommendation, with "okay, go ahead":
+
+| question | decision | where |
+|---|---|---|
+| Limits of the NaCl pre-test (Step 0), which failed correct engines too often? | 0.5 K or 2 SE for the displayed temperature. CPU against GPU: 2.7 combined SE, with a CPU run of 60 ps instead of 20 | #173, open |
+| A separate run on the engine from before ucmd-engine#28 (about 30 CPU minutes), to check whether the thermostat defect explains the 280.6 K? | yes, through the workstation's queue; reported only | its own study, follows after #173 |
+| ucmd-engine#27: what should a restart with `--force` and other energy terms do? | stop with an error | ucmd-engine#29, merged |
+| Tag a new ucmd-ff version, so that ucmd-engine gets the fix of ucmd-ff#1? | yes | ucmd-ff `v0.1.1`, ucmd-engine#30, merged |
+
 ## Part B: decided under the delegation
 
 | | decision | where | state on 2026-12-27 |
@@ -54,23 +63,22 @@ ahead" (2026-12-27).
 ## Merged after review
 
 Each pull request was read in full, by this session or by a review agent whose findings this session checked, and its CI
-was green.
+was green. Four exceptions are named below the list.
 
-- **UnitcellMD:** #148 to #154, #158 to #169
+- **UnitcellMD:** #148 to #154, #158 to #169, #172
 - **ucmd-analysis:** #21, #22, #23, #24, #27, #28, #29
 - **ucmd-builder:** #9, #12, #13
-- **ucmd-engine:** #10, #26, #28 (the fix D7 is this session's own; another session's independent NumPy port of the step
-  gives the same result)
-- **ucmd-ff:** #2
+- **ucmd-engine:** #10, #26, #28, #29, #30 (for #28, another session's independent NumPy port of the step gives the same result)
+- **ucmd-ff:** #2, #3
 - **ucmd-inverse:** #3
+
+**Added on 2026-12-28, this session's own work and read by nobody else:** ucmd-engine#29 and #30, ucmd-ff#3, #172. They have tests that fail without the
+change, except the documents of #172 and the version number of ucmd-ff#3.
 
 ## Left to the author
 
 - **The NaCl study for the TDF** (A1.7 §9): the time step (1 or 2 fs) and the GPU time of the full study.
 - **The source of ν per solvent** for the two-solvent VOL frame: a physical parameter.
-- **ucmd-engine#27:** a restart with `--force` and other energy terms loses the new terms without a message. Recommended: an
-  error.
-- **A new ucmd-ff tag:** ucmd-engine uses the fix of ucmd-ff#1 only after one.
 - **Raman (D8):** the level of the QM polarizabilities.
 - **Review tasks** RV-1, 2, 3, 6, 8, 9, 11, RV-7 (points MDAnalysis and argon NVT), RV-10 (points 1, 3, 4, 5), and which
   EC R0 and R1 use once Caleman's EC is in the library set.
