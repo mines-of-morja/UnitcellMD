@@ -1,6 +1,6 @@
 # 2026-12-17 — Why does the Drude energy fail the conformance check in mixed precision? (issue #73, option c)
 
-**Status: CPU part done, GPU part queued (2026-12-19)** (decision Q73.2, `docs/design/polarizability.md` §8; result §6). Written before any run
+**Status: done (2026-12-29): GPU part read, cause found, §9.** Before: CPU part done, GPU part queued (2026-12-19) (decision Q73.2, `docs/design/polarizability.md` §8; result §6). Written before any run
 (publication rule). Two queue jobs, both small. Nothing here changes the model, a tolerance or a parameter.
 
 ## 1. Question
@@ -174,3 +174,35 @@ under `local/` as for §6):
 CPU about 5 min (the CPU part of §6 took 2.5 min with more evaluations); GPU about 5 min (estimate). Output
 `out/breakdown-<mode>/force_breakdown.json`. Tests: `test_force_breakdown.py` (the split is exact; a run on the bridge
 fixture, which needs OpenMM and `UCMD_ENGINE` pointing at an engine checkout, or is skipped).
+
+## 9. GPU result and the cause of the energy deviation (2026-12-29)
+
+**GPU part** (job `j20261219-145501-a50c`, OpenMM 8.5; `summarize.py` by job `j20261222-111710-bb65`):
+
+| reading (§4) | HIP mixed | HIP double |
+|---|---|---|
+| 1, located in PME | met | met |
+| 3, dynamics: largest force deviation of a group, relaxed (limit 2·10⁻⁴) | **3.3·10⁻⁴, not met** | 4.2·10⁻⁷, met |
+| 3, largest ΔU error of a volume move (limit 0.1 k_BT) | 0.054 | 0.000 |
+| 4, speed | 46.3 ns/day | 12.1 ns/day, ratio 3.8, not within 2× |
+
+By §4.3 mixed is not pursued ([decision D3](../../docs/decisions/delegated-2026-12-29.md)).
+
+**Why does HIP double deviate at all?** In 64-bit arithmetic +0.19 kJ/mol on 5·10⁶ is far too much. OpenMM 8.5's GPU source shows
+that charges, the products k_e·q_i·q_j of excluded and of 1–4 pairs, and q² in the self energy are 32-bit in every precision mode
+(`CommonCalcNonbondedForce.cpp`, `kernels/nonbondedParameters.cc`, `kernels/pmeExclusions.cc`). `float32_storage.py` applies exactly these
+roundings on the CPU. No measured deviation enters it.
+
+| box | part | predicted / kJ mol⁻¹ | HIP double − reference / kJ mol⁻¹ |
+|---|---|---|---|
+| R0 electrolyte (this study) | PME direct space and exclusions | +0.1935 | +0.1935 |
+| | PME reciprocal space, with self energy | −0.1240 | −0.1239 |
+| neat DMC, refused at start (`j20261221-093522-eb2b`) | electrostatics; measured: all terms | −0.211 | −0.209 |
+| neat EMC, passed (same job) | electrostatics; measured: all terms | −0.041 | 0.038 (the log gives no sign) |
+
+- In the R0 box the bonded terms add about +0.005 kJ/mol on HIP. They are not predicted here; that is the size of what remains.
+- **This is the offset polarizability.md §8 suspected:** at small core–Drude distance the exclusion term is nearly constant, and all
+  pairs of a kind round alike. So it grows with the number of molecules and hardly depends on the configuration.
+- **Not explained here:** the larger deviation of HIP mixed (−0.78 kJ/mol), where the arithmetic is 32-bit as well.
+- **Run it:** `PYTHONPATH=<ucmd-engine eb50e42>/bridge/src tools/oracle/.venv/bin/python float32_storage.py RUN_TOML BACKEND_REFERENCE_DIR`
+  (seconds; OpenMM 8.6.1, Reference platform).

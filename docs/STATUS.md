@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28.
+Last update: 2026-12-29.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,16 @@ Last update: 2026-12-28.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-29 — the DMC start check is explained, Drude runs stay in double, C0 is held for a thermostat test.** Decided by Claude
+  Opus 5.6 under the author's delegation: [delegated-2026-12-29.md](decisions/delegated-2026-12-29.md).
+  - **DMC start check:** OpenMM's GPU code stores charge products in 32 bits, also in double. This alone predicts −0.211 kJ/mol; measured
+    −0.209. The limit stays; the check should subtract the computed offset (engine change, to do).
+  - **R0, neat EMC:** the molecule centres run 5.1 K too warm. A short Langevin run tests whether the Nosé–Hoover scheme is the cause;
+    until then no further R0 or R1 liquid run, and D is provisional.
+  - **#73:** mixed precision misses the force criterion, so it is not pursued. ADR 0029 is withdrawn.
+  - **Submitted (CPU, waiting for the paused workers):** INV-1, INV-2 and the L₊₊ check.
+  - **Open, the author's:** unpausing the workers; the `ucmd-engine` update after `j20261221-214019-8bb2`.
 
 - **2026-12-27 — decisions, review tasks and merges.**
   - The author's answers, the delegated decisions, the merged pull requests and what is left to the author:
