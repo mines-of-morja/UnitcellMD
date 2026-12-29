@@ -25,8 +25,8 @@ On 2026-12-28 the author answered four more questions, again asked with a recomm
 
 | question | decision | where |
 |---|---|---|
-| Limits of the NaCl pre-test (Step 0), which failed correct engines too often? | 0.5 K or 2 SE for the displayed temperature. CPU against GPU: 2.7 combined SE, with a CPU run of 60 ps instead of 20 | #173, open |
-| A separate run on the engine from before ucmd-engine#28 (about 30 CPU minutes), to check whether the thermostat defect explains the 280.6 K? | yes, through the workstation's queue; reported only | its own study, follows after #173 |
+| Limits of the NaCl pre-test (Step 0), which failed correct engines too often? | 0.5 K or 2 SE for the displayed temperature. CPU against GPU: 2.7 combined SE, with a CPU run of 60 ps instead of 20 | #173, merged; the simulation behind it is `false_alarms.py` there |
+| A separate run on the engine from before ucmd-engine#28 (about 30 CPU minutes), to check whether the thermostat defect explains the 280.6 K? | yes, through the workstation's queue; reported only | `studies/2026-12-28_nhc-order-rigid-water`, prepared, not run |
 | ucmd-engine#27: what should a restart with `--force` and other energy terms do? | stop with an error | ucmd-engine#29, merged |
 | Tag a new ucmd-ff version, so that ucmd-engine gets the fix of ucmd-ff#1? | yes | ucmd-ff `v0.1.1`, ucmd-engine#30, merged |
 
@@ -57,23 +57,23 @@ On 2026-12-28 the author answered four more questions, again asked with a recomm
   removed them, so constrained molecules ran too cold: 278 K instead of 300 K in the new tests.
 - Unaffected: runs without constraints, without a thermostat, and Langevin runs. So every electrolyte run with flexible bonds
   stays as it is.
-- Affected on record: the cancelled NaCl/SPC/E run (280.6 K instead of 298.15 K; whether this explains all of it is open)
-  and arm X of V-3 (below 0.1 K).
+- Affected on record: the cancelled NaCl/SPC/E run (280.6 K instead of 298.15 K) and arm X of V-3 (below 0.1 K). A trial
+  in a small box supports that this explains the 280.6 K (`studies/2026-12-28_nhc-order-rigid-water`); the full run is open.
 
 ## Merged after review
 
 Each pull request was read in full, by this session or by a review agent whose findings this session checked, and its CI
-was green. Four exceptions are named below the list.
+was green. The exceptions are named below the list.
 
-- **UnitcellMD:** #148 to #154, #158 to #169, #172
+- **UnitcellMD:** #148 to #154, #158 to #169, #172, #173, #175
 - **ucmd-analysis:** #21, #22, #23, #24, #27, #28, #29
 - **ucmd-builder:** #9, #12, #13
-- **ucmd-engine:** #10, #26, #28, #29, #30 (for #28, another session's independent NumPy port of the step gives the same result)
+- **ucmd-engine:** #10, #26, #28 to #31 (for #28, another session's independent NumPy port of the step gives the same result)
 - **ucmd-ff:** #2, #3
 - **ucmd-inverse:** #3
 
-**Added on 2026-12-28, this session's own work and read by nobody else:** ucmd-engine#29 and #30, ucmd-ff#3, #172. They have tests that fail without the
-change, except the documents of #172 and the version number of ucmd-ff#3.
+**Added on 2026-12-28, this session's own work and read by nobody else:** ucmd-engine#29 to #31, ucmd-ff#3, #172, #175.
+They have tests or checks that fail without the change, except the documents (#172, #175) and the version number (ucmd-ff#3).
 
 ## Left to the author
 

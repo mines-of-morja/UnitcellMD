@@ -42,8 +42,13 @@ Last update: 2026-12-28.
   - **Done:** RV-5 (what a configurational thermometer reads), RV-12 (ledger entries for the references the wiki cites),
     RV-14 (R0 and R1 pin their library templates).
   - **Partly done:** RV-4 (the source of ν per solvent is the author's), RV-7 (harmonic MSD tests), RV-10 (points 2 and 6).
-  - **Next:** CPU job of `2026-12-07_sc2-a15-gk-velocities` README §10 E; the NaCl pre-test once its study is merged;
-    rigid water before and after ucmd-engine#28. All three need the workstation's queue.
+  - **Next, on the workstation's queue:** the CPU job of `2026-12-07_sc2-a15-gk-velocities` README §10 E; the NaCl pre-test
+    (`2026-12-27_a17-nacl-jc-spce-baoab`, Step 0 only); after it `2026-12-28_nhc-order-rigid-water`, the same Nosé–Hoover run
+    on the engine from before ucmd-engine#28 (does the defect explain the 280.6 K?).
+  - **Trial of that run in a small box (2026-12-28, CPU):** rigid water with NaCl at 298.15 K reads 282.2 ± 1.4 K on the old
+    engine and 299.0 ± 1.2 K on the fixed one. The predicted deficit is 17.5 K; the cancelled NaCl run had 17.55 K. So the
+    defect very probably explains the 280.6 K.
+  - **Build without HDF5 (ucmd-engine#31):** `--no-default-features` had linked HDF5 anyway; fixed, with a check in CI.
 
 - **2026-12-27 — bug hunt over all repos: 22 issues, each with a fix and a test that failed before it.** One PR per repo,
   branch `claude/bug-hunt-fixes`.

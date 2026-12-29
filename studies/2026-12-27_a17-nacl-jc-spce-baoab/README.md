@@ -81,9 +81,9 @@ puts this system where ADR 0020 says it should be, before any target run.
   - Criterion 2 has criterion 1's 0.5 K floor, for the terms §4.2 leaves out.
   - Criterion 3 uses 2.7 combined SE, the 5 % limit for two comparisons: Student's t with 9 degrees of freedom gives
     2.685 (10 blocks). The CPU run is 60 ps, which makes the limit about 1.2–1.7 K for T_on (reviewer's estimate).
-  - False alarms for correct engines, as estimated by the session that reviewed this study, from a simulation with an
-    assumed correlation time of 0.5–1 ps: below 1 % for criterion 2 and 5–6 % for criterion 3. With 2 SE and a 20 ps
-    CPU run, the whole gate failed wrongly in 29–40 % of cases. That simulation is not in this repository.
+  - False alarms for correct engines, simulated with an assumed correlation time of 0.5–1 ps (`false_alarms.py`): below
+    1 % for criterion 2, 5–6 % for criterion 3, 6–10 % for the whole gate. As first written (2 SE, 20 ps on the CPU) the
+    gate would have failed wrongly in 30–41 % of cases.
 - **Pass:** all three. Only then do the production jobs start; they wait for the gate job.
 - **Fail:** stop and report. No production job runs.
 

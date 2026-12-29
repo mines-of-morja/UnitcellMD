@@ -1,0 +1,33 @@
+format = "ucmd-build"
+version = "0.1"
+name = "spce_nacl_small"
+seed = 274
+
+[forcefield]
+source = "library"
+set = "nacl-jc-spce"
+
+[[component]]
+name = "Na"
+molecule = { library = "Na" }
+count = 27
+
+[[component]]
+name = "Cl"
+molecule = { library = "Cl" }
+count = 27
+
+[[component]]
+name = "water"
+molecule = { library = "water" }
+count = 500
+
+[box]
+length_nm = 2.505
+
+[packing]
+method = "packmol"
+tolerance_nm = 0.2
+
+[velocities]
+temperature_K = 298.15
