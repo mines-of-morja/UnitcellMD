@@ -67,3 +67,16 @@ def test_allowance():
     assert old_engine.allowance(17.55, 0.2) == pytest.approx(1.755)
     assert old_engine.allowance(1.0, 0.1) == 0.5
     assert old_engine.allowance(1.0, 0.6) == 1.2
+
+
+def test_the_trial_is_the_same_run_but_shorter():
+    path = Path(__file__).with_name("trial") / "trial.py"
+    trial_spec = importlib.util.spec_from_file_location("trial", path)
+    trial = importlib.util.module_from_spec(trial_spec)
+    trial_spec.loader.exec_module(trial)
+    long, short = tomllib.loads(old_engine.run_text(control, "x")), tomllib.loads(trial.nhc_text())
+    assert (long["run"].pop("steps"), short["run"].pop("steps")) == (10000, 3000)
+    assert long["output"].pop("checkpoint") != short["output"].pop("checkpoint")
+    assert (long.pop("system"), short.pop("system")) == ("x", "../start.ucsys")
+    assert long == short
+    assert "barostat" not in tomllib.loads(trial.equilibration_text())
