@@ -594,32 +594,35 @@ def molecular_system(
     def sites(i: int) -> list[int]:
         return [i, drude_of[i]] if i in drude_of else [i]
 
+    # One exclusion set for every nonbonded force (OpenMM's CPU platform requires it): all particle pairs of the
+    # excluded and 1-4 atom pairs, and every core with its own Drude particle.
+    exclusions: list[tuple[int, int, float]] = []  # (x, y, w)
+    for w, atom_pairs in ((0.0, top.excluded), (top.scale_14_coulomb, top.pairs14)):
+        for i, j in atom_pairs:
+            exclusions += [(x, y, w) for x in sites(i) for y in sites(j)]
+    exclusions += [(core, d, 0.0) for core, d in drude_of.items()]
     coulomb = mm.NonbondedForce()
     for q in q_particle:
         coulomb.addParticle(q, 1.0, 0.0)
-    for w, atom_pairs in ((0.0, top.excluded), (top.scale_14_coulomb, top.pairs14)):
-        for i, j in atom_pairs:
-            for x in sites(i):
-                for y in sites(j):
-                    coulomb.addException(x, y, w * q_particle[x] * q_particle[y], 1.0, 0.0)
-    for core, d in drude_of.items():
-        coulomb.addException(core, d, 0.0, 1.0, 0.0)
+    for x, y, w in exclusions:
+        coulomb.addException(x, y, w * q_particle[x] * q_particle[y], 1.0, 0.0)
     species = None
     if top.species_scale is not None:
         assert top.molecule_type_index is not None
         mtype = np.concatenate([top.molecule_type_index, np.zeros(top.n_particles - n0, dtype=int)])
         species = (mtype, top.species_scale)
+    # Drude particles have no LJ (§5.4): ε = 0, and in a type table an extra type with ε = 0
     sig = np.concatenate([top.sigma_nm, np.ones(top.n_particles - n0)])
     eps = np.concatenate([top.epsilon_kjmol, np.zeros(top.n_particles - n0)])
     pairs = top.pairs
     if pairs is not None and dr is not None:
-        pairs = PairTable(np.concatenate([pairs.type_index, np.zeros(len(dr.atom), dtype=int)]),
-                          pairs.sigma_nm, pairs.epsilon_kjmol)  # fmt: skip
+        nt = len(pairs.sigma_nm)
+        sig_t, eps_t = np.ones((nt + 1, nt + 1)), np.zeros((nt + 1, nt + 1))
+        sig_t[:nt, :nt], eps_t[:nt, :nt] = pairs.sigma_nm, pairs.epsilon_kjmol
+        pairs = PairTable(np.concatenate([pairs.type_index, np.full(len(dr.atom), nt)]), sig_t, eps_t)
     lj = _lj_nonbonded(top.combination_rule, sig, eps, pairs, lj_mode == "potential-shift", species)
-    for i, j in (*top.excluded, *top.pairs14):
-        lj.addExclusion(i, j)
-    if dr is not None:  # LJ acts between the atoms (cores) only (§5.4)
-        lj.addInteractionGroup(range(n0), range(n0))
+    for x, y, _ in exclusions:
+        lj.addExclusion(x, y)
     lj.setUseLongRangeCorrection(False)
     if periodic:
         coulomb.setNonbondedMethod(mm.NonbondedForce.PME)
@@ -650,7 +653,7 @@ def molecular_system(
         force.setForceGroup(group)
         system.addForce(force)
     if dr is not None:
-        for group, force in _drude_forces(top, drude_of, periodic):
+        for group, force in _drude_forces(top, drude_of, periodic, [(x, y) for x, y, _ in exclusions]):
             force.setForceGroup(group)
             system.addForce(force)
     return system
@@ -662,13 +665,14 @@ def _tt_minus_one(order: int) -> str:
     return f"(-ctt*exp(-btt*r)*({' + '.join(terms)}))"
 
 
-def _drude_forces(top: Topology, drude_of: dict[int, int], periodic: bool) -> list[tuple[int, mm.Force]]:
+def _drude_forces(top: Topology, drude_of: dict[int, int], periodic: bool,
+                  exclusions: list[tuple[int, int]]) -> list[tuple[int, mm.Force]]:  # fmt: skip
     """Spring (group 8), Thole (9) and Tang–Toennies (10) terms of §5.4.
 
-    Pairs of polarizable atoms that are not excluded and not 1-4 go through CustomNonbondedForces
-    over the polarizable particles (cores and Drude particles; the cutoff is `thole_cutoff_nm`, so
-    the correction is zero beyond it, as g = w and f = 1 there). The excluded and 1-4 pairs of
-    polarizable atoms are explicit CustomBondForces with their own w.
+    Pairs of polarizable atoms that are not excluded and not 1-4 go through CustomNonbondedForces over all
+    particles (the non-polarizable ones carry a dipole charge of zero; the cutoff is `thole_cutoff_nm`, so the
+    correction is zero beyond it, as g = w and f = 1 there). They share `exclusions` with the other nonbonded
+    forces. The excluded and 1-4 pairs of polarizable atoms are explicit CustomBondForces with their own w.
     """
     dr = top.drude
     assert dr is not None
@@ -705,16 +709,11 @@ def _drude_forces(top: Topology, drude_of: dict[int, int], periodic: bool) -> li
             f.addPerParticleParameter(name)
         f.addGlobalParameter("ke", COULOMB_KJMOL_NM)
         for n in range(top.n_particles):
+            # a non-polarizable atom: no dipole charge, so every term with it is zero (a, α^(1/6) = 1 keep s finite)
             row = particles[index[n]][1:] if n in index else (0.0, 0.0, 1.0, 1.0, 0.0)
             f.addParticle(list(row))
-        pset = [p[0] for p in particles]
-        f.addInteractionGroup(pset, pset)
-        for a in pol:
-            f.addExclusion(a, drude_of[a])  # core and own Drude particle: the spring only
-        for i, j in special:
-            for x in (i, drude_of[i]):
-                for y in (j, drude_of[j]):
-                    f.addExclusion(x, y)
+        for x, y in exclusions:
+            f.addExclusion(x, y)
         f.setNonbondedMethod(mm.CustomNonbondedForce.CutoffPeriodic if periodic else mm.CustomNonbondedForce.CutoffNonPeriodic)
         f.setCutoffDistance(rc)
         f.setUseLongRangeCorrection(False)

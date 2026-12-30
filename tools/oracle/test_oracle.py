@@ -7,9 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import openmm as mm
-import pytest
-
 import oracle
+import pytest
 
 FIXTURES = Path(__file__).resolve().parents[2] / "spec" / "fixtures" / "valid"
 
@@ -229,7 +228,7 @@ REFERENCE = Path(__file__).resolve().parent / "reference" / "molecules"
 
 
 def drude_emc_package(tmp: Path, *, n: int = 2, cell_nm: float | None = None, shift_nm=(0.0, 0.42, 0.25),
-                      damped: bool = True, scale: float | None = 0.9) -> Path:  # fmt: skip
+                      damped: bool = True, scale: float | None = 0.9, override: bool = False) -> Path:  # fmt: skip
     """`n` EMC of the oracle's reference molecule with a Drude particle on every heavy atom.
 
     PLACEHOLDERS for tests, not parameters: α = 1·10⁻³ nm³ on every heavy atom; k, m_D, a and the
@@ -252,12 +251,15 @@ def drude_emc_package(tmp: Path, *, n: int = 2, cell_nm: float | None = None, sh
                                    "c": 1.0, "order": 4}]  # fmt: skip
     if scale is not None:
         ff["lj_species_scale"] = [{"molecule_types": ["EMC", "EMC"], "epsilon_scale": scale}]
+    if override:  # placeholder pair override (carbonyl C with ester O), only to exercise the type-table path
+        types = {a["name"]: a["type"] for a in doc["molecule_types"]["EMC"]["atoms"]}
+        ff["pair_overrides"] = [{"types": [types["C00"], types["O01"]], "sigma_nm": 0.31, "epsilon_kjmol": 0.4}]
     doc.update(spec_version="0.2.0", components=[{"molecule_type": "EMC", "count": n}], atom_count=n * len(x),
                cell_nm=None if cell_nm is None else (np.eye(3) * cell_nm).tolist(),
                periodicity=[cell_nm is not None] * 3)  # fmt: skip
     centre = 0.5 * (cell_nm or 0.0)
     pos = np.vstack([x + centre + m * np.asarray(shift_nm) for m in range(n)])
-    d = tmp / f"drude-emc{n}-{cell_nm}-{damped}-{scale}.ucsys"
+    d = tmp / f"drude-emc{n}-{cell_nm}-{damped}-{scale}-{override}.ucsys"
     d.mkdir()
     (d / "system.json").write_text(json.dumps(doc, indent=1))
     np.save(d / "positions.npy", pos)
@@ -307,8 +309,12 @@ def numpy_spec_energy(top: oracle.Topology, x: np.ndarray) -> dict[str, float]:
                     elec += K_E * g * qa * qb / r
             if (i, j) in w and w[(i, j)] == 0.0:
                 continue
-            sig = math.sqrt(top.sigma_nm[i] * top.sigma_nm[j])  # geometric (OPLS)
-            eps = math.sqrt(top.epsilon_kjmol[i] * top.epsilon_kjmol[j])
+            if top.pairs is not None:  # the type table (pair_table, checked on Kob–Andersen above)
+                a, b = top.pairs.type_index[i], top.pairs.type_index[j]
+                sig, eps = top.pairs.sigma_nm[a, b], top.pairs.epsilon_kjmol[a, b]
+            else:
+                sig = math.sqrt(top.sigma_nm[i] * top.sigma_nm[j])  # geometric (OPLS)
+                eps = math.sqrt(top.epsilon_kjmol[i] * top.epsilon_kjmol[j])
             if top.species_scale is not None:
                 eps *= top.species_scale[top.molecule_type_index[i], top.molecule_type_index[j]]
             if (i, j) in w:
@@ -349,14 +355,16 @@ def _random_drudes(top, seed, size=0.01):
     return oracle.extended_positions(top, top.positions_nm, rng.normal(scale=size, size=(len(top.drude.atom), 3)))
 
 
-@pytest.mark.parametrize("which", ["li-water", "emc2", "emc2-undamped-unscaled", "emc3"])
+@pytest.mark.parametrize("which", ["li-water", "emc2", "emc2-undamped-unscaled", "emc3", "emc2-override"])
 def test_drude_energy_equals_the_spec_formula(tmp_path, which) -> None:
     if which == "li-water":
         top = oracle.load_topology(FIXTURES / "drude-li-water")
     else:
         n = 3 if which == "emc3" else 2
         plain = which.endswith("unscaled")
-        top = oracle.load_topology(drude_emc_package(tmp_path, n=n, damped=not plain, scale=None if plain else 0.9))
+        top = oracle.load_topology(drude_emc_package(tmp_path, n=n, damped=not plain, scale=None if plain else 0.9,
+                                                     override=which.endswith("override")))  # fmt: skip
+        assert (top.pairs is not None) == which.endswith("override")
     x = _random_drudes(top, 7)
     terms = oracle.energy_terms(oracle.molecular_system(top), x)
     ref = numpy_spec_energy(top, x)
@@ -481,7 +489,7 @@ def engine_singlepoint(pkg: Path, x: np.ndarray, providers: str, work: Path) -> 
 @pytest.mark.skipif(ENGINE is None, reason="set UCMD_DRUDE_ENGINE to a ucmd binary with Drude single points")
 @pytest.mark.parametrize(
     "case",
-    ["li-water-direct", "emc2-pme-tail", "emc2-pme", "emc3-pme-undamped-unscaled"],
+    ["li-water-direct", "emc2-pme-tail", "emc2-pme", "emc3-pme-undamped-unscaled", "emc2-pme-override-tail"],
 )
 def test_oracle_matches_ucmd_singlepoint(tmp_path, case) -> None:
     """Term by term against the engine (an independent implementation in Rust, ucmd-engine docs/drude.md),
@@ -491,7 +499,8 @@ def test_oracle_matches_ucmd_singlepoint(tmp_path, case) -> None:
     else:
         n = 3 if case.startswith("emc3") else 2
         plain = case.endswith("unscaled")
-        pkg = drude_emc_package(tmp_path, n=n, cell_nm=3.0, damped=not plain, scale=None if plain else 0.9)
+        pkg = drude_emc_package(tmp_path, n=n, cell_nm=3.0, damped=not plain, scale=None if plain else 0.9,
+                                override="override" in case)  # fmt: skip
         rc, tail = 1.2, case.endswith("tail")
         providers = (f'cutoff_nm = {rc}\ncoulomb = "pme"\newald_tolerance = 1e-6\n'
                      f'dispersion_correction = {str(tail).lower()}\nneighbor_skin_nm = 0.1')  # fmt: skip

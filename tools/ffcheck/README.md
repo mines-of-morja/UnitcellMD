@@ -279,3 +279,47 @@ terms.**
 - Open: 1 (PF₆⁻ bonded).
 
 Nine of the eleven claims are not yet checked against their sources. The ab initio route (R1) is measured by this share.
+
+## `fixed_structure.py`: energies at fixed structure (cohesion step 0, 2026-12-30)
+
+Intermolecular energy per molecule on stored liquid frames, and one molecule in the gas phase (single point and
+local minimum), for fixed-charge and Drude packages (spec 0.1 and 0.2). It generalizes D2's method
+(`studies/2026-12-21_m1-emc-cohesion-terms`) to polarizable packages and to variant models on the same frames.
+
+```sh
+tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py terms MODEL.ucsys FRAMES.npz --composition REF.ucsys \
+    [--box package|frames] [--scf-platform CPU] --out terms.json
+tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py gas MODEL.ucsys [--positions X.npy] [--minimize] --out gas.json
+```
+
+- **Split.** E_inter,T = E_liquid,T − Σ E_molecule-alone,T per term, each molecule alone in its liquid conformation.
+  For Drude packages, `coulomb` is the permanent part (the q′ package, equal to every Drude particle on its core) and
+  `induction` = E_SCF − E_permanent (all electrostatics plus springs); its intermolecular part is the liquid's minus
+  the molecules' own. LJ includes the tail of the frame's box.
+- **Variants:** `--composition` puts MODEL's molecule types and force field on REF's frames, after checking atom
+  names, elements, masses and bonds.
+- **SCF:** d ← d + F_D/k with Anderson mixing to max |F_D| < 1 kJ mol⁻¹ nm⁻¹ (energy error < 1.2·10⁻⁶ kJ/mol per
+  Drude particle); `--scf-platform CPU` relaxes on OpenMM's CPU platform to 10 kJ mol⁻¹ nm⁻¹ first (its
+  single-precision floor is about 1.6), then the Reference platform finishes. Every energy is the Reference platform's.
+  No convergence is an error.
+- **Gas phase:** `gas_phase()` also takes extra OpenMM forces (restraints for torsion scans), reported apart.
+- **Why here and not in `tools/oracle`:** the oracle translates a package into OpenMM and is checked against NumPy and
+  the engine; this is a force-field check built on that translation, like `li_binding*.py`. The spec 0.2 translation
+  (Drude particles, K_LJ) went into the oracle, so every user shares it.
+
+**Tests** (`test_fixed_structure.py`; numbers of 2026-12-30, OpenMM 8.6.1 Reference):
+
+| check | result | required |
+|---|---|---|
+| two point charges: Coulomb and LJ against the closed form | passes | 1e-12 |
+| a charge and a Drude atom: induction against the exact 1-D minimum of U(d), r = 0.3, 0.5, 1 nm | passes | 1e-9 |
+| the same, far field: tends to −½ α E²/k_e | deviation falls with r, < 1 % at 1 nm | — |
+| two Drude atoms with Thole: induction against a NumPy minimization of the spec's site formula | passes | 1e-7 |
+| EMC dimer with placeholder Drude particles, damping and K_LJ: PME in a 6 nm box against the cluster | passes | 0.1 kJ/mol (D2's) |
+| D2's frames (`D2_FRAMES`, `V1_PACKAGE`): frames 0 and 10 of `emc_s1a` | Coulomb, LJ, tail identical to D2's `terms.json` (relative difference 0) | 1e-9 |
+| SCF state of a periodic Drude fixture (3 EMC, PME, tail) given to `ucmd singlepoint` eb50e42 (`UCMD_DRUDE_ENGINE`) | energy 3.9·10⁻¹³ relative; the engine sees max \|F_D\| = 0.446, the tool's own value | 1e-6; below the SCF tolerance |
+| gas phase: reference EMC single point against its stored terms; the minimum is stationary; Drude self-induction < 0; a restraint stays out of the terms | passes | 1e-12; RMS force < 0.01 |
+| non-converging SCF raises | passes | |
+
+**Cost** (one 500-EMC frame, 7500 atoms, 16 threads): fixed charge 8 s; R1 Drude 35 s with `--scf-platform CPU`
+(7 CPU and 3 Reference iterations; 204 s on the Reference platform alone).
