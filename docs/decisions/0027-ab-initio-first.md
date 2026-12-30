@@ -16,6 +16,13 @@
 - **Strictness rule:** Q-AI.1 of [delegated-2026-12-05.md](delegated-2026-12-05.md). This ADR cites it and does not
   restate it differently.
 
+> **Amended 2026-12-30, the author's decision** ("yes" to the question whether the 1 M Gruber data count as already seen):
+> - **Seen data are not a blind test.** The 1 M Gruber data have been compared with M1 many times. They stay validation, but only the
+>   other concentrations are still held out. [held-out-data.md](../research/held-out-data.md) lists the state of every data set.
+> - **Diagnosis is not fitting.** Experiment may show where to look first. It never sets a value, the QM level or the moment to stop.
+>   Test: with every experimental file deleted, the parameter must come out of the QM inputs unchanged. The exceptions of a) stay (the
+>   state point, and the declared calibration).
+
 ## Context
 
 The first scientific target (PLAN.md §1) is the MD part of Lehnert 2025: κ and t₊ of LiPF₆ in

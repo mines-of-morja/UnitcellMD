@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-29.
+Last update: 2026-12-30.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,10 @@ Last update: 2026-12-29.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-30 — new order of work: solvents first, then backwards to the QM (author).** No R1 electrolyte run before neat EMC and DMC are
+  judged. Plan and first steps: [forcefield-iteration.md](design/forcefield-iteration.md) §8, tasks BW-1 to BW-3. The 1 M Gruber data count as
+  seen: [held-out-data.md](research/held-out-data.md), ADR 0027 amended. The queue runs again.
 
 - **2026-12-29 — the DMC start check is explained, Drude runs stay in double, C0 is held for a thermostat test.** Decided by Claude
   Opus 5.6 under the author's delegation: [delegated-2026-12-29.md](decisions/delegated-2026-12-29.md).
