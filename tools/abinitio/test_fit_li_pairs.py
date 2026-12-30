@@ -225,7 +225,9 @@ def test_openmm_pair_force_is_the_fitted_term(tmp_path, ec_curve, form):
     path = write_package(tmp_path / "p.ucsys", {"EC": partner_of(ec_curve)}, positions=pos)
     top = oracle.load_topology(path)
     top = dataclasses.replace(top, charges_e=np.r_[q, top.charges_e[1:]])
-    model = f.FixedChargeModel(f.load_package_ff(path), ec_curve, alpha_A3=np.linspace(0.3, 1.5, 10))
+    model = f.FixedChargeModel(
+        f.load_package_ff(path), ec_curve, alpha_A3=np.linspace(0.3, 1.5, 10)
+    )
     coef = TRUE[form]
     terms = f.template_pair_terms(model, form, coef, q)
 
@@ -233,10 +235,15 @@ def test_openmm_pair_force_is_the_fitted_term(tmp_path, ec_curve, form):
         sysm = oracle.molecular_system(top)
         if with_term:
             sysm.addForce(f.pair_force(0, list(range(1, 11)), terms))
-        ctx = mm.Context(sysm, mm.VerletIntegrator(0.001), mm.Platform.getPlatformByName("Reference"))
+        ctx = mm.Context(
+            sysm, mm.VerletIntegrator(0.001), mm.Platform.getPlatformByName("Reference")
+        )
         ctx.setPositions(x)
-        return ctx.getState(getEnergy=True).getPotentialEnergy().value_in_unit(
-            mm.unit.kilojoule_per_mole)
+        return (
+            ctx.getState(getEnergy=True)
+            .getPotentialEnergy()
+            .value_in_unit(mm.unit.kilojoule_per_mole)
+        )
 
     far = pos.copy()
     far[0] = [1.0e4, 0.0, 0.0]
@@ -252,7 +259,8 @@ def test_ion_partner_charges_move_with_li(tmp_path):
     el, b, _ = partner_of(c)
     q = np.where(np.array(el) == "P", 1.005, -0.2925)  # net −0.75, as an M1-like package
     model = f.FixedChargeModel(
-        f.load_package_ff(write_package(tmp_path / "pf6.ucsys", {"PF6": (el, b, q)}, 0.75)), c)
+        f.load_package_ff(write_package(tmp_path / "pf6.ucsys", {"PF6": (el, b, q)}, 0.75)), c
+    )
     assert model.partner_charges(1.0).sum() == pytest.approx(-1.0, abs=1e-12)
     assert model.partner_charges(0.75) == pytest.approx(q)
     r = np.linalg.norm(c.partner_nm - c.li_nm[0], axis=1)
@@ -311,7 +319,8 @@ def test_target_ii_at_zeta_is_target_i_at_full_charge(ec_model, form):
     assert a["residual_kcalmol"] == pytest.approx(b["residual_kcalmol"], abs=1e-9)
     assert a["ff_min_offset_angstrom"] == b["ff_min_offset_angstrom"]
     assert list(a["fit"]["coefficients"].values()) == pytest.approx(
-        list(b["fit"]["coefficients"].values()), rel=1e-9)
+        list(b["fit"]["coefficients"].values()), rel=1e-9
+    )
     c = f.fit_case({"EC": ec_model}, form, "i", 0.75, "P", ["EC"], f.Bands())["curves"]["EC"]
     assert c["weighted_rms"] != pytest.approx(b["weighted_rms"], rel=1e-3)
 
@@ -357,8 +366,9 @@ def test_l3_minimum_along_the_line(tmp_path, shift, ok):
     coef = np.array(TRUE["12-6"])
     rstar = (2 * coef[0] / coef[1]) ** (1 / 6) * 10  # Å, the 12-6 minimum
     c = one_atom_curve(rstar + shift)
-    pkg = f.load_package_ff(write_package(tmp_path / "x.ucsys",
-                                          {"X": (["O"], np.zeros((1, 1), bool), np.zeros(1))}))
+    pkg = f.load_package_ff(
+        write_package(tmp_path / "x.ucsys", {"X": (["O"], np.zeros((1, 1), bool), np.zeros(1))})
+    )
     m = f.FixedChargeModel(pkg, c)
     p = f.prepare(m, "12-6", "i", 1.0, f.Bands())
     ev = f.evaluate(p, "12-6", "i", coef, f.Bands())
@@ -464,7 +474,9 @@ def test_drude_induction_of_one_atom_at_long_range(tmp_path):
     c = one_atom_curve(9.0)
     pkg = write_package(tmp_path / "x.ucsys", {"X": (["O"], np.zeros((1, 1), bool), np.zeros(1))})
     alpha = 1.2  # Å³, test value
-    prm = json.loads(write_params(tmp_path / "p.json", "X", ["O"], [0.0], [alpha], 0.03).read_text())
+    prm = json.loads(
+        write_params(tmp_path / "p.json", "X", ["O"], [0.0], [alpha], 0.03).read_text()
+    )
     m = f.DrudeModel(pkg, c, prm, li_lj=(0.15, 0.7))
     r = c.r_angstrom * 0.1
     want = -0.5 * K_E * alpha * 1e-3 / r**4
@@ -500,11 +512,16 @@ def test_drude_relaxation_does_not_see_the_pair_term(ec_drude, ec_curve):
     ctx = f._context(full, pos)
     mm.LocalEnergyMinimizer.minimize(ctx, 1e-6, 0)
     e_full = f._energy(ctx) - m.e_alone
-    mine = m.e_rest(ec_curve.li_nm[k:k + 1], 1.0) + f.columns(m, "12-6", ec_curve.li_nm[k:k + 1])[1] @ coef
+    mine = (
+        m.e_rest(ec_curve.li_nm[k : k + 1], 1.0)
+        + f.columns(m, "12-6", ec_curve.li_nm[k : k + 1])[1] @ coef
+    )
     assert e_full == pytest.approx(mine[0], abs=1e-4)
     # the induction is there: the Drude E_elec is below the fixed-charge Coulomb of the same q'
-    fixed = K_E * (m.q_prime / np.linalg.norm(ec_curve.partner_nm - ec_curve.li_nm[k], axis=1)).sum()
-    assert m.e_elec(ec_curve.li_nm[k:k + 1], 1.0)[0] < fixed - 1.0
+    fixed = (
+        K_E * (m.q_prime / np.linalg.norm(ec_curve.partner_nm - ec_curve.li_nm[k], axis=1)).sum()
+    )
+    assert m.e_elec(ec_curve.li_nm[k : k + 1], 1.0)[0] < fixed - 1.0
 
 
 @pytest.mark.parametrize("form", sorted(f.C4_FORMS))

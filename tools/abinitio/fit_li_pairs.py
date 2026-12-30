@@ -209,7 +209,7 @@ def load_curve(path: Path, *, orientation: str = "radial", delta_knots: str = "d
     li_nm = np.array(li) * NM_PER_ANGSTROM
     partner_nm = partner * NM_PER_ANGSTROM
     label = doc["anchor"]  # element + 1-based index in the partner fragment, e.g. "O2"
-    anchor = int(label[len(label.rstrip("0123456789")):]) - 1
+    anchor = int(label[len(label.rstrip("0123456789")) :]) - 1
     if elements[anchor] != label.rstrip("0123456789"):
         raise ValueError(f"{path}: anchor {label} is not a {label.rstrip('0123456789')}")
     offsets = np.array([p["offset_angstrom"] for p in pts], float)
@@ -364,7 +364,9 @@ def load_package_ff(path: Path) -> PackageFF:
     if ff is None:
         raise ValueError(f"{path}: not parameterized")
     if ff.get("drude"):
-        raise ValueError(f"{path}: a polarizable package; the fixed-charge model reads 0.1 packages")
+        raise ValueError(
+            f"{path}: a polarizable package; the fixed-charge model reads 0.1 packages"
+        )
     ov = {tuple(o["types"]): (float(o["sigma_nm"]), float(o["epsilon_kjmol"]))
           for o in ff.get("pair_overrides", [])}  # fmt: skip
     return PackageFF(repo_rel(Path(path)), sha256(f), ff["combination_rule"], ff["atom_types"], ov,
@@ -385,7 +387,9 @@ def match_partner(pkg: PackageFF, curve: Curve) -> tuple[str, list[int]]:
         if maps:
             found.append((name, maps))
     if len(found) != 1:
-        raise ValueError(f"{curve.system}: {len(found)} package molecule types match the QM partner")
+        raise ValueError(
+            f"{curve.system}: {len(found)} package molecule types match the QM partner"
+        )
     name, maps = found[0]
     atoms = pkg.molecule_types[name]["atoms"]
     ref = None
@@ -450,7 +454,9 @@ class FixedChargeModel(Model):
         lj = [pkg.lj(self.li_type, t) for t in self.types]
         self.sigma = np.array([x[0] for x in lj])
         self.epsilon = np.array([x[1] for x in lj])
-        self.alpha_nm3 = None if alpha_A3 is None else np.asarray(alpha_A3, float) * ANGSTROM3_IN_NM3
+        self.alpha_nm3 = (
+            None if alpha_A3 is None else np.asarray(alpha_A3, float) * ANGSTROM3_IN_NM3
+        )
         self.polarizable_li = False
         self.polarizable = np.zeros(len(m), dtype=bool)
 
@@ -461,7 +467,9 @@ class FixedChargeModel(Model):
         return self.q_pkg * (self.curve.partner_charge * q_li / self.net_pkg)
 
     def _r(self, li_nm: np.ndarray) -> np.ndarray:
-        return np.linalg.norm(np.atleast_2d(li_nm)[:, None, :] - self.curve.partner_nm[None], axis=2)
+        return np.linalg.norm(
+            np.atleast_2d(li_nm)[:, None, :] - self.curve.partner_nm[None], axis=2
+        )
 
     def e_elec(self, li_nm: np.ndarray, q_li: float) -> np.ndarray:
         r = self._r(li_nm)
@@ -776,7 +784,13 @@ def solve(preps: Sequence[Prepared]) -> dict:
         jf = f[:, free]
         cf = np.linalg.inv(jf.T @ jf) * float(res @ res) / dof
         cov[np.ix_(free, free)] = cf
-    return {"coef": coef, "cov": cov, "chi2": float(res @ res), "dof": dof, "active": (~free).tolist()}
+    return {
+        "coef": coef,
+        "cov": cov,
+        "chi2": float(res @ res),
+        "dof": dof,
+        "active": (~free).tolist(),
+    }
 
 
 def sigma_epsilon(coef: np.ndarray, cov: np.ndarray) -> dict:
@@ -1041,13 +1055,15 @@ def cluster_energies(cp: ClusterPackage, cluster: dict, models_by_molecule: dict
         slot = next(i for i, (m, _) in enumerate(cp.instances) if m == name and not used[i])
         used[slot] = True
         idx = cp.instances[slot][1]
-        maps = geometry_mappings(el, bonds, qm_el[k:k + n], qm_xyz[k:k + n])
+        maps = geometry_mappings(el, bonds, qm_el[k : k + n], qm_xyz[k : k + n])
         sa = cluster["solvent_alone"][s_i]
         a_el = [a[0] for a in sa["xyz_alone"]]
         a_xyz = np.array([a[1:] for a in sa["xyz_alone"]], float) * NM_PER_ANGSTROM
         amaps = geometry_mappings(el, bonds, a_el, a_xyz)
         if not maps or not amaps or sa["name"] != name:
-            raise ValueError(f"{cluster['start']}: solvent {s_i} ({name}) does not match its template")
+            raise ValueError(
+                f"{cluster['start']}: solvent {s_i} ({name}) does not match its template"
+            )
         pos[idx] = qm_xyz[k + np.array(maps[0])]
         alone[idx] = a_xyz[np.array(amaps[0])] + np.array([0.0, 50.0 * (s_i + 1), 0.0])
         mdl = models_by_molecule[name]
@@ -1191,7 +1207,9 @@ def cluster_table(doc: dict) -> str:
 # --- atomic α of POL-R1 (for the C4 forms) ----------------------------------------------------------
 
 
-def pol_r1_alpha(curve: Curve, results: Path, descriptors: str = "snapshots") -> tuple[np.ndarray, dict]:
+def pol_r1_alpha(
+    curve: Curve, results: Path, descriptors: str = "snapshots"
+) -> tuple[np.ndarray, dict]:
     """Lumped atomic α (Å³, α-V split of POL-R1 §2.3) per partner atom in QM order.
 
     Computed by tools/qm/pol_r1_params.py's species_entry from the r1_* results. Topologically
@@ -1326,23 +1344,44 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fit", help="fit forms to the radial curves and evaluate L1-L4")
-    f.add_argument("--package", type=Path, nargs="+", required=True,
-                   help="system package(s) holding Li⁺ and the partners (charges, LJ, topology)")
+    f.add_argument(
+        "--package",
+        type=Path,
+        nargs="+",
+        required=True,
+        help="system package(s) holding Li⁺ and the partners (charges, LJ, topology)",
+    )
     f.add_argument("--curves", type=Path, nargs="+", required=True, help="r1_li_scan_<SP>.json")
     f.add_argument("--form", nargs="+", choices=FORMS, required=True)
-    f.add_argument("--target", choices=TARGETS, required=True,
-                   help="i: E_QM at q_run; ii: E_QM − E_elec(full), run at q_run; iii: ±1 + C4")
+    f.add_argument(
+        "--target",
+        choices=TARGETS,
+        required=True,
+        help="i: E_QM at q_run; ii: E_QM − E_elec(full), run at q_run; iii: ±1 + C4",
+    )
     f.add_argument("--q-li", type=float, nargs="+", required=True, help="Li⁺ run charge(s), e")
     f.add_argument("--variant", nargs="+", choices=("P", "S"), default=["P", "S"])
     f.add_argument("--shared", nargs="+", default=["EC", "EMC", "DMC"], help="curves of variant S")
     f.add_argument("--model", choices=("fixed-charge", "drude"), default="fixed-charge")
     f.add_argument("--r1-params", type=Path, help="POL-R1 parameter file (drude model)")
-    f.add_argument("--drude-exclusion", choices=("screened", "exclude"), default="screened",
-                   help="screened: spec 0.2.0's all-drude-pairs (default); exclude: literal SI")
-    f.add_argument("--delta-knots", choices=("design", "all"), default="design",
-                   help="design: held-out δ points only checked; all: also used as knots")
-    f.add_argument("--alpha-results", type=Path, default=HERE.parents[1] / "qm" / "results",
-                   help="r1_* results for the atomic α of the C4 forms")
+    f.add_argument(
+        "--drude-exclusion",
+        choices=("screened", "exclude"),
+        default="screened",
+        help="screened: spec 0.2.0's all-drude-pairs (default); exclude: literal SI",
+    )
+    f.add_argument(
+        "--delta-knots",
+        choices=("design", "all"),
+        default="design",
+        help="design: held-out δ points only checked; all: also used as knots",
+    )
+    f.add_argument(
+        "--alpha-results",
+        type=Path,
+        default=HERE.parents[1] / "qm" / "results",
+        help="r1_* results for the atomic α of the C4 forms",
+    )
     f.add_argument("--band-floor", type=float, default=Bands.floor_kcalmol)
     f.add_argument("--band-rel", type=float, default=Bands.rel)
     f.add_argument("--l2-rms", type=float, default=Bands.l2_rms)
@@ -1352,26 +1391,37 @@ def main(argv: Sequence[str] | None = None) -> int:
     f.add_argument("--out", type=Path, required=True)
     c = sub.add_parser("clusters", help="Li⁺(EC)n(EMC)4−n against the L7 QM, with fitted terms")
     c.add_argument("--fit", type=Path, required=True, help="the JSON of a `fit` run")
-    c.add_argument("--package", type=Path, nargs="+", required=True,
-                   help="the fit's package(s) (hash-checked)")
+    c.add_argument(
+        "--package", type=Path, nargs="+", required=True, help="the fit's package(s) (hash-checked)"
+    )
     c.add_argument("--curves", type=Path, nargs="+", required=True, help="the fit's EC, EMC curves")
-    c.add_argument("--cluster-packages", type=Path, required=True,
-                   help="folder with li_ec{n}_emc{4-n}.ucsys (tools/ffcheck/build_cluster_packages.sh)")
+    c.add_argument(
+        "--cluster-packages",
+        type=Path,
+        required=True,
+        help="folder with li_ec{n}_emc{4-n}.ucsys (tools/ffcheck/build_cluster_packages.sh)",
+    )
     c.add_argument("--qm", type=Path, required=True, help="cluster_dft.py results (ωB97M-V)")
     c.add_argument("--q-li", type=float, nargs="+", required=True, help="run charges to report")
     c.add_argument("--alpha-results", type=Path, default=HERE.parents[1] / "qm" / "results")
     c.add_argument("--delta-knots", choices=("design", "all"), default="design")
     c.add_argument("--form", nargs="+", choices=FORMS, help="only these forms of the fit")
     c.add_argument("--variant", nargs="+", choices=("P", "S"), default=["P", "S"])
-    c.add_argument("--no-package-reference", dest="package_reference", action="store_false",
-                   help="leave out the package without a fitted term")
+    c.add_argument(
+        "--no-package-reference",
+        dest="package_reference",
+        action="store_false",
+        help="leave out the package without a fitted term",
+    )
     c.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     if args.cmd == "fit":
         return cmd_fit(args)
     if args.cmd == "clusters":
         args.model = "fixed-charge"
-        args.form = args.form or sorted({x["form"] for x in json.loads(args.fit.read_text())["cases"]})
+        args.form = args.form or sorted(
+            {x["form"] for x in json.loads(args.fit.read_text())["cases"]}
+        )
         return cmd_clusters(args)
     return 1
 
