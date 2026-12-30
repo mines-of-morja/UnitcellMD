@@ -2,6 +2,16 @@
 
 Step PUB-0.2 of [roadmap.md](roadmap.md). The full-text reading is step PUB-0.2b.
 
+> **Correction, 2026-12-30: row 1 is known for DMC, and the working title below no longer carries a paper.**
+> - [Wei, Weldon and Wang, J. Chem. Theory Comput. 2026](https://doi.org/10.1021/acs.jctc.6c00942) (full text read through PubMed Central, not the
+>   supplement), Tables 1 and 2, OPLS-AA/CM1A from LigParGen: DMC ρ 1078 against 1060 kg/m³, ΔH_vap 51.61 against 37.75 kJ/mol, η 1.37 ± 0.30
+>   against 0.55 mPa s. Our DMC gives 50.23 kJ/mol at 1 fs.
+> - [ByteFF-Pol, arXiv 2508.08575](https://arxiv.org/abs/2508.08575), Table 2: OPLS-AA electrolytes, mean errors 1.8 % (density), 163 % (viscosity),
+>   86 % (conductivity). It also reports a scaled-charge OPLS-AA beside it, so the 86 % seem to be for full ion charges, unlike M1 (inferred;
+>   the main text does not say so). Its own model, polarizable and trained on QM only: 20 % in viscosity, 17 % in conductivity above 2 mS/cm.
+> - **Still not found:** the same for EMC, and *which* link between the QM and the liquid fails. That is the question of
+>   [forcefield-iteration.md](../design/forcefield-iteration.md) §8. [roadmap.md](roadmap.md) option A needs a new claim: open.
+
 Web search only (abstracts and snippets, not full texts). **Every "not found" is provisional** until the full texts marked
 "read" below are checked. No entry here is in the ledger yet.
 
