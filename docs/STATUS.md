@@ -30,6 +30,13 @@ Last update: 2026-12-28.
 
 ## Current
 
+- **2026-12-27 — the G3 check, which gates the QM Raman derivatives, is defined as a proposal (not approved).**
+  [design/pol-g3-vibration-check.md](design/pol-g3-vibration-check.md): one C1 replica, 60 ps with 2 fs frames (about
+  5.1 GB); EC's 893 → 904 cm⁻¹ band decides; candidate rule Δν − 2 SE ≥ ½ Δν_exp, with an inconclusive branch. A
+  synthetic estimate says one replica resolves it for band widths up to 12 cm⁻¹. polarizability.md rows C1, D5 and D8
+  point to it. Open for the author: its questions Q1–Q8 (§8); task text for POL-D5 or a POL-D8 is not yet in
+  tasks.toml.
+
 - **2026-12-27 — decisions, review tasks and merges.**
   - The author's answers, the delegated decisions, the merged pull requests and what is left to the author:
     [delegated-2026-12-27.md](decisions/delegated-2026-12-27.md).
