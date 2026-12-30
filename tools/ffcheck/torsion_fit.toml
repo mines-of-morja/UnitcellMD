@@ -1,0 +1,41 @@
+# Torsion fit for R1-t and the diagnostic M1-t (tools/ffcheck/torsion_fit.py).
+# Design: docs/design/R1-t-torsions.md §3. Defaults from proposal E of 2026-12-22 (§2, §5 Q3-Q4) unless marked
+# "mine"; none is approved yet. Fitted values are run data: write them outside git, never into templates.
+status = "proposed, pending the author (docs/design/R1-t-torsions.md §5, Q3-Q4; proposal E)"
+
+form = "opls-fourier"
+orders = [1, 2, 3]             # V1-V3, V4 = 0 (proposal E: V4 would chase the noise between the QM levels)
+energy = "energy"              # the scans' single points (r1_minima's M06-2X/aug-cc-pVTZ); "geom" = the optimization level
+geometry = "mm-relaxed"        # E_rest at MM geometries restrained to the QM dihedrals (proposal E); "qm" = raw QM geometries
+restrain = "refitted"          # mine: the refitted quadruples, one per rotatable heavy-atom bond; "all-heavy" = E's literal reading
+restraint_k_kjmol_rad2 = 1.0e5 # mine (numerical): the MM dihedral stays within a few 0.01 deg of the QM value
+convergence_kjmol = 0.01       # proposal E: relaxation and fit alternate until no V_n changes by more
+max_iterations = 50            # mine (numerical)
+minimizer_tolerance = 1.0e-6   # kJ/mol/nm, as studies/2026-12-21_m1-conformers-qm/conformers.py
+
+[weights]
+full_below_kjmol = 25.0        # proposal E §5 Q3: weight 1 up to 25 kJ/mol above the molecule's lowest QM point
+weight_above = 0.5             # ... and 0.5 above
+
+[bands]
+profile_rmse_kjmol = 1.0       # proposal E §5 Q4: profile RMSE below rmse_below_kjmol
+rmse_below_kjmol = 25.0
+gap_kjmol = 4.2                # forcefield-iteration.md §6, scorecard band of the conformer gaps (decided)
+
+# One parameter set per refitted C-O or O-C bond. A set name used by two molecules makes a joint fit
+# (proposal E §5 Q3: EMC's methyl side shared with DMC); the default keeps each molecule on its own.
+[molecule.EMC]
+scans = ["EMC-phi_me", "EMC-phi_et", "EMC-chi"]
+held_out = ["ct-methyl-trans-t", "tc-ethyl-trans-t"]   # gate 1 only (conformers.py), two dihedrals from every background
+
+[molecule.EMC.sets]
+EMC_OCOC_methyl = [["O02", "C00", "O03", "C04"]]
+EMC_OCOC_ethyl = [["O02", "C00", "O01", "C05"]]
+EMC_chi = [["C00", "O01", "C05", "C06"]]
+
+[molecule.DMC]
+scans = ["DMC-phi"]
+held_out = []
+
+[molecule.DMC.sets]
+DMC_OCOC = [["O02", "C00", "O03", "C04"], ["O02", "C00", "O01", "C05"]]   # both sides share one set
