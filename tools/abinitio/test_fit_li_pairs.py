@@ -214,6 +214,39 @@ def test_fixed_charge_e_int_against_openmm(tmp_path, ec_curve, override):
     assert model.pair_type == "EC.Oc"
 
 
+@pytest.mark.parametrize("form", f.FORMS)
+def test_openmm_pair_force_is_the_fitted_term(tmp_path, ec_curve, form):
+    """The CustomBondForce used for the clusters adds exactly E_pair − the package's pair LJ."""
+    oracle = pytest.importorskip("oracle")
+    import openmm as mm
+
+    k, q = 3, 0.75
+    pos = np.vstack([ec_curve.li_nm[k], ec_curve.partner_nm])
+    path = write_package(tmp_path / "p.ucsys", {"EC": partner_of(ec_curve)}, positions=pos)
+    top = oracle.load_topology(path)
+    top = dataclasses.replace(top, charges_e=np.r_[q, top.charges_e[1:]])
+    model = f.FixedChargeModel(f.load_package_ff(path), ec_curve, alpha_A3=np.linspace(0.3, 1.5, 10))
+    coef = TRUE[form]
+    terms = f.template_pair_terms(model, form, coef, q)
+
+    def energy(x, with_term):
+        sysm = oracle.molecular_system(top)
+        if with_term:
+            sysm.addForce(f.pair_force(0, list(range(1, 11)), terms))
+        ctx = mm.Context(sysm, mm.VerletIntegrator(0.001), mm.Platform.getPlatformByName("Reference"))
+        ctx.setPositions(x)
+        return ctx.getState(getEnergy=True).getPotentialEnergy().value_in_unit(
+            mm.unit.kilojoule_per_mole)
+
+    far = pos.copy()
+    far[0] = [1.0e4, 0.0, 0.0]
+    e_int = energy(pos, True) - energy(far, True)
+    li = pos[:1]
+    mine = (model.e_rest(li, q) + f.fixed_offset(model, form, li, q)
+            + f.columns(model, form, li)[1] @ np.array(coef))  # fmt: skip
+    assert e_int == pytest.approx(mine[0], abs=1e-6)
+
+
 def test_ion_partner_charges_move_with_li(tmp_path):
     c = f.load_curve(QM / "r1_li_scan_PF6FACE.json")
     el, b, _ = partner_of(c)

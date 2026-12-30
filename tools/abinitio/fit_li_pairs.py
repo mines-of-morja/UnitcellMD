@@ -433,6 +433,7 @@ class FixedChargeModel(Model):
         self.curve, self.pkg = curve, pkg
         self.li_type, self.q_li_pkg = pkg.li_type()
         self.molecule, m = match_partner(pkg, curve)
+        self.template_to_qm = list(m)  # template atom a sits at QM index m[a]
         atoms = pkg.molecule_types[self.molecule]["atoms"]
         inv = [0] * len(m)
         for a, q in enumerate(m):
@@ -776,6 +777,272 @@ def _fit_record(names: list[str], sol: dict) -> dict:
     return rec
 
 
+# --- the fitted term as an OpenMM force: Li⁺(S)₄ clusters (D's step 1, POL-R1 L7) ---------------
+
+
+def template_pair_terms(model: FixedChargeModel, form: str, coef: Sequence[float],
+                        q: float) -> np.ndarray:  # fmt: skip
+    """(a, b, c4) per template atom: the term to *add* to the package's Li⁺ LJ so that the pair
+    carries the fitted E_pair, E = a/r¹² − b/r⁶ − c4/r⁴ (kJ/mol, nm).
+
+    On the pair type the package's own 12-6 (A_pkg = 4εσ¹², B_pkg = 4εσ⁶) is subtracted, because
+    the fitted term replaces it; C4 is added where the form puts it.
+    """
+    coef = np.asarray(coef, float)
+    pair = set(model.pair_atoms.tolist())
+    out = np.zeros((len(model.template_to_qm), 3))
+    for a, j in enumerate(model.template_to_qm):
+        if j in pair:
+            s6 = model.sigma[j] ** 6
+            out[a, 0] = coef[0] - 4.0 * model.epsilon[j] * s6 * s6
+            out[a, 1] = coef[1] - 4.0 * model.epsilon[j] * s6
+            if form == "12-6-4":
+                out[a, 2] = coef[2]
+        if form == "12-6-4uniform":
+            out[a, 2] = coef[2]
+        elif form == "12-6-4alpha":
+            out[a, 2] = coef[2] * model.alpha_nm3[j]
+        elif form == "12-6-bracket":
+            out[a, 2] = 0.5 * COULOMB_KJMOL_NM * q * q * model.alpha_nm3[j]
+    return out
+
+
+def pair_force(li: int, atoms: Sequence[int], terms: np.ndarray):
+    """CustomBondForce of the added Li⁺ pair terms (gas phase: no cutoff, no exclusions)."""
+    import openmm as mm
+
+    fc = mm.CustomBondForce("a/r^12 - b/r^6 - c4/r^4")
+    for name in ("a", "b", "c4"):
+        fc.addPerBondParameter(name)
+    for j, t in zip(atoms, terms, strict=True):
+        if np.any(t != 0.0):
+            fc.addBond(int(li), int(j), [float(x) for x in t])
+    return fc
+
+
+@dataclasses.dataclass
+class ClusterPackage:
+    top: object  # oracle.Topology
+    li: int
+    pf6: list[int]
+    instances: list[tuple[str, list[int]]]  # (molecule type, global atom indices, template order)
+    molecule_types: dict
+
+
+def load_cluster_package(path: Path) -> ClusterPackage:
+    import oracle
+
+    doc = json.loads((Path(path) / "system.json").read_text(encoding="utf-8"))
+    top = oracle.load_topology(path)
+    if top.pairs is not None:
+        raise ValueError(f"{path}: package pair overrides are not supported here")
+    li, pf6, inst, off = None, [], [], 0
+    for comp in doc["components"]:
+        mt = doc["molecule_types"][comp["molecule_type"]]
+        n = len(mt["atoms"])
+        for _ in range(comp["count"]):
+            idx = list(range(off, off + n))
+            if n == 1 and mt["atoms"][0]["element"] == "Li":
+                li = idx[0]
+            elif sum(a["charge_e"] for a in mt["atoms"]) < -1e-6:
+                pf6 += idx
+            else:
+                inst.append((comp["molecule_type"], idx))
+            off += n
+    return ClusterPackage(top, li, pf6, inst, doc["molecule_types"])
+
+
+def _context(system, pos):
+    import openmm as mm
+
+    ctx = mm.Context(system, mm.VerletIntegrator(0.001), mm.Platform.getPlatformByName("Reference"))
+    ctx.setPositions(pos)
+    return ctx
+
+
+def _energy(ctx) -> float:
+    import openmm as mm
+
+    e = ctx.getState(getEnergy=True).getPotentialEnergy()
+    return e.value_in_unit(mm.unit.kilojoule_per_mole)
+
+
+def cluster_energies(cp: ClusterPackage, cluster: dict, models_by_molecule: dict, form: str | None,
+                     coefs: dict, q: float) -> dict:  # fmt: skip
+    """Relaxed E_bind and Li–O, and rigid E_int at the QM geometry, of one cluster (kcal/mol, Å).
+
+    `form` None: the package as it is (no fitted term). Otherwise `coefs[molecule]` are the fitted
+    coefficients of that solvent's curve. PF₆⁻ of the package is decoupled and far away.
+    """
+    import openmm as mm
+    import oracle
+
+    top = cp.top
+    q_e = top.charges_e.copy()
+    eps = top.epsilon_kjmol.copy()
+    q_e[cp.li] = q
+    for i in cp.pf6:
+        q_e[i], eps[i] = 0.0, 0.0
+    qm_xyz = np.array([a[1:] for a in cluster["complex_xyz"]], float) * NM_PER_ANGSTROM
+    qm_el = [a[0] for a in cluster["complex_xyz"]]
+    pos = top.positions_nm.copy()
+    pos[cp.pf6] += np.array([0.0, 0.0, 100.0]) - pos[cp.pf6].mean(axis=0)
+    pos[cp.li] = qm_xyz[0]
+    alone = pos.copy()
+    alone[cp.li] = [-100.0, 0.0, 0.0]
+    k, used, carbonyl = 1, [False] * len(cp.instances), []
+    for s_i, name in enumerate(cluster["solvents"]):
+        mt = cp.molecule_types[name]
+        n = len(mt["atoms"])
+        el = [a["element"] for a in mt["atoms"]]
+        bonds = [b["atoms"] for b in mt["bonds"]]
+        slot = next(i for i, (m, _) in enumerate(cp.instances) if m == name and not used[i])
+        used[slot] = True
+        idx = cp.instances[slot][1]
+        maps = geometry_mappings(el, bonds, qm_el[k:k + n], qm_xyz[k:k + n])
+        sa = cluster["solvent_alone"][s_i]
+        a_el = [a[0] for a in sa["xyz_alone"]]
+        a_xyz = np.array([a[1:] for a in sa["xyz_alone"]], float) * NM_PER_ANGSTROM
+        amaps = geometry_mappings(el, bonds, a_el, a_xyz)
+        if not maps or not amaps or sa["name"] != name:
+            raise ValueError(f"{cluster['start']}: solvent {s_i} ({name}) does not match its template")
+        pos[idx] = qm_xyz[k + np.array(maps[0])]
+        alone[idx] = a_xyz[np.array(amaps[0])] + np.array([0.0, 50.0 * (s_i + 1), 0.0])
+        mdl = models_by_molecule[name]
+        carbonyl.append(idx[mdl.template_to_qm.index(int(mdl.pair_atoms[0]))])
+        k += n
+    if k != len(qm_el) or not all(used):
+        raise ValueError(f"{cluster['start']}: atoms or solvents left over")
+
+    def system(coupled: bool):
+        qq, ee = q_e.copy(), eps.copy()
+        if not coupled:
+            qq[cp.li], ee[cp.li] = 0.0, 0.0
+        sysm = oracle.molecular_system(dataclasses.replace(top, cell_nm=None, charges_e=qq,
+                                                           epsilon_kjmol=ee))  # fmt: skip
+        if coupled and form is not None:
+            atoms, terms = [], []
+            for name, idx in cp.instances:
+                mdl = models_by_molecule[name]
+                atoms += idx
+                terms.append(template_pair_terms(mdl, form, coefs[name], q))
+            sysm.addForce(pair_force(cp.li, atoms, np.vstack(terms)))
+        return sysm
+
+    def minimized(sysm, x):
+        ctx = _context(sysm, x)
+        mm.LocalEnergyMinimizer.minimize(ctx, 1e-6, 0)
+        st = ctx.getState(getEnergy=True, getPositions=True)
+        return (st.getPotentialEnergy().value_in_unit(mm.unit.kilojoule_per_mole),
+                np.array(st.getPositions(asNumpy=True).value_in_unit(mm.unit.nanometer)))  # fmt: skip
+
+    s_c, s_a = system(True), system(False)
+    rigid_alone = pos.copy()
+    rigid_alone[cp.li] = [-100.0, 0.0, 0.0]
+    for s_i, (_, idx) in enumerate(cp.instances):
+        rigid_alone[idx] += np.array([0.0, 50.0 * (s_i + 1), 0.0])
+    e_int_rigid = _energy(_context(s_c, pos)) - _energy(_context(s_a, rigid_alone))
+    e_c, x_c = minimized(s_c, pos)
+    e_a, _ = minimized(s_a, alone)
+    li_o = [float(np.linalg.norm(x_c[o] - x_c[cp.li])) / NM_PER_ANGSTROM for o in carbonyl]
+    return {"e_bind_kcalmol": (e_c - e_a) / KCAL_IN_KJ, "e_int_rigid_kcalmol": e_int_rigid / KCAL_IN_KJ,
+            "li_o_angstrom": li_o}  # fmt: skip
+
+
+def qm_cluster_numbers(cluster: dict) -> dict:
+    """E_bind (no counterpoise, all n) and E_int at the complex geometry (n with counterpoise)."""
+    import pol_r1_common as prc
+
+    kcal = prc.KJMOL_PER_HARTREE / KCAL_IN_KJ
+    out = {"e_bind_kcalmol": float(cluster["e_bind_kcalmol"]),
+           "li_o_angstrom": [x["li_o_angstrom"] for x in cluster["li_o_carbonyl"]],
+           "counterpoise": bool(cluster["counterpoise"])}  # fmt: skip
+    at = [s.get("e_at_complex_hartree") for s in cluster["solvent_alone"]]
+    if all(a is not None for a in at):
+        e = cluster["e_complex_hartree"] - cluster["e_li_hartree"] - sum(at)
+        out["e_int_nocp_kcalmol"] = e * kcal
+        out["e_int_cp_kcalmol"] = cluster.get("e_int_cp_at_complex_kcalmol")
+    return out
+
+
+def cmd_clusters(args) -> int:
+    bands = Bands()
+    fit = json.loads(args.fit.read_text(encoding="utf-8"))
+    models, prov = build_models(args)
+    for name, rec in fit["provenance"]["curves"].items():
+        if name in prov["curves"] and rec["sha256"] != prov["curves"][name]["sha256"]:
+            raise SystemExit(f"{name}: curve file differs from the one of {args.fit}")
+        if (name in prov["curves"] and rec["package_system_json_sha256"]
+                != prov["curves"][name]["package_system_json_sha256"]):  # fmt: skip
+            raise SystemExit(f"{name}: package differs from the one of {args.fit}")
+    by_mol = {m.molecule: m for m in models.values()}
+    qm = json.loads(args.qm.read_text(encoding="utf-8"))
+    qm = sorted(qm, key=lambda c: c["solvents"].count("EC"))
+    packages = {}
+    for c in qm:
+        n = c["solvents"].count("EC")
+        cp = load_cluster_package(args.cluster_packages / f"li_ec{n}_emc{4 - n}.ucsys")
+        for name in set(c["solvents"]):
+            mine = [a["charge_e"] for a in cp.molecule_types[name]["atoms"]]
+            ref = [a["charge_e"] for a in by_mol[name].pkg.molecule_types[name]["atoms"]]
+            if mine != ref:
+                raise SystemExit(f"cluster package {n}: {name} is not the fit package's {name}")
+        packages[n] = cp
+    cases = [{"form": None, "target": None, "q_run_e": q, "q_fit_e": q, "variant": "package"}
+             for q in args.q_li]  # fmt: skip
+    cases += [c for c in fit["cases"] if c["q_run_e"] in args.q_li or c["target"] == "ii"]
+    out_cases = []
+    for case in cases:
+        coefs = {}
+        if case["form"] is not None:
+            for cname, m in models.items():
+                rec = case["fit"] if case["variant"] == "S" else case["curves"][cname]["fit"]
+                coefs[m.molecule] = list(rec["coefficients"].values())
+        rows = []
+        for n, cp in sorted(packages.items()):
+            c = next(x for x in qm if x["solvents"].count("EC") == n)
+            ff = cluster_energies(cp, c, by_mol, case["form"], coefs, case["q_fit_e"])
+            ref = qm_cluster_numbers(c)
+            b = float(bands.weight(np.array([ref["e_bind_kcalmol"]]))[0])
+            row = {"n_ec": n, "ff": ff, "qm": ref, "b_kcalmol": b,
+                   "residual_e_bind_kcalmol": ff["e_bind_kcalmol"] - ref["e_bind_kcalmol"]}  # fmt: skip
+            if "e_int_nocp_kcalmol" in ref:
+                row["residual_e_int_rigid_nocp_kcalmol"] = (ff["e_int_rigid_kcalmol"]
+                                                            - ref["e_int_nocp_kcalmol"])  # fmt: skip
+            rows.append(row)
+        e0_ff = rows[0]["ff"]["e_bind_kcalmol"]
+        e0_qm = rows[0]["qm"]["e_bind_kcalmol"]
+        for r in rows:
+            r["delta_e_n_ff_kcalmol"] = r["ff"]["e_bind_kcalmol"] - e0_ff
+            r["delta_e_n_qm_kcalmol"] = r["qm"]["e_bind_kcalmol"] - e0_qm
+            r["residual_delta_e_n_kcalmol"] = r["delta_e_n_ff_kcalmol"] - r["delta_e_n_qm_kcalmol"]
+        out_cases.append({k: case[k] for k in ("form", "target", "q_run_e", "q_fit_e", "variant")}
+                         | {"clusters": rows})  # fmt: skip
+    doc = {"format": FORMAT + "-clusters", "version": FORMAT_VERSION, "tool": TOOL,
+           "git_head": git_head(), "fit": repo_rel(args.fit), "fit_sha256": sha256(args.fit),
+           "qm": repo_rel(args.qm), "qm_sha256": sha256(args.qm),
+           "status": "scratch; L7 is report-only (POL-R1 §3.5)", "cases": out_cases}  # fmt: skip
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(cluster_table(doc))
+    print(f"wrote {args.out}")
+    return 0
+
+
+def cluster_table(doc: dict) -> str:
+    head = "form          tgt q_fit var | E_bind − QM per n = 0..4 | ΔE_n − QM, n = 1..4 | "
+    lines = [head + "mean Li–O FF − QM (Å)"]
+    for c in doc["cases"]:
+        rows = c["clusters"]
+        eb = " ".join(f"{r['residual_e_bind_kcalmol']:+6.1f}" for r in rows)
+        de = " ".join(f"{r['residual_delta_e_n_kcalmol']:+5.2f}" for r in rows[1:])
+        dr = np.mean([np.mean(r["ff"]["li_o_angstrom"]) - np.mean(r["qm"]["li_o_angstrom"])
+                      for r in rows])  # fmt: skip
+        lines.append(f"{c['form'] or 'package':13s} {c['target'] or '-':3s} {c['q_fit_e']:<5g} "
+                     f"{c['variant']:3s} | {eb} | {de} | {dr:+.3f}")  # fmt: skip
+    return "\n".join(lines)
+
+
 # --- atomic α of POL-R1 (for the C4 forms) ----------------------------------------------------------
 
 
@@ -916,9 +1183,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     f.add_argument("--l3", type=float, default=Bands.l3_angstrom, help="Å")
     f.add_argument("--l4", type=float, default=Bands.l4_kcalmol, help="kcal/mol")
     f.add_argument("--out", type=Path, required=True)
+    c = sub.add_parser("clusters", help="Li⁺(EC)n(EMC)4−n against the L7 QM, with fitted terms")
+    c.add_argument("--fit", type=Path, required=True, help="the JSON of a `fit` run")
+    c.add_argument("--package", type=Path, required=True, help="the fit's package (hash-checked)")
+    c.add_argument("--curves", type=Path, nargs="+", required=True, help="the fit's EC, EMC curves")
+    c.add_argument("--cluster-packages", type=Path, required=True,
+                   help="folder with li_ec{n}_emc{4-n}.ucsys (tools/ffcheck/build_cluster_packages.sh)")
+    c.add_argument("--qm", type=Path, required=True, help="cluster_dft.py results (ωB97M-V)")
+    c.add_argument("--q-li", type=float, nargs="+", required=True, help="run charges to report")
+    c.add_argument("--alpha-results", type=Path, default=HERE.parents[1] / "qm" / "results")
+    c.add_argument("--delta-knots", choices=("design", "all"), default="design")
+    c.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     if args.cmd == "fit":
         return cmd_fit(args)
+    if args.cmd == "clusters":
+        args.model = "fixed-charge"
+        args.form = sorted({x["form"] for x in json.loads(args.fit.read_text())["cases"]})
+        return cmd_clusters(args)
     return 1
 
 
