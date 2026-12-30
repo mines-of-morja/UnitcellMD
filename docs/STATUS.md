@@ -30,6 +30,14 @@ Last update: 2026-12-30.
 
 ## Current
 
+- **2026-12-31 — BW-3 prepared, nothing queued: more DMC and EMC pairs, then trimers.** Written by Claude, for the author to check. Plan, code,
+  tests and geometries: `studies/2026-12-31_bw3-pairs-trimers`.
+  - **Pairs:** 47 DMC and 13 EMC pairs bring 2 SE below 0.10. Recommended: 48 new DMC and 16 new EMC pairs, 62 h of the CPU worker. The reading
+    comes from the new pairs alone.
+  - **Trimers (all bands proposed):** three-body energy by MP2/aug-cc-pVDZ plus damped ATM. R0, R1 and ATM expect +1 to +2 kJ/mol per molecule
+    against an excess of 12 to 14, so the three-body term is not expected to carry it. This is a model estimate, not QM.
+  - **Waiting for the author:** the sample size, and whether and how part 2 runs (README §11).
+
 - **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
   - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
   - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
