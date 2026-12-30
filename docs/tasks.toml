@@ -618,6 +618,7 @@ after = ["GRU-0", "GRU-1", "GRU-2", "POL-D3p", "POL-D4", "POL-D6"]
 waits_for = "Since 2026-12-30 (author): neat EMC and DMC judged first (forcefield-iteration.md section 8). Also POL-D4 (C0), POL-D6 (R1 reviewed) and the GPU part of the #73 diagnosis (the restart of the GPU worker for the -pol engine eb50e42 is done, 2026-12-21). Only the anchor (1 M, 25 C) is committed; the other temperatures are decided after its report (docs/decisions/delegated-2026-12-19.md B1). The M1 control needs none of this"
 goal = "Design sections 5-6: NPT 3 x 3 ns, NVT 3 x 30 ns, Green-Kubo 6 x 1-2 ns per point; the anchor (1 M, 25 C) first, with Delta T_half of the Drude integrator, speed and noise measured, and its extension to SE(sigma) <= 7.5 %; P at the measured density; the same set with M1 on the new composition."
 deliverable = "One study per point (README with criteria first), runs under ~/ucmd-runs, and an A1 report against G1-G8 with K_a^MD(T)."
+progress = "2026-12-31: the M1 control is done (studies/2026-12-21_gruber-m1-control-A1 section 6): density within 0.4 %, eta 2.3 to 4.6 times too high, sigma 0.48(9) at 25 C and 0.63(14) at 45 C of the measured value, not diffusive at 10, -5 and -20 C. Nothing of R1 has run, so the task stays open."
 acceptance = "Bands G1-G8 as fixed in GRU-0; transport values only where the diffusive-regime rule of section 5 holds; every replica's value reported beside mean and SE. Cost in double (#73): anchor about 15 GPU days, A1 about 83-85; in mixed, if admitted, A1 17-25 (design section 8.1); M1 7-13."
 
 [[task]]

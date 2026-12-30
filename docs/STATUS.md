@@ -30,6 +30,16 @@ Last update: 2026-12-30.
 
 ## Current
 
+- **2026-12-31 — M1 control A1 is finished and analysed (GRU-4, its M1 half).** `studies/2026-12-21_gruber-m1-control-A1` §6,
+  `result/result.json`, `analyze.py` with a test. Written by Claude, for the author to check.
+  - **Density** within 0.4 % of Gruber at all five temperatures. **Viscosity** 2.3 (45 °C) to 4.6 times (−20 °C) too high; the
+    −20 °C value passes its rule only just.
+  - **Conductivity** 0.48(9) of the measured value at 25 °C and 0.63(14) at 45 °C. At 10, −5 and −20 °C the ions are not diffusive in
+    30 ns, so no transport is reported there.
+  - **Undecided:** whether the viscosity alone explains the low conductivity (Walden ratios 1.09(22) and 1.36(33) against ± 15 %).
+  - **Against the older, twice as large box at 25 °C:** the same η, σ and ion D within 2 SE; ρ, D of DMC and the free Li⁺ fraction differ.
+  - **Next:** nothing for M1. R1 waits for neat EMC and DMC (entry below).
+
 - **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
   - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
   - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
