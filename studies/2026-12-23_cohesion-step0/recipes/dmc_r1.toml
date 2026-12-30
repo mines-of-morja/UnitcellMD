@@ -1,0 +1,26 @@
+# Cohesion step 0b, variant R1 of proposal B (2026-12-22): source qm-pol (stage R1) with a scratch parameter file from
+# tools/qm/pol_r1_params.py (run.sh step 1). R1's values are used as written, including the two recorded misses of
+# polarizability.md §4 (q' of EC and DMC; the lumped carbonyl α); the README says what that leaves to the author.
+# Only the molecule type is used: fixed_structure.py puts it on the stored M1 frames (--composition). One molecule,
+# because R1's DMC q' sum to -1e-6 e (pol_r1_params.py rounds to 1e-6 e), which fails the neutrality check at two.
+format = "ucmd-build"
+version = "0.1"
+name = "dmc_r1"
+description = "DMC, R1 (qm-pol, scratch r1_params; neat solvent, no Li+ overrides)"
+seed = 20261223
+
+[[component]]
+name = "DMC"
+molecule = { library = "DMC", set = "opls-aa-carbonates" }
+count = 1
+
+[forcefield]
+source = "qm-pol"
+params = "../local/r1_params_neat.json"
+
+[box]
+length_nm = 3.0
+
+[packing]
+method = "insertion"
+tolerance_nm = 0.2

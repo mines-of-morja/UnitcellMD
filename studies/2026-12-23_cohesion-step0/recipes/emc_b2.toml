@@ -1,0 +1,27 @@
+# Cohesion step 0b, variant B2 of proposal B (2026-12-22): R1's permanent charges q' (RESP, our QM) on M1's LJ and
+# bonded terms, no Drude particles (source qm-pol, fixed_charge = true: no K_LJ either). A diagnostic, never a model.
+# The parameter file is a scratch file written by tools/qm/pol_r1_params.py (run.sh step 1), not a reviewed R1 file.
+# Only the molecule type is used: fixed_structure.py puts it on the stored M1 frames (--composition). One molecule,
+# because R1's DMC q' sum to -1e-6 e (pol_r1_params.py rounds to 1e-6 e), which fails the neutrality check at two.
+format = "ucmd-build"
+version = "0.1"
+name = "emc_b2"
+description = "EMC with R1's q' and no Drude particles (qm-pol fixed_charge; variant B2)"
+seed = 20261223
+
+[[component]]
+name = "EMC"
+molecule = { library = "EMC", set = "opls-aa-carbonates" }
+count = 1
+
+[forcefield]
+source = "qm-pol"
+params = "../local/r1_params_neat.json"
+fixed_charge = true
+
+[box]
+length_nm = 3.0
+
+[packing]
+method = "insertion"
+tolerance_nm = 0.2

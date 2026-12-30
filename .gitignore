@@ -71,3 +71,6 @@ studies.zip
 /studies/2026-12-08_m1-box-replicate/packages/
 # Local working notes, drafts and job scripts of one machine (local/): never committed
 /local/
+
+# Cohesion step 0 (studies/2026-12-23_cohesion-step0/README.md): scratch parameters, packages, frames, results
+/studies/2026-12-23_cohesion-step0/local/
