@@ -30,13 +30,17 @@ Last update: 2026-12-30.
 
 ## Current
 
-- **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
+- **2026-12-31 — cohesion step 0 (proposal B step 0): run; R1 passes 0b for DMC, not for EMC.** Branch
+  `claude/fix-cohesion-step0`; job `j20261230-212440-b78f` (author's yes 2026-12-30).
   - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
   - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
     SCF for the Drude particles, plus gas-phase single points and minima. It reproduces D2 exactly.
-  - `studies/2026-12-23_cohesion-step0`: B's rules copied verbatim; one CPU queue job of about 1.5 h. The author said yes
-    on 2026-12-30; queued that evening. Open: the 2 kJ/mol allowance (proposed), and R1's or R0's value for the two
-    recorded misses.
+  - Result (`studies/2026-12-23_cohesion-step0` README, "Result"): 0a is "no" (DMC's LJ-only bound 33.71 against
+    37.02), so the charges stay in play for DMC. 0b at fixed structure: DMC R1 40.26 against 38.02, "in" (window 1 + 2);
+    EMC R1 45.34 against 40.35, "out"; every fixed-charge variant is out for both. DMC's pass needs the proposed
+    allowance and R1's positive induction (+2.09 kJ/mol); EMC's LJ alone comes within 0.9 kJ/mol of its target.
+  - Open: the EMC rule, the 2 kJ/mol allowance, R1's or R0's value for the recorded misses, and whether step 3 waits
+    for the induction check against QM (B step 5c).
 
 - **2026-12-30 — new order of work: solvents first, then backwards to the QM (author).** No R1 electrolyte run before neat EMC and DMC are
   judged. Plan and first steps: [forcefield-iteration.md](design/forcefield-iteration.md) §8, tasks BW-1 to BW-3. The 1 M Gruber data count as
