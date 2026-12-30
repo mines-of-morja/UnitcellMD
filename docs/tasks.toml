@@ -816,8 +816,8 @@ acceptance = "Limits written into the study README before the runs. No experimen
 [[task]]
 id = "BW-3"
 title = "More EMC and DMC pairs from the liquid, then trimers, against QM"
-state = "open"
-claimed_by = ""
+state = "claimed"
+claimed_by = "bw3-pairs-trimers"
 priority = 2
 needs = "cpu"
 author = false
