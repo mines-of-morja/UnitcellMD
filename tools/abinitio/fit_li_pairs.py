@@ -491,6 +491,148 @@ class FixedChargeModel(Model):
                 "pair_atoms_qm_order": self.pair_atoms.tolist()}  # fmt: skip
 
 
+class DrudeModel(Model):
+    """R1 (POL-R1 §3.1, §3.3): Drude particles relaxed at fixed cores.
+
+    Topology, bonded terms and the solvent LJ come from a fixed-charge package of the base set
+    (e.g. tools/ffcheck/build_packages.sh's m0_*); Li⁺ takes `li_lj` (R1: Dang's, as R0, from
+    docs/research/opls-pol/lj.json); q' and the lumped α of every atom, Li⁺ included, come from a
+    POL-R1 parameter file (tools/qm/pol_r1_params.py) by template atom name. The form constants and
+    the electrostatics are tools/ffcheck/li_binding_drude.py's; `exclusion="screened"` is spec
+    0.2.0's "all-drude-pairs". The cores are massless during the relaxation, so OpenMM's minimizer
+    moves only the Drude particles. The ions are at ±1.
+    """
+
+    def __init__(self, package: Path, curve: Curve, params: dict, *, li_lj: tuple[float, float],
+                 exclusion: str = "screened", tt: bool = True):  # fmt: skip
+        import li_binding_drude as lbd
+        import oracle
+
+        if exclusion not in ("screened", "exclude"):
+            raise ValueError(f"exclusion must be screened or exclude, not {exclusion}")
+        self.curve, self.exclusion, self.tt, self.li_lj = curve, exclusion, tt, li_lj
+        self.pkg = load_package_ff(package)
+        self.molecule, m = match_partner(self.pkg, curve)
+        self.template_to_qm = list(m)
+        doc = json.loads((Path(package) / "system.json").read_text(encoding="utf-8"))
+        top = oracle.load_topology(package)
+        li, partner, off = None, None, 0
+        for comp in doc["components"]:
+            mt = doc["molecule_types"][comp["molecule_type"]]
+            n = len(mt["atoms"])
+            if comp["molecule_type"] == self.molecule and partner is None:
+                partner = list(range(off, off + n))
+            if n == 1 and mt["atoms"][0]["element"] == "Li":
+                li = off
+            off += n * comp["count"]
+        if li is None or partner is None:
+            raise ValueError(f"{package}: needs one Li⁺ and the partner {self.molecule}")
+        self.top, self.li, self.partner = top, li, partner
+        self.others = [i for i in range(top.n_atoms) if i != li and i not in partner]
+        atoms = self.pkg.molecule_types[self.molecule]["atoms"]
+        species = params["species"]
+        if self.molecule not in species or "Li" not in species:
+            raise ValueError(f"the parameter file has no {self.molecule} or no Li")
+        by_name = {a["name"]: a for a in species[self.molecule]["atoms"]}
+        sites = []
+        for a in atoms:
+            hit = by_name.get(a["name"])
+            if hit is None or hit["element"] != a["element"]:
+                raise ValueError(f"{self.molecule}.{a['name']}: not in the parameter file")
+            alpha = hit["alpha_lumped_A3"]
+            sites.append((float(hit["q_e"]), None if a["element"] == "H" or alpha <= 0
+                          else alpha * ANGSTROM3_IN_NM3))  # fmt: skip
+        (li_atom,) = species["Li"]["atoms"]
+        self.alpha_li_nm3 = li_atom["alpha_lumped_A3"] * ANGSTROM3_IN_NM3
+        self.q_prime = np.array([sites[a][0] for a in np.argsort(m)])  # QM order
+        alpha_t = np.array([0.0 if x[1] is None else x[1] for x in sites])
+        self.alpha_nm3 = alpha_t[np.argsort(m)]
+        self.polarizable_li = self.alpha_li_nm3 > 0
+        self.polarizable = self.alpha_nm3 > 0
+        d0 = np.linalg.norm(curve.partner_nm - curve.li_nm[curve.i0], axis=1)
+        types_q = [atoms[a]["type"] for a in np.argsort(m)]
+        self.types = types_q
+        self.pair_type = types_q[int(d0.argmin())]
+        self.pair_atoms = np.array([j for j, t in enumerate(types_q) if t == self.pair_type])
+        lj = []
+        for t in types_q:
+            at = self.pkg.atom_types[t]
+            s_ = (math.sqrt(li_lj[0] * at["sigma_nm"]) if self.pkg.rule == "geometric"
+                  else 0.5 * (li_lj[0] + at["sigma_nm"]))  # fmt: skip
+            lj.append((s_, math.sqrt(li_lj[1] * at["epsilon_kjmol"])))
+        self.sigma = np.array([x[0] for x in lj])
+        self.epsilon = np.array([x[1] for x in lj])
+        common = {"solvent_atoms": partner, "solvent_name": self.molecule, "sites_params": sites,
+                  "li_params": (1.0, self.alpha_li_nm3), "exclusion": exclusion, "tt": tt,
+                  "lj_override": {li: li_lj}}  # fmt: skip
+        self._cplx = lbd.build(top, li=li, decouple=self.others, **common)
+        # the pair type's own LJ leaves E_rest: subtract it (the fitted term replaces it)
+        pair_q = set(self.pair_atoms.tolist())
+        pa = [(partner[a], m[a]) for a in range(len(m)) if m[a] in pair_q]
+        terms = np.array([[-4 * self.epsilon[j] * self.sigma[j] ** 12,
+                           -4 * self.epsilon[j] * self.sigma[j] ** 6, 0.0] for _, j in pa])  # fmt: skip
+        self._cplx.system.addForce(pair_force(li, [i for i, _ in pa], terms))
+        alone = lbd.build(top, li=None, decouple=[*self.others, li], **common)
+        for ds in (self._cplx, alone):
+            for i in range(top.n_atoms):
+                ds.system.setParticleMass(i, 0.0)
+        base = np.zeros((top.n_atoms, 3))
+        if self.others:  # other molecules of the package (PF₆⁻): decoupled and far away
+            far = top.positions_nm[self.others]
+            base[self.others] = far - far.mean(axis=0) + np.array([0.0, 0.0, 100.0])
+        base[partner] = curve.partner_nm[np.array(m)]
+        self._base = base
+        x = base.copy()
+        x[li] = [-100.0, 0.0, 0.0]
+        self._lbd = lbd
+        self.e_alone = self._relaxed(alone, x)
+        self._cache: dict[tuple[float, ...], float] = {}
+
+    def _relaxed(self, ds, atom_pos: np.ndarray) -> float:
+        import openmm as mm
+
+        pos = self._lbd.initial_positions(ds, atom_pos)
+        ctx = _context(ds.system, pos)
+        mm.LocalEnergyMinimizer.minimize(ctx, 1e-6, 0)
+        st = ctx.getState(getEnergy=True, getPositions=True)
+        moved = np.abs(st.getPositions(asNumpy=True).value_in_unit(mm.unit.nanometer)[:len(atom_pos)]
+                       - atom_pos).max()  # fmt: skip
+        if moved > 1e-9:
+            raise RuntimeError(f"a core moved by {moved} nm during the Drude relaxation")
+        return st.getPotentialEnergy().value_in_unit(mm.unit.kilojoule_per_mole)
+
+    def e_rest(self, li_nm: np.ndarray, q_li: float) -> np.ndarray:
+        if abs(q_li - 1.0) > 1e-12:
+            raise Refused("the Drude model (R1) runs the ions at ±1")
+        out = []
+        for p in np.atleast_2d(li_nm):
+            key = tuple(np.round(p, 12))
+            if key not in self._cache:
+                x = self._base.copy()
+                x[self.li] = p
+                self._cache[key] = self._relaxed(self._cplx, x) - self.e_alone
+            out.append(self._cache[key])
+        return np.array(out)
+
+    def e_lj_rest(self, li_nm: np.ndarray) -> np.ndarray:
+        r = np.linalg.norm(np.atleast_2d(li_nm)[:, None, :] - self.curve.partner_nm[None], axis=2)
+        keep = np.ones(len(self.types), dtype=bool)
+        keep[self.pair_atoms] = False
+        x6 = (self.sigma[None] / r) ** 6
+        return (4.0 * self.epsilon[None] * (x6 * x6 - x6))[:, keep].sum(axis=1)
+
+    def e_elec(self, li_nm: np.ndarray, q_li: float) -> np.ndarray:
+        return self.e_rest(li_nm, q_li) - self.e_lj_rest(li_nm)
+
+    def describe(self) -> dict:
+        return {"model": "drude", "package": self.pkg.source,
+                "package_system_json_sha256": self.pkg.sha256, "molecule_type": self.molecule,
+                "exclusion": self.exclusion, "tang_toennies": self.tt,
+                "li_lj_sigma_nm_epsilon_kjmol": list(self.li_lj),
+                "pair_types": ["Li+ (Drude core)", self.pair_type],
+                "pair_atoms_qm_order": self.pair_atoms.tolist()}  # fmt: skip
+
+
 # --- forms: design matrices ---------------------------------------------------------------------
 
 
@@ -670,7 +812,7 @@ def model_line(prep: Prepared, form: str, target: str, coef: np.ndarray,
 
 
 def line_minimum(fn: Callable[[np.ndarray], np.ndarray], lo: float, hi: float,
-                 step: float = 0.002) -> tuple[float | None, float | None]:  # fmt: skip
+                 step: float = 0.005) -> tuple[float | None, float | None]:  # fmt: skip
     """(r, E) of the lowest interior minimum of fn on [lo, hi] (Å); None if it lies on an edge."""
     r = np.arange(lo, hi + 0.5 * step, step)
     e = fn(r)
@@ -990,7 +1132,10 @@ def cmd_clusters(args) -> int:
         packages[n] = cp
     cases = [{"form": None, "target": None, "q_run_e": q, "q_fit_e": q, "variant": "package"}
              for q in args.q_li]  # fmt: skip
-    cases += [c for c in fit["cases"] if c["q_run_e"] in args.q_li or c["target"] == "ii"]
+    cases += [c for c in fit["cases"] if (c["q_run_e"] in args.q_li or c["target"] == "ii")
+              and c["form"] in args.form and c["variant"] in args.variant]  # fmt: skip
+    if not args.package_reference:
+        cases = [c for c in cases if c["form"] is not None]
     out_cases = []
     for case in cases:
         coefs = {}
@@ -1093,8 +1238,18 @@ def build_models(args) -> tuple[dict[str, Model], dict]:
     prov: dict = {"curves": {}, "alpha": {}}
     models: dict[str, Model] = {}
     need_alpha = any(f in ALPHA_FORMS for f in args.form)
-    pkg = load_package_ff(args.package)
+    pkgs = [(p, load_package_ff(p)) for p in args.package]
     for c in curves:
+        hits = []
+        for path, pk in pkgs:
+            try:
+                match_partner(pk, c)
+                hits.append((path, pk))
+            except ValueError:
+                pass
+        if len(hits) != 1:
+            raise SystemExit(f"{c.system}: {len(hits)} of the packages hold the QM partner")
+        path, pkg = hits[0]
         alpha = None
         if need_alpha:
             alpha, info = pol_r1_alpha(c, args.alpha_results)
@@ -1102,7 +1257,15 @@ def build_models(args) -> tuple[dict[str, Model], dict]:
         if args.model == "fixed-charge":
             models[c.system] = FixedChargeModel(pkg, c, alpha)
         else:
-            raise SystemExit("--model drude: see DrudeModel (needs --r1-params)")
+            import li_binding_drude as lbd
+
+            if args.r1_params is None:
+                raise SystemExit("--model drude needs --r1-params (tools/qm/pol_r1_params.py)")
+            params = json.loads(args.r1_params.read_text(encoding="utf-8"))
+            prov["r1_params"] = {"file": repo_rel(args.r1_params), "sha256": sha256(args.r1_params)}
+            prov["li_lj"] = {"file": repo_rel(lbd.LJ_TABLE), "sha256": sha256(lbd.LJ_TABLE)}
+            models[c.system] = DrudeModel(path, c, params, li_lj=lbd.paper_lj_li(),
+                                          exclusion=args.drude_exclusion)  # fmt: skip
         prov["curves"][c.system] = {
             "file": c.source, "sha256": c.sha256, "levels": "mp2cbs-cv + δCCSD(T)/aDZ (interpolated)",
             "delta_knots": args.delta_knots, "delta_knots_r_angstrom": [k[0] for k in c.delta_knots],
@@ -1163,7 +1326,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fit", help="fit forms to the radial curves and evaluate L1-L4")
-    f.add_argument("--package", type=Path, required=True, help="system package (charges, LJ)")
+    f.add_argument("--package", type=Path, nargs="+", required=True,
+                   help="system package(s) holding Li⁺ and the partners (charges, LJ, topology)")
     f.add_argument("--curves", type=Path, nargs="+", required=True, help="r1_li_scan_<SP>.json")
     f.add_argument("--form", nargs="+", choices=FORMS, required=True)
     f.add_argument("--target", choices=TARGETS, required=True,
@@ -1172,6 +1336,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     f.add_argument("--variant", nargs="+", choices=("P", "S"), default=["P", "S"])
     f.add_argument("--shared", nargs="+", default=["EC", "EMC", "DMC"], help="curves of variant S")
     f.add_argument("--model", choices=("fixed-charge", "drude"), default="fixed-charge")
+    f.add_argument("--r1-params", type=Path, help="POL-R1 parameter file (drude model)")
+    f.add_argument("--drude-exclusion", choices=("screened", "exclude"), default="screened",
+                   help="screened: spec 0.2.0's all-drude-pairs (default); exclude: literal SI")
     f.add_argument("--delta-knots", choices=("design", "all"), default="design",
                    help="design: held-out δ points only checked; all: also used as knots")
     f.add_argument("--alpha-results", type=Path, default=HERE.parents[1] / "qm" / "results",
@@ -1185,7 +1352,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     f.add_argument("--out", type=Path, required=True)
     c = sub.add_parser("clusters", help="Li⁺(EC)n(EMC)4−n against the L7 QM, with fitted terms")
     c.add_argument("--fit", type=Path, required=True, help="the JSON of a `fit` run")
-    c.add_argument("--package", type=Path, required=True, help="the fit's package (hash-checked)")
+    c.add_argument("--package", type=Path, nargs="+", required=True,
+                   help="the fit's package(s) (hash-checked)")
     c.add_argument("--curves", type=Path, nargs="+", required=True, help="the fit's EC, EMC curves")
     c.add_argument("--cluster-packages", type=Path, required=True,
                    help="folder with li_ec{n}_emc{4-n}.ucsys (tools/ffcheck/build_cluster_packages.sh)")
@@ -1193,13 +1361,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     c.add_argument("--q-li", type=float, nargs="+", required=True, help="run charges to report")
     c.add_argument("--alpha-results", type=Path, default=HERE.parents[1] / "qm" / "results")
     c.add_argument("--delta-knots", choices=("design", "all"), default="design")
+    c.add_argument("--form", nargs="+", choices=FORMS, help="only these forms of the fit")
+    c.add_argument("--variant", nargs="+", choices=("P", "S"), default=["P", "S"])
+    c.add_argument("--no-package-reference", dest="package_reference", action="store_false",
+                   help="leave out the package without a fitted term")
     c.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     if args.cmd == "fit":
         return cmd_fit(args)
     if args.cmd == "clusters":
         args.model = "fixed-charge"
-        args.form = sorted({x["form"] for x in json.loads(args.fit.read_text())["cases"]})
+        args.form = args.form or sorted({x["form"] for x in json.loads(args.fit.read_text())["cases"]})
         return cmd_clusters(args)
     return 1
 

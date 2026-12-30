@@ -442,3 +442,76 @@ def test_reproduces_preview_table():
             got = (preview_round(ev["weighted_rms"], False), preview_round(ev["max_abs_z"], True))
             assert got == (rms, mx), (form, q, s, ev["weighted_rms"], ev["max_abs_z"])
             assert not ev["L2"]  # D: every form fails L2
+
+
+# --- the Drude model (R1) ---------------------------------------------------------------------------
+
+
+def write_params(path: Path, name: str, elements, charges, alpha_A3, alpha_li_A3: float) -> Path:
+    """A POL-R1-format parameter file (test values; names as write_package gives them)."""
+    atoms = [{"name": f"{e}{k}", "element": e, "q_e": float(q), "alpha_A3": float(a),
+              "alpha_lumped_A3": float(a)}
+             for k, (e, q, a) in enumerate(zip(elements, charges, alpha_A3, strict=True))]  # fmt: skip
+    li = [{"name": "Li", "element": "Li", "q_e": 1.0, "alpha_A3": alpha_li_A3,
+           "alpha_lumped_A3": alpha_li_A3}]  # fmt: skip
+    path.write_text(json.dumps({"species": {name: {"atoms": atoms}, "Li": {"atoms": li}}}))
+    return path
+
+
+def test_drude_induction_of_one_atom_at_long_range(tmp_path):
+    """One uncharged polarizable atom: E_int → −½ k_e α q²/r⁴ (the pair LJ is not in E_rest)."""
+    pytest.importorskip("oracle")
+    c = one_atom_curve(9.0)
+    pkg = write_package(tmp_path / "x.ucsys", {"X": (["O"], np.zeros((1, 1), bool), np.zeros(1))})
+    alpha = 1.2  # Å³, test value
+    prm = json.loads(write_params(tmp_path / "p.json", "X", ["O"], [0.0], [alpha], 0.03).read_text())
+    m = f.DrudeModel(pkg, c, prm, li_lj=(0.15, 0.7))
+    r = c.r_angstrom * 0.1
+    want = -0.5 * K_E * alpha * 1e-3 / r**4
+    assert m.e_rest(c.li_nm, 1.0) == pytest.approx(want, rel=2e-3)
+    assert m.polarizable_li and m.polarizable.all()
+
+
+@pytest.fixture()
+def ec_drude(tmp_path, ec_curve):
+    pytest.importorskip("oracle")
+    el, b, _ = partner_of(ec_curve)
+    path = write_package(tmp_path / "ec.ucsys", {"EC": (el, b, None)})
+    q = [a["charge_e"] for a in json.loads((path / "system.json").read_text())
+         ["molecule_types"]["EC"]["atoms"]]  # fmt: skip
+    alpha = [0.0 if e == "H" else 0.9 for e in el]
+    prm = json.loads(write_params(tmp_path / "p.json", "EC", el, q, alpha, 0.03).read_text())
+    return f.DrudeModel(path, ec_curve, prm, li_lj=(0.15, 0.7))
+
+
+def test_drude_relaxation_does_not_see_the_pair_term(ec_drude, ec_curve):
+    """E_FF = E_rest + E_pair exactly: the fitted LJ acts on fixed cores only."""
+    import openmm as mm
+
+    coef = np.array(TRUE["12-6"])
+    m = ec_drude
+    k = 4
+    full = m._cplx.system.__copy__()
+    pair = [m.partner[a] for a, j in enumerate(m.template_to_qm) if j in set(m.pair_atoms)]
+    full.addForce(f.pair_force(m.li, pair, np.array([[coef[0], coef[1], 0.0]] * len(pair))))
+    x = m._base.copy()
+    x[m.li] = ec_curve.li_nm[k]
+    pos = m._lbd.initial_positions(m._cplx, x)
+    ctx = f._context(full, pos)
+    mm.LocalEnergyMinimizer.minimize(ctx, 1e-6, 0)
+    e_full = f._energy(ctx) - m.e_alone
+    mine = m.e_rest(ec_curve.li_nm[k:k + 1], 1.0) + f.columns(m, "12-6", ec_curve.li_nm[k:k + 1])[1] @ coef
+    assert e_full == pytest.approx(mine[0], abs=1e-4)
+    # the induction is there: the Drude E_elec is below the fixed-charge Coulomb of the same q'
+    fixed = K_E * (m.q_prime / np.linalg.norm(ec_curve.partner_nm - ec_curve.li_nm[k], axis=1)).sum()
+    assert m.e_elec(ec_curve.li_nm[k:k + 1], 1.0)[0] < fixed - 1.0
+
+
+@pytest.mark.parametrize("form", sorted(f.C4_FORMS))
+def test_drude_model_refuses_c4(ec_drude, form):
+    with pytest.raises(f.Refused, match="twice"):
+        f.prepare(ec_drude, form, "i", 1.0, f.Bands())
+    with pytest.raises(f.Refused, match="±1"):
+        f.prepare(ec_drude, "12-6", "i", 0.75, f.Bands())
+    with pytest.raises(f.Refused):
+        f.prepare(ec_drude, form, "iii", 1.0, f.Bands())
