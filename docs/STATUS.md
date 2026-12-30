@@ -30,6 +30,15 @@ Last update: 2026-12-30.
 
 ## Current
 
+- **2026-12-31 — three finished calculations written up** (branch `claude/finished-results-1230`; no new runs).
+  - **M1 at −20 °C, 100 ns** (`studies/2026-12-16_gruber-vc-nvt-Tm20-long`, "Result"): upper limits by its criterion. D(Li⁺) ≤ 3.4 (was 4.0),
+    D(PF₆⁻) ≤ 6.6 (was 6.2, so not tighter) in 10⁻¹² m²/s; κ_NE ≤ 0.477 mS/cm. T_com fails its check (252.33 ± 0.32 K).
+  - **R1 checks and L5** (`studies/2026-12-22_r1-l5-and-checks` §4): the B3LYP variant and the field step do not explain R1's misses. EMC
+    misses the q′ band too. 12 off-axis Li⁺ points are stored as held-out data.
+  - **Li⁺ cluster energies for L7** ([T6](research/trials/T6-li-carbonyl-correction.md), stage 1b): −523 to −542 kJ/mol, counterpoise only
+    for n = 0 and 4. The n = 4 cluster is probably not a minimum.
+  - **Open, the author's:** repeat the T_com check at −20 °C; optimize the n = 4 cluster again; R1's or R0's value for the misses.
+
 - **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
   - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
   - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
