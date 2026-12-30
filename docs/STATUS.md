@@ -30,6 +30,14 @@ Last update: 2026-12-28.
 
 ## Current
 
+- **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
+  - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
+  - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
+    SCF for the Drude particles, plus gas-phase single points and minima. It reproduces D2 exactly.
+  - `studies/2026-12-23_cohesion-step0`: B's rules copied verbatim; one CPU queue job of about 1.5 h. The author said yes
+    on 2026-12-30; queued that evening. Open: the 2 kJ/mol allowance (proposed), and R1's or R0's value for the two
+    recorded misses.
+
 - **2026-12-27 — the G3 check, which gates the QM Raman derivatives, is defined as a proposal (not approved).**
   [design/pol-g3-vibration-check.md](design/pol-g3-vibration-check.md): one C1 replica, 60 ps with 2 fs frames (about
   5.1 GB); EC's 893 → 904 cm⁻¹ band decides; candidate rule Δν − 2 SE ≥ ½ Δν_exp, with an inconclusive branch. A
