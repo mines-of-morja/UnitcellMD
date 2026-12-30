@@ -306,6 +306,9 @@ So the pressure prediction is (i) the density at 1 atm, (ii) the pressure the mo
 - **Precision:** A1.7 §6 estimates 8–13 % at the smallest k after 100 ns for the 4.4 nm box, and some 200–300 ns per
   concentration for ±5 %. 90 ns gives a TDF to about ±10–15 %. An extension to about 300 ns at 25 °C for 0.5, 1.0 and
   2.0 M is Q8.
+  *Proposed, not approved (2026-12-27): the extension (GRU-7) is proposed only after A1.7 target 2 passes. Until then
+  every TDF and D± here carries `electrolyte_target_passed: false` and is no claim about the model
+  ([A1.7](A1.7-tdf.md) §9.5 item 8, §9.6 Q6.4).*
 - **D±:** from the Onsager matrix and the TDF, Lehnert 2025 Eq. 6:
   D± = −z₊z₋(L₊₊L₋₋ − L₊₋²) RT / [(z₊²L₊₊ + 2z₊z₋L₊₋ + z₋²L₋₋) c] · TDF.
   Lehnert's TDF is twice Newman's (A1.7 §1); which one Eq. 6 needs is settled by a test against a closed-form case
@@ -481,7 +484,8 @@ Green–Kubo runs, measured 7.3–8.4 (2026-12-08) and 9.6–12.5 ns/day (2026-1
 3. Report A1 (G1–G8, K_a^MD(T)); the author decides the run lengths for the rest (Q7).
 4. **A2** and the size check; report with the first DCW fit (A1 + A2).
 5. **B**; report with the three-point DCW and mass-action comparison.
-6. **C** and the TDF extension only if the author approves them after 5 (Q8, Q9).
+6. **C** and the TDF extension only if the author approves them after 5 (Q8, Q9). *(Proposed, 2026-12-27: the TDF
+   extension also only after A1.7 target 2 passes; §6.7.)*
 
 ## 10. Questions (answered 2026-12-19, see the end of this section)
 
