@@ -156,6 +156,10 @@ the reproduction checks of R1 design §6 they give:
 diagnose, α-P cross-check, then the author chooses R1's or R0's value per quantity. Changing a band now would be fitting
 the criterion to the result.
 
+*(2026-12-31, diagnosis so far: `b3lyp` instead of `b3lyp5` moves the charges by less than 0.001 e, and field step and CPKS move
+the molecular α by less than 0.01 %. Neither is the cause. EMC misses the q' band too, 0.149/0.064 for the joint fit. Open: D3, the
+MK point density, α-P. [Results](../../studies/2026-12-22_r1-l5-and-checks/README.md), §4.)*
+
 **Still open for R1** (POL-D6): the r_CoM run of the fixed-charge mixture (K_LJ of every solvent–PF₆⁻ pair needs it), the
 Li⁺ override fit (after it, with the PF₆⁻ charges above), the diagnosis of the two misses, `r1_params.json`, and the
 author's review.

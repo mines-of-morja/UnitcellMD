@@ -1,0 +1,126 @@
+{
+ "system": "DMC",
+ "design": "docs/design/POL-R1-qm-inputs.md §3",
+ "geometry_source": "li_binding_mp2_aug-cc-pvtz.json: m0_DMC_q1_li-carbonyl.xyz (MP2/aug-cc-pVTZ complex minimum)",
+ "anchor": "O3",
+ "partner_charge": 0,
+ "levels": {
+  "mp2cbs-cv": "HF/aQZ + MP2 corl. CBS(aTZ,aQZ), Li aug-cc-pwCVXZ 1s correlated, CP",
+  "delta": "CCSD(T) - MP2, aug-cc-pVDZ (Li aug-cc-pwCVDZ), CP"
+ },
+ "points": [
+  {
+   "key": "inplane++0.00",
+   "orientation": "inplane+",
+   "offset_angstrom": 0.0,
+   "r_angstrom": 1.758377,
+   "geometry": "1 1\nLi    -2.2716878279    -0.3311333725    -1.3742667206\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 2.5996,
+      "hf_aug-cc-pvqz": -46.0801,
+      "corl_mp2_aug-cc-pvtz": 2.8353,
+      "corl_mp2_cbs": 2.4275
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 222.7,
+      "aug-cc-pvtz": 46.7
+     },
+     "mp2cbs_kcalmol": -43.6526,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "inplane-+0.00",
+   "orientation": "inplane-",
+   "offset_angstrom": 0.0,
+   "r_angstrom": 1.758377,
+   "geometry": "1 1\nLi    -2.1435479900     1.3471615910    -0.8655476678\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 2.5996,
+      "hf_aug-cc-pvqz": -46.0801,
+      "corl_mp2_aug-cc-pvtz": 2.8353,
+      "corl_mp2_cbs": 2.4275
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 223.0,
+      "aug-cc-pvtz": 47.0
+     },
+     "mp2cbs_kcalmol": -43.6525,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  },
+  {
+   "key": "outofplane+0.00",
+   "orientation": "outofplane",
+   "offset_angstrom": 0.0,
+   "r_angstrom": 1.758377,
+   "geometry": "1 1\nLi    -1.7846037397     0.7018551946    -1.8659525452\n--\n0 1\nC      0.2083603850    -0.0478691260     0.1054403637\nO      0.9354461781     0.8254877071     0.7448919282\nO     -0.8772196982     0.2019147165    -0.4451770928\nO      0.7792713957    -1.2200412650     0.1248603175\nC      0.0908945324    -2.3003911465    -0.5460832039\nC      0.4329553342     2.1798110361     0.8119356670\nH     -0.5207055746     2.1941808925     1.3316678276\nH      1.1806464538     2.7214652545     1.3768642935\nH      0.3423469568     2.5897175808    -0.1898447140\nH     -0.0135337394    -2.0714657163    -1.6027218469\nH     -0.8765505522    -2.4665767558    -0.0810785012\nH      0.7314795088    -3.1616193889    -0.4063961569\nunits angstrom\nsymmetry c1\nno_reorient\nno_com",
+   "levels": {
+    "mp2cbs-cv": {
+     "parts_kcalmol": {
+      "corl_mp2_aug-cc-pvqz": 2.7156,
+      "hf_aug-cc-pvqz": -46.0939,
+      "corl_mp2_aug-cc-pvtz": 2.9441,
+      "corl_mp2_cbs": 2.5488
+     },
+     "wall_s": {
+      "aug-cc-pvqz": 218.6,
+      "aug-cc-pvtz": 46.8
+     },
+     "mp2cbs_kcalmol": -43.5451,
+     "basis": "aug-cc-pVXZ, Li aug-cc-pwCVXZ",
+     "frozen_orbitals": {
+      "AB": 6,
+      "A": 0,
+      "B": 6
+     }
+    }
+   }
+  }
+ ],
+ "runs": [
+  {
+   "psi4": "1.9.1",
+   "image": "ucmd-psi4:1.9.1",
+   "image_id": "sha256:67fc357bf30a426b635073a5653528ed5a21821417bc27242da5197f9fe2689e",
+   "git_head": "4e7f52df85224832a38e4f5dc1df5397bf043fcf",
+   "threads": 12,
+   "argv": [
+    "--mp2-json",
+    "tools/qm/results/li_binding_mp2_aug-cc-pvtz.json",
+    "--system",
+    "DMC",
+    "--orientations",
+    "inplane+",
+    "inplane-",
+    "outofplane",
+    "--offsets",
+    "0",
+    "--delta-at",
+    "--out",
+    "studies/2026-12-22_r1-l5-and-checks/out/r1_li_offaxis_DMC.json",
+    "--log-dir",
+    "studies/2026-12-22_r1-l5-and-checks/out/psi4",
+    "--memory",
+    "12 GB"
+   ],
+   "started": "2026-12-23T13:25:38+0000"
+  }
+ ]
+}
