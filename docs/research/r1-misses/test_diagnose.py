@@ -94,7 +94,14 @@ def test_fixed_h_split_keeps_the_sum():
 
 def test_the_probe_reproduces_r1s_stored_esp():
     probe = json.loads((Path(d.HERE) / "probe_qm.json").read_text())
-    for sp in ("EC", "DMC"):
+    for sp in d.SPECIES:
         m = d.minima(sp)
         stored = m["conformers"][m["lowest"]]["esp"]["sets"]["mk"]["esp_au"]
         assert np.abs(np.array(probe["steps"][f"gas_{sp}"]["esp_au"]) - stored).max() < 1e-6
+
+
+def test_the_medium_rule_is_the_one_of_causes_md():
+    assert d.medium_rule(1.5, 1.04, 1.0) == "supported"
+    assert d.medium_rule(1.0, 1.06, 1.0) == "inconclusive"
+    assert d.medium_rule(1.6, 1.0, 1.0) == "inconclusive"
+    assert d.medium_rule(2.6, 1.0, 1.0) == "refuted"

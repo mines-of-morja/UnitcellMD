@@ -6,14 +6,16 @@
 - **Status:** 2026-12-31, written by Claude, for the author to check. No band and no parameter is changed here.
 - **Builds on #188** for the B3LYP variant, the field step and finite field against CPKS. These are not repeated.
 - **Files:** [causes.md](causes.md) (possible causes and the test that would refute each, written before the computation; additions are
-  marked), `diagnose.py` → `result.json` (every number below), `probe_qm.py` → `probe_qm.json` (9 min of new QM), tests.
+  marked), `diagnose.py` → `result.json` (every number below), `probe_qm.py` → `probe_qm.json` (10 min of new QM), tests.
 
 ## 1. Short answer
 
-- **q′: the printed charges describe a more strongly polarized molecule than ours.** On the gas-phase ESP that the paper names, they do
-  not fit EC: they give a potential 1.27 times ours. On an ESP computed in a continuum solvent (water) they fit as well as our own fit.
-  There our own procedure gives DMC inside the band and EC 0.003 e outside it. The paper does not mention a solvent. That it used one is
-  our inference.
+- **q′: EC's printed charges describe a more strongly polarized molecule than ours.** On the gas-phase ESP that the paper names, they do
+  not fit: they give a potential 1.27 times ours. On an ESP computed in a continuum solvent (water) they fit as well as our own fit.
+  The paper does not mention a solvent. That it used one is our inference.
+- **For DMC and EMC this is not shown.** By the rule fixed before the runs, "the charges of a molecule in a medium" is supported for EC only.
+  DMC and EMC are inconclusive. In water our charges come closer to the printed ones for all three, but only DMC enters the band. EMC's
+  miss halves and stays (0.074 / 0.033 e), so a medium alone does not explain EMC.
 - **α: the band asks for more than the data determine.** The molecular α agrees (≤ 0.4 %). How it is split between the carbonyl C and the
   O atoms is almost invisible in every observable we have. Both splits describe the QM about equally well, or equally badly.
 - **For the Li⁺ fit, the charges matter and the split of α hardly does** (§5).
@@ -29,7 +31,7 @@
 | point density | 6 instead of 1 point per Å², same wavefunction | contributes, not the sole cause (§3) |
 | geometry without D3 | EC optimized again without D3 | refuted for EC: 0.005 Å RMSD, charges move by 0.0025 e. Not run for DMC, EMC |
 | fit does not determine the charges | eigenvectors of the ESP matrix | EC: refuted. DMC: supported. EMC: in part |
-| **another ESP: polarized by a medium** | dipoles; ESP in C-PCM water | **supported for EC; consistent for DMC; EMC not run** |
+| **another ESP: polarized by a medium** | dipoles; ESP in C-PCM water | **supported for EC; inconclusive for DMC and EMC** |
 | basis or functional of the ESP beyond B3LYP | only dipoles compared: 5.35 D (B3LYP5/def2-TZVP), 5.44 D (M06-2X/aug-cc-pVTZ) | untested; would have to add 27 % |
 | **α** | | |
 | transcription, units, lumping of H | Table 9 read again; Σα = A | refuted |
@@ -48,17 +50,35 @@
 | closest of all gas-phase fits | 0.107 / 0.054 | 0.056 / 0.028 | 0.135 / 0.054 |
 | ESP error of the printed q′ / of our fit, gas phase | **3.14** | 1.03 | 1.35 (cc-g), 1.36 (cc-t) |
 | printed ESP / our ESP, best factor, gas phase | **1.27** | 1.05 | 1.13, 1.12 |
-| the same two in C-PCM water | 1.03; 1.01 | 1.03; 0.92 | not run |
-| our RESP in water, 1 point per Å² | 0.066 / 0.037 | 0.024 / 0.010 | not run |
-| our RESP in water, 6 points per Å² | **0.053 / 0.028** | **0.016 / 0.007** | not run |
+| the same two in C-PCM water | 1.03; 1.01 | 1.03; 0.92 | 1.03; 0.97 (cc-g) |
+| dipole: printed q′ / QM gas / QM water (D) | 6.93 / 5.35 / 6.81 | 0.24 / 0.48 / 0.67 | 0.56 / 0.46 / 0.64 (cc-g) |
+| **rule of causes.md** | **supported** | **inconclusive** | **inconclusive** |
+| *one conformer, our RESP against Table 7:* | *the only one* | *cis-cis* | *cc-g* |
+| gas phase, 1 point per Å² | 0.116 / 0.073 | 0.103 / 0.044 | 0.239 / 0.103 |
+| gas phase, 6 points per Å² | 0.106 / 0.060 | 0.063 / 0.031 | 0.152 / 0.061 |
+| water, 1 point per Å² | 0.066 / 0.037 | 0.024 / 0.010 | 0.221 / 0.084 |
+| water, 6 points per Å² | 0.053 / 0.028 | **0.016 / 0.007** (in band) | 0.074 / 0.033 |
+
+**Conformers.** Every run in water used one conformer, the lowest minimum, so nothing was weighted: EC's only one, DMC cis-cis, EMC cc-g. R1's own
+EMC charges (first row) come from one fit to cc-g and cc-t, 0.04 kcal/mol apart. There every ESP point counts the same (875 and 899 points), which
+is nearly equal weight, not Boltzmann weight. cc-t was not run in water, so there is no water value for that joint fit.
 
 - **The paper's own tables show the same for EC.** On our ten snapshots the printed q′ give 7.11 D. Table 9 prints 6.04 ± 0.18 D, and our
   QM gives 5.91 D. So Table 7 and Table 9 do not describe the same isolated molecule.
 - **EC's miss is not a soft direction of the fit.** One direction, which 10 % more ESP error fixes to ±0.012 e, is off by 0.077 e.
 - **DMC's miss is one.** It is mostly 0.18 e along "carbonyl C against its O atoms", which 10 % more ESP error leaves free by ±0.19 e.
   The gas-phase ESP cannot tell the two sets apart. EMC lies between.
-- **By the letter of causes.md:** EC meets the "supported" rule (error ratio 1.03 ≤ 1.5; dipole 6.81 against 6.93 D). DMC meets its first
-  half only: its dipoles are small and differ (0.67 against 0.24 D). For DMC the evidence is the charges, not the dipole.
+- **The rule of causes.md, by the letter:** supported if the error ratio in water is ≤ 1.5 and the dipoles agree within 5 %. EC: 1.03 and 2 %.
+  DMC and EMC meet the ratio (1.03 each) but not the dipole: DMC's printed q′ give 64 % less than the QM, EMC's 14 % less.
+- **What this weakens.** "The printed charges look like those of a molecule in a medium" holds for EC. As a statement on all three it is not
+  supported:
+  - DMC and EMC met the ratio in the gas phase already (1.03 and 1.35), so for them this half of the rule does not tell the two cases apart.
+  - Water moves DMC's QM dipole away from the printed one. EMC's printed dipole lies between gas and water. Both dipoles are small, which makes
+    a 5 % test hard to meet; the rule was not changed for that.
+  - In favour: EMC's error ratio falls from 1.35 to 1.03, and at 6 points its charges come closer than any of the 52 gas-phase fits. Its carbonyl C is
+    still 0.074 e too low and the ethyl CH₂ carbon 0.063 e. At 1 point per Å² water hardly helps EMC, because of the
+    restraint: made six times weaker, it gives 0.074 / 0.034 e there too. (EC at that setting: 0.044 / 0.023 e, in the band. Tried after the
+    result was known; it settles nothing.)
 - **Point density.** R1's restraint is not divided by the number of points. At 6 points per Å² it is six times weaker, and the charges
   move by up to 0.035 (EC), 0.039 (DMC) and 0.158 e (EMC, cc-g alone). R1's charges therefore depend on this choice.
 
@@ -103,7 +123,7 @@ Energy of +1 e at the QM Li–O distance on the O=C axis, kcal/mol. No LJ, no da
 
 | calculation | cost | what each outcome means |
 |---|---|---|
-| EMC in C-PCM water: `probe_qm.py` again, it runs only the missing step (cc-g) | about 2 min, 4 threads | charges near Table 7: same cause for all three. Not near: EMC has a second cause, first suspect its conformer |
+| EMC's second conformer cc-t in C-PCM water, then the joint fit; one more step in `probe_qm.py` | about 1 min, 4 threads | joint fit in the band: conformers were EMC's second cause. Not: the cause stays open |
 | Hirshfeld instead of MBIS volumes | one SCF per molecule, minutes; a new script, Psi4 has no Hirshfeld output here | C:O volume ratio near 0.8: the α miss is the partition scheme. Not near: scheme stays unknown |
 | α-P as designed (R1-M3, about 57 probes) | about 1.5 h at 16 threads (design §5); not written | it gives the α with which *this model* answers best. **Not needed to explain the miss:** §4 shows for EC that the split stays open. If it met the band, that would be the flat direction, not proof |
 | geometry without D3, DMC and EMC | a few minutes each | not needed in our view: 0.0025 e for EC, 40 times too small |
@@ -111,7 +131,7 @@ Energy of +1 e at the QM Li–O distance on the O=C axis, kcal/mol. No LJ, no da
 ## 7. Questions for the author
 
 1. **q′:** R1's gas-phase charges, or the printed ones? *Recommendation: R1's.* They are what the design defines, and the Drude particles add the
-   polarization. The miss would be recorded as "compared with charges of a polarized molecule".
+   polarization. This does not rest on the medium. "Compared with charges of a polarized molecule" could be recorded for EC, not for DMC and EMC.
 2. **α:** should a band on single atoms decide, when neither the tensor nor the response determines them to 10 %? An observable could take its
    place, for example A and the response near the carbonyl O. The band stays as it is until you decide.
 3. **Point density:** keep 1 point per Å² for R1, now that it is known to move charges by 0.04 e (EC, DMC)?
@@ -120,8 +140,9 @@ Energy of +1 e at the QM Li–O distance on the O=C axis, kcal/mol. No LJ, no da
 
 ## 8. Limits
 
-- Water is the upper end of a solvent's effect; no other ε was run. DMC's PCM cavity gave a warning (surface charge 2 % off Gauss' law).
-- The medium was tested at one conformer, DMC cis-cis. The probes used EC only, a smaller basis than R1's α, and positions chosen for this note.
+- Water is the upper end of a solvent's effect; no other ε was run. DMC's PCM cavity gave a warning (surface charge 2 % off Gauss' law),
+  EMC's did not.
+- The medium was tested at one conformer per molecule (§3). The probes used EC only, a smaller basis than R1's α, and positions chosen for this note.
 - "Not determined" holds for this model form (isotropic, Thole a = 2.6 on every pair). The errors are misfit, not noise.
 - causes.md and the results are in one commit, so git does not prove the order. Multiwfn's defaults were not read (its site did not load).
 
@@ -130,7 +151,15 @@ Energy of +1 e at the QM Li–O distance on the O=C axis, kcal/mol. No LJ, no da
 DMC's stored q′ summed to −1·10⁻⁶ e. EC (−1), VC (+1) and PF₆⁻ (−3) had the same fault; EMC and Li⁺ did not. One atom per species moves by
 1 (PF₆⁻: 3) · 10⁻⁶ e. Boxes of 20 DMC, EC or VC, refused before, now build. **Cohesion step 0** (#186): only DMC's arms B2 and R1 used changed charges
 (EMC's are the same, EC ran as M0). On DMC's first frame the change is +2.9·10⁻⁵ (B2) and +1.8·10⁻⁵ kJ/mol per molecule (R1), against errors of
-about 0.01 and a margin of 0.76 (R1's "in"). The rerun is formal. Nothing was rerun.
+about 0.01 and a margin of 0.76 (R1's "in"). The rerun is formal. Nothing was rerun. Its `run.sh` keeps an existing `local/r1_params_neat.json`: delete that
+file first, or the rerun uses the old charges.
+
+**Does `ucmd-builder` need the same fix? No** (read only, `main` at e7a1be4).
+- The `qm-pol` source holds no q′. Its `source.toml` names a `params.json` that is not there yet; the file is to be copied from `pol_r1_params.py`. One
+  written after this fix is right. One written before it must not be copied.
+- The only files with q′ for this source are test data, `tests/data/qm_pol_fixture.json` and `qm_pol_vc_smoke.json`. All their charge sums are exact.
+- One gap, for the author: `forcefield/qm_pol.py` accepts a charge sum up to 10⁻⁴ e off (`CHARGE_TOL_E`), but `build.py` refuses a box beyond 10⁻⁶ e.
+  So a badly rounded file loads and fails only at the build. A tighter `CHARGE_TOL_E` would name the file and the species at once. Not changed.
 
 ## 10. Commands
 

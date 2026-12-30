@@ -50,3 +50,10 @@ A7b does the response to a nearby charge determine the split? A small form of th
     determined at the band: the range of alpha(C carbonyl) and of alpha(O carbonyl) that keeps the RMS within 10 % of the
     best is narrower than +-10 %. The data pick one set: its RMS is at least 1.5 x smaller than the other's.
 Budget for all new QM: 10 min at 4 threads. The probe positions are this note's, not the design's R1-M3 set.
+
+Added 2026-12-31 after the last step, pcm_EMC (rule Q8b above, unchanged; it was written for EC and DMC and is applied to EMC as it stands):
+- EMC, conformer cc-g alone, no weighting: r = 1.03; dipole of the printed q' 0.556 D, QM in water 0.644 D, 14 % apart -> inconclusive.
+- For comparison: EC r = 1.03, dipoles 2 % apart -> supported. DMC (cis-cis) r = 1.03, dipoles 64 % apart -> inconclusive.
+- EMC's charges in water miss the band: 0.074 / 0.033 e at 6 points per A^2, 0.221 / 0.084 e at 1 point.
+- README §6 said before this run: "Not near [Table 7]: EMC has a second cause, first suspect its conformer". "Near" had no number; taken as the band,
+  EMC is not near. The conformer cc-t was not run in water.

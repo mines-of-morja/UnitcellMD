@@ -33,7 +33,7 @@ Last update: 2026-12-30.
 - **2026-12-31 — R1's two misses diagnosed; R1's charges now sum exactly.** [research/r1-misses](research/r1-misses/README.md), written by
   Claude, to be checked.
   - **q′:** OPLS&Pol's printed EC charges give 1.27 times our gas-phase ESP, but fit the ESP in a water continuum. So they look like the charges
-    of a polarized molecule (inference). DMC agrees with this; EMC was not run (2 min of QM).
+    of a polarized molecule (inference). By the rule fixed before the runs, DMC and EMC are inconclusive; EMC misses the band in water too.
   - **α:** the split between carbonyl C and O is not determined to 10 % by the molecular tensors or by EC's response to fields and charges.
   - **Fix:** DMC, EC, VC and PF₆⁻ were 1–3·10⁻⁶ e off after rounding, so the builder refused boxes of them.
   - **Open, the author's:** four questions (§7 there), first R1's or R0's q′. No band and no choice of value changed.

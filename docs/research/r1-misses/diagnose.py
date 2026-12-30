@@ -161,6 +161,13 @@ def modes(m: dict, x, p, v, ref) -> dict:
     return {"fit_rms_au": base, "modes": rows}
 
 
+def medium_rule(ratio: float, mu_printed: float, mu_qm: float) -> str:
+    """The rule for "polarized by a medium" (Q8b), as causes.md fixed it before any run in the solvent."""
+    if ratio > 2.5:
+        return "refuted"
+    return "supported" if ratio <= 1.5 and abs(mu_printed / mu_qm - 1) <= 0.05 else "inconclusive"
+
+
 def charges(probe: dict) -> dict:
     out = {}
     for sp in SPECIES:
@@ -199,9 +206,13 @@ def charges(probe: dict) -> dict:
                     "mu_qm_D": s["mu_debye"], "mu_printed_D": dipole(x, ref), "ratio": theirs["rms_au"] / own["rms_au"],
                     "scale_printed": theirs["scale"], "resp": s["resp"], "resp_dense": s["resp_dense"],
                     "deviation": deviation(s["resp"], ref), "deviation_dense": deviation(s["resp_dense"], ref),
+                    "deviation_restraint_x_1/6": deviation(fit(m, [x], [p], [u], 1 / 6), ref),
                     "in_band_dense": in_band(deviation(s["resp_dense"], ref)),
                     "dense_minus_1_per_A2_max_e": deviation(s["resp_dense"], s["resp"])[0],
                     "against_stored_esp_max_au": float(np.abs(u - v).max()) if k == "gas" else None}  # fmt: skip
+                if k == "pcm":
+                    r = rec["probe"][k]
+                    r["rule"] = medium_rule(r["ratio"], r["mu_printed_D"], r["mu_qm_D"])
         out[sp] = rec
     s = probe["steps"].get("nod3_EC")
     if s:
