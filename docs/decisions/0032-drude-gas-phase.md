@@ -42,7 +42,7 @@ core–Drude distance 0.0026 nm. Nothing breaks. What it does not give:
 | scheme as the liquid | **yes**: the integrator offset of stiff modes cancels (below) | no: the liquid's offset must be corrected or measured (below) | no |
 | Drude temperature as the liquid | yes (1 K) | no: 0 K, a computable offset (below) | either |
 | fixed-charge molecule through the same path | no (the bridge runs fixed-charge packages with its own Nosé–Hoover chain) | yes: without Drude particles it is the BAOAB of the existing gas phase | yes |
-| cost per 10 ns, one carbonate, one core | ≈ 1 force evaluation per step (exists) | ≈ 5–9 force evaluations per step; ≈ 1–2 h (prototype, below) | weeks of work; design gate |
+| cost per 10 ns, one carbonate, one core | ≈ 1 force evaluation per step (exists) | ≈ 5–9 force evaluations per step; 1.2–1.6 h (measured, Evidence) | weeks of work; design gate |
 | what changes | nothing | bridge (new integrator, opt-in); profile key until a spec key exists | `ucmd-md` operators, checkpoint format, design document and ADR (invariant 10) |
 
 **Recommended: (b).** It is the only option whose configurations are known to be canonical at T₀, it can be tested
@@ -62,12 +62,13 @@ this protocol unchanged.
    terms that depend on a Drude position are evaluated during the relaxation; for a non-periodic package the pair
    kernels are evaluated as explicit pair lists (the same expressions, about ten times faster on the Reference
    platform). The start-up conformance check runs on exactly this system. A relaxation that does not converge within
-   `drude_scf_max_iterations` stops the run with an emergency checkpoint (invariant 7).
+   the iteration cap (bridge option `--drude-scf-max-iterations`, default 100) stops the run with an emergency
+   checkpoint (invariant 7).
 3. **Interim configuration, until the spec has a key.** The machine profile's `[backend]` table gets
    `drude_dynamics = "scf"` (default `"extended"`, today's behaviour) and `drude_scf_tolerance_kjmol_nm`; `ucmd run`
    passes them to the bridge (`--drude-dynamics scf --drude-scf-tolerance …`). Without the key every run is as before.
-   The bridge refuses the mode for periodic packages, barostats, constraints, the Nosé–Hoover thermostat and
-   `remove_com_every > 0`, and records it in the run log, the trajectory's backend attributes and the checkpoint (a
+   The bridge refuses the mode for periodic packages, barostats, constraints, the Nosé–Hoover thermostat,
+   `remove_com_every > 0` and mixed or single precision, and records it in the run log, the trajectory's backend attributes and the checkpoint (a
    restart in the other mode is refused). Spec 0.2.0 requires `[drude] temperature_K` and `friction_per_ps` with a
    Langevin thermostat; the SCF mode does not use them, and the run log says so.
 4. **Spec change this needs (proposed, not made):** `[drude]` gets `dynamics = "extended" | "scf"` (default
@@ -108,8 +109,8 @@ capacity is not known well enough to separate the two.
 
 ## Evidence
 
-Prototype of 2026-12-30 (scratch, before the implementation; the implementation's numbers go in ucmd-engine
-`validation/drude-gas/REPORT.md`): one EC of the fixture on OpenMM's Reference platform, 1 fs.
+Prototype of 2026-12-30 (scratch, before the implementation): one EC of the fixture on OpenMM's Reference platform,
+1 fs.
 
 - The Drude relaxation is badly conditioned: the eigenvalues of the Drude Hessian divided by the spring constant span
   0.24–1.84 (Thole coupling at full weight on bonded pairs), so a plain fixed-point iteration x_D ← x_D + F_D/k
@@ -120,14 +121,30 @@ Prototype of 2026-12-30 (scratch, before the implementation; the implementation'
   (energies equal to the last bit on the Reference platform). The CPU platform takes 130–180 µs per evaluation on
   systems this small.
 
+Implementation (ucmd-engine branch `claude/fix-drude-gas-phase`, `validation/drude-gas/REPORT.md`, CPU only):
+
+- Relaxation from a second-order prediction: 10.7–11.0 iterations on average, at most 14 (EC, EMC and DMC of R0).
+  One core: 146–209 ns/day for these molecules, i.e. 1.2–1.6 h per 10 ns; the fixed-charge EMC through the same
+  path 2 100 ns/day.
+- NVE on the Born–Oppenheimer surface (EC₂–Li⁺–PF₆⁻ cluster): σ_E/σ_K = 1.14·10⁻³ at 0.5 fs and 2.5·10⁻⁴ at 0.25 fs
+  (ratio 4.6, second order), the same with the tolerance at 10⁻⁵ as at 10⁻³; the extended system gives 1·10⁻³ and
+  2.4·10⁻⁴.
+- BAOAB, one EC, 298.15 K, 80 ps: configurational temperature on the Born–Oppenheimer surface 299.2 ± 4.0 K (the
+  full-step kinetic temperature 296.5 K, BAOAB's known velocity bias).
+- Conformance with the engine's single point ≤ 2.7·10⁻¹⁵ (energy) and 1.0·10⁻¹⁵ (forces); `ucmd singlepoint` at the
+  bridge's relaxed positions finds the Drude forces below the tolerance.
+- Fixed-charge EMC through this path, 3 × 1.5 ns: −21.97 ± 0.09 kJ/mol against the CPU engine's −21.84 ± 0.03
+  (1.4 combined SE).
+
 ## Checks (proposed)
 
-- **A, on CPU, before the first use (unit tests):** energies at fixed positions equal `ucmd singlepoint`; the
+- **A, on CPU, before the first use (unit tests; done, Evidence):** energies at fixed positions equal `ucmd singlepoint`; the
   relaxation reaches the minimum that OpenMM's L-BFGS finds; NVE energy conservation of second order in Δt; the
   configurational temperature of a short BAOAB run at T₀; a package without Drude particles runs the same trajectory
   as the bridge's plain BAOAB.
 - **B, CPU queue:** fixed-charge EMC through this path against the CPU engine's −21.84 ± 0.03 kJ/mol (three seeds ×
-  10 ns), then R0 EMC and DMC (OPLS&Pol, the C0 molecules) for C0's missing ΔH_vap.
+  10 ns), then R0 EMC and DMC (OPLS&Pol, the C0 molecules) for C0's missing ΔH_vap. Ready to queue, not submitted:
+  ucmd-engine `validation/drude-gas/run.sh` (about 1.7 h wall, 9.5 core-hours).
 - **C, GPU, before an R1 ΔH_vap verdict:** the stiff-mode offset of item 5, measured on a fixed-charge twin liquid:
   OpenMM's `NoseHooverIntegrator` with T_com at T₀ against BAOAB at T₀, same box, ⟨U⟩/N compared with δ.
 
@@ -135,7 +152,7 @@ Prototype of 2026-12-30 (scratch, before the implementation; the implementation'
 
 - **Q32.1** Option (b) for the gas phase of Drude packages, with (a) and (c) as described?
 - **Q32.2** The tolerance 10⁻³ kJ/mol/nm (norm of all Drude forces) and the cap of 100 iterations, proposed defaults
-  pending the NVE evidence?
+  (NVE: the tolerance adds no measurable error at 10⁻³, Evidence)?
 - **Q32.3** The interim machine-profile key until the spec key of item 4 exists, and the spec change itself?
 - **Q32.4** The two ΔH_vap corrections of item 5 as separate, reported rows, and check C before an R1 verdict?
 
