@@ -268,3 +268,14 @@ of 2026-12-17.
   less well, so this is a lower bound. If #73 later admits mixed, C0 is not repeated.
 - **Tag:** `gpu-hip-double-pol` (§7, corrected). Arm L can be submitted now; stage 1 waits for the
   restart of the GPU worker (§6).
+
+## 10. Arm L (2026-12-23, job `j20261221-093522-eb2b`; added 2026-12-29): not decided, the chain is held
+
+- **DMC did not start.** The start check found an energy deviation of 1.5·10⁻⁶ (−0.209 kJ/mol) against the limit 10⁻⁶, in HIP double;
+  forces 8.9·10⁻⁸. The cause is OpenMM's 32-bit storage of charge products, not the model
+  (`../2026-12-17_pol-precision-terms/README.md` §9).
+- **EMC finished, 20 ns:** D = 9.86 ± 0.33 · 10⁻¹⁰ m²/s against OPLS&Pol's 9.15, inside ±20 %. **Provisional:** the molecule centres are at
+  303.29 ± 0.27 K, 5.1 K above the target, and the internal vibrations at 296.69 ± 0.13 K. The missing thermostat for the molecular
+  centres (§3.3 item 3) is the likely cause, not yet tested.
+- **Held:** stages 1 and 2 do not start before the thermostat is tested
+  ([delegated-2026-12-29.md](../../docs/decisions/delegated-2026-12-29.md) D1, D2).

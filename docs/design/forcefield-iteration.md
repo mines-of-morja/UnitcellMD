@@ -146,10 +146,33 @@ Corrected 2026-12-22, not a new reading: ΔH_vap EMC 1.31 → 1.35 (#105) and η
 
 ## 8. Order of work
 
+**Since 2026-12-30: solvents first, then work backwards. Decided by the author** (after the evaluation of 2026-12-29). It replaces the R1
+electrolyte point (gate 4, about 15 GPU days) as the next step. No R1 electrolyte run starts before neat EMC and DMC have been judged at
+gates 2 and 3. The older list below is kept as the record.
+
+| step | what | cost (estimate) | what each outcome means |
+|---|---|---|---|
+| 0 | R0's thermostat: the Langevin test (`studies/2026-12-30_r0-emc-thermostat-test`) | 1.5 GPU h | confirmed: a new thermostat before any Drude transport run |
+| 1 | ΔH_vap of neat EMC in R0: the liquid from step 0, plus a gas run | CPU | ≤ 43 kJ/mol: charges and polarization repair the cohesion, go on to R1. ≥ 50: LJ or torsions carry it, and R1 inherits both |
+| 2 | M1 with one part from QM: torsions, then charges; neat EMC and DMC | 22 GPU h, and a torsion scan (CPU, not timed) | η falls and ΔH_vap stays: barriers. Both fall: that term. Neither: LJ is left |
+| 3 | more pairs from the liquid, then trimers, against SAPT2+ and a cluster reference | 8 CPU h per 12 DMC pairs; trimers not timed | pairs too strong: pair terms. Pairs right, trimers wrong: many-body terms, so parameters from gas-phase pairs cannot repair a fixed-charge model |
+
+- **The variants of step 2 are diagnostic arms of M1**, not new production models. M1 itself stays frozen.
+- **Backward section:** every study that compares with experiment ends with one table: the gap, the share each link explains (thermostat
+  and size, viscosity, cohesion, pairs, conformers, charges), its error, and the one next test. That test is a QM or a neat-solvent
+  calculation. `ucmd-inverse` does the arithmetic and writes no parameter.
+- **An outside hint for DMC** ([Wei, Weldon and Wang 2026](https://doi.org/10.1021/acs.jctc.6c00942)): fixed charges fitted only to QM forces in
+  the liquid give ΔH_vap 36.49 kJ/mol and η 0.59 mPa s (measured 37.75 and 0.55). OPLS-AA/CM1A gives 51.61 and 1.37 there. So a fixed-charge
+  form can work if its parameters are taken in the liquid; step 3 shows whether the liquid environment is what M1 lacks.
+- **Before a term is changed,** it must miss a QM reference by more than a limit written down first (ADR 0027, amendment of 2026-12-30).
+
+**Before 2026-12-30:**
+
+
 1. **Now, no decision needed:** D1 (engine check), D3 (EMC–EMC pairs) and C0 (R0 on neat EMC and DMC) are queued or running.
    *D1 done 2026-12-22, reading A.*
 2. **After D1 and D3:** read them together with §2 and update the suspects.
-3. **R1 to its parameter file:** first explain the charge and polarizability misses, then fit the Li⁺ pairs, because that fit
+3. **R1 to its parameter file** (goes on in parallel, CPU)**:** first explain the charge and polarizability misses, then fit the Li⁺ pairs, because that fit
    would absorb any error left in the charges.
 4. **R1 through gates 1 to 3**, then the electrolyte point.
 5. **Bookkeeping, as its own PR (F1 is decided):** mark the parts of older documents that ADR 0027 overturned

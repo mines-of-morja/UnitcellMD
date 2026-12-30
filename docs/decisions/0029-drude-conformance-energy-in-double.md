@@ -1,6 +1,8 @@
-# 0029 — Drude packages: the start-up energy is checked in a double context, the run steps in mixed (amends 0012 §2) — DRAFT
+# 0029 — Drude packages: the start-up energy is checked in a double context, the run steps in mixed (amends 0012 §2) — WITHDRAWN
 
-- **Status:** **draft, not proposed.** Written 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under #73 Q73.3
+- **Status:** **withdrawn 2026-12-29** by Claude Opus 5.6 (`claude-opus-5-6`) under PyProgMo's delegation; open to overrule. The GPU part missed
+  reading 3: HIP mixed deviates by 3.3·10⁻⁴ in the forces, limit 2·10⁻⁴
+  ([delegated-2026-12-29.md](delegated-2026-12-29.md) D3). The text below is the draft as it was. Written 2026-12-22 by Claude Opus 5.5 (`claude-opus-5-5`) under #73 Q73.3
   (polarizability.md §8: "(b′) may be written up as an ADR amending ADR 0012 §2 … The ADR needs its own approval").
   It becomes a proposal only if the GPU part of the diagnosis (job `j20261219-145501-a50c`) meets readings 1 and 3 of
   `studies/2026-12-17_pol-precision-terms/README.md` §4 for HIP mixed (row A of the outcome table in polarizability.md

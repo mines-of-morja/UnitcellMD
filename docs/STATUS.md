@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-28.
+Last update: 2026-12-30.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -30,6 +30,19 @@ Last update: 2026-12-28.
 
 ## Current
 
+- **2026-12-30 — new order of work: solvents first, then backwards to the QM (author).** No R1 electrolyte run before neat EMC and DMC are
+  judged. Plan and first steps: [forcefield-iteration.md](design/forcefield-iteration.md) §8, tasks BW-1 to BW-3. The 1 M Gruber data count as
+  seen: [held-out-data.md](research/held-out-data.md), ADR 0027 amended. The queue runs again.
+
+- **2026-12-29 — the DMC start check is explained, Drude runs stay in double, C0 is held for a thermostat test.** Decided by Claude
+  Opus 5.6 under the author's delegation: [delegated-2026-12-29.md](decisions/delegated-2026-12-29.md).
+  - **DMC start check:** OpenMM's GPU code stores charge products in 32 bits, also in double. This alone predicts −0.211 kJ/mol; measured
+    −0.209. The limit stays; the check should subtract the computed offset (engine change, to do).
+  - **R0, neat EMC:** the molecule centres run 5.1 K too warm. A short Langevin run tests whether the Nosé–Hoover scheme is the cause;
+    until then no further R0 or R1 liquid run, and D is provisional.
+  - **#73:** mixed precision misses the force criterion, so it is not pursued. ADR 0029 is withdrawn.
+  - **Submitted (CPU, waiting for the paused workers):** INV-1, INV-2 and the L₊₊ check.
+  - **Open, the author's:** unpausing the workers; the `ucmd-engine` update after `j20261221-214019-8bb2`.
 - **2026-12-27 — the G3 check, which gates the QM Raman derivatives, is defined as a proposal (not approved).**
   [design/pol-g3-vibration-check.md](design/pol-g3-vibration-check.md): one C1 replica, 60 ps with 2 fs frames (about
   5.1 GB); EC's 893 → 904 cm⁻¹ band decides; candidate rule Δν − 2 SE ≥ ½ Δν_exp, with an inconclusive branch. A
