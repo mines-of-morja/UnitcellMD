@@ -380,6 +380,11 @@ CPU; the same on HIP mixed about 5 min of GPU. This changes no reading. It says 
 have to act, and whether reading 3's force criterion measures what matters for the dynamics; that is the author's
 call.
 
+**Decided 2026-12-29 by Claude Opus 5.6 (`claude-opus-5-6`) under PyProgMo's delegation; open to overrule: row B.** HIP mixed
+met reading 1 and missed reading 3 (forces 3.3·10⁻⁴), so double is the rule, ADR 0029 is withdrawn and P1 is not run. The
+cause of the energy offset is known now: study README §9. [delegated-2026-12-29.md](../decisions/delegated-2026-12-29.md) D1, D3.
+The questions below are answered by it.
+
 **Questions for the author on return:**
 1. Which row applies, after reading `summary.md` of job `bb65`? Or overrule.
 2. Row A: approve, change or reject the ADR draft 0029 and its admission run. Decide whether the Green–Kubo runs may

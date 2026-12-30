@@ -326,3 +326,36 @@ tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py gas MODEL.ucsys [
 
 **Cost** (one 500-EMC frame, 7500 atoms, 16 threads): fixed charge 8 s; R1 Drude 35 s with `--scf-platform CPU`
 (7 CPU and 3 Reference iterations; 204 s on the Reference platform alone).
+
+## `torsion_fit.py`: torsions from relaxed QM scans (R1-t, the diagnostic M1-t)
+
+Design: [R1-t-torsions.md](../../docs/design/R1-t-torsions.md) §3–4. Defaults: `torsion_fit.toml`, **proposed, pending
+the author** (form, weights, bands, restraint, tolerance). Input: the scan files of `../qm/torsion_scan.py`.
+
+```sh
+tools/oracle/.venv/bin/python tools/ffcheck/torsion_fit.py fit --target EMC=GAS_EMC.ucsys \
+    --scans tools/qm/results/torsion_scan_EMC-*.json --out RUNDIR/fit_EMC_M1.json
+tools/oracle/.venv/bin/python tools/ffcheck/torsion_fit.py apply --fit RUNDIR/fit_EMC_M1.json \
+    --package GAS_EMC.ucsys --out RUNDIR/EMC_M1t.ucsys          # then conformers.py on it (gate 1)
+tools/oracle/.venv/bin/python -m pytest tools/ffcheck/test_torsion_fit.py   # 17 tests, about 30 s
+```
+
+- **Subtracted:** E_rest, the target model's own energy with the refitted terms removed (every dihedral term on the
+  central bond of a refitted quadruple whose end atoms are heavy). Its 1-4 scales and charges are the package's.
+- **Geometries:** each QM point is relaxed in the MM model under stiff restraints on the refitted dihedrals at their QM
+  values; relaxation and fit alternate until the V_n change by less than 0.01 kJ/mol.
+- **Output** (run data, never committed, never copied into a template): V_n per set with atom-name quadruples, the
+  removed terms, offsets, RMSE and residuals, iterations, the sha256 of every scan file and of the target package, the
+  charge source, the 1-4 scales, the config, OpenMM version and git state. `apply` replaces the terms in any package
+  holding the molecule type and appends a record to `provenance.transforms` (the M1-t study transform).
+- **R1:** Drude packages are refused with a pointer to the Drude gas-phase evaluator (branch
+  `claude/fix-cohesion-step0`); it plugs in as one more `RestModel` class.
+- **Tests** (synthetic data from the true model at the protocol's own geometries; the V_n are test numbers): recovery
+  to 10⁻⁶ kJ/mol at fixed and at relaxed geometries; a constant shift of E_QM leaves the V_n unchanged (10⁻⁹ at fixed
+  geometries, 10⁻⁶ with relaxation, where the minimizer's path makes the last digits differ); data from a package with
+  changed 1-4 Coulomb or LJ scale or charges are recovered only with that package as target; DMC fitted with one set per
+  side comes out symmetric; the removal rule; the applied package's energy is E_rest plus the fitted terms (10⁻⁹);
+  refusals (Drude target, an under-determined set, a rotatable bond without restraint, wrong atoms, smoke scans).
+- **Fixture:** `fixtures/DMC/` is one M1 DMC molecule (built by ucmd-builder from
+  `studies/2026-12-21_m1-conformers-qm/DMC.toml`, without periodicity, positions at r1_minima's cis-cis). EMC uses
+  `../oracle/reference/molecules/EMC`, the same M1 parameters.

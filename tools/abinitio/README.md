@@ -103,3 +103,57 @@ OpenMM 8.5, 3000 steps per variant, all six variants in one job):
   [docs/design/AI-2-qm-derived-force-field.md](../../docs/design/AI-2-qm-derived-force-field.md) §2 and §7.
 - S0 is done. The complete model (with the Li⁺ damping term of AI-2 §2) is timed again before S3, under the same 4×
   limit (`s0_cost.py` gets that variant when the term exists).
+
+## `fit_li_pairs.py`: Li⁺ pair terms fitted to the QM binding curves (POL-R1 §3.4, proposal D)
+
+The fitter of [POL-R1 §3](../../docs/design/POL-R1-qm-inputs.md) for route R1, with a fixed-charge mode for the
+force-field iteration (proposal D of 2026-12-22, steps 0 and 1). The module docstring has the full description.
+- **Curves:** `tools/qm/results/r1_li_scan_<SP>.json`. The target is mp2cbs-cv plus δCCSD(T)/aDZ, interpolated in r
+  over the design δ knots. Held-out δ points are only checked (`--delta-knots all` uses them as knots, as D's preview
+  did). Points above +10 kcal/mol are dropped.
+- **Models:**
+  - `fixed-charge`: charges and LJ of a 0.1 system package (e.g. M1), with Li⁺ at the run charge q.
+  - `drude`: R1 at ±1 with Drude particles; the POL-R1 parameter file comes from `tools/qm/pol_r1_params.py`.
+- **Forms:** `12-6`, `12-6-4` (C4 on the pair type), `12-6-4alpha` (C4 ∝ atomic α, the form of Li & Merz 2014),
+  `12-6-4uniform` (one C4 on every partner atom, D's preview row) and `12-6-bracket` (C4 = ½ k_e q² α, fixed).
+  All are linear in their coefficients, so the fit is a weighted non-negative least-squares problem, solved exactly
+  (instead of the design's Levenberg–Marquardt, with the same objective Σ[(E_FF − E_QM)/b]²).
+- **Targets:** `i` (E_FF at q against E_QM), `ii` (E_FF − E_elec(q) against E_QM − E_elec(1)) and `iii` (q = 1 and a
+  C4 form). `--target` has no default: **the choice is the author's** (D, Q2).
+- **Bands:** POL-R1 L1–L4 with b = max(0.5 kcal/mol, 0.02 |E_QM|), each overridable (`--band-*`, `--l2-*`,
+  `--l3`, `--l4`). The defaults are **proposed, pending the author** (D, Q6).
+- **Refusals:** a C4 term on a pair with a Drude particle on either atom (the induction would be counted twice);
+  target `iii` without C4 or at q ≠ 1; the Drude model at q ≠ 1.
+- **Variants:** `P`, one fit per curve; `S`, one fit shared by `--shared` (default EC EMC DMC), the other curves held
+  out.
+- **Output:** JSON with provenance (git commit, file hashes, bands, knots). It holds fitted coefficients, so it stays
+  in scratch: **no fitted value is committed or written into a template or package.**
+
+`clusters` puts the fitted terms on Li⁺(EC)ₙ(EMC)₄₋ₙ (packages from `tools/ffcheck/build_cluster_packages.sh`) and
+compares them with the ωB97M-V cluster job of L7 (`cluster_dft.py` results): relaxed E_bind, ΔE_n = E_bind(n) −
+E_bind(0) without counterpoise, Li–O, and the rigid E_int at the QM geometry where the QM side has it (n = 0, 4).
+
+```sh
+# step 0: fixed charges of a package at q = 1 and q = 0.75 (packages: tools/ffcheck/build_packages.sh OUT)
+tools/oracle/.venv/bin/python tools/abinitio/fit_li_pairs.py fit --package PKG.ucsys \
+    --curves tools/qm/results/r1_li_scan_{EC,EMC,DMC,VC}.json \
+    --form 12-6 12-6-4 12-6-4alpha 12-6-bracket --target i --q-li 1 0.75 --out SCRATCH/step0_i.json
+# R1: Drude model at ±1 (12-6 only; C4 forms are refused)
+tools/oracle/.venv/bin/python tools/abinitio/fit_li_pairs.py fit --model drude --r1-params R1_PARAMS.json \
+    --package OUT/m0_EC.ucsys OUT/m0_EMC.ucsys OUT/m0_DMC.ucsys \
+    --curves tools/qm/results/r1_li_scan_{EC,EMC,DMC}.json --form 12-6 --target i --q-li 1 \
+    --out SCRATCH/r1_drude.json
+# step 1: the fitted terms on the Li⁺(S)₄ clusters
+tools/oracle/.venv/bin/python tools/abinitio/fit_li_pairs.py clusters --fit SCRATCH/step0_i.json \
+    --package PKG.ucsys --curves tools/qm/results/r1_li_scan_{EC,EMC}.json --cluster-packages CL \
+    --qm CLUSTER_SP.json --q-li 1 0.75 --out SCRATCH/clusters_i.json
+```
+
+Tests: `tools/oracle/.venv/bin/python -m pytest tools/abinitio` covers synthetic recovery of every form at q = 1 and
+0.75, the shared variant, target ii against i, the band evaluation (L1–L4), the refusals, the OpenMM cross-checks
+of E_int and of the fitted term, and the Drude model (long-range induction, separability, refusals). The
+reproduction of D's preview table needs the M1 package, which is outside git: set `UCMD_M1_PACKAGE` to its
+`.ucsys`, or the test is skipped.
+
+**Status (2026-12-30):** built and tested. Step 0 and step 1 have been run in scratch for the author's review; the
+target, the bands and the forms are not chosen yet.
