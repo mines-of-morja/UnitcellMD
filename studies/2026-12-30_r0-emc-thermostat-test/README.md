@@ -1,6 +1,6 @@
 # 2026-12-30 — Does the dual Nosé–Hoover thermostat make R0's EMC molecules too warm?
 
-**Status: written and tested before the run; run in the queue (§5).** Step 1 of decision D2 in
+**Status: run on 2026-12-30. The fixed reading says "confirmed", but the test could not tell the thermostat from a heat source (§6). §7 is next.** Step 1 of decision D2 in
 [delegated-2026-12-29.md](../../docs/decisions/delegated-2026-12-29.md). Prepared by Claude Opus 5.6 (`claude-opus-5-6`).
 
 ## 1. Question
@@ -50,6 +50,52 @@ From the queue's checkout, about 1.5 GPU h (estimate from arm L's 42.8 ns/day):
 Output: `~/ucmd-runs/2026-12-30_r0-emc-thermostat-test/emc_200_langevin/`. Exit 3 means the time limit: submit the same again.
 Tests: `python -m pytest` in this folder. Smoke test on the CPU: `SMOKE=1` (done 2026-12-30, 800 steps with one continuation).
 
-## 6. Result
+## 6. Result (job `j20261230-094931-6123`, 2.5 ns, the last 2 ns used)
 
-Not run yet.
+| | Langevin | arm L (dual Nosé–Hoover) |
+|---|---|---|
+| centres / K | 298.37 ± 0.18 | 303.29 ± 0.27 |
+| rotation / K | 298.49 ± 0.18 | 302.78 ± 0.47 |
+| internal / K | **304.21 ± 0.05** | 296.69 ± 0.13 |
+| potential energy / kJ/mol per molecule | −129.82 ± 0.03 | −130.83 ± 0.02 |
+
+**By §4 the reading is "confirmed". It must not be used as such: the test was too weak.**
+
+- **Arm L's conserved energy rises by 3.02 kJ/mol per ps** (whole box, the same in five blocks from 1 to 20 ns; from its `thermo.tsv`).
+  It should be constant. If this is real heat, it could warm the centres by itself. The arm L check of 2026-12-29 did not look at it.
+- **Langevin friction would hide such a source.** At 5 ps⁻¹, 3 kJ/mol/ps put entirely into the 600 degrees of freedom of the centres
+  raises them by only 0.12 K. So "centres at the target" fits both explanations: heat pile-up in the thermostat scheme, and a heat
+  source in the integration or the forces.
+
+**The internal motion, 6 K too warm, is an error of this test's integrator, not of the model.** OpenMM's `DrudeLangevinIntegrator`
+makes a vibration of angular frequency ω too warm by 1/(1 − (ωΔt/2)²): 8.8 % at 3000 cm⁻¹ and 1 fs (`step_response.py`;
+`LangevinMiddleIntegrator` does not). With R0's own EMC frequencies (`modes.py`) that gives 305.3 K if every mode keeps its own
+temperature and 300.5 K if they exchange heat fast. The measured 304.2 K lies between. The time step does **not** explain arm L: with the
+Nosé–Hoover integrator it would make the centres 2 K too cold, not 5 K too warm.
+
+**Heat of vaporization (§4, second use):** internal motion is not within 1 K, so −129.82 kJ/mol is **provisional**. The stiff modes carry
+about 1.0 kJ/mol per molecule too much potential energy. A gas run with the same integrator and step should cancel most of it.
+
+## 7. Next: where the 3 kJ/mol/ps come from (`drift.py`, `drift.sh`; readings fixed before the run)
+
+Four runs of 200 ps from arm L's last frame, HIP double, about 30 min together; slope after 20 ps, five blocks.
+
+| case | changed against arm L |
+|---|---|
+| `nh_1fs` | nothing; must give 3.0 ± 0.5, otherwise the test is not valid |
+| `nve_1fs` | no thermostat |
+| `nh_05fs` | half the time step |
+| `nh_1fs_weak_drude` | Drude thermostat ten times weaker (0.5 ps) |
+
+- **`nve_1fs` above 1.5:** the forces or the plain time step make heat. Look at the bridge's forces first.
+- **`nve_1fs` within ±0.5, `nh_05fs` below 1.0:** an error of the thermostat integration that shrinks with the step. Then arm L is repeated
+  at 0.5 fs, and only if its centres are still too warm is a thermostat for the molecular centres worth a design note.
+- **`nve_1fs` within ±0.5, `nh_05fs` above 2.0:** the thermostat's work or its bookkeeping, not the step. `nh_1fs_weak_drude` shows whether
+  the Drude bath carries it.
+- **Anything else:** undecided; stated as such.
+
+Without a thermostat the Drude motion warms up during `nve_1fs`; its temperature is reported. A short CPU test (5 ps) could not
+resolve the slope: the energy scatters by about 30 kJ/mol. Smoke test: `SMOKE=1 bash drift.sh` (done, exit 0).
+
+    python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-double-pol --as <session> \
+        --title "R0 EMC energy drift, 4 x 200 ps" -- bash <path of this study>/drift.sh
