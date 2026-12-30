@@ -634,7 +634,8 @@ def report_trimers(picked: dict, qm_rows: list[dict], atm_rows_: list[dict], mod
     excess = EXCESS[picked["solvent"]]
     out["excess_kjmol"], out["share_of_excess"] = excess, out["per_molecule_kjmol"]["qm"][0] / excess
     out["model_minus_mp2_kjmol"] = {}
-    for m in sorted(set(by_model) - {"m1"}):  # a Drude model has induction only, so it is judged against MP2 without ATM
+    # a Drude model has induction only, so it is judged against MP2 without ATM
+    for m in sorted(set(by_model) - {"m1"}):
         d, se = per_molecule(lambda r, m=m: r[m] - r["mp2"])
         out["model_minus_mp2_kjmol"][m] = {
             "difference": d,
