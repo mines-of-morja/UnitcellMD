@@ -35,6 +35,7 @@ A superseded ADR stays in place; its replacement says which ADR it supersedes.
 | [0029](0029-drude-conformance-energy-in-double.md) | Drude packages: start-up energy in a double context, run in mixed | withdrawn 2026-12-29 (agent, delegated); was a draft |
 | [0030](0030-inverse-component.md) | `ucmd-inverse`: a component that models the measurements backwards, for diagnosis only | accepted 2026-12-24 (author) |
 | [0031](0031-solvent-volumes-for-vol.md) | Partial molar volume of each solvent in the volume frame (VOLsp; amends 0013) | proposed, not approved (2026-12-27) |
+| [0032](0032-drude-gas-phase.md) | Gas phase for Drude packages: Born–Oppenheimer dynamics with Langevin BAOAB (amends 0020) | proposed (draft, awaiting the author); number provisional |
 
 There is no 0021.
 
