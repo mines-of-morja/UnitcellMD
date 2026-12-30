@@ -34,6 +34,7 @@ A superseded ADR stays in place; its replacement says which ADR it supersedes.
 | [0028](0028-barostat-and-drude-particles.md) | Barostats and Drude particles (spec 0.2.1) | accepted 2026-12-19 (author, #75) |
 | [0029](0029-drude-conformance-energy-in-double.md) | Drude packages: start-up energy in a double context, run in mixed | withdrawn 2026-12-29 (agent, delegated); was a draft |
 | [0030](0030-inverse-component.md) | `ucmd-inverse`: a component that models the measurements backwards, for diagnosis only | accepted 2026-12-24 (author) |
+| [0031](0031-solvent-volumes-for-vol.md) | Partial molar volume of each solvent in the volume frame (VOLsp; amends 0013) | proposed, not approved (2026-12-27) |
 
 There is no 0021.
 

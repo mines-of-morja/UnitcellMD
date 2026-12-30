@@ -61,3 +61,6 @@
       split to the production runs.
     - The source of the per-solvent volumes is open. The model's own pure-liquid densities by ideal
       mixing are proposed. The choice of densities moves the coefficient by less than 0.008.
+    - Proposed, not approved (2026-12-27): the rule for the ν_s of any number of solvents, their
+      error, the fallback, when VOLsp is reported and the closure check are
+      [ADR 0031](0031-solvent-volumes-for-vol.md), with its open questions Q31.1–Q31.7.
