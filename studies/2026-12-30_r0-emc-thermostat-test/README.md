@@ -1,6 +1,6 @@
 # 2026-12-30 — Does the dual Nosé–Hoover thermostat make R0's EMC molecules too warm?
 
-**Status: run on 2026-12-30. The fixed reading says "confirmed", but the test could not tell the thermostat from a heat source (§6). The drift runs (§7, §8) point to the time step, not to the forces. Open: a run at 0.5 fs.** Step 1 of decision D2 in
+**Status: run on 2026-12-30. The fixed reading says "confirmed", but the test could not tell the thermostat from a heat source (§6). The drift runs (§7, §8) point to the time step, not to the forces. The run at 0.5 fs (§9) decides whether the step also causes the 5 K.** Step 1 of decision D2 in
 [delegated-2026-12-29.md](../../docs/decisions/delegated-2026-12-29.md). Prepared by Claude Opus 5.6 (`claude-opus-5-6`).
 
 ## 1. Question
@@ -123,4 +123,26 @@ resolve the slope: the energy scatters by about 30 kJ/mol. Smoke test: `SMOKE=1 
 
 **Still open:** whether arm L's 5 K come from the time step or from this heat flow, and whether the drift is real heat or an error in the
 bookkeeping. Arm L's settings at 0.5 fs decide the first: at 1 fs the drift is 4 to 5 times larger, so centres near the target mean the
-step, and centres still about 5 K too warm mean the heat flow. 5 ns cost about 5 GPU h (measured: 24 ns/day). Not submitted.
+step, and centres still about 5 K too warm mean the heat flow. 5 ns cost about 5 GPU h (measured: 24 ns/day): §9.
+
+## 9. Arm L's EMC run at 0.5 fs (`half_step.sh`; approved by the author on 2026-12-30; readings fixed before the run)
+
+- **Same as arm L:** the bridge program itself (`eb50e42`), HIP double, start, seed, both thermostats and their relaxation times, the check
+  against the engine's reference. `half_step_toml.py` writes the `run.toml` from arm L's and stops if a line is not as expected.
+- **Changed:** time step 0.5 fs; 5 ns, of which the first 0.5 ns are left out (arm L's centres were at 303 K after 0.1 ns). Intervals
+  in steps are doubled, so they keep their length in time; a trajectory frame every 1 ps instead of 4 ps.
+- **Expected:** arm L's centres are 5.1 K too warm. If the step causes this like the drift, about 1.2 K remain. If the heat flow into the
+  cold Drude bath causes it, about 5 K remain. The error should be near 0.5 K (from arm L's scatter).
+
+| centres minus 298.15 K | reading | then |
+|---|---|---|
+| −2.2 to +2.2 K | the time step | R0 and R1 liquids run at 0.5 fs or less; no new thermostat; EMC's D is run again |
+| +4.0 K or more | the heat flow | design note for a thermostat with a group for the molecular centres (spec change, the author's) |
+| between | undecided, or both | extend once, to 10 ns |
+| below −2.2 K | not foreseen | look at the run |
+
+Before the reading is used, the drift must be between 0.3 and 1.0 kJ/mol/ps, as in `nh_05fs`. Smoke test: `SMOKE=1` (done: 40 steps
+and a continuation on OpenMM's Reference platform, energy within 6·10⁻¹⁰ of the engine's).
+
+    python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-double-pol --as <session> \
+        --title "R0 EMC at 0.5 fs, 5 ns (about 5 h)" -- bash <path of this study>/half_step.sh
