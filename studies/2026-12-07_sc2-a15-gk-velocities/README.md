@@ -7,6 +7,8 @@
     re-analysis of the existing 1 ns trajectory decides the rest; no new segment is needed.
   - 2026-12-27 (section 10 H): that re-analysis was made safe to run (memory, data path, identity check, verdict in
     the script). It waits for the author: one CPU job on the workstation.
+  - 2026-12-30 (section 11): the re-analysis ran (job `j20261229-194416-61d2`). Verdict (a), statistics: positions
+    and velocities agree, and the gap is the kernel and edge terms of one 1 ns trajectory.
 - **Tasks:**
   - **SC-2**, its last acceptance item: the label check of the bridge's velocities on HIP.
   - **A1.5 Q2**, the short run with velocities that the Green–Kubo design asks for:
@@ -291,6 +293,7 @@ the bridge's code and on synthetic data with a known answer; the trajectories ar
   weakens the evidence is that C2 tested 12 rows (D).
 - **Not yet proven on the real trajectory:** the result files hold no per-block values. One CPU re-analysis of the
   existing 1 ns trajectory decides it (E). Its decision rule is fixed here, before it runs.
+  - 2026-12-30: done, verdict (a); section 11.
 - **An NVE segment would not answer this question.** On any one trajectory the thermostat leaves Green–Kubo =
   Einstein intact (A). NVE could only show whether τ = 0.1 ps changes L itself, which is C4, a separate question.
 
@@ -578,3 +581,66 @@ the evidence (Verdict, D); the kernel's grid error (B); "in expectation" and "co
 (0.816) and `--diagnose` to 3·10⁻¹², and re-derived the thermostat exclusion from the bridge's code. Its two
 questions on the rule of E (no error condition in (a); which block count (b) means) were decided by the author:
 the amendment in E.
+
+## 11. Result of section 10 E (2026-12-30; `result/sc2_a15_gap.json`, job `j20261229-194416-61d2`)
+
+**Verdict: (a), statistics.** Positions and velocities agree. The gap of section 9 is the kernel and edge terms of one
+1 ns trajectory. By the rule of section 10 E (fixed 2026-12-24, amended by the author 2026-12-27, both before the run),
+ucmd-analysis#2 closes on this result, and no NVE segment is needed for it.
+
+**The run.**
+- CPU job on `workstation-cpu`, submitted 2026-12-29 (`docs/decisions/delegated-2026-12-29.md`, table of prepared
+  jobs; in PR #177). It started after the reboot of 2026-12-30 and ended the same morning with exit 0.
+- Same file as section 9: the identity check passed (100 001 frames over 20–1020 ps, engine `d4aefdc`, package hash as
+  in `sc2_a15_long.json`).
+- Analysis code: this folder at `5154fe1`, ucmd-analysis at `8d6b182`, both clean. That ucmd-analysis has the window fix
+  of section 10 F.
+- The output was written next to the data, in `../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/result/`.
+  It is committed here unchanged (SHA-256 `717f3947…07ea`).
+
+**L₊₊, Einstein − Green–Kubo over 5–10 ps, split into its three terms** (units 10³⁶ (J m s)⁻¹; mean ± SEM over blocks):
+
+| term | 5 blocks of 200 ps (C2's) | 20 blocks of 50 ps |
+|---|---|---|
+| kernel | +0.785 ± 0.299 | +0.795 ± 0.333 |
+| edge | +0.514 ± 0.202 | +0.972 ± 0.775 |
+| consistency | +0.013 ± 0.013 | +0.017 ± 0.008 |
+| **total** | **+1.311 ± 0.363** | +1.785 ± 0.921 |
+| Li⁺ path mismatch, largest block | 0.024 nm | 0.021 nm |
+
+**The rule, term by term.**
+- |consistency| = 0.013 ≤ 0.2 (5-block mean): met.
+- Its 20-block SEM, 0.008 ≤ 0.1: met.
+- Li⁺ path mismatch 0.024 nm < 0.5 nm: met. Per block 0.017–0.024 nm, the size of the synthetic currents' quadrature
+  error (0.02–0.03 nm, section 10 E). PF₆⁻: at most 0.007 nm.
+
+**Reading.**
+- **Total:** with the window fix, C2's gap is 1.311 ± 0.363, against 1.33 ± 0.36 in section 9. The fix moved it by
+  about 0.1 % of L₊₊, as section 10 E said it would.
+- **Kernel:** 0.785 on every frame, against the grid estimate of 0.82 (grid error up to about 0.15) in section 10 B.
+  It is positive in 4 of the 5 blocks.
+- **Edge:** 0.514 ± 0.202, the rest. With 20 blocks it is 0.97 ± 0.77 and not resolved.
+- **Consistency:** small and slightly positive, +0.017 ± 0.008 with 20 blocks (2.2 SEM). That is 0.12 % of L₊₊ and too
+  small to matter for the gap. For consistent data the term is expected between −0.14 and 0 (section 10 E). A value
+  this small and inside (a) is still (a) (section 10 H, "For reading an (a)"). It is not explained here.
+- **C2's other rows**, again with the window fix: GK − Einstein for L₋₋ −0.80 ± 0.70, κ −0.014 ± 0.050 S/m and
+  t₊ −0.013 ± 0.009, as in section 9's table. L₊₋, which that table does not list, is −0.79 ± 0.47. All are within
+  2 SEM.
+- **Label check at 10 fs** (for information only, section 10 E). Li⁺ RMS 0.111, others 0.010–0.017; no molecule has
+  r > 1 in any frame. C1's bound (RMS ≤ 0.10) was derived for h = 5 fs from an error of (ωh)²/6 (section 4).
+  At h = 10 fs the same estimate gives 4 × 0.027 ≈ 0.11 for Li⁺, which is what the run shows. So the flag `pass: false`
+  in the file is the 10 fs interval, not a fault. C1 stays as decided in section 7.
+
+**What follows** (section 10 H, outcome (a)):
+- ucmd-analysis#2 closes.
+- No NVE segment and no further run are needed for #2.
+- Whether τ = 0.1 ps changes L itself (C4 over 1 ns) remains a separate question. It matters only if Green–Kubo becomes
+  a production estimator.
+
+**Command** (as in section 10 E; run from the queue's checkout):
+
+```sh
+ucmd-analysis/.venv/bin/python studies/2026-12-07_sc2-a15-gk-velocities/analyze.py --diagnose nvt-long \
+    --runs ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/runs \
+    ../UnitcellMD-wtsc2/studies/2026-12-07_sc2-a15-gk-velocities/result/sc2_a15_gap.json
+```

@@ -276,6 +276,9 @@ So the pressure prediction is (i) the density at 1 atm, (ii) the pressure the mo
   agree; M1 is reported in both conventions as before). Nernst–Einstein σ and the ionicity σ/σ_NE beside it.
 - t₊ in the COM and SOL frames (ADR 0013); VOL with ν_e from the model's own ρ(c) at fixed T (slope of the mass–volume
   relation over A2's concentrations), both ion-volume conventions of `frames.py`.
+- *Proposed, not approved (2026-12-27), [ADR 0031](../decisions/0031-solvent-volumes-for-vol.md):* VOLsp (split by volume
+  over EC, DMC, EMC, VC) beside VOL from step 2 on, with ν_s from R1's own neat liquids at the run's T (D5 runs EMC and DMC;
+  EC and VC would be added), δ = VOLsp − VOL stated, no band (§7).
 - σ is compared with Gruber SI1 at the same nominal c and T. No finite-size correction: V-2 found no size dependence of
   κ (reading R5); the size check of §5 tests it for this box.
 

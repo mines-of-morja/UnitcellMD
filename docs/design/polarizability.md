@@ -198,7 +198,7 @@ changed, which needs a decision of its own. The barostat rule and the molecular-
 | run | system | what it answers | estimate |
 |---|---|---|---|
 | C0 | neat EC (40 °C), EMC, DMC, OPLS&Pol's states and ours | R0 reproduction gate (SI Tables 12–13); T7, T8 | small boxes, hours each |
-| C1 | 1 M LiPF₆ EC:EMC 3:7, 20 °C, the 7036-atom box, 3 replicas × 30 ns NVT after NPT | T1, T2, T3, T6; Li⁺ shell | about 1–2 GPU days at 50–100 ns/day |
+| C1 | 1 M LiPF₆ EC:EMC 3:7, 20 °C, the 7036-atom box, 3 replicas × 30 ns NVT after NPT. *Proposed, not approved (2026-12-27):* on one replica, 60 ps more with positions and velocities every 2 fs ([pol-g3-vibration-check.md](pol-g3-vibration-check.md) §3.1) | T1, T2, T3, T6; Li⁺ shell. *Proposed:* G3's condition, whether the bands respond to Li⁺ (same file, §3.5) | about 1–2 GPU days at 50–100 ns/day; the segment minutes and about 5 GB |
 | C2 | t₊ and the frame conventions (ADR 0013) from C1, and a longer arm if C3 of A1.5 asks for it | T4 | analysis |
 | C3 | c = 0.5, 1.5, 2 M at 20 °C; T = 10, 30, 40 °C at 1 M | T1–T3 over c and T | about 1 GPU week |
 | C4 | TDF (A1.7 method) | T5 | per A1.7 |
@@ -215,10 +215,10 @@ Each run gets a study README with question, protocol, analysis and pass criterio
 | **D2** | builder source `opls-pol` (R0), packages for C0 and C1; validator passes | tests |
 | **D3** | bridge Drude backend + Rust single-point conformance; the test list of §5 | tests; timing of the complete model (≤ 4× LJ) |
 | **D4** | C0: R0 neat liquids against OPLS&Pol's printed numbers | **reproduction gate**: within the paper's scatter, else stop and report |
-| **D5** | C1 with R0 (and the M1 control) | report against T1–T3, T6 |
+| **D5** | C1 with R0 (and the M1 control) | report against T1–T3, T6. *Proposed, not approved (2026-12-27):* and the G3 check of [pol-g3-vibration-check.md](pol-g3-vibration-check.md), pass rule fixed in C1's README before the segment is analysed |
 | **D6** | R1 inputs (QM jobs in the queue: RESP, α, Li⁺ curves, VC/PC), R1 source | QM checks; author reviews R1 before C1-R1 |
 | **D7** | C1 with R1; C2–C4 with the better of R0 and R1 | the measurable-set report (the next summary) |
-| **D8** | Raman (Part B), with α from the Drude model or the QM route | separate gate |
+| **D8** | Raman (Part B), with α from the Drude model or the QM route | separate gate. *Proposed, not approved (2026-12-27):* D8 chooses the source of α; the QM ∂α/∂x job and A10.3 also wait for a pass of the G3 check ([pol-g3-vibration-check.md](pol-g3-vibration-check.md) §3.5), which D8 does not replace: a fail stops the intensities for that model and does not reopen D8 (same file, §5) |
 
 D1–D3 are code and touch no physical parameter. D2 and D3 can run in parallel once D1 is approved. The GPU is free
 now, so C0 can follow D3 within days.
