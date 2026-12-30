@@ -298,6 +298,8 @@ tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py gas MODEL.ucsys [
   the molecules' own. LJ includes the tail of the frame's box.
 - **Variants:** `--composition` puts MODEL's molecule types and force field on REF's frames, after checking atom
   names, elements, masses and bonds.
+- **Whole molecules:** each molecule alone is evaluated at its stored coordinates, so a frame with a bond longer than
+  half the cell's narrowest width (a molecule split by the boundary) is refused.
 - **SCF:** d ← d + F_D/k with Anderson mixing to max |F_D| < 1 kJ mol⁻¹ nm⁻¹ (energy error < 1.2·10⁻⁶ kJ/mol per
   Drude particle); `--scf-platform CPU` relaxes on OpenMM's CPU platform to 10 kJ mol⁻¹ nm⁻¹ first (its
   single-precision floor is about 1.6), then the Reference platform finishes. Every energy is the Reference platform's.
@@ -320,6 +322,7 @@ tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py gas MODEL.ucsys [
 | SCF state of a periodic Drude fixture (3 EMC, PME, tail) given to `ucmd singlepoint` eb50e42 (`UCMD_DRUDE_ENGINE`) | energy 3.9·10⁻¹³ relative; the engine sees max \|F_D\| = 0.446, the tool's own value | 1e-6; below the SCF tolerance |
 | gas phase: reference EMC single point against its stored terms; the minimum is stationary; Drude self-induction < 0; a restraint stays out of the terms | passes | 1e-12; RMS force < 0.01 |
 | non-converging SCF raises | passes | |
+| a frame with a molecule split across the box (one atom shifted by a box vector) is refused | raises | |
 
 **Cost** (one 500-EMC frame, 7500 atoms, 16 threads): fixed charge 8 s; R1 Drude 35 s with `--scf-platform CPU`
 (7 CPU and 3 Reference iterations; 204 s on the Reference platform alone).

@@ -185,6 +185,19 @@ def test_periodic_drude_decomposition_matches_the_cluster(tmp_path) -> None:
     assert b["coulomb"] != 0.0 and b["lj"] < -1.0 and b["induction"] != 0.0  # a real contact
 
 
+def test_a_molecule_split_across_the_box_is_refused(tmp_path) -> None:
+    """Each molecule alone is evaluated at its stored coordinates, so a frame must hold whole molecules. An atom shifted
+    by one box vector leaves the liquid unchanged (the bonded terms, unperiodic, would even cancel), but the molecule
+    alone would be torn apart: refused, never computed."""
+    doc = fs.read_document(to.drude_emc_package(tmp_path, n=2, cell_nm=6.0))
+    x = np.load(to.drude_emc_package(tmp_path, n=2, cell_nm=6.0, scale=0.91) / "positions.npy")
+    fs.liquid_terms(doc, frames_of(x, 6.0), tail=False, box="package")  # whole: accepted
+    x = x.copy()
+    x[3, 0] += 6.0
+    with pytest.raises(ValueError, match="whole"):
+        fs.liquid_terms(doc, frames_of(x, 6.0), tail=False, box="package")
+
+
 def test_recompose_puts_a_model_on_frames(tmp_path) -> None:
     ref = fs.read_document(to.REFERENCE / "EMC")
     ref = {**ref, "components": [{"molecule_type": "EMC", "count": 3}], "atom_count": 45,

@@ -7,7 +7,7 @@ package translation it uses; OpenMM Reference platform (double precision).
     tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py gas PACKAGE [--positions X.npy] [--minimize] \\
         --out gas.json
 
-`FRAMES.npz` holds `times_ps` (F,), `positions_nm` (F, N, 3, molecules whole) and `boxes_nm` (F, 3, 3), the format of
+`FRAMES.npz` holds `times_ps` (F,), `positions_nm` (F, N, 3, molecules whole: checked) and `boxes_nm` (F, 3, 3), the format of
 `studies/2026-12-21_m1-emc-cohesion-terms` (D2).
 
 **Liquid (`terms`).** Per frame, every term T: E_inter,T = E_liquid,T − Σ_molecules E_molecule-alone,T, each molecule
@@ -336,6 +336,22 @@ def per_molecule(rows: list[dict], n_molecules: int) -> dict[str, float]:
             "molecule_alone_mean": float(alone), "bonded_max_abs": float(bonded)}  # fmt: skip
 
 
+def _check_whole(top: oracle.Topology, x: np.ndarray, cell_nm: np.ndarray, frame: int) -> None:
+    """Every molecule alone is evaluated at its stored coordinates, so it must be whole: a bond (or constraint) longer
+    than half the narrowest width of the cell can only be one split by the periodic boundary."""
+    a, b, c = np.asarray(cell_nm, dtype=float)
+    volume = abs(float(np.dot(a, np.cross(b, c))))
+    width = min(volume / float(np.linalg.norm(np.cross(u, v))) for u, v in ((b, c), (c, a), (a, b)))
+    pairs = [(i, j) for i, j, *_ in top.bonds] + [(i, j) for i, j, _ in top.constraints]
+    if not pairs:
+        return
+    i, j = np.asarray(pairs).T
+    longest = float(np.max(np.linalg.norm(x[i] - x[j], axis=1)))
+    if longest >= width / 2:
+        raise ValueError(f"frame {frame}: a bond of {longest:.3f} nm in a cell {width:.3f} nm wide; the frames must "
+                         "hold whole molecules (unwrap them first)")  # fmt: skip
+
+
 def liquid_terms(model_doc: dict, frames: dict, *, reference_doc: dict | None = None, cutoff_nm: float = 1.4,
                  ewald_tolerance: float = 1e-5, tail: bool = True, select: Sequence[int] | None = None,
                  scf_tolerance: float = SCF_TOLERANCE, scf_platform: str = "Reference", box: str = "frames",
@@ -368,6 +384,8 @@ def liquid_terms(model_doc: dict, frames: dict, *, reference_doc: dict | None = 
             if not np.allclose(cell, top.cell_nm, atol=1e-5, rtol=0.0):
                 raise ValueError(f"frame {f}: the box differs from the package's by more than 1e-5 nm")
             cell = top.cell_nm
+        if periodic:
+            _check_whole(top, positions[f], cell, f)
         row = frame_terms(liquid, alone, positions[f], cell, cutoff_nm, tail, scf_tolerance)
         row["time_ps"] = float(frames["times_ps"][f])
         row["frame"] = int(f)
