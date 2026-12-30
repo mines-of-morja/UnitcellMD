@@ -483,7 +483,8 @@ def print_report(rep: dict) -> None:
         parts = [f"{lvl}: scan {e[f'{lvl}_gap_scan_kjmol']:.2f} vs r1_minima {e[f'{lvl}_gap_r1_minima_kjmol']:.2f}"
                  f" ({'pass' if e[f'{lvl}_pass'] else 'MISS'})" for lvl in ("geom", "energy")
                  if f"{lvl}_pass" in e]  # fmt: skip
-        print(f"end point {e['phi_deg']:7.1f} = {e['conformer']}: " + "; ".join(parts))
+        text = "; ".join(parts) or "no gap (the scan's levels are not r1_minima's)"
+        print(f"end point {e['phi_deg']:7.1f} = {e['conformer']}: {text}")
 
 
 # --- CLI -----------------------------------------------------------------------------------------
