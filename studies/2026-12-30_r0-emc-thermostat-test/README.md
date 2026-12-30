@@ -18,7 +18,7 @@ thermostat the cause here, or is it the bridge or the model?
 - **Length:** 0.5 ns discarded, then 2 ns. A row every 0.2 ps.
 - **Not a transport run:** friction changes diffusion and viscosity. Neither is read from it.
 
-## 3. Analysis (`motion.py`, `read_test.py`)
+## 3. Analysis (`motion.py`, `reading.py`)
 
 - The kinetic energy is split into molecule centres, whole-molecule rotation and internal motion. A Drude particle counts in its atom.
 - Errors: ten blocks.

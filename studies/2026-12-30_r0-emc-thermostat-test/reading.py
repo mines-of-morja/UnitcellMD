@@ -1,4 +1,4 @@
-"""Apply README §4 to temperatures.tsv: python read_test.py OUT_DIR [--skip-ps 500]. Writes OUT_DIR/result.json."""
+"""Apply README §4 to temperatures.tsv: python reading.py OUT_DIR [--skip-ps 500]. Writes OUT_DIR/result.json."""
 
 import argparse
 import json

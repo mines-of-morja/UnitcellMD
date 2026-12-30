@@ -34,6 +34,6 @@ docker run "${args[@]}" --name "$NAME" -w "$OUT" --user "$(id -u):$(id -g)" -e H
   --reference "$ARM/out/backend-reference" --steps "$STEPS" --out "$OUT" --platform "$PLATFORM" ${SMOKE:+--smoke} 2>&1 | tee -a "$OUT/run.log" || status=$?
 if [ "$status" = 0 ] && [ -z "${SMOKE:-}" ]; then
   docker run --rm -v "$HERE:$HERE" -v "$OUT:$OUT" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
-    "$IMAGE" python "$HERE/read_test.py" "$OUT" || status=1
+    "$IMAGE" python "$HERE/reading.py" "$OUT" || status=1
 fi
 exit "$status"
