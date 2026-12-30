@@ -76,3 +76,18 @@ def test_large_cp_shift_uses_counterpoise_when_all_have_it():
 def test_end_members_without_counterpoise_are_refused(bsse):
     with pytest.raises(SystemExit, match="n = 0 and n = 4"):
         t6_fit.dft_targets(rows({1: None, **bsse}), 0.96)
+
+
+def test_the_cluster_results_give_the_written_table():
+    """Stage 1b, the committed ωB97M-V energies: Amendment 5's check passes, and ΔE_n as in the trial file."""
+    load = lambda name: json.loads((RESULTS / name).read_text())
+    _, s_x, _ = t6_fit.uncertainties(load("t6_dimers_wb97m-v_sp.json"))
+    by_n, de, _, check = t6_fit.dft_targets(load("t6_clusters_wb97m-v_sp.json"), s_x)
+    assert not check["cp_used"]
+    assert check["shift_kcalmol_per_exchange"] == pytest.approx(-0.124, abs=1e-3)
+    assert de == pytest.approx({1: -1.29, 2: -3.96, 3: -4.59, 4: -1.53}, abs=0.01)
+    bind = {n: r["e_bind_kcalmol"] for n, r in by_n.items()}
+    assert bind == pytest.approx(
+        {0: -125.00, 1: -126.27, 2: -128.93, 3: -129.56, 4: -128.13}, abs=0.01
+    )
+    assert {n for n, r in by_n.items() if r["counterpoise"]} == {0, 4}
