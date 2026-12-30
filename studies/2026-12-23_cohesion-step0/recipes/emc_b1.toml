@@ -1,0 +1,27 @@
+# Cohesion step 0b, variant B1 of proposal B (2026-12-22): M1's EMC without LigParGen's charge factor 1.14.
+# A diagnostic, never a model. Only the molecule type is used: fixed_structure.py puts it on the stored M1 frames
+# (--composition). One molecule, because R1's DMC q' sum to -1e-6 e (pol_r1_params.py rounds to 1e-6 e), which
+# fails the neutrality check at two; the same count everywhere.
+format = "ucmd-build"
+version = "0.1"
+name = "emc_b1"
+description = "EMC, M1 (library opls-aa-carbonates, 1.14*CM1A-LBCC) with every charge divided by 1.14 (variant B1)"
+seed = 20261223
+
+[[component]]
+name = "EMC"
+molecule = { library = "EMC", set = "opls-aa-carbonates" }
+count = 1
+# 1/1.14: undoes the factor of the charge model "1.14*CM1A-LBCC" (the package provenance; Dodda et al. 2017)
+charge_scale = 0.8771929824561403
+
+[forcefield]
+source = "library"
+set = "opls-aa-carbonates"
+
+[box]
+length_nm = 3.0
+
+[packing]
+method = "insertion"
+tolerance_nm = 0.2
