@@ -1,6 +1,6 @@
 # 2026-12-30 — Does the dual Nosé–Hoover thermostat make R0's EMC molecules too warm?
 
-**Status: run on 2026-12-30. The fixed reading says "confirmed", but the test could not tell the thermostat from a heat source (§6). §7 is next.** Step 1 of decision D2 in
+**Status: run on 2026-12-30. The fixed reading says "confirmed", but the test could not tell the thermostat from a heat source (§6). The drift runs (§7, §8) point to the time step, not to the forces. Open: a run at 0.5 fs.** Step 1 of decision D2 in
 [delegated-2026-12-29.md](../../docs/decisions/delegated-2026-12-29.md). Prepared by Claude Opus 5.6 (`claude-opus-5-6`).
 
 ## 1. Question
@@ -99,3 +99,28 @@ resolve the slope: the energy scatters by about 30 kJ/mol. Smoke test: `SMOKE=1 
 
     python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-double-pol --as <session> \
         --title "R0 EMC energy drift, 4 x 200 ps" -- bash <path of this study>/drift.sh
+
+## 8. Result of the drift runs (job `j20261230-212505-1fcb`)
+
+| case | slope after 20 ps / kJ/mol/ps | five blocks |
+|---|---|---|
+| `nh_1fs` | **3.01** (arm L: 3.02, so the test is valid) | 2.9, 3.2, 3.3, 3.0, 3.3 |
+| `nve_1fs` | 3.66, not steady | 5.7, 4.6, 3.6, 2.7, 1.3 |
+| `nh_05fs` | **0.71** (mean of the blocks 0.54 ± 0.05) | 0.4, 0.5, 0.6, 0.5, 0.7 |
+| `nh_1fs_weak_drude` | 3.43 | 3.3, 3.5, 3.4, 3.5, 3.5 |
+
+- **By the letter of §7,** `nve_1fs` above 1.5 means: the forces or the plain time step make heat.
+- **The forces are not the cause.** Halving the step cuts the drift by a factor of 4 to 5, close to the 4 of an error that goes with Δt².
+  An error in the forces would not shrink with the step.
+- **`nve_1fs` was a badly chosen case (seen after the run).** It starts with Drude motion at 1 K, which then takes heat from the atoms and
+  reaches about 200 K. From 5 ps on the slope is 0.20 to 0.24 of the Drude motion's gain in kinetic energy, and falls with it. So it
+  follows the heat flow into the Drude motion and is no evidence of a heat source in equilibrium.
+- **Why the Drude motion is sensitive:** R0's core–Drude springs vibrate at about 5,500 cm⁻¹, a period of 6 fs. At 1 fs (ωΔt/2)² is 0.27,
+  against 0.08 for a C–H stretch.
+- **A large heat flow exists besides the drift:** at the start of `nve_1fs` the Drude motion takes up about 27 kJ/mol/ps of kinetic energy, so
+  about 55 in all if its potential energy grows alike. With thermostats the cold Drude bath removes such a flow all the time and the
+  atoms' thermostat replaces it. That is the pile-up explanation of §1.
+
+**Still open:** whether arm L's 5 K come from the time step or from this heat flow, and whether the drift is real heat or an error in the
+bookkeeping. Arm L's settings at 0.5 fs decide the first: at 1 fs the drift is 4 to 5 times larger, so centres near the target mean the
+step, and centres still about 5 K too warm mean the heat flow. 5 ns cost about 5 GPU h (measured: 24 ns/day). Not submitted.

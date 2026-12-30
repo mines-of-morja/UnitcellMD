@@ -32,8 +32,8 @@ Last update: 2026-12-30.
 
 - **2026-12-30 — R0's thermostat test: "confirmed" by its fixed reading, but not usable as proof.** With a Langevin thermostat EMC's centres are at
   the target (298.4 K). But arm L's conserved energy rises by 3.0 kJ/mol/ps, and Langevin friction would hide such a heat source. Four short
-  runs look for its origin; no design note for a new thermostat before that
-  ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §6, §7).
+  runs show that the drift falls 4 to 5 times at half the time step, so the forces are not its cause. Whether the step also causes the 5 K is
+  open; no design note for a new thermostat before that ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §6 to §8).
 - **2026-12-30 — new order of work: solvents first, then backwards to the QM (author).** No R1 electrolyte run before neat EMC and DMC are
   judged. Plan and first steps: [forcefield-iteration.md](design/forcefield-iteration.md) §8, tasks BW-1 to BW-3. The 1 M Gruber data count as
   seen: [held-out-data.md](research/held-out-data.md), ADR 0027 amended. The queue runs again.
