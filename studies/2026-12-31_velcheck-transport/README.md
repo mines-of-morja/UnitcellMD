@@ -39,3 +39,16 @@ pressure enters. η(k) is taken for the smallest box vectors and extrapolated wi
 | 10 | D·η per species in units of k_B T/(6π R): the hydrodynamic radius R from our D (Yeh–Hummer corrected) and our η | Stokes–Einstein in molecular liquids: R between about 0.5 and 1.2 of the van der Waals radius; no sharp value | outside a factor 2 |
 
 Criterion 7 is the central one. Its error on the tensor side is the project's 7 to 14 %, so the comparison is also made at 45, 25 and 10 °C together.
+
+### Second part, asked on 2026-12-31 afternoon: how is the viscosity built up? (written before computing it)
+
+η = ∫ G(t) dt with G(t) = V/(k_B T) ⟨P_xy(0) P_xy(t)⟩. Fast part: up to 0.5 ps (vibrations, rattling). Slow part: the rest. The stiffness of the slow part is
+G_s, the value of G at 0.5 ps with the bond oscillations averaged out; its mean time is τ_s = η_slow/G_s. G(t) falls over several decades of time,
+so G_s and τ_s depend on where the cut is put; the same cut at 1 and 5 ps is reported next to it.
+
+| # | expected | source | finding if |
+|---|---|---|---|
+| 11 | G_s of 0.5 to 2 GPa | glass-forming molecular liquids have a high-frequency shear modulus of 1 to 3 GPa; a cut at 0.5 ps misses a part of it (general knowledge, no single source) | above 4 GPa: the liquid would be too stiff |
+| 12 | from 45 to −20 °C G_s rises by less than 1.5, τ_s by the rest of the factor in η | same | G_s carries more than half of ln η |
+| 13 | fast part below 0.5 mPa s, nearly independent of temperature | Enskog-like, collisional | above a quarter of η at 25 °C |
+| 14 | neat EMC: G_s like the electrolyte's, τ_s shorter | no salt, no Li⁺ clusters | — |
