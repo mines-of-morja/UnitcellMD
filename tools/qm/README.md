@@ -800,5 +800,7 @@ tools/oracle/.venv/bin/python -m pytest tools/qm/test_torsion_scan.py           
   38.02, 32.39, 25.10, 17.90, 12.68, 10.79. The barrier is at 90° (40.0 kJ/mol). End-point check (`report`, proposed
   band 0.5 kJ/mol): cis-cis 0.00 and cis-trans 10.79 against r1_minima's 0.00 and 10.79, both pass. Geometry level only:
   no M06-2X single points yet, so no profile for a fit.
-- **Not run:** the full set (about 6 h wall, about 70 core-h, estimates of design §2.5). It waits for the author's
-  answers to design §5, the EMC grid (Q2) above all.
+- **Full set (author's go 2026-12-31):** queued with the levels above. On the author's answer to design §5 Q2,
+  `EMC-phi_me` and `EMC-phi_et` use the full circle, −165…180° (24 points each), because +φ and −φ are different
+  conformers on cc-g. `DMC-phi` gets its single points on the step-1 file. The fit's weights and bands (Q3, Q4) and
+  the order of M1-t (Q1) are still open.

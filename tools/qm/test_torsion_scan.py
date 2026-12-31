@@ -90,8 +90,11 @@ def test_plan_from_gauche_background_goes_outwards_then_back() -> None:
 
 
 # --- config and symmetry -------------------------------------------------------------------------
-def test_config_is_marked_proposed_and_uses_r1_minima_levels() -> None:
-    assert "proposed, pending the author" in CFG["status"]
+def test_config_status_and_r1_minima_levels() -> None:
+    # The status names who decided what: levels and grids by the author's go (2026-12-31, design §5
+    # Q2), the check thresholds still proposed.
+    assert "the author's go to queue, 2026-12-31" in CFG["status"]
+    assert "check thresholds proposed" in CFG["status"]
     for sp in ("DMC", "EMC"):
         doc = json.loads((HERE / f"results/r1_minima_{sp}.json").read_text())
         low = doc["conformers"][doc["lowest"]]
