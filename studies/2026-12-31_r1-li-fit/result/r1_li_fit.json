@@ -1,0 +1,3076 @@
+{
+ "format": "ucmd-r1-li-fit",
+ "version": 1,
+ "status": "candidate, for the author's review; provisional: made with q' that may change (#197); not a parameter, never into a template, a package or ucmd-builder",
+ "task": "POL-D6",
+ "design": "docs/design/POL-R1-qm-inputs.md §3.4, §3.5",
+ "git_head": "f2a358db89cf72bbc8e2f3f17f1dda446322f8f9",
+ "r1_params": {
+  "sha256": "bade308cd9965a5021926f26b87aa89c2baac6e05bd5dc98cd0a1f4d236a6bf9",
+  "sha256_of_q_and_alpha": "d64590525214acf7dccada09880a28e866a1437e8caf0b856772cb2a34a61eb8",
+  "generated": {
+   "by": "tools/qm/pol_r1_params.py",
+   "git_head": "f2a358db89cf72bbc8e2f3f17f1dda446322f8f9",
+   "date": "2026-12-31"
+  },
+  "charge_sums": {
+   "DMC": {
+    "sum_e": "0.000000",
+    "formal_e": 0,
+    "exact": true
+   },
+   "EC": {
+    "sum_e": "0.000000",
+    "formal_e": 0,
+    "exact": true
+   },
+   "EMC": {
+    "sum_e": "0.000000",
+    "formal_e": 0,
+    "exact": true
+   },
+   "Li": {
+    "sum_e": "1.0",
+    "formal_e": 1,
+    "exact": true
+   },
+   "PF6": {
+    "sum_e": "-1.000000",
+    "formal_e": -1,
+    "exact": true
+   },
+   "VC": {
+    "sum_e": "0.000000",
+    "formal_e": 0,
+    "exact": true
+   }
+  }
+ },
+ "curves": {
+  "EC": {
+   "file": "tools/qm/results/r1_li_scan_EC.json",
+   "sha256": "7b5689c4901fd8903d71e91ab84263c16c27a8ef76ea90a014887144684ada37",
+   "r_angstrom": [
+    1.511497,
+    1.611497,
+    1.681497,
+    1.761497,
+    1.861497,
+    2.011497,
+    2.211497,
+    2.511497,
+    3.011497,
+    3.761497
+   ],
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "e_qm_kcalmol": [
+    -45.8649,
+    -51.0296,
+    -52.4486,
+    -52.6427,
+    -51.5266,
+    -48.2993,
+    -42.9871,
+    -35.351,
+    -25.796,
+    -17.4996
+   ],
+   "heldout_delta": [
+    {
+     "offset_angstrom": 0.45,
+     "r_angstrom": 2.211497,
+     "delta_kcalmol": -0.2556,
+     "interpolated_kcalmol": -0.338248,
+     "difference_kcalmol": -0.082648,
+     "pass_0p1": true
+    }
+   ]
+  },
+  "EMC": {
+   "file": "tools/qm/results/r1_li_scan_EMC.json",
+   "sha256": "8be0fcc26374fe60f18353d8b55c2951203ee864fa9ff570f76981884ed5ea87",
+   "r_angstrom": [
+    1.504434,
+    1.604434,
+    1.674434,
+    1.754434,
+    1.854434,
+    2.004434,
+    2.204434,
+    2.504434,
+    3.004434,
+    3.754434
+   ],
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "e_qm_kcalmol": [
+    -39.3606,
+    -44.6704,
+    -46.1376,
+    -46.3489,
+    -45.2151,
+    -41.9278,
+    -36.529,
+    -28.8242,
+    -19.3833,
+    -11.6118
+   ],
+   "heldout_delta": []
+  },
+  "DMC": {
+   "file": "tools/qm/results/r1_li_scan_DMC.json",
+   "sha256": "0dce6f0329f2c44e43939cf3c0d66a290308c3a08af4a7ca991a5ef6d64d3de3",
+   "r_angstrom": [
+    1.508377,
+    1.608377,
+    1.678377,
+    1.758377,
+    1.858377,
+    2.008377,
+    2.208377,
+    2.508377,
+    3.008377,
+    3.758377
+   ],
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "e_qm_kcalmol": [
+    -38.6631,
+    -43.8771,
+    -45.3162,
+    -45.5214,
+    -44.4062,
+    -41.1774,
+    -35.8789,
+    -28.3244,
+    -19.0772,
+    -11.4648
+   ],
+   "heldout_delta": [
+    {
+     "offset_angstrom": 0.45,
+     "r_angstrom": 2.208377,
+     "delta_kcalmol": -0.3137,
+     "interpolated_kcalmol": -0.384804,
+     "difference_kcalmol": -0.071104,
+     "pass_0p1": true
+    }
+   ]
+  },
+  "VC": {
+   "file": "tools/qm/results/r1_li_scan_VC.json",
+   "sha256": "607153894cf7db36d56b39b430fa9189a82c39fba87bc56531dbd83acf25c6a0",
+   "r_angstrom": [
+    1.52053,
+    1.62053,
+    1.69053,
+    1.77053,
+    1.87053,
+    2.02053,
+    2.22053,
+    2.52053,
+    3.02053,
+    3.77053
+   ],
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "e_qm_kcalmol": [
+    -41.6328,
+    -46.5553,
+    -47.9087,
+    -48.0949,
+    -47.0319,
+    -43.9707,
+    -38.9558,
+    -31.7994,
+    -22.9513,
+    -15.3847
+   ],
+   "heldout_delta": []
+  }
+ },
+ "fits": {
+  "S": {
+   "variant": "S",
+   "pair": {
+    "sigma_angstrom": 1.639,
+    "sigma_se_angstrom": 0.0208,
+    "epsilon_kjmol": 15.74,
+    "epsilon_se_kjmol": 4.197,
+    "chi2": 516.02,
+    "dof": 28
+   },
+   "curves": {
+    "EC": {
+     "residual_kcalmol": [
+      0.3168,
+      -3.7968,
+      -3.4349,
+      -2.1564,
+      -0.4666,
+      1.3641,
+      2.6212,
+      3.2193,
+      3.0532,
+      2.52
+     ],
+     "z": [
+      0.3453,
+      -3.7202,
+      -3.2745,
+      -2.0481,
+      -0.4528,
+      1.4122,
+      3.0488,
+      4.5533,
+      5.9179,
+      5.0401
+     ],
+     "weighted_rms": 3.4861,
+     "max_abs_z": 5.9179,
+     "residual_at_min_kcalmol": -2.1564,
+     "b_at_min_kcalmol": 1.0529,
+     "ff_min_offset_angstrom": -0.085,
+     "L1": false,
+     "L2": false,
+     "L3": false,
+     "role": "fitted"
+    },
+    "EMC": {
+     "residual_kcalmol": [
+      1.6913,
+      -2.9931,
+      -2.7245,
+      -1.4536,
+      0.26,
+      2.1132,
+      3.3447,
+      3.8326,
+      3.4341,
+      2.6235
+     ],
+     "z": [
+      2.1485,
+      -3.3502,
+      -2.9526,
+      -1.5681,
+      0.2875,
+      2.52,
+      4.5782,
+      6.6483,
+      6.8682,
+      5.2469
+     ],
+     "weighted_rms": 4.1631,
+     "max_abs_z": 6.8682,
+     "residual_at_min_kcalmol": -1.4536,
+     "b_at_min_kcalmol": 0.927,
+     "ff_min_offset_angstrom": -0.0824,
+     "L1": false,
+     "L2": false,
+     "L3": false,
+     "role": "fitted"
+    },
+    "DMC": {
+     "residual_kcalmol": [
+      2.3183,
+      -2.0627,
+      -1.7664,
+      -0.5287,
+      1.1158,
+      2.8701,
+      4.006,
+      4.4046,
+      3.9139,
+      2.9962
+     ],
+     "z": [
+      2.9981,
+      -2.3505,
+      -1.949,
+      -0.5807,
+      1.2564,
+      3.4851,
+      5.5827,
+      7.7753,
+      7.8279,
+      5.9923
+     ],
+     "weighted_rms": 4.703,
+     "max_abs_z": 7.8279,
+     "residual_at_min_kcalmol": -0.5287,
+     "b_at_min_kcalmol": 0.9104,
+     "ff_min_offset_angstrom": -0.0827,
+     "L1": true,
+     "L2": false,
+     "L3": false,
+     "role": "fitted"
+    },
+    "VC": {
+     "residual_kcalmol": [
+      -1.2283,
+      -4.7724,
+      -4.3655,
+      -3.1497,
+      -1.5767,
+      0.1318,
+      1.3562,
+      2.0695,
+      2.1927,
+      1.9573
+     ],
+     "z": [
+      -1.4752,
+      -5.1255,
+      -4.5561,
+      -3.2745,
+      -1.6762,
+      0.1499,
+      1.7407,
+      3.2539,
+      4.3854,
+      3.9147
+     ],
+     "weighted_rms": 3.3307,
+     "max_abs_z": 5.1255,
+     "residual_at_min_kcalmol": -3.1497,
+     "b_at_min_kcalmol": 0.9619,
+     "ff_min_offset_angstrom": -0.086,
+     "L1": false,
+     "L2": false,
+     "L3": false,
+     "role": "held out"
+    }
+   },
+   "L4": [
+    {
+     "pair": "EC - DMC",
+     "error_kcalmol": -1.6277,
+     "pass": false
+    },
+    {
+     "pair": "EC - EMC",
+     "error_kcalmol": -0.7028,
+     "pass": false
+    },
+    {
+     "pair": "PC - EC",
+     "error_kcalmol": null,
+     "pass": null,
+     "note": "a curve is missing"
+    },
+    {
+     "pair": "VC - EC",
+     "error_kcalmol": -0.9933,
+     "pass": false
+    }
+   ],
+   "misses": [
+    "L1 EC",
+    "L1 EMC",
+    "L1 VC",
+    "L2 EC",
+    "L2 EMC",
+    "L2 DMC",
+    "L2 VC",
+    "L3 EC",
+    "L3 EMC",
+    "L3 DMC",
+    "L3 VC",
+    "L4 EC - DMC",
+    "L4 EC - EMC",
+    "L4 VC - EC"
+   ]
+  },
+  "P": {
+   "variant": "P",
+   "curves": {
+    "EC": {
+     "residual_kcalmol": [
+      1.4209,
+      -2.5079,
+      -2.2362,
+      -1.1228,
+      0.3552,
+      1.9278,
+      2.96,
+      3.3836,
+      3.1097,
+      2.535
+     ],
+     "z": [
+      1.549,
+      -2.4573,
+      -2.1318,
+      -1.0664,
+      0.3447,
+      1.9957,
+      3.4429,
+      4.7858,
+      6.0275,
+      5.0701
+     ],
+     "weighted_rms": 3.3914,
+     "max_abs_z": 6.0275,
+     "residual_at_min_kcalmol": -1.1228,
+     "b_at_min_kcalmol": 1.0529,
+     "ff_min_offset_angstrom": -0.0803,
+     "L1": false,
+     "L2": false,
+     "L3": false,
+     "role": "fitted",
+     "pair": {
+      "sigma_angstrom": 1.6648,
+      "sigma_se_angstrom": 0.0464,
+      "epsilon_kjmol": 12.234,
+      "epsilon_se_kjmol": 6.802,
+      "chi2": 115.01,
+      "dof": 8
+     }
+    },
+    "EMC": {
+     "residual_kcalmol": [
+      1.5672,
+      -2.9024,
+      -2.5892,
+      -1.3103,
+      0.3885,
+      2.2091,
+      3.4052,
+      3.8628,
+      3.4446,
+      2.6263
+     ],
+     "z": [
+      1.9909,
+      -3.2487,
+      -2.806,
+      -1.4136,
+      0.4296,
+      2.6344,
+      4.661,
+      6.7006,
+      6.8893,
+      5.2525
+     ],
+     "weighted_rms": 4.1616,
+     "max_abs_z": 6.8893,
+     "residual_at_min_kcalmol": -1.3103,
+     "b_at_min_kcalmol": 0.927,
+     "ff_min_offset_angstrom": -0.0832,
+     "L1": false,
+     "L2": false,
+     "L3": false,
+     "role": "fitted",
+     "pair": {
+      "sigma_angstrom": 1.6412,
+      "sigma_se_angstrom": 0.0393,
+      "epsilon_kjmol": 15.19,
+      "epsilon_se_kjmol": 7.537,
+      "chi2": 173.19,
+      "dof": 8
+     }
+    },
+    "DMC": {
+     "residual_kcalmol": [
+      1.6919,
+      -3.0995,
+      -2.7964,
+      -1.4513,
+      0.3635,
+      2.3442,
+      3.6863,
+      4.2485,
+      3.8601,
+      2.9819
+     ],
+     "z": [
+      2.188,
+      -3.532,
+      -3.0854,
+      -1.594,
+      0.4092,
+      2.8465,
+      5.1371,
+      7.4998,
+      7.7202,
+      5.9637
+     ],
+     "weighted_rms": 4.6411,
+     "max_abs_z": 7.7202,
+     "residual_at_min_kcalmol": -1.4513,
+     "b_at_min_kcalmol": 0.9104,
+     "ff_min_offset_angstrom": -0.0848,
+     "L1": false,
+     "L2": false,
+     "L3": false,
+     "role": "fitted",
+     "pair": {
+      "sigma_angstrom": 1.6218,
+      "sigma_se_angstrom": 0.0334,
+      "epsilon_kjmol": 19.092,
+      "epsilon_se_kjmol": 8.617,
+      "chi2": 215.4,
+      "dof": 8
+     }
+    },
+    "VC": {
+     "residual_kcalmol": [
+      1.0606,
+      -1.9144,
+      -1.6638,
+      -0.7948,
+      0.3113,
+      1.4364,
+      2.1451,
+      2.4541,
+      2.3257,
+      1.9928
+     ],
+     "z": [
+      1.2737,
+      -2.0561,
+      -1.7364,
+      -0.8263,
+      0.3309,
+      1.6334,
+      2.7533,
+      3.8587,
+      4.6514,
+      3.9856
+     ],
+     "weighted_rms": 2.6892,
+     "max_abs_z": 4.6514,
+     "residual_at_min_kcalmol": -0.7948,
+     "b_at_min_kcalmol": 0.9619,
+     "ff_min_offset_angstrom": -0.0752,
+     "L1": true,
+     "L2": false,
+     "L3": false,
+     "role": "fitted",
+     "pair": {
+      "sigma_angstrom": 1.7102,
+      "sigma_se_angstrom": 0.0534,
+      "epsilon_kjmol": 7.922,
+      "epsilon_se_kjmol": 4.558,
+      "chi2": 72.32,
+      "dof": 8
+     }
+    }
+   },
+   "L4": [
+    {
+     "pair": "EC - DMC",
+     "error_kcalmol": 0.3285,
+     "pass": true
+    },
+    {
+     "pair": "EC - EMC",
+     "error_kcalmol": 0.1875,
+     "pass": true
+    },
+    {
+     "pair": "PC - EC",
+     "error_kcalmol": null,
+     "pass": null,
+     "note": "a curve is missing"
+    },
+    {
+     "pair": "VC - EC",
+     "error_kcalmol": 0.328,
+     "pass": true
+    }
+   ],
+   "misses": [
+    "L1 EC",
+    "L1 EMC",
+    "L1 DMC",
+    "L2 EC",
+    "L2 EMC",
+    "L2 DMC",
+    "L2 VC",
+    "L3 EC",
+    "L3 EMC",
+    "L3 DMC",
+    "L3 VC"
+   ]
+  }
+ },
+ "li_f_pf6_face": {
+  "variant": "P",
+  "curves": {
+   "PF6FACE": {
+    "residual_kcalmol": [
+     2.698,
+     -1.5173,
+     -2.4627,
+     -2.401,
+     -1.4257,
+     0.5313,
+     2.7042,
+     4.3126,
+     4.3973,
+     3.2743
+    ],
+    "z": [
+     0.9577,
+     -0.5256,
+     -0.8472,
+     -0.8257,
+     -0.4945,
+     0.1891,
+     1.0127,
+     1.7709,
+     2.1203,
+     1.9548
+    ],
+    "weighted_rms": 1.239,
+    "max_abs_z": 2.1203,
+    "residual_at_min_kcalmol": -2.401,
+    "b_at_min_kcalmol": 2.9077,
+    "ff_min_offset_angstrom": -0.0424,
+    "L1": true,
+    "L2": false,
+    "L3": false,
+    "role": "fitted",
+    "pair": {
+     "sigma_angstrom": 1.8712,
+     "sigma_se_angstrom": 0.0281,
+     "epsilon_kjmol": 6.45,
+     "epsilon_se_kjmol": 2.282,
+     "chi2": 15.35,
+     "dof": 8
+    }
+   }
+  },
+  "L4": [
+   {
+    "pair": "EC - DMC",
+    "error_kcalmol": null,
+    "pass": null,
+    "note": "a curve is missing"
+   },
+   {
+    "pair": "EC - EMC",
+    "error_kcalmol": null,
+    "pass": null,
+    "note": "a curve is missing"
+   },
+   {
+    "pair": "PC - EC",
+    "error_kcalmol": null,
+    "pass": null,
+    "note": "a curve is missing"
+   },
+   {
+    "pair": "VC - EC",
+    "error_kcalmol": null,
+    "pass": null,
+    "note": "a curve is missing"
+   }
+  ],
+  "misses": [
+   "L2 PF6FACE",
+   "L3 PF6FACE"
+  ]
+ },
+ "selected_variant": null,
+ "L5": "not evaluated: no variant selected, and the points stay unseen until R1's q' are final (#197)",
+ "L6": "not evaluated: no variant selected, and the points stay unseen until R1's q' are final (#197)",
+ "L7": {
+  "band": null,
+  "dimers": {
+   "EMC": {
+    "qm_e_bind_mp2_atz_kcalmol": -41.917,
+    "qm_li_o_angstrom": 1.7544,
+    "P": {
+     "e_bind_kcalmol": -49.086,
+     "li_o_angstrom": [
+      1.6704
+     ],
+     "e_int_rigid_kcalmol": -47.659
+    },
+    "S": {
+     "e_bind_kcalmol": -49.22,
+     "li_o_angstrom": [
+      1.6712
+     ],
+     "e_int_rigid_kcalmol": -47.803
+    }
+   },
+   "EC": {
+    "qm_e_bind_mp2_atz_kcalmol": -48.154,
+    "qm_li_o_angstrom": 1.7615,
+    "P": {
+     "e_bind_kcalmol": -54.595,
+     "li_o_angstrom": [
+      1.6808
+     ],
+     "e_int_rigid_kcalmol": -53.765
+    },
+    "S": {
+     "e_bind_kcalmol": -55.799,
+     "li_o_angstrom": [
+      1.6761
+     ],
+     "e_int_rigid_kcalmol": -54.799
+    }
+   },
+   "DMC": {
+    "qm_e_bind_mp2_atz_kcalmol": -41.266,
+    "qm_li_o_angstrom": 1.7584,
+    "P": {
+     "e_bind_kcalmol": -48.592,
+     "li_o_angstrom": [
+      1.6726
+     ],
+     "e_int_rigid_kcalmol": -46.973
+    },
+    "S": {
+     "e_bind_kcalmol": -47.558,
+     "li_o_angstrom": [
+      1.6745
+     ],
+     "e_int_rigid_kcalmol": -46.05
+    }
+   },
+   "VC": {
+    "qm_e_bind_mp2_atz_kcalmol": -44.083,
+    "qm_li_o_angstrom": 1.7705,
+    "P": {
+     "e_bind_kcalmol": -49.651,
+     "li_o_angstrom": [
+      1.6944
+     ],
+     "e_int_rigid_kcalmol": -48.89
+    },
+    "S": {
+     "e_bind_kcalmol": -52.359,
+     "li_o_angstrom": [
+      1.6838
+     ],
+     "e_int_rigid_kcalmol": -51.245
+    }
+   }
+  },
+  "clusters": [
+   {
+    "n_ec": 0,
+    "qm_e_bind_nocp_kcalmol": -125.002,
+    "qm_mean_li_o_angstrom": 1.9467,
+    "qm_e_int_rigid_nocp_kcalmol": -129.1476178535136,
+    "P": {
+     "e_bind_kcalmol": -158.495,
+     "li_o_angstrom": [
+      1.7236,
+      1.726,
+      1.7187,
+      1.7168
+     ],
+     "e_int_rigid_kcalmol": -135.426,
+     "mean_li_o_angstrom": 1.7213
+    },
+    "S": {
+     "e_bind_kcalmol": -159.069,
+     "li_o_angstrom": [
+      1.7237,
+      1.7261,
+      1.7189,
+      1.717
+     ],
+     "e_int_rigid_kcalmol": -135.859,
+     "mean_li_o_angstrom": 1.7214
+    }
+   },
+   {
+    "n_ec": 1,
+    "qm_e_bind_nocp_kcalmol": -126.269,
+    "qm_mean_li_o_angstrom": 1.9557,
+    "qm_e_int_rigid_nocp_kcalmol": null,
+    "P": {
+     "e_bind_kcalmol": -161.362,
+     "li_o_angstrom": [
+      1.7284,
+      1.7081,
+      1.7074,
+      1.7163
+     ],
+     "e_int_rigid_kcalmol": -138.056,
+     "mean_li_o_angstrom": 1.715
+    },
+    "S": {
+     "e_bind_kcalmol": -162.904,
+     "li_o_angstrom": [
+      1.7193,
+      1.709,
+      1.7083,
+      1.7171
+     ],
+     "e_int_rigid_kcalmol": -138.938,
+     "mean_li_o_angstrom": 1.7134
+    }
+   },
+   {
+    "n_ec": 2,
+    "qm_e_bind_nocp_kcalmol": -128.926,
+    "qm_mean_li_o_angstrom": 1.9591,
+    "qm_e_int_rigid_nocp_kcalmol": null,
+    "P": {
+     "e_bind_kcalmol": -162.448,
+     "li_o_angstrom": [
+      1.717,
+      1.7181,
+      1.703,
+      1.7046
+     ],
+     "e_int_rigid_kcalmol": -139.089,
+     "mean_li_o_angstrom": 1.7107
+    },
+    "S": {
+     "e_bind_kcalmol": -165.003,
+     "li_o_angstrom": [
+      1.7094,
+      1.7103,
+      1.7043,
+      1.7059
+     ],
+     "e_int_rigid_kcalmol": -140.597,
+     "mean_li_o_angstrom": 1.7075
+    }
+   },
+   {
+    "n_ec": 3,
+    "qm_e_bind_nocp_kcalmol": -129.558,
+    "qm_mean_li_o_angstrom": 1.9533,
+    "qm_e_int_rigid_nocp_kcalmol": null,
+    "P": {
+     "e_bind_kcalmol": -163.133,
+     "li_o_angstrom": [
+      1.7135,
+      1.7147,
+      1.7122,
+      1.7003
+     ],
+     "e_int_rigid_kcalmol": -141.248,
+     "mean_li_o_angstrom": 1.7102
+    },
+    "S": {
+     "e_bind_kcalmol": -166.704,
+     "li_o_angstrom": [
+      1.7064,
+      1.7076,
+      1.7053,
+      1.7019
+     ],
+     "e_int_rigid_kcalmol": -143.328,
+     "mean_li_o_angstrom": 1.7053
+    }
+   },
+   {
+    "n_ec": 4,
+    "qm_e_bind_nocp_kcalmol": -128.126,
+    "qm_mean_li_o_angstrom": 1.9391,
+    "qm_e_int_rigid_nocp_kcalmol": -129.6615716787139,
+    "P": {
+     "e_bind_kcalmol": -163.419,
+     "li_o_angstrom": [
+      1.7106,
+      1.7106,
+      1.7106,
+      1.7106
+     ],
+     "e_int_rigid_kcalmol": -146.522,
+     "mean_li_o_angstrom": 1.7106
+    },
+    "S": {
+     "e_bind_kcalmol": -168.014,
+     "li_o_angstrom": [
+      1.7041,
+      1.7041,
+      1.7041,
+      1.7041
+     ],
+     "e_int_rigid_kcalmol": -149.233,
+     "mean_li_o_angstrom": 1.7041
+    }
+   }
+  ],
+  "caveats": "clusters: ωB97M-V/def2-TZVPD on ωB97X-D/def2-SVP geometries, no counterpoise; n = 4 is probably not a minimum (T6, stage 1b)"
+ },
+ "sensitivity_printed_q": {
+  "status": "information only; the author decided for R1's q' on 2026-12-31",
+  "fits": {
+   "P": {
+    "variant": "P",
+    "curves": {
+     "EC": {
+      "residual_kcalmol": [
+       3.3662,
+       -3.4656,
+       -4.7498,
+       -4.9566,
+       -4.576,
+       -3.8559,
+       -3.1221,
+       -2.3993,
+       -1.7294,
+       -1.0774
+      ],
+      "z": [
+       3.6697,
+       -3.3957,
+       -4.5281,
+       -4.7078,
+       -4.4405,
+       -3.9917,
+       -3.6314,
+       -3.3935,
+       -3.352,
+       -2.1548
+      ],
+      "weighted_rms": 3.7934,
+      "max_abs_z": 4.7078,
+      "residual_at_min_kcalmol": -4.9566,
+      "b_at_min_kcalmol": 1.0529,
+      "ff_min_offset_angstrom": -0.0255,
+      "L1": false,
+      "L2": false,
+      "L3": true,
+      "role": "fitted",
+      "pair": {
+       "degenerate": "B = 0: ε = 0, σ undefined (pure r⁻¹² repulsion)",
+       "coefficients": {
+        "A_kjmol_nm12": 1.9423563753262716e-08,
+        "B_kjmol_nm6": 0.0
+       },
+       "chi2": 143.9,
+       "dof": 9
+      }
+     },
+     "EMC": {
+      "residual_kcalmol": [
+       0.9296,
+       -1.7606,
+       -1.5152,
+       -0.7134,
+       0.2965,
+       1.3105,
+       1.9372,
+       2.1872,
+       1.9964,
+       1.6377
+      ],
+      "z": [
+       1.1808,
+       -1.9707,
+       -1.6421,
+       -0.7696,
+       0.3279,
+       1.5628,
+       2.6516,
+       3.7941,
+       3.9928,
+       3.2754
+      ],
+      "weighted_rms": 2.4334,
+      "max_abs_z": 3.9928,
+      "residual_at_min_kcalmol": -0.7134,
+      "b_at_min_kcalmol": 0.927,
+      "ff_min_offset_angstrom": -0.0704,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted",
+      "pair": {
+       "sigma_angstrom": 2.1099,
+       "sigma_se_angstrom": 0.4454,
+       "epsilon_kjmol": 0.489,
+       "epsilon_se_kjmol": 1.347,
+       "chi2": 59.21,
+       "dof": 8
+      }
+     },
+     "DMC": {
+      "residual_kcalmol": [
+       1.1685,
+       -2.1672,
+       -1.9161,
+       -0.9584,
+       0.294,
+       1.613,
+       2.4836,
+       2.8674,
+       2.6554,
+       2.1476
+      ],
+      "z": [
+       1.5111,
+       -2.4696,
+       -2.1142,
+       -1.0527,
+       0.331,
+       1.9586,
+       3.461,
+       5.0617,
+       5.3108,
+       4.2952
+      ],
+      "weighted_rms": 3.1962,
+      "max_abs_z": 5.3108,
+      "residual_at_min_kcalmol": -0.9584,
+      "b_at_min_kcalmol": 0.9104,
+      "ff_min_offset_angstrom": -0.0756,
+      "L1": false,
+      "L2": false,
+      "L3": false,
+      "role": "fitted",
+      "pair": {
+       "sigma_angstrom": 1.7969,
+       "sigma_se_angstrom": 0.1122,
+       "epsilon_kjmol": 4.098,
+       "epsilon_se_kjmol": 4.013,
+       "chi2": 102.16,
+       "dof": 8
+      }
+     }
+    },
+    "L4": [
+     {
+      "pair": "EC - DMC",
+      "error_kcalmol": -3.9982,
+      "pass": false
+     },
+     {
+      "pair": "EC - EMC",
+      "error_kcalmol": -4.2432,
+      "pass": false
+     },
+     {
+      "pair": "PC - EC",
+      "error_kcalmol": null,
+      "pass": null,
+      "note": "a curve is missing"
+     },
+     {
+      "pair": "VC - EC",
+      "error_kcalmol": null,
+      "pass": null,
+      "note": "a curve is missing"
+     }
+    ],
+    "misses": [
+     "L1 EC",
+     "L1 DMC",
+     "L2 EC",
+     "L2 EMC",
+     "L2 DMC",
+     "L3 EMC",
+     "L3 DMC",
+     "L4 EC - DMC",
+     "L4 EC - EMC"
+    ]
+   },
+   "S": {
+    "variant": "S",
+    "pair": {
+     "degenerate": "B = 0: ε = 0, σ undefined (pure r⁻¹² repulsion)",
+     "coefficients": {
+      "A_kjmol_nm12": 1.3924065819163304e-08,
+      "B_kjmol_nm6": 0.0
+     },
+     "chi2": 523.82,
+     "dof": 29
+    },
+    "curves": {
+     "EC": {
+      "residual_kcalmol": [
+       -5.8774,
+       -7.7509,
+       -7.3225,
+       -6.4294,
+       -5.3353,
+       -4.1555,
+       -3.2181,
+       -2.4201,
+       -1.7317,
+       -1.0776
+      ],
+      "z": [
+       -6.4073,
+       -7.5945,
+       -6.9806,
+       -6.1066,
+       -5.1772,
+       -4.3018,
+       -3.7431,
+       -3.423,
+       -3.3566,
+       -2.1551
+      ],
+      "weighted_rms": 5.2125,
+      "max_abs_z": 7.5945,
+      "residual_at_min_kcalmol": -6.4294,
+      "b_at_min_kcalmol": 1.0529,
+      "ff_min_offset_angstrom": -0.0768,
+      "L1": false,
+      "L2": false,
+      "L3": false,
+      "role": "fitted"
+     },
+     "EMC": {
+      "residual_kcalmol": [
+       2.1616,
+       -0.4165,
+       -0.2869,
+       0.3338,
+       1.1221,
+       1.8724,
+       2.273,
+       2.3493,
+       2.0519,
+       1.6524
+      ],
+      "z": [
+       2.7459,
+       -0.4662,
+       -0.3109,
+       0.3601,
+       1.2408,
+       2.2329,
+       3.1113,
+       4.0753,
+       4.1038,
+       3.3048
+      ],
+      "weighted_rms": 2.6184,
+      "max_abs_z": 4.1038,
+      "residual_at_min_kcalmol": 0.3338,
+      "b_at_min_kcalmol": 0.927,
+      "ff_min_offset_angstrom": -0.0627,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted"
+     },
+     "DMC": {
+      "residual_kcalmol": [
+       4.3541,
+       1.7427,
+       1.7597,
+       2.2315,
+       2.8408,
+       3.3646,
+       3.538,
+       3.379,
+       2.8313,
+       2.1943
+      ],
+      "z": [
+       5.6309,
+       1.9858,
+       1.9416,
+       2.4511,
+       3.1986,
+       4.0855,
+       4.9304,
+       5.9647,
+       5.6626,
+       4.3885
+      ],
+      "weighted_rms": 4.2844,
+      "max_abs_z": 5.9647,
+      "residual_at_min_kcalmol": 2.2315,
+      "b_at_min_kcalmol": 0.9104,
+      "ff_min_offset_angstrom": -0.0563,
+      "L1": false,
+      "L2": false,
+      "L3": false,
+      "role": "fitted"
+     }
+    },
+    "L4": [
+     {
+      "pair": "EC - DMC",
+      "error_kcalmol": -8.6609,
+      "pass": false
+     },
+     {
+      "pair": "EC - EMC",
+      "error_kcalmol": -6.7632,
+      "pass": false
+     },
+     {
+      "pair": "PC - EC",
+      "error_kcalmol": null,
+      "pass": null,
+      "note": "a curve is missing"
+     },
+     {
+      "pair": "VC - EC",
+      "error_kcalmol": null,
+      "pass": null,
+      "note": "a curve is missing"
+     }
+    ],
+    "misses": [
+     "L1 EC",
+     "L1 DMC",
+     "L2 EC",
+     "L2 EMC",
+     "L2 DMC",
+     "L3 EC",
+     "L3 EMC",
+     "L3 DMC",
+     "L4 EC - DMC",
+     "L4 EC - EMC"
+    ]
+   }
+  },
+  "li_f_pf6_face_clp": {
+   "variant": "P",
+   "curves": {
+    "PF6FACE": {
+     "residual_kcalmol": [
+      2.5505,
+      -1.4462,
+      -2.3336,
+      -2.2634,
+      -1.3262,
+      0.5337,
+      2.577,
+      4.0549,
+      4.066,
+      2.9678
+     ],
+     "z": [
+      0.9054,
+      -0.501,
+      -0.8028,
+      -0.7784,
+      -0.46,
+      0.19,
+      0.965,
+      1.6651,
+      1.9606,
+      1.7718
+     ],
+     "weighted_rms": 1.1513,
+     "max_abs_z": 1.9606,
+     "residual_at_min_kcalmol": -2.2634,
+     "b_at_min_kcalmol": 2.9077,
+     "ff_min_offset_angstrom": -0.0428,
+     "L1": true,
+     "L2": false,
+     "L3": false,
+     "role": "fitted",
+     "pair": {
+      "sigma_angstrom": 1.8662,
+      "sigma_se_angstrom": 0.0263,
+      "epsilon_kjmol": 6.379,
+      "epsilon_se_kjmol": 2.134,
+      "chi2": 13.26,
+      "dof": 8
+     }
+    }
+   },
+   "L4": [
+    {
+     "pair": "EC - DMC",
+     "error_kcalmol": null,
+     "pass": null,
+     "note": "a curve is missing"
+    },
+    {
+     "pair": "EC - EMC",
+     "error_kcalmol": null,
+     "pass": null,
+     "note": "a curve is missing"
+    },
+    {
+     "pair": "PC - EC",
+     "error_kcalmol": null,
+     "pass": null,
+     "note": "a curve is missing"
+    },
+    {
+     "pair": "VC - EC",
+     "error_kcalmol": null,
+     "pass": null,
+     "note": "a curve is missing"
+    }
+   ],
+   "misses": [
+    "L2 PF6FACE",
+    "L3 PF6FACE"
+   ]
+  }
+ },
+ "diagnosis": {
+  "decomposition": {
+   "EC": {
+    "offsets_angstrom": [
+     -0.25,
+     -0.15,
+     -0.08,
+     0.0,
+     0.1,
+     0.25,
+     0.45,
+     0.75,
+     1.25,
+     2.0
+    ],
+    "e_qm": [
+     -45.865,
+     -51.03,
+     -52.449,
+     -52.643,
+     -51.527,
+     -48.299,
+     -42.987,
+     -35.351,
+     -25.796,
+     -17.5
+    ],
+    "q_alone": [
+     -56.191,
+     -51.255,
+     -48.206,
+     -45.069,
+     -41.59,
+     -37.132,
+     -32.288,
+     -26.715,
+     -20.304,
+     -14.409
+    ],
+    "self_dipoles": [
+     2.784,
+     3.019,
+     3.145,
+     3.249,
+     3.326,
+     3.342,
+     3.222,
+     2.885,
+     2.28,
+     1.627
+    ],
+    "response_to_li": [
+     -7.284,
+     -8.232,
+     -8.86,
+     -9.441,
+     -9.889,
+     -9.954,
+     -9.163,
+     -7.192,
+     -4.318,
+     -2.087
+    ],
+    "lj_other_pairs": [
+     -0.153,
+     -0.136,
+     -0.124,
+     -0.111,
+     -0.096,
+     -0.077,
+     -0.057,
+     -0.037,
+     -0.019,
+     -0.008
+    ],
+    "left_for_the_pair_term": [
+     14.979,
+     5.573,
+     1.596,
+     -1.272,
+     -3.278,
+     -4.479,
+     -4.701,
+     -4.292,
+     -3.434,
+     -2.622
+    ],
+    "qm_potential_complex_geometry": [
+     -50.013,
+     -47.619,
+     -45.81,
+     -43.712,
+     -41.135,
+     -37.498,
+     -33.202,
+     -27.927,
+     -21.564,
+     -15.506
+    ],
+    "qm_potential_free_geometry": [
+     -42.922,
+     -40.9,
+     -39.346,
+     -37.532,
+     -35.295,
+     -32.133,
+     -28.4,
+     -23.833,
+     -18.357,
+     -13.178
+    ],
+    "q_alone_free_geometry": [
+     -54.201,
+     -49.393,
+     -46.427,
+     -43.378,
+     -40.0,
+     -35.676,
+     -30.986,
+     -25.601,
+     -19.423,
+     -13.761
+    ],
+    "self_dipoles_free_geometry": [
+     2.838,
+     3.076,
+     3.203,
+     3.308,
+     3.385,
+     3.4,
+     3.278,
+     2.934,
+     2.318,
+     1.655
+    ],
+    "free_conformer": "template",
+    "qm_response_at_plus_2": -2.1453,
+    "qm_potential_plus_response_at_plus_2": -17.7535,
+    "tail_budget_at_plus_2": {
+     "missing": -2.62,
+     "self_dipoles": -1.63,
+     "geometry_response": -1.68,
+     "fit_of_q": 0.58,
+     "response_to_li": -0.06,
+     "rest": 0.16
+    },
+    "qm_curve_minimum_offset_angstrom": -0.0285
+   },
+   "EMC": {
+    "offsets_angstrom": [
+     -0.25,
+     -0.15,
+     -0.08,
+     0.0,
+     0.1,
+     0.25,
+     0.45,
+     0.75,
+     1.25,
+     2.0
+    ],
+    "e_qm": [
+     -39.361,
+     -44.67,
+     -46.138,
+     -46.349,
+     -45.215,
+     -41.928,
+     -36.529,
+     -28.824,
+     -19.383,
+     -11.612
+    ],
+    "q_alone": [
+     -49.804,
+     -44.536,
+     -41.309,
+     -38.013,
+     -34.393,
+     -29.814,
+     -24.938,
+     -19.491,
+     -13.53,
+     -8.474
+    ],
+    "self_dipoles": [
+     4.074,
+     4.13,
+     4.148,
+     4.146,
+     4.113,
+     4.001,
+     3.764,
+     3.318,
+     2.605,
+     1.841
+    ],
+    "response_to_li": [
+     -8.588,
+     -9.366,
+     -9.903,
+     -10.399,
+     -10.761,
+     -10.717,
+     -9.797,
+     -7.66,
+     -4.601,
+     -2.235
+    ],
+    "lj_other_pairs": [
+     -0.248,
+     -0.221,
+     -0.202,
+     -0.182,
+     -0.16,
+     -0.131,
+     -0.101,
+     -0.069,
+     -0.038,
+     -0.017
+    ],
+    "left_for_the_pair_term": [
+     15.205,
+     5.322,
+     1.129,
+     -1.9,
+     -4.014,
+     -5.266,
+     -5.457,
+     -4.922,
+     -3.82,
+     -2.727
+    ],
+    "qm_potential_complex_geometry": [
+     -43.802,
+     -41.168,
+     -39.207,
+     -36.954,
+     -34.216,
+     -30.404,
+     -25.984,
+     -20.713,
+     -14.661,
+     -9.356
+    ],
+    "qm_potential_free_geometry": [
+     -38.214,
+     -35.799,
+     -34.019,
+     -31.986,
+     -29.528,
+     -26.125,
+     -22.205,
+     -17.564,
+     -12.288,
+     -7.721
+    ],
+    "q_alone_free_geometry": [
+     -46.707,
+     -41.73,
+     -38.68,
+     -35.564,
+     -32.143,
+     -27.816,
+     -23.211,
+     -18.074,
+     -12.465,
+     -7.731
+    ],
+    "self_dipoles_free_geometry": [
+     4.125,
+     4.164,
+     4.172,
+     4.16,
+     4.115,
+     3.989,
+     3.741,
+     3.291,
+     2.583,
+     1.827
+    ],
+    "free_conformer": "cc-g",
+    "qm_response_at_plus_2": -2.4647,
+    "qm_potential_plus_response_at_plus_2": -11.8148,
+    "tail_budget_at_plus_2": {
+     "missing": -2.73,
+     "self_dipoles": -1.84,
+     "geometry_response": -0.89,
+     "fit_of_q": 0.01,
+     "response_to_li": -0.23,
+     "rest": 0.23
+    },
+    "qm_curve_minimum_offset_angstrom": -0.0277
+   },
+   "DMC": {
+    "offsets_angstrom": [
+     -0.25,
+     -0.15,
+     -0.08,
+     0.0,
+     0.1,
+     0.25,
+     0.45,
+     0.75,
+     1.25,
+     2.0
+    ],
+    "e_qm": [
+     -38.663,
+     -43.877,
+     -45.316,
+     -45.521,
+     -44.406,
+     -41.177,
+     -35.879,
+     -28.324,
+     -19.077,
+     -11.465
+    ],
+    "q_alone": [
+     -47.913,
+     -42.796,
+     -39.663,
+     -36.465,
+     -32.955,
+     -28.519,
+     -23.802,
+     -18.544,
+     -12.808,
+     -7.969
+    ],
+    "self_dipoles": [
+     3.948,
+     3.993,
+     4.005,
+     4.0,
+     3.963,
+     3.849,
+     3.612,
+     3.171,
+     2.473,
+     1.732
+    ],
+    "response_to_li": [
+     -8.142,
+     -8.951,
+     -9.507,
+     -10.023,
+     -10.405,
+     -10.387,
+     -9.499,
+     -7.407,
+     -4.412,
+     -2.114
+    ],
+    "lj_other_pairs": [
+     -0.226,
+     -0.2,
+     -0.183,
+     -0.165,
+     -0.144,
+     -0.117,
+     -0.09,
+     -0.061,
+     -0.033,
+     -0.014
+    ],
+    "left_for_the_pair_term": [
+     13.67,
+     4.078,
+     0.032,
+     -2.868,
+     -4.865,
+     -6.002,
+     -6.1,
+     -5.484,
+     -4.297,
+     -3.099
+    ],
+    "qm_potential_complex_geometry": [
+     -43.515,
+     -40.922,
+     -38.992,
+     -36.775,
+     -34.078,
+     -30.321,
+     -25.959,
+     -20.747,
+     -14.74,
+     -9.447
+    ],
+    "qm_potential_free_geometry": [
+     -38.464,
+     -36.12,
+     -34.372,
+     -32.363,
+     -29.923,
+     -26.529,
+     -22.605,
+     -17.941,
+     -12.611,
+     -7.968
+    ],
+    "q_alone_free_geometry": [
+     -45.653,
+     -40.71,
+     -37.685,
+     -34.6,
+     -31.217,
+     -26.947,
+     -22.414,
+     -17.375,
+     -11.901,
+     -7.315
+    ],
+    "self_dipoles_free_geometry": [
+     3.979,
+     4.016,
+     4.025,
+     4.015,
+     3.973,
+     3.853,
+     3.611,
+     3.167,
+     2.468,
+     1.728
+    ],
+    "free_conformer": "cis-cis",
+    "qm_response_at_plus_2": -2.2326,
+    "qm_potential_plus_response_at_plus_2": -11.6833,
+    "tail_budget_at_plus_2": {
+     "missing": -3.1,
+     "self_dipoles": -1.73,
+     "geometry_response": -0.82,
+     "fit_of_q": -0.65,
+     "response_to_li": -0.12,
+     "rest": 0.23
+    },
+    "qm_curve_minimum_offset_angstrom": -0.0278
+   },
+   "VC": {
+    "offsets_angstrom": [
+     -0.25,
+     -0.15,
+     -0.08,
+     0.0,
+     0.1,
+     0.25,
+     0.45,
+     0.75,
+     1.25,
+     2.0
+    ],
+    "e_qm": [
+     -41.633,
+     -46.555,
+     -47.909,
+     -48.095,
+     -47.032,
+     -43.971,
+     -38.956,
+     -31.799,
+     -22.951,
+     -15.385
+    ],
+    "q_alone": [
+     -51.442,
+     -46.791,
+     -43.923,
+     -40.977,
+     -37.718,
+     -33.551,
+     -29.043,
+     -23.884,
+     -17.998,
+     -12.649
+    ],
+    "self_dipoles": [
+     2.663,
+     2.8,
+     2.869,
+     2.92,
+     2.946,
+     2.916,
+     2.781,
+     2.477,
+     1.964,
+     1.417
+    ],
+    "response_to_li": [
+     -7.344,
+     -8.335,
+     -8.979,
+     -9.569,
+     -10.016,
+     -10.064,
+     -9.243,
+     -7.236,
+     -4.332,
+     -2.087
+    ],
+    "lj_other_pairs": [
+     -0.15,
+     -0.132,
+     -0.121,
+     -0.108,
+     -0.093,
+     -0.075,
+     -0.056,
+     -0.036,
+     -0.019,
+     -0.008
+    ],
+    "left_for_the_pair_term": [
+     14.64,
+     5.903,
+     2.246,
+     -0.361,
+     -2.151,
+     -3.197,
+     -3.396,
+     -3.121,
+     -2.567,
+     -2.058
+    ],
+    "qm_potential_complex_geometry": [
+     -44.364,
+     -42.237,
+     -40.618,
+     -38.735,
+     -36.416,
+     -33.142,
+     -29.274,
+     -24.538,
+     -18.85,
+     -13.475
+    ],
+    "qm_potential_free_geometry": [
+     -38.686,
+     -36.858,
+     -35.441,
+     -33.782,
+     -31.731,
+     -28.829,
+     -25.406,
+     -21.231,
+     -16.252,
+     -11.585
+    ],
+    "q_alone_free_geometry": [
+     -50.088,
+     -45.522,
+     -42.709,
+     -39.822,
+     -36.631,
+     -32.557,
+     -28.155,
+     -23.128,
+     -17.406,
+     -12.22
+    ],
+    "self_dipoles_free_geometry": [
+     2.659,
+     2.796,
+     2.865,
+     2.916,
+     2.943,
+     2.914,
+     2.781,
+     2.477,
+     1.964,
+     1.417
+    ],
+    "free_conformer": "template",
+    "qm_response_at_plus_2": -2.1102,
+    "qm_potential_plus_response_at_plus_2": -15.6494,
+    "tail_budget_at_plus_2": {
+     "missing": -2.06,
+     "self_dipoles": -1.42,
+     "geometry_response": -1.46,
+     "fit_of_q": 0.63,
+     "response_to_li": -0.02,
+     "rest": 0.21
+    },
+    "qm_curve_minimum_offset_angstrom": -0.0284
+   },
+   "PF6FACE": {
+    "offsets_angstrom": [
+     -0.25,
+     -0.15,
+     -0.08,
+     0.0,
+     0.1,
+     0.25,
+     0.45,
+     0.75,
+     1.25,
+     2.0
+    ],
+    "e_qm": [
+     -140.856,
+     -144.338,
+     -145.346,
+     -145.383,
+     -144.167,
+     -140.457,
+     -133.522,
+     -121.761,
+     -103.692,
+     -83.75
+    ],
+    "q_alone": [
+     -140.015,
+     -136.899,
+     -134.581,
+     -131.848,
+     -128.366,
+     -123.128,
+     -116.325,
+     -106.839,
+     -93.312,
+     -77.785
+    ],
+    "self_dipoles": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "response_to_li": [
+     -14.265,
+     -14.115,
+     -13.863,
+     -13.462,
+     -12.837,
+     -11.731,
+     -10.116,
+     -7.764,
+     -4.744,
+     -2.31
+    ],
+    "lj_other_pairs": [
+     0.583,
+     0.145,
+     -0.015,
+     -0.115,
+     -0.169,
+     -0.18,
+     -0.151,
+     -0.099,
+     -0.046,
+     -0.016
+    ],
+    "left_for_the_pair_term": [
+     12.842,
+     6.531,
+     3.114,
+     0.042,
+     -2.796,
+     -5.418,
+     -6.93,
+     -7.059,
+     -5.59,
+     -3.639
+    ],
+    "qm_potential_complex_geometry": [
+     -140.214,
+     -139.101,
+     -137.809,
+     -135.944,
+     -133.186,
+     -128.503,
+     -121.837,
+     -111.993,
+     -97.56,
+     -80.913
+    ],
+    "qm_potential_free_geometry": [
+     -118.485,
+     -118.906,
+     -118.602,
+     -117.79,
+     -116.248,
+     -113.196,
+     -108.399,
+     -100.811,
+     -89.08,
+     -74.982
+    ],
+    "q_alone_free_geometry": [
+     -127.398,
+     -125.326,
+     -123.675,
+     -121.644,
+     -118.959,
+     -114.769,
+     -109.131,
+     -101.01,
+     -89.053,
+     -74.931
+    ],
+    "self_dipoles_free_geometry": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "free_conformer": "template",
+    "qm_response_at_plus_2": -2.8147,
+    "qm_potential_plus_response_at_plus_2": -83.5022,
+    "tail_budget_at_plus_2": {
+     "missing": -3.64,
+     "self_dipoles": -0.0,
+     "geometry_response": -3.08,
+     "fit_of_q": -0.05,
+     "response_to_li": -0.5,
+     "rest": -0.01
+    },
+    "qm_curve_minimum_offset_angstrom": -0.0381
+   }
+  },
+  "wall_fits": {
+   "EC": {
+    "R1": [
+     {
+      "form": "12-6",
+      "weighted_rms": 3.39,
+      "max_abs_z": 6.03,
+      "ff_min_offset_angstrom": -0.0803,
+      "L1": false,
+      "L2": false,
+      "L3": false,
+      "z": [
+       1.55,
+       -2.46,
+       -2.13,
+       -1.07,
+       0.34,
+       2.0,
+       3.44,
+       4.79,
+       6.03,
+       5.07
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 1.77,
+      "max_abs_z": 4.03,
+      "ff_min_offset_angstrom": 0.0336,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "z": [
+       -0.94,
+       1.22,
+       1.03,
+       0.35,
+       -0.51,
+       -1.33,
+       -1.38,
+       -0.07,
+       2.75,
+       4.03
+      ],
+      "decay_per_angstrom": 4.1,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "self-dipoles frozen out": [
+     {
+      "form": "12-6",
+      "weighted_rms": 1.3,
+      "max_abs_z": 2.08,
+      "ff_min_offset_angstrom": -0.0658,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "z": [
+       0.7,
+       -1.21,
+       -0.92,
+       -0.32,
+       0.35,
+       0.97,
+       1.37,
+       1.7,
+       2.08,
+       1.95
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.68,
+      "max_abs_z": 1.64,
+      "ff_min_offset_angstrom": -0.0101,
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "z": [
+       -0.27,
+       0.37,
+       0.31,
+       0.09,
+       -0.19,
+       -0.48,
+       -0.5,
+       0.01,
+       1.05,
+       1.64
+      ],
+      "decay_per_angstrom": 4.6,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "and QM potential instead of q'": [
+     {
+      "form": "12-6",
+      "weighted_rms": 0.32,
+      "max_abs_z": 0.54,
+      "ff_min_offset_angstrom": -0.0533,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.23,
+       -0.54,
+       -0.27,
+       0.08,
+       0.37,
+       0.45,
+       0.28,
+       -0.0,
+       -0.35,
+       -0.24
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.19,
+      "max_abs_z": 0.43,
+      "ff_min_offset_angstrom": -0.0375,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.06,
+       -0.16,
+       -0.05,
+       0.07,
+       0.16,
+       0.14,
+       -0.01,
+       -0.19,
+       -0.43,
+       -0.27
+      ],
+      "decay_per_angstrom": 6.6,
+      "decay_at_scan_edge": false
+     }
+    ]
+   },
+   "EMC": {
+    "R1": [
+     {
+      "form": "12-6",
+      "weighted_rms": 4.16,
+      "max_abs_z": 6.89,
+      "ff_min_offset_angstrom": -0.0832,
+      "L1": false,
+      "L2": false,
+      "L3": false,
+      "z": [
+       1.99,
+       -3.25,
+       -2.81,
+       -1.41,
+       0.43,
+       2.63,
+       4.66,
+       6.7,
+       6.89,
+       5.25
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 1.94,
+      "max_abs_z": 4.18,
+      "ff_min_offset_angstrom": 0.0313,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "z": [
+       -0.91,
+       1.35,
+       1.04,
+       0.25,
+       -0.7,
+       -1.53,
+       -1.41,
+       0.41,
+       3.36,
+       4.18
+      ],
+      "decay_per_angstrom": 4.15,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "self-dipoles frozen out": [
+     {
+      "form": "12-6",
+      "weighted_rms": 1.57,
+      "max_abs_z": 2.43,
+      "ff_min_offset_angstrom": -0.0682,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "z": [
+       0.9,
+       -1.6,
+       -1.22,
+       -0.45,
+       0.44,
+       1.3,
+       1.91,
+       2.43,
+       2.27,
+       1.73
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.64,
+      "max_abs_z": 1.4,
+      "ff_min_offset_angstrom": -0.0105,
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "z": [
+       -0.27,
+       0.41,
+       0.32,
+       0.08,
+       -0.22,
+       -0.51,
+       -0.48,
+       0.17,
+       1.11,
+       1.4
+      ],
+      "decay_per_angstrom": 4.6,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "and QM potential instead of q'": [
+     {
+      "form": "12-6",
+      "weighted_rms": 0.45,
+      "max_abs_z": 0.77,
+      "ff_min_offset_angstrom": -0.0548,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.36,
+       -0.77,
+       -0.45,
+       0.0,
+       0.41,
+       0.63,
+       0.58,
+       0.41,
+       0.05,
+       -0.03
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.07,
+      "max_abs_z": 0.14,
+      "ff_min_offset_angstrom": -0.0321,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.04,
+       -0.1,
+       -0.03,
+       0.04,
+       0.09,
+       0.06,
+       -0.02,
+       -0.05,
+       -0.14,
+       -0.08
+      ],
+      "decay_per_angstrom": 6.0,
+      "decay_at_scan_edge": false
+     }
+    ]
+   },
+   "DMC": {
+    "R1": [
+     {
+      "form": "12-6",
+      "weighted_rms": 4.64,
+      "max_abs_z": 7.72,
+      "ff_min_offset_angstrom": -0.0848,
+      "L1": false,
+      "L2": false,
+      "L3": false,
+      "z": [
+       2.19,
+       -3.53,
+       -3.09,
+       -1.59,
+       0.41,
+       2.85,
+       5.14,
+       7.5,
+       7.72,
+       5.96
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 2.2,
+      "max_abs_z": 4.74,
+      "ff_min_offset_angstrom": 0.0414,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "z": [
+       -1.17,
+       1.61,
+       1.3,
+       0.39,
+       -0.73,
+       -1.73,
+       -1.66,
+       0.36,
+       3.73,
+       4.74
+      ],
+      "decay_per_angstrom": 4.1,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "self-dipoles frozen out": [
+     {
+      "form": "12-6",
+      "weighted_rms": 2.14,
+      "max_abs_z": 3.36,
+      "ff_min_offset_angstrom": -0.0719,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "z": [
+       1.13,
+       -1.93,
+       -1.55,
+       -0.66,
+       0.41,
+       1.54,
+       2.46,
+       3.36,
+       3.34,
+       2.65
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.99,
+      "max_abs_z": 2.17,
+      "ff_min_offset_angstrom": -0.0001,
+      "L1": true,
+      "L2": false,
+      "L3": true,
+      "z": [
+       -0.44,
+       0.65,
+       0.52,
+       0.14,
+       -0.33,
+       -0.77,
+       -0.73,
+       0.22,
+       1.7,
+       2.17
+      ],
+      "decay_per_angstrom": 4.4,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "and QM potential instead of q'": [
+     {
+      "form": "12-6",
+      "weighted_rms": 0.35,
+      "max_abs_z": 0.61,
+      "ff_min_offset_angstrom": -0.0517,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.26,
+       -0.61,
+       -0.31,
+       0.08,
+       0.4,
+       0.49,
+       0.33,
+       0.04,
+       -0.29,
+       -0.24
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.18,
+      "max_abs_z": 0.38,
+      "ff_min_offset_angstrom": -0.0359,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.06,
+       -0.17,
+       -0.05,
+       0.08,
+       0.17,
+       0.13,
+       -0.02,
+       -0.2,
+       -0.38,
+       -0.27
+      ],
+      "decay_per_angstrom": 6.55,
+      "decay_at_scan_edge": false
+     }
+    ]
+   },
+   "VC": {
+    "R1": [
+     {
+      "form": "12-6",
+      "weighted_rms": 2.69,
+      "max_abs_z": 4.65,
+      "ff_min_offset_angstrom": -0.0752,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "z": [
+       1.27,
+       -2.06,
+       -1.74,
+       -0.83,
+       0.33,
+       1.63,
+       2.75,
+       3.86,
+       4.65,
+       3.99
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 1.43,
+      "max_abs_z": 3.28,
+      "ff_min_offset_angstrom": 0.0161,
+      "L1": true,
+      "L2": false,
+      "L3": true,
+      "z": [
+       -0.66,
+       0.91,
+       0.75,
+       0.23,
+       -0.43,
+       -1.06,
+       -1.06,
+       0.07,
+       2.33,
+       3.28
+      ],
+      "decay_per_angstrom": 4.2,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "self-dipoles frozen out": [
+     {
+      "form": "12-6",
+      "weighted_rms": 0.81,
+      "max_abs_z": 1.27,
+      "ff_min_offset_angstrom": -0.0593,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.48,
+       -0.9,
+       -0.61,
+       -0.14,
+       0.34,
+       0.69,
+       0.82,
+       0.95,
+       1.16,
+       1.27
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.44,
+      "max_abs_z": 1.14,
+      "ff_min_offset_angstrom": -0.0216,
+      "L1": true,
+      "L2": true,
+      "L3": true,
+      "z": [
+       -0.1,
+       0.14,
+       0.13,
+       0.05,
+       -0.08,
+       -0.25,
+       -0.28,
+       0.03,
+       0.68,
+       1.14
+      ],
+      "decay_per_angstrom": 5.15,
+      "decay_at_scan_edge": false
+     }
+    ],
+    "and QM potential instead of q'": [
+     {
+      "form": "12-6",
+      "weighted_rms": 0.35,
+      "max_abs_z": 0.65,
+      "ff_min_offset_angstrom": -0.0502,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.15,
+       -0.43,
+       -0.15,
+       0.17,
+       0.38,
+       0.34,
+       0.05,
+       -0.34,
+       -0.65,
+       -0.41
+      ]
+     },
+     {
+      "form": "exp-6",
+      "weighted_rms": 0.31,
+      "max_abs_z": 0.66,
+      "ff_min_offset_angstrom": -0.0413,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "z": [
+       0.07,
+       -0.22,
+       -0.06,
+       0.13,
+       0.25,
+       0.19,
+       -0.06,
+       -0.38,
+       -0.66,
+       -0.41
+      ],
+      "decay_per_angstrom": 7.3,
+      "decay_at_scan_edge": false
+     }
+    ]
+   }
+  },
+  "fits_with_self_dipoles_frozen_out": {
+   "S": {
+    "variant": "S",
+    "pair": {
+     "sigma_angstrom": 1.8705,
+     "sigma_se_angstrom": 0.0638,
+     "epsilon_kjmol": 2.062,
+     "epsilon_se_kjmol": 1.028,
+     "chi2": 93.2,
+     "dof": 28
+    },
+    "curves": {
+     "EC": {
+      "residual_kcalmol": [
+       0.5891,
+       -1.6237,
+       -1.3981,
+       -0.7513,
+       0.0111,
+       0.6864,
+       1.0213,
+       1.1272,
+       1.0475,
+       0.9656
+      ],
+      "z": [
+       0.6422,
+       -1.591,
+       -1.3328,
+       -0.7136,
+       0.0108,
+       0.7106,
+       1.1879,
+       1.5943,
+       2.0304,
+       1.9312
+      ],
+      "weighted_rms": 1.3244,
+      "max_abs_z": 2.0304,
+      "residual_at_min_kcalmol": -0.7513,
+      "b_at_min_kcalmol": 1.0529,
+      "ff_min_offset_angstrom": -0.0662,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted"
+     },
+     "EMC": {
+      "residual_kcalmol": [
+       0.3411,
+       -1.9735,
+       -1.6626,
+       -0.8892,
+       0.0108,
+       0.8228,
+       1.2317,
+       1.3209,
+       1.1069,
+       0.8559
+      ],
+      "z": [
+       0.4333,
+       -2.209,
+       -1.8018,
+       -0.9593,
+       0.012,
+       0.9812,
+       1.6859,
+       2.2912,
+       2.2138,
+       1.7119
+      ],
+      "weighted_rms": 1.6162,
+      "max_abs_z": 2.2912,
+      "residual_at_min_kcalmol": -0.8892,
+      "b_at_min_kcalmol": 0.927,
+      "ff_min_offset_angstrom": -0.0705,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted"
+     },
+     "DMC": {
+      "residual_kcalmol": [
+       1.2837,
+       -0.8806,
+       -0.5772,
+       0.1512,
+       0.9835,
+       1.7062,
+       2.0291,
+       2.0325,
+       1.7171,
+       1.3377
+      ],
+      "z": [
+       1.6601,
+       -1.0035,
+       -0.6368,
+       0.1661,
+       1.1074,
+       2.0718,
+       2.8277,
+       3.5879,
+       3.4342,
+       2.6755
+      ],
+      "weighted_rms": 2.2257,
+      "max_abs_z": 3.5879,
+      "residual_at_min_kcalmol": 0.1512,
+      "b_at_min_kcalmol": 0.9104,
+      "ff_min_offset_angstrom": -0.0695,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted"
+     },
+     "VC": {
+      "residual_kcalmol": [
+       -0.4573,
+       -2.3398,
+       -2.0944,
+       -1.4888,
+       -0.7949,
+       -0.1792,
+       0.1615,
+       0.3694,
+       0.4979,
+       0.6122
+      ],
+      "z": [
+       -0.5493,
+       -2.5129,
+       -2.1858,
+       -1.5478,
+       -0.8451,
+       -0.2038,
+       0.2073,
+       0.5808,
+       0.9959,
+       1.2243
+      ],
+      "weighted_rms": 1.3197,
+      "max_abs_z": 2.5129,
+      "residual_at_min_kcalmol": -1.4888,
+      "b_at_min_kcalmol": 0.9619,
+      "ff_min_offset_angstrom": -0.066,
+      "L1": false,
+      "L2": false,
+      "L3": false,
+      "role": "held out"
+     }
+    },
+    "L4": [
+     {
+      "pair": "EC - DMC",
+      "error_kcalmol": -0.9025,
+      "pass": false
+     },
+     {
+      "pair": "EC - EMC",
+      "error_kcalmol": 0.1379,
+      "pass": true
+     },
+     {
+      "pair": "PC - EC",
+      "error_kcalmol": null,
+      "pass": null,
+      "note": "a curve is missing"
+     },
+     {
+      "pair": "VC - EC",
+      "error_kcalmol": -0.7375,
+      "pass": false
+     }
+    ],
+    "misses": [
+     "L1 VC",
+     "L2 EC",
+     "L2 EMC",
+     "L2 DMC",
+     "L2 VC",
+     "L3 EC",
+     "L3 EMC",
+     "L3 DMC",
+     "L3 VC",
+     "L4 EC - DMC",
+     "L4 VC - EC"
+    ]
+   },
+   "P": {
+    "variant": "P",
+    "curves": {
+     "EC": {
+      "residual_kcalmol": [
+       0.6402,
+       -1.2365,
+       -0.9669,
+       -0.342,
+       0.3574,
+       0.935,
+       1.175,
+       1.203,
+       1.0738,
+       0.9726
+      ],
+      "z": [
+       0.698,
+       -1.2116,
+       -0.9217,
+       -0.3248,
+       0.3468,
+       0.968,
+       1.3667,
+       1.7016,
+       2.0814,
+       1.9453
+      ],
+      "weighted_rms": 1.298,
+      "max_abs_z": 2.0814,
+      "residual_at_min_kcalmol": -0.342,
+      "b_at_min_kcalmol": 1.0529,
+      "ff_min_offset_angstrom": -0.0658,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted",
+      "pair": {
+       "sigma_angstrom": 1.935,
+       "sigma_se_angstrom": 0.1436,
+       "epsilon_kjmol": 1.285,
+       "epsilon_se_kjmol": 1.338,
+       "chi2": 16.85,
+       "dof": 8
+      }
+     },
+     "EMC": {
+      "residual_kcalmol": [
+       0.7085,
+       -1.4266,
+       -1.1289,
+       -0.4161,
+       0.3938,
+       1.089,
+       1.3928,
+       1.3993,
+       1.1339,
+       0.8631
+      ],
+      "z": [
+       0.9001,
+       -1.5968,
+       -1.2234,
+       -0.4489,
+       0.4355,
+       1.2986,
+       1.9064,
+       2.4272,
+       2.2678,
+       1.7262
+      ],
+      "weighted_rms": 1.5679,
+      "max_abs_z": 2.4272,
+      "residual_at_min_kcalmol": -0.4161,
+      "b_at_min_kcalmol": 0.927,
+      "ff_min_offset_angstrom": -0.0682,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted",
+      "pair": {
+       "sigma_angstrom": 1.9402,
+       "sigma_se_angstrom": 0.1503,
+       "epsilon_kjmol": 1.262,
+       "epsilon_se_kjmol": 1.36,
+       "chi2": 24.58,
+       "dof": 8
+      }
+     },
+     "DMC": {
+      "residual_kcalmol": [
+       0.8718,
+       -1.6928,
+       -1.4039,
+       -0.5992,
+       0.3664,
+       1.2721,
+       1.7642,
+       1.9029,
+       1.6723,
+       1.3258
+      ],
+      "z": [
+       1.1274,
+       -1.929,
+       -1.549,
+       -0.6581,
+       0.4125,
+       1.5447,
+       2.4585,
+       3.359,
+       3.3447,
+       2.6517
+      ],
+      "weighted_rms": 2.143,
+      "max_abs_z": 3.359,
+      "residual_at_min_kcalmol": -0.5992,
+      "b_at_min_kcalmol": 0.9104,
+      "ff_min_offset_angstrom": -0.0719,
+      "L1": true,
+      "L2": false,
+      "L3": false,
+      "role": "fitted",
+      "pair": {
+       "sigma_angstrom": 1.7954,
+       "sigma_se_angstrom": 0.0837,
+       "epsilon_kjmol": 3.688,
+       "epsilon_se_kjmol": 2.701,
+       "chi2": 45.93,
+       "dof": 8
+      }
+     },
+     "VC": {
+      "residual_kcalmol": [
+       0.4038,
+       -0.8392,
+       -0.589,
+       -0.1314,
+       0.3183,
+       0.6033,
+       0.6398,
+       0.6041,
+       0.5794,
+       0.6339
+      ],
+      "z": [
+       0.4849,
+       -0.9013,
+       -0.6147,
+       -0.1366,
+       0.3384,
+       0.6861,
+       0.8211,
+       0.9499,
+       1.1588,
+       1.2678
+      ],
+      "weighted_rms": 0.8097,
+      "max_abs_z": 1.2678,
+      "residual_at_min_kcalmol": -0.1314,
+      "b_at_min_kcalmol": 0.9619,
+      "ff_min_offset_angstrom": -0.0593,
+      "L1": true,
+      "L2": true,
+      "L3": false,
+      "role": "fitted",
+      "pair": {
+       "sigma_angstrom": 2.2698,
+       "sigma_se_angstrom": 0.3543,
+       "epsilon_kjmol": 0.166,
+       "epsilon_se_kjmol": 0.329,
+       "chi2": 6.56,
+       "dof": 8
+      }
+     }
+    },
+    "L4": [
+     {
+      "pair": "EC - DMC",
+      "error_kcalmol": 0.2572,
+      "pass": true
+     },
+     {
+      "pair": "EC - EMC",
+      "error_kcalmol": 0.0741,
+      "pass": true
+     },
+     {
+      "pair": "PC - EC",
+      "error_kcalmol": null,
+      "pass": null,
+      "note": "a curve is missing"
+     },
+     {
+      "pair": "VC - EC",
+      "error_kcalmol": 0.2106,
+      "pass": true
+     }
+    ],
+    "misses": [
+     "L2 EC",
+     "L2 EMC",
+     "L2 DMC",
+     "L3 EC",
+     "L3 EMC",
+     "L3 DMC",
+     "L3 VC"
+    ]
+   }
+  },
+  "sapt2+(3)dmp2_atz_at_the_minimum": {
+   "EC": {
+    "elst": -44.72,
+    "exch": 13.73,
+    "ind": -21.34,
+    "disp": -0.73,
+    "e_int": -53.06
+   },
+   "DMC": {
+    "elst": -37.33,
+    "exch": 14.38,
+    "ind": -21.85,
+    "disp": -0.77,
+    "e_int": -45.57
+   },
+   "EMC": {
+    "elst": -37.6,
+    "exch": 14.73,
+    "ind": -22.74,
+    "disp": -0.79,
+    "e_int": -46.41
+   },
+   "PC": {
+    "elst": -45.73,
+    "exch": 14.01,
+    "ind": -21.93,
+    "disp": -0.74,
+    "e_int": -54.39
+   }
+  }
+ },
+ "check_e_int_against_the_qm_pol_package_kcalmol": 2e-12
+}

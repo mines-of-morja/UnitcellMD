@@ -245,6 +245,9 @@ The reference is AI-1c's `cbs-cv` at the MP2/aug-cc-pVTZ complex minima (`tools/
 If S and P both miss L1–L4, that is reported with the numbers (AI-2 §2.1). An exponential Li⁺ repulsion would be a new
 pair form in the spec and is the author's decision.
 
+*(2026-12-31, provisional: both miss, with the present q′. L5 and L6 are not evaluated.
+[Result and options](../../studies/2026-12-31_r1-li-fit/README.md).)*
+
 ## 4. K_LJ by SI Eq. 14 from our descriptors
 
     K_LJ^ks = [1 + c₀ (r_CoM^ks)² (Q_k² A_s + Q_s² A_k)/(A_k A_s) + c₁ (μ_k² A_s + μ_s² A_k)/(A_k A_s)]⁻¹,   c₀ = 0.25, c₁ = 0.11

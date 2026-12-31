@@ -157,3 +157,6 @@ reproduction of D's preview table needs the M1 package, which is outside git: se
 
 **Status (2026-12-30):** built and tested. Step 0 and step 1 have been run in scratch for the author's review; the
 target, the bands and the forms are not chosen yet.
+
+**2026-12-31:** for R1 the design fixes the target (`i` at q = 1) and the bands. The run, S and P both missing, is
+[studies/2026-12-31_r1-li-fit](../../studies/2026-12-31_r1-li-fit/README.md). `DrudeModel(self_polarization=False)` is its diagnostic, not R1.

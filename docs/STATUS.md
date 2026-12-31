@@ -30,6 +30,14 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — R1's Li⁺ pair fit has run and misses (POL-D6); provisional, because q′ may be refitted (#197).**
+  [Study](../studies/2026-12-31_r1-li-fit/README.md), written by Claude, for the author to check. No value is a parameter.
+  - **Bands:** S (one shared Li⁺–O pair) misses L1–L4, P (one per solvent) misses L1–L3 and meets L4, Li⁺–F misses L2 and L3. No variant is selected.
+    The held-out points (L5, L6) are not evaluated and stay unseen for the final q′. The printed q′ fail as well.
+  - **Cause:** the dipoles that q′ induce in their own molecule weaken it, and fixed charges do not follow the geometry of the complex. With the
+    QM potential in their place the plain 12-6 meets L1 and L2, so the r⁻¹² wall is not the first problem.
+  - **Open, the author's:** refit q′ with the self-induced dipoles inside the fit (expected to help, probably not enough); what L3 counts from.
+
 - **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
   above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
   centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
