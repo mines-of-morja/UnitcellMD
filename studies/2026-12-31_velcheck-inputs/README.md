@@ -79,3 +79,17 @@ angle constants I get a deficit of 1.68 % (lower bound); found 1.68 to 1.76 %. F
 The slow motion is then at 298.15 K, which the velocities study measures (T_com).
 
 Not verified at the original print: Li+ (2.87 Å, 0.0005 kcal/mol, Jensen and Jorgensen 2006); the value comes from the library's citation note.
+
+## 5. Result, part 2: the 22 fixed bugs and the silently ignored settings (tables: `bugs.md`)
+
+**The A1 runs do not contain the fixes** (engine of 4 December, fixes of 27 and 28 December). None of the 65 runs meets the condition of a bug; `scan_runs.py` looked at 384 runs.
+
+**The claim is true for the numbers in the report, but too narrow.** The 22 also touch velocities (17) and viscosity (analysis 26). Two repairs *outside* the 22 did change numbers:
+- **engine 28:** with rigid molecules the Nosé-Hoover thermostat counted velocities that the constraints then removed. The old NaCl run is 17.6 K too cold (scan: −17.55 K). It was cancelled and is not a result.
+  M1 has no constraints. This is the one real "velocities too low" bug, and it did not touch M1.
+- **issue 117:** the bridge dropped `velocities = true` without a word; 14 M1 runs of 3 to 16 December have no velocities, so their T_com was never checked. A1 has them.
+
+**Asked against realized** (`scan_outputs.py`, 374 runs with a log): steps, time step, intervals, pressure tensor, temperature and pressure agree with `run.toml` except for the stopped runs,
+the 14 runs above, the NaCl run, and the Langevin runs, which log 1.7 to 2 % too cold as the 1 fs step demands (section 4).
+
+Seven suspicions of the same kind are listed with file and line of thought in `bugs.md`; none of them changes an A1 number. One is open: the run log does not record the bridge's commit.
