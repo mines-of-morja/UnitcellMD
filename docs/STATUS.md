@@ -30,6 +30,15 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — cohesion step 2 (B1 and B2 as relaxed liquids) is queued** (author's go 2026-12-31). Written by Claude, for the author to
+  check. [Study](../studies/2026-12-31_cohesion-step2/README.md); branch `claude/cohesion-step2`, which builds on #186.
+  - B1 (charges / 1.14) and B2 (R1's q′ on M1's LJ and bonded terms) of EMC and DMC, plus DMC's M1 and EC (M0, B1) as controls. Protocol
+    as SC-7 step 1a, so SC-7's e100 is EMC's M1 control.
+  - Jobs: GPU 915b (EMC/DMC, about 2 h) and 14e9 (EC, about 1 h); CPU fd18 and e3ee (gas, about 1.7 h); then f3fc (analysis).
+    About 3 h of GPU in total, more than the 2.5 h of the proposal, because DMC's and EC's controls are rerun.
+  - Rules R2a (does the 2 kJ/mol allowance hold), R2b (B2 against the target) and R2d (EC) are fixed before any number; they are proposed,
+    pending the author.
+
 - **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
   above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
   centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
