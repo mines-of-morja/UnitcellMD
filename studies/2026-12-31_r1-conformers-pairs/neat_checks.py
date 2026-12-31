@@ -258,6 +258,13 @@ def pair_without_self_dipoles(m: Model, a: np.ndarray, b: np.ndarray) -> dict:
     return {"induction": ind}
 
 
+def numpy_induction(m: Model, a: np.ndarray, b: np.ndarray) -> float:
+    """Step 0's induction of a pair by the independent model: a check of the tool on the real parameters."""
+    two, one, x = SpecModel(m.two.top), SpecModel(m.one.top), np.vstack([a, b])
+    ind = two.relax(x)[0] - two.permanent(x)
+    return ind - sum(one.relax(y)[0] - one.permanent(y) for y in (a, b))
+
+
 # --- part 1: conformers ------------------------------------------------------------------------------------------
 
 
@@ -331,6 +338,17 @@ def esp_compare(top: oracle.Topology, x: np.ndarray, d: np.ndarray | None, esp: 
             "factor": float(mine @ v / (v @ v))}  # fmt: skip
 
 
+def self_dipole_rule(r: dict) -> str:
+    """README §4, by sign only: a defect if the molecule's self-dipoles make both the ESP error (every minimum the charges were
+    fitted to) and the RMS dipole error over the snapshots larger."""
+    esp = [
+        r["minima"][c]["esp_with_self_dipoles"]["rms_au"] > r["minima"][c]["esp_permanent"]["rms_au"]
+        for c in r["fitted_to"]
+    ]
+    mu = r["snapshot_dipole_rms_error_with_self_dipoles_D"] > r["snapshot_dipole_rms_error_permanent_D"]
+    return "defect of the parametrization" if all(esp) and mu else "no defect by this rule"
+
+
 def field_checks(top: oracle.Topology, x: np.ndarray, strength: float = V_PER_NM) -> dict:
     """One molecule in a uniform field of ±1 V/nm along x, y, z: its induction by step 0's definition and by the response
     (NumPy model, tested against OpenMM), with −½ E·A·E for the model's own molecular polarizability A."""
@@ -399,11 +417,16 @@ def dipoles(ev: fs.Evaluator, top: oracle.Topology, desc: dict) -> dict:
 def check_pair_order(
     top: oracle.Topology, x: np.ndarray, elements: list[str], doc: dict, species: str, tag: str
 ) -> None:
-    """The pair's atoms are in the package's order: same elements, and exactly the package's bonds are bond-long (< 0.17 nm)."""
+    """The pair's atoms are in the package's order: same elements, and exactly the package's bonds are bond-long (< 0.17 nm).
+    H–H pairs are left out: in a methyl group of the liquid they come closer than that without a bond."""
     if [a["element"] for a in doc["molecule_types"][species]["atoms"]] != elements:
         raise ValueError(f"{tag}: elements differ from the package's {species}")
     r = np.linalg.norm(x[:, None] - x[None], axis=2)
-    close = {(i, j) for i, j in zip(*np.nonzero(r < 0.17), strict=True) if i < j}
+    close = {
+        (int(i), int(j))
+        for i, j in zip(*np.nonzero(r < 0.17), strict=True)
+        if i < j and not elements[i] == elements[j] == "H"
+    }
     if close != {(min(b[0], b[1]), max(b[0], b[1])) for b in top.bonds}:
         raise ValueError(f"{tag}: the bonds of the geometry are not the package's")
 
@@ -418,6 +441,7 @@ def pair_rows(m: Model, pairs: list[dict]) -> list[dict]:
         if m.one.top.drude is not None:
             ind = pair_without_self_dipoles(m, a, b)["induction"]
             row["no_self_dipoles"] = {"induction": ind, "total": row["coulomb"] + row["lj"] + ind}
+            row["numpy_induction_difference"] = numpy_induction(m, a, b) - row["induction"]
         rows.append(row)
     return rows
 
@@ -559,10 +583,11 @@ def backward(species: str, name: str, step0: dict, pairs: dict, liquid: dict, co
     gaps = {c: r["gap_model_kjmol"] for c, r in conf_[species][name]["conformers"].items()}
     gaps_qm = {c: r["gap_m062x_atz_kjmol"] for c, r in conf_[species][name]["conformers"].items()}
     deg = DEGENERACY[species]
+    pairs_share = share(j["total"]["difference"])
     return {
-        "gap": gap, "target": s0["target"]["value"], "dh_vap_model": s0["step_0b"][name]["dh_vap_fixed_structure"],
+        "gap": gap, "gap_without_the_pairs_share": [gap - pairs_share[0], pairs_share[1]], "target": s0["target"]["value"], "dh_vap_model": s0["step_0b"][name]["dh_vap_fixed_structure"],
         "contact_pairs_per_molecule": half,
-        "pairs": share(j["total"]["difference"]),
+        "pairs": pairs_share,
         "pairs_level_error": half * 0.08 * abs(j["total"]["sapt_mean"]),
         "of_which_electrostatics": share(j["parts"]["permanent_and_self_dipoles_vs_elst"]["difference"]),
         "of_which_induction": share(j["parts"]["response_vs_ind"]["difference"]),
@@ -594,13 +619,17 @@ def report(local: Path) -> dict:
     judged = {
         sp: {m: judge_pairs(m, rows, qm_pairs(sp)) for m, rows in by.items()} for sp, by in raw["pairs"]["rows"].items()
     }
-    worst = max(r["response"] for by in raw["pairs"]["rows"].values() for m, rows in by.items() for r in rows)
+    drude_rows = [r for by in raw["pairs"]["rows"].values() for m in DRUDE_MODELS for r in by[m]]
+    worst = max(r["response"] for r in drude_rows)
     field = max(r["response"] for by in raw["monomers"].values() for m in by.values() for r in m["field"]["rows"])
     step0 = step0_result()
     return {
         "study": STUDY.name, "conformers": raw["conformers"], "pairs": judged, "pair_rows": raw["pairs"]["rows"],
         "pair_files_sha256": raw["pairs"]["files_sha256"], "model_sha256": raw["pairs"]["model_sha256"],
         "monomers": raw["monomers"], "liquid": raw["liquid"],
+        "largest_numpy_difference": max(abs(r["numpy_induction_difference"]) for r in drude_rows),
+        "largest_induction_without_self_dipoles": max(r["no_self_dipoles"]["induction"] for r in drude_rows),
+        "self_dipoles": {sp: {m: self_dipole_rule(r) for m, r in by.items()} for sp, by in raw["monomers"].items()},
         "response_never_positive": {"largest_in_pairs": worst, "largest_in_fields": field, "tolerance": RESPONSE_TOLERANCE,
                                     "reading": "definition" if max(worst, field) <= RESPONSE_TOLERANCE else "defect"},
         "backward": {sp: {m: backward(sp, m, step0, judged, raw["liquid"], raw["conformers"]) for m in DRUDE_MODELS}

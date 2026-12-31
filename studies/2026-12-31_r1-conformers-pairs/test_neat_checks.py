@@ -201,6 +201,30 @@ def test_boltzmann_mean_of_two_states() -> None:
     )
 
 
+def test_self_dipole_rule_needs_both_errors_to_grow() -> None:
+    def row(esp_with: float, mu_with: float) -> dict:
+        minimum = {"esp_permanent": {"rms_au": 2.0}, "esp_with_self_dipoles": {"rms_au": esp_with}}
+        return {"fitted_to": ["a"], "minima": {"a": minimum}, "snapshot_dipole_rms_error_permanent_D": 0.4,
+                "snapshot_dipole_rms_error_with_self_dipoles_D": mu_with}  # fmt: skip
+
+    assert nc.self_dipole_rule(row(3.0, 0.6)).startswith("defect")
+    assert nc.self_dipole_rule(row(3.0, 0.3)).startswith("no defect")
+    assert nc.self_dipole_rule(row(1.0, 0.6)).startswith("no defect")
+
+
+def test_order_check_refuses_a_permuted_molecule(tmp_path) -> None:
+    m, x = emc_model(tmp_path)
+    x = x[: m.n_atoms]
+    el = [a["element"] for a in m.doc["molecule_types"]["EMC"]["atoms"]]
+    nc.check_pair_order(m.one.top, x, el, m.doc, "EMC", "ok")
+    names = [a["name"] for a in m.doc["molecule_types"]["EMC"]["atoms"]]
+    i, j = names.index("C04"), names.index("C06")  # two methyl carbons, same element, other bonds
+    y = x.copy()
+    y[[i, j]] = y[[j, i]]
+    with pytest.raises(ValueError, match="bonds"):
+        nc.check_pair_order(m.one.top, y, el, m.doc, "EMC", "swapped")
+
+
 packages = pytest.mark.skipif(not (nc.PACKAGES / "emc_m1.ucsys").exists(), reason="run.sh packages first")
 
 
