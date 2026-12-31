@@ -1,0 +1,140 @@
+{
+ "molar_mass": {
+  "EC": 88.062,
+  "DMC": 90.078,
+  "EMC": 104.10499999999999,
+  "VC": 86.046,
+  "LiPF6": 151.90418097
+ },
+ "wanted": {
+  "EC": 186.9487297337258,
+  "DMC": 172.5496193034173,
+  "EMC": 140.50165096285687,
+  "VC": 9.4371354637647,
+  "LiPF6": 44.042422365143544
+ },
+ "package": {
+  "Li": 44,
+  "PF6": 44,
+  "EC": 187,
+  "DMC": 173,
+  "EMC": 141,
+  "VC": 9
+ },
+ "max_mass_difference": 0.0011999999999972033,
+ "vol_percent": {
+  "EC": 29.94152717794988,
+  "DMC": 35.01287951386779,
+  "EMC": 35.04559330818233
+ },
+ "wt_percent_VC": 1.4291175826830427,
+ "runs": {
+  "45": {
+   "rho": 1.206416651527852,
+   "rho_sd": 0.000701518513543846,
+   "rho_exp": 1.20624,
+   "c_mol_L": 0.9795907337463952,
+   "c_at_rho_exp": 0.9794475163047945,
+   "eta_exp_mPas": 1.94385,
+   "sigma_exp_mS_cm": 14.9859
+  },
+  "25": {
+   "rho": 1.2275780042003654,
+   "rho_sd": 0.00037542691319502805,
+   "rho_exp": 1.22916,
+   "c_mol_L": 0.996773571029769,
+   "c_at_rho_exp": 0.9980581883714693,
+   "eta_exp_mPas": 2.83145,
+   "sigma_exp_mS_cm": 11.0876
+  },
+  "10": {
+   "rho": 1.2444626908363234,
+   "rho_sd": 0.00018733508999359318,
+   "rho_exp": 1.24643,
+   "c_mol_L": 1.01048371241224,
+   "c_at_rho_exp": 1.0120811511372403,
+   "eta_exp_mPas": 4.01655,
+   "sigma_exp_mS_cm": 8.2478
+  },
+  "-5": {
+   "rho": 1.2603539918079016,
+   "rho_sd": 0.000553083099434128,
+   "rho_exp": 1.26385,
+   "c_mol_L": 1.0233870776078104,
+   "c_at_rho_exp": 1.026225911495071,
+   "eta_exp_mPas": 6.20535,
+   "sigma_exp_mS_cm": 5.7219
+  },
+  "-20": {
+   "rho": 1.2764160004281542,
+   "rho_sd": 0.0011717196220564943,
+   "rho_exp": 1.28112,
+   "c_mol_L": 1.0364287200351894,
+   "c_at_rho_exp": 1.0402488742608422,
+   "eta_exp_mPas": 10.8545,
+   "sigma_exp_mS_cm": 3.3337
+  }
+ },
+ "ledger_values_that_differ_from_SI1": 0,
+ "constants_reference": {
+  "kB": 0.00831446261815324,
+  "ke": 138.93545764438196,
+  "bar": 16.60539067173847
+ },
+ "constants_used": {
+  "builder": {
+   "AVOGADRO_PER_MOL": 6.02214076e+23,
+   "BOLTZMANN_J_PER_K": 1.380649e-23,
+   "ELEMENTARY_CHARGE_C": 1.602176634e-19,
+   "VACUUM_PERMITTIVITY_F_PER_M": 8.8541878128e-12,
+   "BOLTZMANN_KJMOL_PER_K": 0.00831446261815324,
+   "KCAL_IN_KJ": 4.184,
+   "ANGSTROM_IN_NM": 0.1,
+   "G_PER_CM3_IN_AMU_PER_NM3": 602.214076,
+   "MOL_PER_L_IN_PER_NM3": 0.602214076,
+   "COULOMB_KJMOL_NM_PER_E2": 138.93545764438196,
+   "BAR_PER_KJMOL_NM3": 16.60539067173847
+  },
+  "bridge": {
+   "ELEMENTARY_CHARGE_C": 1.602176634e-19,
+   "AVOGADRO_PER_MOL": 6.02214076e+23,
+   "BOLTZMANN_J_PER_K": 1.380649e-23,
+   "VACUUM_PERMITTIVITY_F_PER_M": 8.8541878128e-12,
+   "BOLTZMANN_KJMOL_K": 0.00831446261815324,
+   "COULOMB_KJMOL_NM_E2": 138.93545764438196,
+   "BAR_PER_KJMOL_NM3": 16.60539067173847
+  },
+  "analysis": {
+   "AVOGADRO_PER_MOL": 6.02214076e+23,
+   "BOLTZMANN_J_PER_K": 1.380649e-23,
+   "ELEMENTARY_CHARGE_C": 1.602176634e-19,
+   "VACUUM_PERMITTIVITY_F_PER_M": 8.8541878128e-12,
+   "SPEED_OF_LIGHT_M_PER_S": 299792458.0,
+   "PLANCK_CONSTANT_J_S": 6.62607015e-34,
+   "NM_IN_M": 1e-09,
+   "PS_IN_S": 1e-12,
+   "NM2_PER_PS_IN_M2_PER_S": 1.0000000000000002e-06,
+   "M2_PER_S_IN_CM2_PER_S": 10000.0,
+   "S_PER_M_IN_MS_PER_CM": 10.0,
+   "AMU_IN_G": 1.6605390671738466e-24,
+   "NM3_IN_CM3": 1e-21,
+   "BAR_IN_PA": 100000.0,
+   "KJMOL_IN_J": 1.6605390671738467e-21,
+   "CM_IN_M": 0.01,
+   "SPEED_OF_LIGHT_CM_PER_PS": 0.0299792458,
+   "BOHR_IN_NM": 0.0529177210903,
+   "BOLTZMANN_KJMOL_PER_K": 0.00831446261815324,
+   "GAS_CONSTANT_KJ_PER_MOL_K": 0.00831446261815324,
+   "EPSILON0_E2_PER_KJMOL_NM": 0.0005727657496161525,
+   "YEH_HUMMER_XI_CUBIC": 2.837297
+  },
+  "inverse": {
+   "K_B_J_PER_K": 1.380649e-23,
+   "E_CHARGE_C": 1.602176634e-19,
+   "N_A_PER_MOL": 6.02214076e+23,
+   "FARADAY_C_PER_MOL": 96485.33212331001,
+   "R_J_PER_MOL_K": 8.31446261815324,
+   "ZERO_CELSIUS_K": 273.15
+  }
+ }
+}
