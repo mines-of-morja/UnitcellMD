@@ -135,6 +135,7 @@ validated result either. A diffusion criterion says little about structure, thou
 **6. Open, for the author:**
 1. **T_com:** repeat the 1 ns check with other seeds (about 20 min of GPU each) before anything is changed? ADR 0020 says that a
    failed check means calibrating T_set on the measured T_com; two checks that differ by 0.95 K do not give a number for that yet.
+   *(2026-12-31: three repeats are queued, [study](../2026-12-31_m1-Tm20-tcom-repeat/README.md).)*
 2. **A longer run?** For Li⁺ the criterion needs β ≥ 0.95 from 10 ns on, and the MSD of this run does not show that. More
    length would lower the noise. It is not known whether it would move the lag at which Li⁺ becomes diffusive.
 

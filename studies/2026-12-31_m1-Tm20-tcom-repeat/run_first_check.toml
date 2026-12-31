@@ -1,0 +1,46 @@
+spec_version = "0.1.0"
+system = "../../packages/gruber_vc_Tm20_long.ucsys"
+title = "ADR 0020 T_com check, Gruber VC M1, gruber_vc_Tm20_long (T0 = 253.15 K)"
+
+[run]
+integrator = "velocity-verlet"
+timestep_fs = 1.0
+steps = 1000000
+seed = 20261318
+
+[velocities]
+generate = "maxwell-boltzmann"
+temperature_K = 250.13371780565697
+
+[momentum]
+remove_com_every = 100
+
+[thermostat]
+kind = "nose-hoover-chain"
+temperature_K = 250.13371780565697
+tau_ps = 0.1
+chain_length = 3
+
+[[providers]]
+kind = "force-field"
+cutoff_nm = 1.4
+coulomb = "pme"
+ewald_tolerance = 1e-5
+dispersion_correction = true
+
+[output]
+directory = "out"
+
+[output.thermo]
+file = "thermo.tsv"
+every = 500
+
+[output.trajectory]
+file = "trajectory.h5"
+every = 500
+precision = "float32"
+velocities = true
+
+[output.checkpoint]
+file = "checkpoint.ucchk"
+every = 250000
