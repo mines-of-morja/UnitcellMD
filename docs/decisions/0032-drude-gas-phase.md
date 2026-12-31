@@ -1,6 +1,9 @@
 # 0032 — Gas phase for Drude packages: Born–Oppenheimer dynamics with Langevin BAOAB (amends ADR 0020)
 
-- **Status:** Proposed (draft, awaiting the author). Number provisional, in case another ADR takes 0032 first. Written
+- **Status:** accepted. **Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-31).** The author accepted
+  the draft as written, Q32.1–Q32.4 included: option (b); the tolerance 10⁻³ kJ/mol/nm and the cap of 100 iterations;
+  the machine-profile key until the spec key of item 4 exists; the two ΔH_vap corrections of item 5 as separate rows,
+  and check C before an R1 verdict. Check B passed on 2026-12-31 (#193). The spec key itself is a later spec change. Written
   2026-12-30 by Claude Opus 5.5 (`claude-opus-5-5`) for the fix "drude-gas" (proposals A §1–§2 and B §2 step 3 of
   2026-12-22). Amends ADR 0020 item 1 for Drude packages. Adds one exception to the decision of 2026-12-22
   ([delegated-2026-12-22.md](delegated-2026-12-22.md), B1) that Drude packages run only with OpenMM's
@@ -50,7 +53,7 @@ against the existing fixed-charge gas phase, and it costs hours of CPU, not engi
 but rests on an ergodicity nobody can check without (b). (c) stays the long-term route (POL-D3e); it would take over
 this protocol unchanged.
 
-## Decision (proposed)
+## Decision
 
 1. **Protocol for U_gas of a Drude package.** One molecule, non-periodic, direct Coulomb, as the fixed-charge gas
    phase: Langevin BAOAB at 1 fs, γ = 5 ps⁻¹, T₀, three seeds × 10 ns, the first 0.5 ns skipped. The Drude particles
@@ -136,7 +139,7 @@ Implementation (ucmd-engine branch `claude/fix-drude-gas-phase`, `validation/dru
 - Fixed-charge EMC through this path, 3 × 1.5 ns: −21.97 ± 0.09 kJ/mol against the CPU engine's −21.84 ± 0.03
   (1.4 combined SE).
 
-## Checks (proposed)
+## Checks
 
 - **A, on CPU, before the first use (unit tests; done, Evidence):** energies at fixed positions equal `ucmd singlepoint`; the
   relaxation reaches the minimum that OpenMM's L-BFGS finds; NVE energy conservation of second order in Δt; the
