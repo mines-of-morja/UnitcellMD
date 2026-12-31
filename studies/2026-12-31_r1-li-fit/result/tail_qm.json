@@ -1,0 +1,381 @@
+{
+ "runs": [
+  {
+   "psi4": "1.9.1",
+   "image": "ucmd-psi4:1.9.1-d3",
+   "image_id": "sha256:71cd523767dbe3d0f6de870d5cf4b62921203b87f097e4cfd814494f03c5f58e",
+   "git_head": "d565dc219675b895c5993564fb3ea717d76ebf36",
+   "git_dirty": "0",
+   "threads": 4,
+   "argv": [
+    "--threads",
+    "4",
+    "--species",
+    "EC",
+    "--budget-s",
+    "60"
+   ],
+   "started": "2026-12-31T10:10:35+0000",
+   "wall_s": 73.6
+  },
+  {
+   "psi4": "1.9.1",
+   "image": "ucmd-psi4:1.9.1-d3",
+   "image_id": "sha256:71cd523767dbe3d0f6de870d5cf4b62921203b87f097e4cfd814494f03c5f58e",
+   "git_head": "d565dc219675b895c5993564fb3ea717d76ebf36",
+   "git_dirty": "0",
+   "threads": 4,
+   "argv": [
+    "--threads",
+    "4",
+    "--budget-s",
+    "470"
+   ],
+   "started": "2026-12-31T10:12:05+0000",
+   "wall_s": 348.6
+  }
+ ],
+ "steps": {
+  "EC.esp_complex": {
+   "level": "b3lyp5/def2-tzvp",
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -342.3690020626516,
+   "e_point_charge_kcalmol": [
+    -50.0132,
+    -47.6188,
+    -45.8099,
+    -43.7121,
+    -41.1353,
+    -37.4984,
+    -33.2015,
+    -27.9273,
+    -21.5638,
+    -15.5061
+   ],
+   "wall_s": 20.2
+  },
+  "EC.esp_free": {
+   "level": "b3lyp5/def2-tzvp",
+   "conformer": "template",
+   "heavy_rmsd_angstrom": 0.09177686754867555,
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -342.37369659795513,
+   "e_point_charge_kcalmol": [
+    -42.922,
+    -40.8995,
+    -39.3461,
+    -37.5323,
+    -35.2955,
+    -32.1332,
+    -28.3999,
+    -23.8333,
+    -18.3565,
+    -13.1783
+   ],
+   "wall_s": 17.4
+  },
+  "EC.induction": {
+   "level": "b3lyp5/aug-cc-pvdz",
+   "offset_angstrom": 2.0,
+   "total_kcalmol": -17.7535,
+   "e_point_charge_kcalmol": -15.6081,
+   "induction_kcalmol": -2.1453,
+   "wall_s": 36.0
+  },
+  "EMC.esp_complex": {
+   "level": "b3lyp5/def2-tzvp",
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -382.8795983511993,
+   "e_point_charge_kcalmol": [
+    -43.8023,
+    -41.1681,
+    -39.2068,
+    -36.9544,
+    -34.2163,
+    -30.4036,
+    -25.9839,
+    -20.7127,
+    -14.6609,
+    -9.3556
+   ],
+   "wall_s": 46.8
+  },
+  "EMC.esp_free": {
+   "level": "b3lyp5/def2-tzvp",
+   "conformer": "cc-g",
+   "heavy_rmsd_angstrom": 0.03471596046432663,
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -382.8824891312907,
+   "e_point_charge_kcalmol": [
+    -38.2135,
+    -35.7993,
+    -34.0191,
+    -31.9863,
+    -29.5281,
+    -26.1246,
+    -22.2046,
+    -17.5643,
+    -12.2884,
+    -7.721
+   ],
+   "wall_s": 38.0
+  },
+  "EMC.induction": {
+   "level": "b3lyp5/aug-cc-pvdz",
+   "offset_angstrom": 2.0,
+   "total_kcalmol": -11.8148,
+   "e_point_charge_kcalmol": -9.3501,
+   "induction_kcalmol": -2.4647,
+   "wall_s": 92.4
+  },
+  "DMC.esp_complex": {
+   "level": "b3lyp5/def2-tzvp",
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -343.5759539489812,
+   "e_point_charge_kcalmol": [
+    -43.5146,
+    -40.9219,
+    -38.9917,
+    -36.7746,
+    -34.0783,
+    -30.3208,
+    -25.9594,
+    -20.7465,
+    -14.74,
+    -9.4468
+   ],
+   "wall_s": 19.4
+  },
+  "DMC.esp_free": {
+   "level": "b3lyp5/def2-tzvp",
+   "conformer": "cis-cis",
+   "heavy_rmsd_angstrom": 0.017310027384249995,
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -343.578895977236,
+   "e_point_charge_kcalmol": [
+    -38.4638,
+    -36.1201,
+    -34.3717,
+    -32.3633,
+    -29.923,
+    -26.5295,
+    -22.6051,
+    -17.9405,
+    -12.611,
+    -7.9682
+   ],
+   "wall_s": 18.1
+  },
+  "DMC.induction": {
+   "level": "b3lyp5/aug-cc-pvdz",
+   "offset_angstrom": 2.0,
+   "total_kcalmol": -11.6833,
+   "e_point_charge_kcalmol": -9.4507,
+   "induction_kcalmol": -2.2326,
+   "wall_s": 39.0
+  },
+  "VC.esp_complex": {
+   "level": "b3lyp5/def2-tzvp",
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -341.14590543436924,
+   "e_point_charge_kcalmol": [
+    -44.3642,
+    -42.2374,
+    -40.6184,
+    -38.7348,
+    -36.4165,
+    -33.1415,
+    -29.2743,
+    -24.5381,
+    -18.8503,
+    -13.4747
+   ],
+   "wall_s": 13.5
+  },
+  "VC.esp_free": {
+   "level": "b3lyp5/def2-tzvp",
+   "conformer": "template",
+   "heavy_rmsd_angstrom": 0.02058089323161105,
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -341.1499589254355,
+   "e_point_charge_kcalmol": [
+    -38.6861,
+    -36.8579,
+    -35.4415,
+    -33.7819,
+    -31.731,
+    -28.8291,
+    -25.406,
+    -21.2308,
+    -16.252,
+    -11.5855
+   ],
+   "wall_s": 12.8
+  },
+  "VC.induction": {
+   "level": "b3lyp5/aug-cc-pvdz",
+   "offset_angstrom": 2.0,
+   "total_kcalmol": -15.6494,
+   "e_point_charge_kcalmol": -13.5392,
+   "induction_kcalmol": -2.1102,
+   "wall_s": 22.9
+  },
+  "PF6FACE.esp_complex": {
+   "level": "b3lyp5/def2-tzvp",
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -940.7409311354402,
+   "e_point_charge_kcalmol": [
+    -140.2139,
+    -139.1014,
+    -137.8093,
+    -135.9438,
+    -133.1865,
+    -128.5028,
+    -121.8374,
+    -111.9927,
+    -97.5596,
+    -80.9134
+   ],
+   "wall_s": 12.0
+  },
+  "PF6FACE.esp_free": {
+   "level": "b3lyp5/def2-tzvp",
+   "conformer": "template",
+   "heavy_rmsd_angstrom": 0.04522813868148189,
+   "offsets_angstrom": [
+    -0.25,
+    -0.15,
+    -0.08,
+    0.0,
+    0.1,
+    0.25,
+    0.45,
+    0.75,
+    1.25,
+    2.0
+   ],
+   "energy_hartree": -940.7529546744811,
+   "e_point_charge_kcalmol": [
+    -118.4846,
+    -118.906,
+    -118.602,
+    -117.7901,
+    -116.2476,
+    -113.1964,
+    -108.3987,
+    -100.8106,
+    -89.0804,
+    -74.9819
+   ],
+   "wall_s": 11.0
+  },
+  "PF6FACE.induction": {
+   "level": "b3lyp5/aug-cc-pvdz",
+   "offset_angstrom": 2.0,
+   "total_kcalmol": -83.5022,
+   "e_point_charge_kcalmol": -80.6875,
+   "induction_kcalmol": -2.8147,
+   "wall_s": 22.5
+  }
+ },
+ "skipped": []
+}
