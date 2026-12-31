@@ -71,6 +71,16 @@ def diffusion(path):
     """D in 1e-9 m2/s from lags of 50 to 300 ps, its error over ten groups of molecules, and the log-log slope."""
     with h5py.File(path, "r") as fh:
         t, x, edge = whole_centres(fh, SKIP_PS)
+    out = fit(t, x, edge)
+    # added after the first result: the error over molecules does not see slow drifts, the two halves of the run do
+    h = len(t) // 2
+    out["halves"] = [
+        fit(t[a:b], x[a:b], edge)["D_1e-9_m2_s"][0] for a, b in ((0, h + 1), (h, len(t)))
+    ]
+    return out
+
+
+def fit(t, x, edge):
     m = msd(x) * edge**2
     lag = t - t[0]
     use = (lag >= LAGS_PS[0]) & (lag <= LAGS_PS[1])
@@ -127,7 +137,11 @@ def main():
         out["EMC"][name] = row | diffusion(root / "studies" / folder / "T25C/out/trajectory.h5")
     for species, arms in (("emc", ("b1", "b2")), ("dmc", ("m1", "b1", "b2"))):
         for arm in arms:
-            p = step2.md_point(runs, species, arm)
+            try:
+                p = step2.md_point(runs, species, arm)
+            except step2.NotFinished:
+                out.setdefault("not_finished", []).append(f"{species}_{arm}")
+                continue
             label = {"m1": "M1", "b1": "charges / 1.14", "b2": "R1's charges on M1's LJ"}[arm]
             row = {
                 "change": label,
@@ -145,9 +159,17 @@ def main():
         for r in rows.values():
             r["speed_up"] = r["D_1e-9_m2_s"][0] / rows[ref]["D_1e-9_m2_s"][0]
         for label, names in sets.items():
-            pts = [(rows[n]["dHvap"], *rows[n]["D_1e-9_m2_s"]) for n in (ref, *names)]
+            pts = [(rows[n]["dHvap"], *rows[n]["D_1e-9_m2_s"]) for n in (ref, *names) if n in rows]
             fits[f"{species}, {label}"] = slope(pts)
     out["d_lnD_per_kJ_mol"] = fits
+    # added after the first result: two arms of equal dHvap, compared without the reference
+    b2, e085 = out["EMC"]["b2"], out["EMC"]["e085"]
+    out["same_dHvap_b2_over_e085"] = {
+        "D": b2["D_1e-9_m2_s"][0] / e085["D_1e-9_m2_s"][0],
+        "D_halves": [a / b for a, b in zip(b2["halves"], e085["halves"], strict=True)],
+        "dHvap": [b2["dHvap"], e085["dHvap"]],
+        "rho_g_cm3": [b2["rho_g_cm3"], e085["rho_g_cm3"]],
+    }
     (HERE / "arms_diffusion.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 

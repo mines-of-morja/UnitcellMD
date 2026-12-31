@@ -2,7 +2,7 @@
 
 Written by Claude, for the author to check. **Proposals; nothing was run or queued.** The readings are written down before any run and use rules that already
 exist: 3 combined standard errors (`hypotheses.md`), the bands T7 (ΔH_vap ± 1 kJ/mol, η ± 20 %) and a third of the log error. GPU times: neat
-solvents from `docs/design/forcefield-iteration.md` §4; electrolyte from the M1 control (about 490 ns in about 6 GPU days, so about 0.3 GPU h per ns).
+solvents from `docs/design/forcefield-iteration.md` §4; electrolyte from the M1 control (about 490 ns in about 6 GPU days, so about 0.3 GPU h per ns; the logs say less, see the note at the end).
 
 ## Test 1. Program or model? M1's neat DMC through our whole chain, against numbers others have published
 
@@ -38,3 +38,9 @@ solvents from `docs/design/forcefield-iteration.md` §4; electrolyte from the M1
 ## Order
 1, then 2, then 3. Test 1 is cheap, needs no decision about parameters, and gives test 2 its starting value. If test 1 fails, 2 and 3 wait.
 Not among the three, but close: the published OPLS-AA ester types for the LJ terms of DMC and EMC (`verdicts.md`, last section). It is useful only after test 2.
+
+## Notes added later the same evening
+- **Costs from the logs of the M1 control** (6485 atoms): 0.19 GPU h per ns for NVT, 1.18 with the pressure tensor every 3 fs. Test 3 is then about 3 GPU h, not 5.
+- **Test 1** is ready to submit: `studies/2026-12-31_m1-neat-dmc`. Its density and ΔH_vap come from cohesion step 2, so it runs only D and viscosity.
+- **Test 2** was changed to small steps of single terms at one density, with no measured value in it: `studies/2026-12-31_m1-dmc-sensitivity`. Its README says why. For EMC, finished runs
+  already did what test 2 above asks for, in D: `verdicts.md`, addition.

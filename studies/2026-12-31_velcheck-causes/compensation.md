@@ -40,3 +40,20 @@ numbers look right for the wrong reason, and the error appears where nothing was
 **Not from this origin:** the salt half of entry 1 (size of PF₆⁻), entry 8 (R1's own fit), entries 9 to 13.
 
 **What would speak against it:** a neat DMC or EMC with the right ΔH_vap that is still about twice too viscous (`decisive-tests.md`).
+
+## Addition, 2026-12-31, 23:45: the "common origin" is not the LJ terms alone
+Written by Claude, for the author to check. The text above is unchanged. Numbers and sources: `verdicts.md`, addition of the same time.
+
+- **Step 3 above puts the weight on the wrong half.** It says that LigParGen kept LJ terms that carry what charges miss, and so DMC and EMC attract too much. But R0 keeps the same LJ types for
+  EMC, nearly unscaled (× 0.976), and is × 2.3 faster. And M1's LJ terms with R1's charges give EMC the measured density (1.006 against 1.007), D × 2.8 and 8.6 kJ/mol less ΔH_vap. The new charges are
+  at least as much the origin as the old LJ terms.
+- **What I now think happened** (inference): the 1.14·CM1A charges put about + 0.1 on every methyl hydrogen. In a molecule almost without a dipole this makes contacts that quantum
+  chemistry charges do not make. The LJ terms, fitted with other charges, do not know about it. Both add up; nothing cancels, and the liquid is too cohesive.
+- **EC is where they do cancel.** With M1's or LigParGen's charges its cohesion is about right; with RESP charges it is 9.4 kJ/mol more cohesive and 7 × slower. EC's good ΔH_vap therefore rests on charges
+  that are small beside quantum chemistry's and LJ terms that are strong (inference). A new entry for the table: **EC's ΔH_vap: weak charges against strong LJ terms; model.**
+- **R0 pays differently.** It scales EC-EC depth by 0.452 and EMC-EMC by 0.976. The first undoes for EC what its stronger charges would do. So R0's LJ factors are patches too, and
+  "polarization" and "scaled LJ" cannot be told apart from R0 alone.
+- **What still speaks for one origin:** all of it is the short-range balance of charges and LJ terms. **What speaks against a single number:** a kJ/mol from charges slows EMC 1.6 times as
+  much (on a log scale) as one from LJ.
+- **The sentence "What would speak against it" above was put to the test for EMC:** with ΔH_vap near the measured value the liquid is 2.9 to 3.6 × faster, not still twice too slow. It
+  holds. The same test for DMC's viscosity is `studies/2026-12-31_m1-dmc-sensitivity`.

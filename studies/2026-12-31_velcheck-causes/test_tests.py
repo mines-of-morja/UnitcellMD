@@ -53,3 +53,32 @@ def test_dmc_models_reproduce_cohesion_step_0():
         assert q["C"] + q["Oc"] + 2 * q["Oe"] + 2 * q["Me"] + 6 * q["H"] == pytest.approx(
             0, abs=2e-3
         )
+
+
+def test_arms_diffusion_finds_a_known_ratio_in_a_box_that_breathes(tmp_path):
+    """Wrapped two-atom molecules with a known D in a box whose edge changes by 1 %; and the slope of three exact points."""
+    h5py = pytest.importorskip("h5py")
+    import arms_diffusion as arms
+
+    rng = np.random.default_rng(7)
+    n, frames, dt = 500, 201, 10.0
+    edge = 4.4 * (1 + 0.01 * np.sin(np.arange(frames)))
+    found = []
+    for d in (0.4e-3, 0.8e-3):  # nm2/ps
+        walk = rng.normal(size=(frames, n, 3)) * np.sqrt(2 * d * dt)
+        walk[0] = rng.uniform(0, 4.4, size=(n, 3))
+        centre = np.cumsum(walk, axis=0) / 4.4 * edge[:, None, None]
+        x = np.stack([centre - 0.05, centre + 0.05], axis=2) % edge[:, None, None, None]
+        with h5py.File(tmp_path / "t.h5", "w") as fh:
+            g = fh.create_group("particles/all")
+            g["position/time"], g["position/value"] = (
+                np.arange(frames) * dt,
+                x.reshape(frames, -1, 3),
+            )
+            g["box/edges/value"] = edge[:, None] * np.ones(3)
+            g["mass"], g["molecule_index"] = np.ones(2 * n), np.repeat(np.arange(n), 2)
+        found.append(arms.diffusion(tmp_path / "t.h5")["D_1e-9_m2_s"])
+    for (d, se), true in zip(found, (0.4, 0.8), strict=True):
+        assert abs(d - true) < 4 * se and se < 0.05 * true
+    pts = [(h, np.exp(-0.08 * (h - 50)), 0.02) for h in (50.0, 45.0, 40.0)]
+    assert arms.slope(pts)["slope"] == pytest.approx(-0.08)

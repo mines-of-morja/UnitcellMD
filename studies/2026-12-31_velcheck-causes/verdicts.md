@@ -87,3 +87,77 @@ other quantities. No program error is left that could produce the main error; **
 - LigParGen gives DMC and EMC the C, O and H types 0.355, 0.290 and 0.250 nm; the published OPLS-AA ester types, used for M1's EC, are 0.375, 0.300 and
   0.242 nm. M1 therefore mixes two typings. The sum of the C₆ terms of DMC would be about 4 % *larger* with the ester types, so the direction of the effect
   is not known. This is a possible detailed form of H19, not a finding.
+
+## Addition, 2026-12-31, 23:45: R0, other charges, and a causal test that already existed
+Written by Claude, for the author to check. The text above is unchanged. **It changes the ranking: charges move up from "a contribution" to an equal or larger cause.**
+
+**The evidence H19 has to face.** R0's neat EMC is × 2.3 faster than M1's (D 0.99 against 0.395·10⁻⁹ m²/s, about 10 % taken off because R0's centres are 5.1 K too warm). R0 has the
+*same* LJ types and bonded terms as M1; only its charges differ (RESP-type plus Drude), and its EMC-EMC depth is scaled by 0.976. By the scan's exponent (−4.2(5) for D) that
+scaling gives × 1.10, 0.10 of the 0.82 on the log scale. So M1's LJ terms are *not* enough to make EMC slow.
+
+**A causal test from finished runs** (`arms_diffusion.py`; expectation and reading committed before any D was computed, 8e08b0e). SC-7 step 1 changed only the LJ terms of
+neat EMC, cohesion step 2 only the charges of EMC and DMC. The inputs are the same except for system and seed: 2 ns NPT, 25 °C, Langevin 1/ps. D has no finite-size
+correction and is slowed by the thermostat, so only ratios count. Step 2's ΔH_vap and density are read with its own `md_point()`; its official analysis has not run.
+
+| neat liquid | change to M1 | density | ΔH_vap, kJ/mol | D / D(M1) | expected |
+|---|---|---|---|---|---|
+| EMC | none | 1.039 | 54.6 | 1 | |
+| | LJ depth × 0.85 | 0.998 | 46.0 | **1.97** | 2.0 |
+| | LJ depth × 0.70 | 0.941 | 37.7 | **3.58** | 3.9 |
+| | LJ depth × 0.751, σ × 0.98 | 0.990 | 39.9 | **2.85** | 3 |
+| | charges / 1.14 (B1) | 1.019 | 49.5 | **1.81** | 1.5 |
+| | R1's charges on M1's LJ (B2) | 1.006 | 46.0 | **2.81** | 2.0 |
+| DMC | none | 1.093 | 51.4 | 1 | |
+| | charges / 1.14 (B1) | 1.066 | 45.7 | **1.62** | 1.6 |
+
+DMC's B2 was still running. Measured: EMC 1.007 g/cm³, 40.35 kJ/mol; M1's EMC is × 2.77 too viscous.
+
+**Readings, by the letter:**
+1. *Arms with about the right ΔH_vap less than 1.4 × faster: refuted.* They are 2.85 and 3.58 × faster. **"Too cohesive" survives the test that could have refuted it, for EMC,**
+   if viscosity goes as 1/D.
+2. *Equal slopes of LJ and charge arms.* **Not equal:** ln D rises 0.074(1) per kJ/mol for LJ, 0.120(3) for charges. So the terms act on the motion by themselves, and
+   "too cohesive" is **not the whole cause**.
+   The clearest pair: B2 and LJ × 0.85 have the same ΔH_vap (46.0), B2 is even denser, and still moves 1.42 × faster (1.50 and 1.39 in the two halves of the runs, added afterwards).
+
+**How sure.** The errors above come from groups of molecules. M1's EMC differs by 21 % between the halves of its run, so its true error is nearer 10 %. In each half the charge slope
+stays 1.4 to 1.8 times the LJ slope. DMC's single arm gives 0.085(5), between the two. The LJ line is not straight (χ² 11 for 2), the two charge arms are (0.5 for 1).
+
+**Why the same kind of charges speeds up DMC and EMC but slows down EC** (`charge_swap.py`: M1's frames, LigParGen's charges against Wang & Wu's RESP charges)
+
+| | Coulomb energy, kJ/mol per molecule | dipole, D | mean charge of H | D, 10⁻⁹ m²/s (their runs) |
+|---|---|---|---|---|
+| EMC | −14.7 → −10.4 | 0.96 → 1.17 | 0.108 → 0.044 | 0.41 → 0.55 |
+| DMC | −16.6 → −10.9 | 0.88 → 0.79 | 0.106 → 0.066 | 0.60 → 1.03 |
+| EC | −25.9 → **−35.3** | 5.99 → **7.13** | 0.134 → 0.056 | 0.44 → **0.06** |
+
+The linear carbonates have almost no dipole. Their Coulomb cohesion comes from contacts of charged methyl hydrogens with oxygen, and RESP takes charge off the hydrogens.
+EC's comes from its large dipole, and RESP raises that. In all three the liquid slows down when the Coulomb energy grows. "RESP is better" is therefore not a rule; for EC it is far worse.
+The link charge → energy is calculated; that it is the contacts of H with O is inference from the methyl-charge test in `second-look.md`.
+
+**The DMC gap in D, on a log scale** (Wang & Wu 2026, SI Table 13, one code, no finite-size correction): measured 2.60 against 0.602, ln 4.3 = 1.46.
+
+| step | ln | share |
+|---|---|---|
+| charges CM1A × 1.14 → RESP, same LJ | 0.54 | 37 % (the factor 1.14 alone: 0.48 in our runs) |
+| RESP → polarizable with scaled LJ (R0's kind) | 0.42 | 29 % |
+| still missing | 0.50 | 34 % |
+
+The steps are in one order; another order would share differently. For EMC the first two are 0.28 and 0.52, and nobody measured D.
+
+**Does the cohesion slope explain R0?** ΔH_vap falls by 7.1 to 7.5 kJ/mol from M1 to R0 (fixed structure). The viscosity slope 0.061 gives 0.43 to 0.46 of the 0.82 seen, the LJ slope 0.53 to
+0.56, the **charge slope 0.85 to 0.90**. R0 behaves like one more charge arm. That fits, but was looked at after the result.
+
+**New verdicts**
+
+| cause | before | now |
+|---|---|---|
+| H19 DMC and EMC too attractive | supported | **supported, but incomplete**: it holds for every arm, and its strength depends on which term holds the molecules |
+| H17 charges (factor 1.14 and its distribution) | unlikely alone | **supported as a main cause for EMC and DMC**: / 1.14 alone gives 58 % of EMC's log gap; R1's charges give all of it, with ΔH_vap still 5.7 too high |
+| LJ terms too deep | read into H19 | **open**: a depth × 0.75 would do it too, but nothing independent asks for so much, and R0 does without |
+| H18 polarization | excluded as *necessary* | unchanged for neat DMC (TraPPE, AFM); 29 % of the way in the one ladder that exists |
+
+**The energy sits in the LJ terms is not the same as the LJ terms are the cause.** I wrote the first and let it sound like the second. A term that *can* remove an error is also not
+shown to be its cause: both LJ and charges can. For the charges there is a second, independent sign (quantum chemistry gives other charges); for the LJ depth there is not.
+
+**Open:** how much is density alone (every fast arm is also thinner; B2 and LJ × 0.85 say it is not all); viscosity itself in these arms; why charges act more strongly per
+kJ/mol; EC (step 2's B1 for EC will tell); whether R1's charges, themselves an open question (#197, #199, #200), are right. **None of this proposes a parameter.**
