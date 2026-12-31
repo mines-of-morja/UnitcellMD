@@ -794,5 +794,11 @@ tools/oracle/.venv/bin/python -m pytest tools/qm/test_torsion_scan.py           
 - `--geom-level`/`--energy-level` override the levels and mark the file `smoke`.
 - **Smoke test (2026-12-30, 4 threads, not evidence):** DMC φ at HF/STO-3G, 3 points, 32 s. The frozen dihedral ends at
   its grid value (0.000005°, 15.000000°, 30.000000°); relative energies 0, 2.04, 7.34 kJ/mol.
-- **Not run:** DMC step 1 (13 points, geometry level, about 15 min) and the full set (about 6 h wall, about 70 core-h,
-  estimates of design §2.5).
+- **DMC step 1 (2026-12-31, queue job `j20261230-212456-9b7e`; author's go 2026-12-30):** `--scan DMC-phi --no-energy`,
+  13 relaxed points at B3LYP5-D3(BJ)/def2-SVP, 279 s on 12 threads; `results/torsion_scan_DMC-phi.json` (git head
+  c5722b4, clean). Relative energies (kJ/mol) at φ = 0, 15, …, 180°: 0, 2.55, 9.39, 18.79, 28.83, 36.75, 40.01,
+  38.02, 32.39, 25.10, 17.90, 12.68, 10.79. The barrier is at 90° (40.0 kJ/mol). End-point check (`report`, proposed
+  band 0.5 kJ/mol): cis-cis 0.00 and cis-trans 10.79 against r1_minima's 0.00 and 10.79, both pass. Geometry level only:
+  no M06-2X single points yet, so no profile for a fit.
+- **Not run:** the full set (about 6 h wall, about 70 core-h, estimates of design §2.5). It waits for the author's
+  answers to design §5, the EMC grid (Q2) above all.
