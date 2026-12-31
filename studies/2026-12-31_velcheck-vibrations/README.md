@@ -63,13 +63,13 @@ times the action, which gives ⟨p²/m⟩ = kT·s√(1 − s²)/arcsin s. `test_
 | | reading | verdict |
 |---|---|---|
 | E1 constants | all 49 bonds and 80 angles, k, r₀ and θ₀: ratio 1.0000000. K(x − x₀)² of the OPLS and AMBER tables → k = 2K, kcal → kJ, Å → nm are right | no finding |
-| E2 A against B | EC, VC, PF₆⁻ within 0.008 cm⁻¹. DMC and EMC: **one mode** (C=O out of plane) at 743 and 746 instead of 709 cm⁻¹, others within 5 | **finding by the letter** (below) |
+| E2 A against B | EC, VC, PF₆⁻ within 0.008 cm⁻¹. DMC and EMC: **one mode** (C=O out of plane) at 743 and 746 instead of 705 and 706 cm⁻¹, others within 2 | **finding by the letter** (below) |
 | E3 replay | λ_x = 0.999987 to 1.000004, λ_v = 0.999985 to 1.000005 (five frames); per element H, Li, C, O, F, P the same within 5e-6 | no finding |
 | E3 spectral factor | 112 bands above 300 cm⁻¹: a = 1.0082 ± 0.0011; above 1100 cm⁻¹ 1.0009 to 1.0067 | no finding (limit 1 %) |
 | E4 energy per mode | dense run, projected on modes: 0–300 cm⁻¹ 0.984 ± 0.003, C–H 1.015 ± 0.002, C=O range 0.986 ± 0.007 (2 se), others within 0.6 % | **two findings by the letter**, traced to my projection (below) |
 | E4, exact estimator (added afterwards) | 28 coordinates, 25 °C, 3 × 30 ns: ratio 0.9996 ± 0.0006, χ² = 20 for 28; C–H stretch 283.1 ± 0.3 K (expected 282.7), centres 297.7 ± 0.4 K (298.15) | no deviation |
 
-- **E2, the one difference.** The improper of the carbonyl carbon is written (OS, C, O, OS) in the LigParGen templates of DMC and EMC, (O, C, OS, OS) in
+- **E2, the one difference.** QM has this mode at 799 in DMC. The improper of the carbonyl carbon is written (OS, C, O, OS) in the LigParGen templates of DMC and EMC, (O, C, OS, OS) in
   OPLS (GROMACS `improper_O_C_X_Y`) and in VC (EC has none, §5). With the template's order way A agrees to 1e-4 cm⁻¹, so the builder copies its source
   faithfully. Effect: one mode 5 % higher. No effect on the liquid is expected (inference). The raw LigParGen files were not opened again.
 - **The limit on a wrong time axis (the main number of this study).**
@@ -88,7 +88,7 @@ times the action, which gives ⟨p²/m⟩ = kT·s√(1 − s²)/arcsin s. `test_
 
 ## 5. Result, E5: model against nature
 
-In cm⁻¹. A = gas phase, printed constants; C = liquid, dense run; QM = B3LYP/def2-SVP, harmonic, unscaled (`qm_modes.py`). EC is paired with QM by eigenvector overlap
+In cm⁻¹. A = gas phase, printed constants; C = liquid, dense run; QM = B3LYP/def2-SVP, harmonic, unscaled (`qm_modes.py`). Paired with QM by eigenvector overlap
 (in brackets; `result/qm_compare.json`).
 
 | motion | A | C | QM (overlap) | measured | A/QM | C/measured |
@@ -99,22 +99,25 @@ In cm⁻¹. A = gas phase, printed constants; C = liquid, dense run; QM = B3LYP/
 | EC, C=O out of plane | 406 | 435 | 771 (0.85) | – | **0.53** | – |
 | EC, C=O stretch | 1607 | 1612 | 1958 (0.92) | – | 0.82 | – |
 | EC, C–H stretches | 2908 to 2983 | – | 3048 to 3133 (0.73 to 0.84) | – | 0.95 | – |
-| DMC, C=O stretch | 1597 | 1605 | – | 1748 ᶜ | – | 0.92 |
+| DMC cis-cis, symmetric stretch of all C–O | 709 | 724 | 945 (0.81) | 916 ᵃ | **0.75** | 0.79 |
+| DMC, O–CH₃ stretch, antisymmetric / symmetric | 879 / 1012 | 886 / 1027 | 1032 (0.59) / 1172 (0.67) | – | 0.85 / 0.86 | – |
+| DMC, C=O stretch | 1597 | 1605 | 1852 (0.97) | 1748 ᶜ | 0.86 | 0.92 |
 | PF₆⁻ ν₁ / ν₂ / ν₃ stretches | 678 / 678 / 1121 | 683 / 683 / 1124 | ᵈ | 741 / 567 / 838 ᵉ | – | 0.92 / 1.20 / 1.34 |
 | PF₆⁻ ν₄ / ν₅ bends ᶠ | 479 / 518 | 483 / 521 | ᵈ | 558 / 470 ᵉ | – | 0.86 / 1.11 |
 
-ᵃ Raman, Phelan 2025 and Uchida 2021 (894), paired with the QM mode by position (inference); ᶜ Katon & Cohen 1975, value seen only in a search extract; ᵈ my QM run for
+ᵃ Raman, Phelan 2025 and Uchida 2021 (894; DMC 916), paired with the QM mode by position (inference); ᶜ Katon & Cohen 1975, value seen only in a search extract; ᵈ my QM run for
 PF₆⁻ failed a symmetry check (the three ν₅ modes must be equal; it gives 452, 560 and an imaginary one) and is not used; ᵉ set listed in arXiv:1807.03539; ᶠ by the rule
 ν₅/ν₆ = √2 of such a force field (517.7/366.1 = 1.414).
 
-- **Correction.** Before the QM modes existed I paired by nearest frequency (EC 664 with 715, 872 with 893: ratios 0.93 and 0.98). The eigenvectors show that this was wrong. The table of
+- **Correction.** Before the QM modes existed I paired by nearest frequency (EC 664 with 715, 872 with 893, DMC 914 with 916: ratios 0.93, 0.98, 1.00). The eigenvectors show that this was wrong. The table of
   `2026-12-08_gruber-vc-spectra` pairs the same way ("by position only", as it says); its main reading, no band shift on Li⁺ binding, does not depend on it.
-- **By the letter two ratios are suspicious** (0.73 near 0.71, 0.53 near 0.49), so both were traced:
-  - *C–O stretch:* K = 214 kcal/mol/Å², the same in the OPLS table, in GROMACS (179075.2 kJ/mol/nm²) and in the topology file EC came from. No lost factor 2.
+- **By the letter two kinds of ratio are suspicious** (0.73 and 0.75 near 0.71, 0.53 near 0.49), so both were traced:
+  - *Symmetric C–O stretch of EC and DMC:* K = 214 kcal/mol/Å², the same in the OPLS table, in GROMACS (179075.2 kJ/mol/nm²) and in the topology file EC came from. No lost factor 2.
   - *C=O out of plane:* EC has **no improper** on its carbonyl carbon, DMC, EMC and VC have one. The published topology (Caleman 2012, `96-49-1.top`) has none either.
 - **Verdict: no wrong constant, unit or mass in our files; the source's bonded terms are poor.** No common factor: 0.53 to 1.34, both signs, inside one molecule or ion.
 - **Why most bands lie low.** The printed constants already give these numbers (A); package and trajectory repeat them (B, C). OPLS uses one generic K for all carbonyls (570) and a soft
-  ester C–O (214), and has no stretch–stretch coupling, so ν₁ and ν₂ of PF₆⁻ coincide by construction. The earlier "3 to 10 % low" holds for C=O, C–H and PF₆⁻ ν₁; EC's ring is 11 to 27 % low.
+  ester C–O (214), and has no stretch–stretch coupling, so ν₁ and ν₂ of PF₆⁻ coincide by construction. The earlier "3 to 10 % low" holds for C=O, C–H and PF₆⁻ ν₁; the symmetric C–O stretch of EC and DMC is 21 to 26 % low.
+  EMC and VC were not run in QM.
 
 ## 6. Are the molecules too rigid inside?
 
