@@ -30,6 +30,14 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — R1 tested on neat EMC, DMC and EC against existing QM; one question to settle before any R1 liquid run.**
+  [Study](../studies/2026-12-31_r1-conformers-pairs/README.md), rules committed before the results. Written by Claude, for the author to check.
+  - **Conformers:** R1 fails (largest miss 11.6 kJ/mol; M1 15.7, R0 12.9). F2's condition for R1-t is met.
+  - **Contact pairs against SAPT2+:** R1 agrees for EMC (ρ 0.89), underbinds DMC (0.87, narrow) and EC (0.57). They do not explain EMC's excess ΔH_vap.
+  - **Positive induction of cohesion step 0:** a matter of definition, not a bug; the true response is negative in every pair. But R1's q′ were fitted
+    without the dipoles a molecule induces in itself, so the R1 molecule has only 69–87 % of its QM potential. R1's good ΔH_vap for DMC rests on this.
+  - **Open, the author's:** fit R1's q′ with these dipoles included (no new QM)? The Li⁺ fit, R1-t's fit and R1 liquid runs depend on it.
+
 - **2026-12-31 — M1 control A1 is finished and analysed (GRU-4, its M1 half).** `studies/2026-12-21_gruber-m1-control-A1` §6,
   `result/result.json`, `analyze.py` with a test. Written by Claude, for the author to check.
   - **Density** within 0.4 % of Gruber at all five temperatures. **Viscosity** 2.3 (45 °C) to 4.6 times (−20 °C) too high; the
