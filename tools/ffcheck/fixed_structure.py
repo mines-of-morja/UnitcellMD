@@ -19,7 +19,9 @@ alone in its own liquid conformation without a box (D2's method).
   - `coulomb` is the permanent part, the q′ package without Drude particles (equal to the Drude package with every
     Drude particle on its core, system-package.md §5.4);
   - `induction` = E_SCF − E_permanent, the change of every electrostatic term plus the springs. Its intermolecular
-    part is the liquid's minus the sum of the molecules' own (intramolecular) induction.
+    part is the liquid's minus the sum of the molecules' own (intramolecular) induction. It is not SAPT's induction and
+    may be positive: it also holds the energy of the dipoles that each molecule induces in itself with the other
+    molecules, which is electrostatics (split: studies/2026-12-31_r1-conformers-pairs, `induction_split`).
 - **Variants:** `--composition REF` puts the molecule types and force field of PACKAGE on the frames of REF (its
   components and box): the same molecules, atom by atom (names, elements, masses, bond graph), other parameters.
   PACKAGE may hold any count of molecules.
