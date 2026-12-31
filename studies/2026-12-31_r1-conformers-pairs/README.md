@@ -112,7 +112,7 @@ Every number is in `result.json`. Mean over the pairs; ± is one SE.
 ### 7.1 In short
 
 - **Conformers: R1 fails (reading B), and so does R0.** R1 is better than M1, but its largest miss is still 11.6 kJ/mol. The torsion term alone
-  overshoots, so no charge set can repair it.
+  overshoots the QM gap, and all three charge sets add to it.
 - **Contact pairs: R1 is not too strong.** It agrees with SAPT2+ for EMC and underbinds DMC and EC. **So the contact pairs do not explain why
   R1's EMC is too cohesive; they make the puzzle larger.**
 - **The positive induction is a matter of definition, not of the code.** But it uncovers an inconsistency in R1's charges: the q′ alone
@@ -142,8 +142,8 @@ repeats its old numbers.
 | EMC ct-methyl-trans-g | +19.5 | +4.6 | +0.3 | −0.2 | 24.2 | 12.6 |
 | EMC cc-t | +2.6 | −5.3 | −0.5 | −1.7 | −4.9 | 0.2 |
 
-- **Cis-trans:** R1's charges halve M1's Coulomb part (9.2 → 4.7), and that is all they can do. The torsion term alone is 6.6 kJ/mol above the
-  whole QM gap.
+- **Cis-trans:** R1's charges halve M1's Coulomb part (9.2 → 4.7). But the torsion term alone is 6.6 kJ/mol above the whole QM gap. Charges could
+  repair this only if the Coulomb part became −6.6; the three sets give +9.2, +6.3 and +4.7.
 - **cc-t against cc-g:** the miss sits in the Coulomb term with its 1-4 pairs, as in M1.
 
 **What it means for the question of new torsions** (nothing is decided here):
@@ -167,7 +167,7 @@ repeats its old numbers.
 | EC, R0 | −7.18 | −8.54 | +1.36 ± 0.53 | 0.841 ± 0.063 | 0.125 | underbinds |
 | **EC, R1** | −4.84 | −8.54 | +3.70 ± 1.16 | 0.567 ± 0.136 | 0.272 | **underbinds** |
 
-SAPT2+/aDZ itself underbinds by up to about 8 % (D3 §4), so R1's true deficit is larger, not smaller.
+SAPT2+/aDZ itself underbinds by up to about 8 % (D3 §4), so R1's true deficit is, if anything, larger.
 
 **Parts** (means; reported without a band):
 
@@ -219,8 +219,9 @@ error of the vector over 10 liquid snapshots, D.
   too. Its EC is the exception: the printed charges are 1.27 times too strong (research/r1-misses), and the self-dipoles take much of that back.
 - **Size in the pairs.** With the molecules' own field switched off (a diagnostic, not a model, no reading), ρ of R1 becomes 1.02 ± 0.05 (EMC),
   1.02 ± 0.04 (DMC) and 0.69 ± 0.08 (EC).
-- **This bears on the decision of 2026-12-31** that R1 keeps its own q′. It does not reopen the choice between R1's and the printed charges; it
-  asks how R1's own are fitted (§8).
+- **This bears on the [decision of 2026-12-31](../../docs/decisions/author-2026-12-31.md)** that R1 keeps its own q′. It does not reopen the choice between
+  R1's and the printed charges; it asks how R1's own are fitted (§8). That record says the Li⁺ fit can run now. It would absorb this inconsistency
+  (inference).
 
 ### 7.4 Part 3: backward section
 
@@ -237,8 +238,8 @@ kJ/mol per molecule. Positive: the link makes R1 too cohesive.
 | conformers | not in this gap; scale −4.0 | not in this gap; scale −0.1 | gas-phase minima only |
 | **left for what was not tested** (gap minus contact pairs) | **+9.3 ± 2.6** | **+7.3 ± 2.3** | SE of the pairs only |
 
-- **Answer to the question of §1:** none of the tested parts explains EMC's excess. R1's contact pairs are not too strong; their mean lies on the weak side. What is left is
-  outside this study: pairs beyond contact, the many-body energy, and the structure of the liquid, which here is M1's.
+- **Answer to the question of §1:** none of the tested parts explains EMC's excess. R1's contact pairs are not too strong;
+  their mean lies on the weak side. What is left is outside this study: pairs beyond contact, the many-body energy, and the structure of the liquid, which here is M1's.
 - **The two errors hide each other.** The self-dipoles lower R1's ΔH_vap by 3.3 (EMC) and 3.7 (DMC). Taking them out at this structure gives about
   48.6 and 44.0 kJ/mol, and somewhat more, because the response grows without them (in all 36 R1 pairs). This is an estimate, not a run. DMC would
   then leave the 3 kJ/mol allowance that it passed in step 0.
@@ -258,7 +259,7 @@ and step 0's R1 arm. No new QM; about 40 minutes of CPU, mostly step 0. It needs
 
 ## 9. Checks, limits, and what changed after the plan
 
-- **Checks:** M1's pair energies repeat D3's and set B's files exactly; its conformer gaps repeat the old study; the liquid frame repeats step 0's terms;
+- **Checks:** M1's pair energies of EMC and DMC repeat D3's and set B's files to 10⁻¹⁴ kJ/mol; its conformer gaps repeat the old study; the liquid frame repeats step 0's terms;
   the contact partners (8.7 and 9.0) are BW-3's; bonded terms cancel to 3·10⁻¹⁴ kJ/mol in the pairs.
 - **Changed after the plan, no rule touched:** the check of the atom order ignores H–H pairs (they come within 0.17 nm in a methyl group, and stopped the
   first run before any pair energy). Added: the NumPy induction on every pair; the last row of §7.4.
