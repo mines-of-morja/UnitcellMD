@@ -57,9 +57,9 @@ def main():
             for k in np.linspace(500, x_all.shape[0] - 1, N_FRAMES).astype(int):
                 x = x_all[k].astype(float)
                 li = x[species == "Li"]
-                for s in per_li:
+                for s, found in per_li.items():
                     hit = contacts(li, x[(species == s) & (site == "Oc")], box)
-                    per_li[s].append(hit.sum() / len(li))
+                    found.append(hit.sum() / len(li))
                     share[s].append(hit.any(axis=0).sum() / count[s])
         out["replicas"].append(
             {
