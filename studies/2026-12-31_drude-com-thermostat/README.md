@@ -1,6 +1,6 @@
 # 2026-12-31 — Prototype: a thermostat group for the molecule centres in Drude runs
 
-**Status: written and checked before the run; run in the queue (§5).** Option A of
+**Status: run on 2026-12-31, passed (§6).** Option A of
 [drude-thermostat.md](../../docs/design/drude-thermostat.md), prototype first, approved by the author on 2026-12-31.
 Prepared by Claude Opus 5.6 (`claude-opus-5-6`). No change to `spec/` or to the bridge.
 
@@ -57,6 +57,19 @@ From the queue's checkout, about 3 GPU h (estimate: arm L's speed and some trans
 Output: `~/ucmd-runs/2026-12-31_drude-com-thermostat/emc_200/`. Exit 3 means the time limit: submit the same again. The scripts use `motion.py`
 of the study of 2026-12-30.
 
-## 6. Result
+## 6. Result (job `j20261231-100810-45e6`, 5 ns, the last 4.5 ns used): passed
 
-Not run yet.
+| | prototype | arm L (old thermostat) | target |
+|---|---|---|---|
+| centres / K | **298.49 ± 0.08** | 303.29 ± 0.27 | 298.15 |
+| rotation / K | 299.53 ± 0.16 | 302.78 ± 0.47 | |
+| internal / K | 297.79 ± 0.05 | 296.69 ± 0.13 | |
+| Drude motion / K | 1.09 | 1.09 | 1.0 |
+| drift / kJ/mol/ps | 2.93 | 3.02 | ≤ 3.5 (§4) |
+| potential energy / kJ/mol per molecule | −130.89 ± 0.01 | −130.83 ± 0.02 | |
+
+- **Passed:** the centres are 0.34 K above the target, inside 1 K, and the drift is inside its limit. The 0.34 K are more than 2 SE, so small but real.
+- **Rotation** is still 1.4 K too warm, as the design note expected for a group shared with the vibrations, but much less than before (4.6 K).
+- **Speed:** 41 ns/day, against arm L's 43.
+- **D of EMC** (one box of 3.23 nm, no size correction, lags 20 to 100 ps; the same script for all runs): 0.956 · 10⁻⁹ m²/s, against 0.991 for arm L and
+  1.005 for the 0.5 fs run. The old thermostat made D about 4 % too high here. The design note estimated 10 to 12 %, so that estimate was too large.
