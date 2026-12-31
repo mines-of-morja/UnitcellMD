@@ -7,10 +7,11 @@ import json
 import sys
 
 import numpy as np
+
 from relaxation import msd_all
 
 E, KB = 1.602176634e-19, 1.380649e-23
-ref = json.load(open(sys.argv[1]))["points"]
+ref = json.load(open(sys.argv[1]))["points"]  # noqa: SIM115
 for t in ("45", "25", "10", "-5", "-20"):
     T, s = ref[t]["T_K"], []
     for r in (1, 2, 3):
