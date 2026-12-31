@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-30.
+Last update: 2026-12-31.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -30,10 +30,9 @@ Last update: 2026-12-30.
 
 ## Current
 
-- **2026-12-30 — R0's thermostat test: "confirmed" by its fixed reading, but not usable as proof.** With a Langevin thermostat EMC's centres are at
-  the target (298.4 K). But arm L's conserved energy rises by 3.0 kJ/mol/ps, and Langevin friction would hide such a heat source. Four short
-  runs show that the drift falls 4 to 5 times at half the time step, so the forces are not its cause. Whether the step also causes the 5 K is
-  open; no design note for a new thermostat before that ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §6 to §8).
+- **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
+  above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
+  centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
 - **2026-12-30 — new order of work: solvents first, then backwards to the QM (author).** No R1 electrolyte run before neat EMC and DMC are
   judged. Plan and first steps: [forcefield-iteration.md](design/forcefield-iteration.md) §8, tasks BW-1 to BW-3. The 1 M Gruber data count as
   seen: [held-out-data.md](research/held-out-data.md), ADR 0027 amended. The queue runs again.

@@ -1,6 +1,7 @@
 # 2026-12-30 — Does the dual Nosé–Hoover thermostat make R0's EMC molecules too warm?
 
-**Status: run on 2026-12-30. The fixed reading says "confirmed", but the test could not tell the thermostat from a heat source (§6). The drift runs (§7, §8) point to the time step, not to the forces. The run at 0.5 fs (§9) decides whether the step also causes the 5 K.** Step 1 of decision D2 in
+**Status: done (2026-12-31). The offset is not a time-step error (§10); the next step is the design note
+[drude-thermostat.md](../../docs/design/drude-thermostat.md).** Step 1 of decision D2 in
 [delegated-2026-12-29.md](../../docs/decisions/delegated-2026-12-29.md). Prepared by Claude Opus 5.6 (`claude-opus-5-6`).
 
 ## 1. Question
@@ -146,3 +147,21 @@ and a continuation on OpenMM's Reference platform, energy within 6·10⁻¹⁰ o
 
     python3 tools/queue/ucmd_queue.py submit command --needs gpu-hip-double-pol --as <session> \
         --title "R0 EMC at 0.5 fs, 5 ns (about 5 h)" -- bash <path of this study>/half_step.sh
+
+## 10. Result at 0.5 fs (job `j20261230-230333-7b6e`, 5 ns, the last 4.5 ns used)
+
+| | 0.5 fs | arm L, 1 fs |
+|---|---|---|
+| centres / K | **304.10 ± 0.56** | 303.29 ± 0.27 |
+| rotation / K | 304.03 ± 0.33 | 302.78 ± 0.47 |
+| internal / K | 296.54 ± 0.10 | 296.69 ± 0.13 |
+| drift / kJ/mol/ps | 0.72 | 3.02 |
+| potential energy / kJ/mol per molecule | −130.84 ± 0.01 | −130.83 ± 0.02 |
+
+- **Reading (§9): the heat flow.** The centres are 5.9 ± 0.6 K too warm, above the limit of 4.0 K. The drift lies in the required range.
+- **Steady:** five sections of 0.9 ns give 305.4, 304.4, 301.7, 304.8 and 304.2 K.
+- **The drift does not make the offset:** it falls to a quarter and the offset stays. So the time step stays at 1 fs for this question.
+- **What this shows and what not:** the time step and, through §8, the forces are excluded. The heat flow itself was not measured in these runs;
+  it is the remaining explanation, and Son et al. 2019 describe the same pattern.
+- **§6 is settled with it:** the Langevin run was too weak a test, but its reading was right.
+- **Next:** [drude-thermostat.md](../../docs/design/drude-thermostat.md), for the author's approval.
