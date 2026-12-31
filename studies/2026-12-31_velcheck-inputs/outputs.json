@@ -1,0 +1,168 @@
+{
+ "n": {
+  "bridge": 292,
+  "bridge, temperature compared": 290,
+  "bridge, trajectory opened": 282,
+  "own engine": 82,
+  "own engine, temperature compared": 82,
+  "own engine, pressure compared": 15,
+  "own engine, trajectory opened": 42,
+  "bridge, pressure compared": 143
+ },
+ "found": {
+  "bridge: ended early": {
+   "n": 5,
+   "runs": [
+    ".2026-12-08_m1-box-replicate.ntfs-copy-20261211/views/by-temperature/T20C/m1_1x_s1 848500/10000000",
+    "2026-11-17_pure-solvent-densities/views/by-temperature/T25C/ec_pure 45600/500000",
+    "2026-11-27_a17-nacl-jc-spce/views/by-temperature/T25C/nacl_m3_w4000 17638500/21000000",
+    "2026-12-04_gruber-vc-nvt-25C-b/runs/gruber_vc_s1/failed_T21.4832C_20261205_truncated_trajectory 1000000/20000000",
+    "2026-12-31_m1-Tm20-tcom-repeat/runs/s20261402 73000/1000000"
+   ]
+  },
+  "bridge: mean pressure": {
+   "n": 1,
+   "runs": [
+    "2026-11-27_a17-nacl-jc-spce/views/by-temperature/T25C/nacl_m3_w4000 -79.929 bar, SE 1.973"
+   ]
+  },
+  "bridge: mean temperature": {
+   "n": 45,
+   "runs": [
+    "2026-11-27_a17-nacl-jc-spce/views/by-temperature/T25C/nacl_m3_w4000 -17.553 K, SE 0.014",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g0p1 -4.791 K, SE 0.262",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1 -5.171 K, SE 0.118",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s1 -5.19 K, SE 0.044",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s2 -5.202 K, SE 0.096",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s3 -5.322 K, SE 0.089",
+    "2026-12-03_gruber-ecdmcemc-vc-25C/views/by-temperature/T25C/gruber_vc_s1 -5.155 K, SE 0.045",
+    "2026-12-03_gruber-ecdmcemc-vc-25C/views/by-temperature/T25C/gruber_vc_s2 -5.127 K, SE 0.037",
+    "2026-12-03_gruber-ecdmcemc-vc-25C/views/by-temperature/T25C/gruber_vc_s3 -5.068 K, SE 0.036",
+    "2026-12-07_sc7-step1a/views/by-temperature/T25C/emc_e070 -5.853 K, SE 0.094",
+    "2026-12-07_sc7-step1a/views/by-temperature/T25C/emc_e085 -5.861 K, SE 0.102",
+    "2026-12-07_sc7-step1a/views/by-temperature/T25C/emc_e100 -5.859 K, SE 0.096",
+    "2026-12-07_sc7-step1b/views/by-temperature/T25C/emc_1b -5.868 K, SE 0.067",
+    "2026-12-12_gruber-vc-Tscan-M1/views/by-temperature/T-20C/gruber_vc_s1 -4.396 K, SE 0.052",
+    "2026-12-12_gruber-vc-Tscan-M1/views/by-temperature/T0C/gruber_vc_s1 -4.672 K, SE 0.087",
+    "2026-12-12_gruber-vc-Tscan-M1/views/by-temperature/T45C/gruber_vc_s1 -5.626 K, SE 0.033",
+    "2026-12-16_gruber-vc-npt-T0T45-b/views/by-temperature/T0C/gruber_vc_s2 -4.744 K, SE 0.065",
+    "2026-12-16_gruber-vc-npt-T0T45-b/views/by-temperature/T0C/gruber_vc_s3 -4.73 K, SE 0.075",
+    "2026-12-16_gruber-vc-npt-T0T45-b/views/by-temperature/T45C/gruber_vc_s2 -5.441 K, SE 0.098",
+    "2026-12-16_gruber-vc-npt-T0T45-b/views/by-temperature/T45C/gruber_vc_s3 -5.458 K, SE 0.092",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T10_s1 -4.908 K, SE 0.066",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T10_s2 -4.953 K, SE 0.064",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T10_s3 -4.855 K, SE 0.118",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T25_s1 -5.219 K, SE 0.082",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T25_s2 -5.147 K, SE 0.079",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T25_s3 -5.127 K, SE 0.081",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T45_s1 -5.588 K, SE 0.086",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T45_s2 -5.545 K, SE 0.079",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T45_s3 -5.585 K, SE 0.095",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm20_s1 -4.434 K, SE 0.073",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm20_s2 -4.396 K, SE 0.045",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm20_s3 -4.258 K, SE 0.053",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm5_s1 -4.562 K, SE 0.046",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm5_s2 -4.572 K, SE 0.094",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm5_s3 -4.541 K, SE 0.063",
+    "2026-12-27_a17-nacl-jc-spce-baoab/runs/step0 -1.679 K, SE 0.116",
+    "2026-12-30_drude-gas/dmc-r0/s1 -4.964 K, SE 0.493",
+    "2026-12-30_drude-gas/dmc-r0/s2 -6.046 K, SE 0.68",
+    "2026-12-30_drude-gas/dmc-r0/s3 -4.653 K, SE 0.657",
+    "2026-12-30_drude-gas/emc-fixed/s1 -5.893 K, SE 0.389",
+    "2026-12-30_drude-gas/emc-fixed/s2 -5.753 K, SE 0.327",
+    "2026-12-30_drude-gas/emc-fixed/s3 -6.558 K, SE 0.397",
+    "2026-12-30_drude-gas/emc-r0/s1 -7.579 K, SE 0.539",
+    "2026-12-30_drude-gas/emc-r0/s2 -6.153 K, SE 0.674",
+    "2026-12-30_drude-gas/emc-r0/s3 -5.93 K, SE 0.767"
+   ]
+  },
+  "bridge: velocities asked, not written": {
+   "n": 14,
+   "runs": [
+    "2026-12-03_gruber-vc-nvt-25C/views/by-temperature/T21.4832C/gruber_vc_s1 ",
+    "2026-12-03_gruber-vc-nvt-25C/views/by-temperature/T21.4832C/gruber_vc_s2 ",
+    "2026-12-03_gruber-vc-nvt-25C/views/by-temperature/T21.4832C/gruber_vc_s3 ",
+    "2026-12-04_gruber-vc-nvt-25C-b/views/by-temperature/T21.4832C/gruber_vc_s1 ",
+    "2026-12-04_gruber-vc-nvt-25C-b/views/by-temperature/T21.4832C/gruber_vc_s2 ",
+    "2026-12-04_gruber-vc-nvt-25C-b/views/by-temperature/T21.4832C/gruber_vc_s3 ",
+    "2026-12-13_gruber-vc-nvt-Tscan-M1/views/by-temperature/T-23.0163C/gruber_vc_Tm20 ",
+    "2026-12-13_gruber-vc-nvt-Tscan-M1/views/by-temperature/T-3.25608C/gruber_vc_T0 ",
+    "2026-12-13_gruber-vc-nvt-Tscan-M1/views/by-temperature/T41.2427C/gruber_vc_T45 ",
+    "2026-12-16_gruber-vc-nvt-T0T45-b/views/by-temperature/T-3.25608C/gruber_vc_T0_s2 ",
+    "2026-12-16_gruber-vc-nvt-T0T45-b/views/by-temperature/T-3.25608C/gruber_vc_T0_s3 ",
+    "2026-12-16_gruber-vc-nvt-T0T45-b/views/by-temperature/T41.2427C/gruber_vc_T45_s2 ",
+    "2026-12-16_gruber-vc-nvt-T0T45-b/views/by-temperature/T41.2427C/gruber_vc_T45_s3 ",
+    "2026-12-16_gruber-vc-nvt-Tm20-long/views/by-temperature/T-23.0163C/gruber_vc_Tm20_long "
+   ]
+  },
+  "own engine: ended early": {
+   "n": 2,
+   "runs": [
+    "2026-11-17_ec-npt-first-look/views/by-temperature/T-10C/ec-emc-mp_2-6-2v_1.0M 5170/20000",
+    "2026-11-17_ec-temperature-scan/views/by-temperature/T0C/ec-dmc_1-1w_1.0M 6330/10000"
+   ]
+  },
+  "own engine: mean pressure": {
+   "n": 6,
+   "runs": [
+    "2026-11-17_ec-npt-first-look/views/by-temperature/T-10C/ec-emc_3-7w_1.0M -129.344 bar, SE 31.78",
+    "2026-11-17_ec-npt-first-look/views/by-temperature/T20C/ec-emc_3-7w_1.0M -150.544 bar, SE 36.399",
+    "2026-11-25_water-npt-cpu-molecular/views/by-temperature/T25.01C/spcfw_512_s1 -137.015 bar, SE 13.701",
+    "2026-11-25_water-npt-cpu-molecular/views/by-temperature/T25.01C/spcfw_512_s2 -126.034 bar, SE 13.498",
+    "2026-11-25_water-npt-cpu-molecular/views/by-temperature/T25.01C/spcfw_512_s3 -115.038 bar, SE 15.947",
+    "2026-11-27_a17-nacl-jc-spce/work/plumbing/runs/nacl_m3_w2000/T25C -586.02 bar, SE 73.6"
+   ]
+  },
+  "own engine: mean temperature": {
+   "n": 30,
+   "runs": [
+    "2026-11-27_a17-nacl-jc-spce/work/plumbing/runs/nacl_m3_w2000/T25C -185.32 K, SE 1.499",
+    "2026-11-27_dmc-dhvap-calibration/views/by-temperature/T25C/dmc_gas_s1 -5.108 K, SE 0.836",
+    "2026-11-27_dmc-dhvap-calibration/views/by-temperature/T25C/dmc_gas_s2 -5.817 K, SE 1.093",
+    "2026-11-27_dmc-dhvap-calibration/views/by-temperature/T25C/dmc_gas_s3 -5.71 K, SE 0.893",
+    "2026-11-27_emc-dhvap-baseline/views/by-temperature/T25C/emc_gas_s1 -6.634 K, SE 0.885",
+    "2026-11-27_emc-dhvap-baseline/views/by-temperature/T25C/emc_gas_s2 -5.313 K, SE 0.794",
+    "2026-11-27_emc-dhvap-baseline/views/by-temperature/T25C/emc_gas_s3 -6.698 K, SE 0.536",
+    "2026-12-07_sc7-step1a-gas/views/by-temperature/T25C/gas_e070_s1 -5.991 K, SE 1.149",
+    "2026-12-07_sc7-step1a-gas/views/by-temperature/T25C/gas_e070_s2 -5.296 K, SE 1.303",
+    "2026-12-07_sc7-step1a-gas/views/by-temperature/T25C/gas_e070_s3 -6.454 K, SE 1.524",
+    "2026-12-07_sc7-step1a-gas/views/by-temperature/T25C/gas_e085_s2 -7.731 K, SE 1.624",
+    "2026-12-07_sc7-step1a-gas/views/by-temperature/T25C/gas_e085_s3 -5.485 K, SE 0.911",
+    "2026-12-07_sc7-step1a-gas/views/by-temperature/T25C/gas_e100_s1 -6.035 K, SE 1.432",
+    "2026-12-07_sc7-step1a-gas/views/by-temperature/T25C/gas_e100_s2 -5.742 K, SE 0.998",
+    "2026-12-27_i2a-emc-gradient/views/by-temperature/T25C/gas_e070_s1 -5.991 K, SE 1.149",
+    "2026-12-27_i2a-emc-gradient/views/by-temperature/T25C/gas_e070_s2 -5.296 K, SE 1.303",
+    "2026-12-27_i2a-emc-gradient/views/by-temperature/T25C/gas_e070_s3 -6.454 K, SE 1.524",
+    "2026-12-27_i2a-emc-gradient/views/by-temperature/T25C/gas_e085_s2 -7.731 K, SE 1.624",
+    "2026-12-27_i2a-emc-gradient/views/by-temperature/T25C/gas_e085_s3 -5.485 K, SE 0.911",
+    "2026-12-27_i2a-emc-gradient/views/by-temperature/T25C/gas_e100_s1 -6.035 K, SE 1.432",
+    "2026-12-27_i2a-emc-gradient/views/by-temperature/T25C/gas_e100_s2 -5.742 K, SE 0.998",
+    "2026-12-28_nhc-order-rigid-water/runs/old_nhc -17.33 K, SE 0.325",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_dmc_b1_s3 -7.3 K, SE 0.79",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_dmc_b2_s2 -6.814 K, SE 1.674",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_dmc_m1_s1 -7.339 K, SE 1.581",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_dmc_m1_s3 -8.193 K, SE 1.258",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_emc_b1_s1 -6.505 K, SE 1.504",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_emc_b1_s2 -7.069 K, SE 1.309",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_emc_b2_s2 -6.723 K, SE 1.538",
+    "2026-12-31_cohesion-step2-gas/views/by-temperature/T25C/gas_emc_b2_s3 -4.814 K, SE 0.902"
+   ]
+  }
+ },
+ "skipped": [
+  "2026-11-27_a17-nacl-jc-spce/work/check: AssertionError",
+  "2026-12-03_soricel-speedtest/views/by-temperature/T25C/gruber_vc_s1: AssertionError",
+  "2026-12-04_gruber-vc-nvt-25C-b/runs/gruber_vc_s1/failed_T21.4832C_20261205_truncated_trajectory trajectory: OSError",
+  "2026-12-08_gruber-vc-spectra/runs/smoke-b1: IndexError",
+  "2026-12-08_gruber-vc-viscosity-gk/runs/smoke-s1: IndexError",
+  "2026-12-12_pol-c0-neat-r0-lit/views/by-temperature/T25C/dmc_200: FileNotFoundError",
+  "2026-12-12_pol-d3p-npt/smoke: IndexError",
+  "2026-12-16_gruber-vc-viscosity-gk-T/runs/smoke-T0_s1: IndexError",
+  "2026-12-16_gruber-vc-viscosity-gk-T/runs/smoke-T25_s1: IndexError",
+  "2026-12-16_gruber-vc-viscosity-gk-T/runs/smoke-T45_s3: IndexError",
+  "2026-12-17_pol-precision-terms/out/in-cpu/runs/r0_m1start/T20C: FileNotFoundError",
+  "2026-12-17_pol-precision-terms/out/in-gpu/runs/r0_m1start/T20C: FileNotFoundError",
+  "2026-12-30_r0-emc-thermostat-test/emc_200_half_step-smoke: AssertionError",
+  "2026-12-31_start-check-float32/dmc_200: IndexError"
+ ]
+}
