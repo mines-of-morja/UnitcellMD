@@ -42,3 +42,22 @@
   - The production default becomes mixed once the comparison passes. Until then it stays double.
   - Bitwise reproducibility stays a property of the CPU reference backend only (ADR 0010 §2).
     GPU runs reproduce within the same pinned stack.
+- **Note 2026-12-31 (written by Claude Opus 5.6, for the author to check; decision D1 of
+  [delegated-2026-12-29.md](delegated-2026-12-29.md)): what the energy criterion of §2 is applied to on a GPU in double.**
+  - **Why:** OpenMM's GPU platforms keep charges and charge products as 32-bit numbers in every precision mode. With the
+    3–4 e of a Drude core and its Drude particle, that alone moves the start energy of neat DMC (R0) by −0.211 kJ/mol
+    (measured −0.209, 1.5·10⁻⁶ of 143,193). The run was refused although the model is right.
+  - **Rule:** on HIP, CUDA and OpenCL in double precision the start check computes this offset from the package's charges,
+    prints it, subtracts it, and applies the criterion to the rest. **No limit changes:** 10⁻⁶ in energy, 10⁻⁵ in the
+    forces, which are compared as they are. The prediction never uses the measured deviation. A deviation it does not
+    explain is refused as before.
+  - **Not covered:** mixed and single precision (§2 applies to the whole deviation; the −0.78 kJ/mol of HIP mixed on the
+    R0 box is not this offset, predicted +0.07), and the CPU and Reference platforms. Bonded and LJ parameters are 32-bit
+    too; that part is not subtracted. It is at most 2.5·10⁻⁷ of the energy in the starts below.
+  - **Evidence:** 20 recorded starts on HIP 8.5, OpenCL 8.3.1 and CUDA 8.6.1. DMC: predicted −0.2111, rest +0.0019 kJ/mol
+    (1.3·10⁻⁸). The two PME groups of the R0 box agree to 10⁻⁵ kJ/mol. ucmd-engine
+    `validation/start-check-float32/REPORT.md`.
+  - **Consequence in both directions:** the limit now holds for the deviation without the known part. A start that
+    passed only because an error and the offset had opposite signs is now refused.
+  - **State:** on `main` of ucmd-engine (ucmd-engine#33); run on the GPU on 2026-12-31, as predicted. The queue tags use it only
+    after they are moved to a build that has it.

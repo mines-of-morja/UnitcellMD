@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-30.
+Last update: 2026-12-31.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -30,8 +30,61 @@ Last update: 2026-12-30.
 
 ## Current
 
+- **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
+  above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
+  centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
+- **2026-12-31 — the start check subtracts the 32-bit charge offset (D1); the refused DMC start now passes on the GPU.** ucmd-engine branch
+  `claude/start-check-float32`; note in [ADR 0012](decisions/0012-precision-tiers.md). Limits unchanged. It explains 20 of 20
+  recorded GPU starts; DMC's rest is 1.3·10⁻⁸. Open: the build of the `-pol`
+  queue tags. C0 stays held (D2).
+
+- **2026-12-31 — BW-3, more DMC and EMC pairs: part 1 is running (CPU queue, about 62 h), the trimers wait.** Written by Claude, for the author to check. Plan, code,
+  tests and geometries: `studies/2026-12-31_bw3-pairs-trimers`.
+  - **Pairs:** 47 DMC and 13 EMC pairs bring 2 SE below 0.10. Recommended: 48 new DMC and 16 new EMC pairs, 62 h of the CPU worker. The reading
+    comes from the new pairs alone.
+  - **Trimers (all bands proposed):** three-body energy by MP2/aug-cc-pVDZ plus damped ATM. R0, R1 and ATM expect +1 to +2 kJ/mol per molecule
+    against an excess of 12 to 14, so the three-body term is not expected to carry it. This is a model estimate, not QM.
+  - **Decided 2026-12-31** ([record](decisions/author-2026-12-31.md)): 48 + 16 new pairs, read without the old ones; R1 keeps its own q′.
+  - **Waiting for the author:** whether and how part 2 runs (README §11).
+
+- **2026-12-31 — M1 control A1 is finished and analysed (GRU-4, its M1 half).** `studies/2026-12-21_gruber-m1-control-A1` §6,
+  `result/result.json`, `analyze.py` with a test. Written by Claude, for the author to check.
+  - **Density** within 0.4 % of Gruber at all five temperatures. **Viscosity** 2.3 (45 °C) to 4.6 times (−20 °C) too high; the
+    −20 °C value passes its rule only just.
+  - **Conductivity** 0.48(9) of the measured value at 25 °C and 0.63(14) at 45 °C. At 10, −5 and −20 °C the ions are not diffusive in
+    30 ns, so no transport is reported there.
+  - **Undecided:** whether the viscosity alone explains the low conductivity (Walden ratios 1.09(22) and 1.36(33) against ± 15 %).
+  - **Against the older, twice as large box at 25 °C:** the same η, σ and ion D within 2 SE; ρ, D of DMC and the free Li⁺ fraction differ.
+  - **Next:** nothing for M1. R1 waits for neat EMC and DMC (entry below).
+
+- **2026-12-31 — R1's two misses diagnosed; R1's charges now sum exactly.** [research/r1-misses](research/r1-misses/README.md), written by
+  Claude, to be checked.
+  - **q′:** OPLS&Pol's printed EC charges give 1.27 times our gas-phase ESP, but fit the ESP in a water continuum. So they look like the charges
+    of a polarized molecule (inference). By the rule fixed before the runs, DMC and EMC are inconclusive; EMC misses the band in water too.
+  - **α:** the split between carbonyl C and O is not determined to 10 % by the molecular tensors or by EC's response to fields and charges.
+  - **Fix:** DMC, EC, VC and PF₆⁻ were 1–3·10⁻⁶ e off after rounding, so the builder refused boxes of them.
+  - **Open, the author's:** four questions (§7 there), first R1's or R0's q′. No band and no choice of value changed.
+
+- **2026-12-31 — three finished calculations written up** (branch `claude/finished-results-1230`; no new runs).
+  - **M1 at −20 °C, 100 ns** (`studies/2026-12-16_gruber-vc-nvt-Tm20-long`, "Result"): upper limits by its criterion. D(Li⁺) ≤ 3.4 (was 4.0),
+    D(PF₆⁻) ≤ 6.6 (was 6.2, so not tighter) in 10⁻¹² m²/s; κ_NE ≤ 0.477 mS/cm. T_com fails its check (252.33 ± 0.32 K).
+  - **R1 checks and L5** (`studies/2026-12-22_r1-l5-and-checks` §4): the B3LYP variant and the field step do not explain R1's misses. EMC
+    misses the q′ band too. 12 off-axis Li⁺ points are stored as held-out data.
+  - **Li⁺ cluster energies for L7** ([T6](research/trials/T6-li-carbonyl-correction.md), stage 1b): −523 to −542 kJ/mol, counterpoise only
+    for n = 0 and 4. The n = 4 cluster is probably not a minimum.
+  - **Open, the author's:** repeat the T_com check at −20 °C; optimize the n = 4 cluster again; R1's or R0's value for the misses.
+
+- **2026-12-31 — INV-1 and INV-2 have run; `ucmd-inverse` has read them by the rules fixed before.** Branch `claude/inv-results` in both
+  repositories. No parameter is chosen from this (ADR 0027).
+  - **t₊ of M1** (solvent frame, 1 M EC:EMC 3:7, 20 °C): **0.295 ± 0.023**. Which ion M1 gets more wrong (R1): **not resolved**. The
+    limit is the measured t₊, 0.16 ± 0.1. [Study](../studies/2026-12-24_m1-tplus-v2/README.md#result).
+  - **Neat EMC, 14 parameters:** the fluctuation method agrees with SC-7's runs (R8). Seven parameters are ruled out as the *only*
+    cause of EMC's cohesion error, seven are not resolved, none is named (R9).
+    [Study](../studies/2026-12-27_i2a-emc-gradient/README.md#result).
+  - **Open, the author's:** stage B (Lennard-Jones or charges; about 5 h of GPU).
+
 - **2026-12-31 — cohesion step 0 (proposal B step 0): run; R1 passes 0b for DMC, not for EMC.** Branch
-  `claude/fix-cohesion-step0`; job `j20261230-212440-b78f` (author's yes 2026-12-30).
+  `claude/cohesion-step0-result` (#186; tools in #182); job `j20261230-212440-b78f` (author's yes 2026-12-30).
   - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
   - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
     SCF for the Drude particles, plus gas-phase single points and minima. It reproduces D2 exactly.

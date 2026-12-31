@@ -1,7 +1,7 @@
 # t₊ and the Onsager coefficients of M1 from V-2's trajectories
 
 - **Label:** exploration (publication.md rule 1: engine and bridge are not tagged releases, two or three runs per box size).
-- **State:** prepared 2026-12-24, **not run**. Question, method, checks and readings below were written before any
+- **State:** prepared 2026-12-24, **run 2026-12-30** ([result](#result)). Question, method, checks and readings below were written before any
   trajectory was read for this purpose.
 - **Question:** what are t₊ (solvent frame) and L₊₊, L₋₋, L₊₋ of the model M1 for 1 M LiPF₆ in EC:EMC 3:7 at 20 °C?
 - **Why:** the analysis repository `ucmd-inverse` asks which ion M1 gets more wrong (its rule R1, `docs/design.md` §5). κ
@@ -114,4 +114,43 @@ Tests, on seven synthetic runs with a known t₊: `ucmd-analysis/.venv/bin/pytes
 
 ## Result
 
-Not run yet.
+Run on 2026-12-30 as a CPU queue job; written by Claude, for the author to check. File: `result/tplus.json`. All checks above
+passed (κ of every run equals `v2.json` to 3·10⁻¹⁰).
+
+**t₊ of M1 in the solvent frame is 0.295 ± 0.023** (1 M LiPF₆ in EC:EMC 3:7, 20 °C, seven runs, jackknife over the runs).
+
+| pooled over the seven runs | solvent frame (SOL) | centre-of-mass frame (COM) |
+|---|---|---|
+| t₊ | **0.295 ± 0.023** | 0.379 ± 0.020 |
+| L₊₊ in 10³⁷ (J m s)⁻¹ | 0.577 ± 0.047 | 0.544 ± 0.041 |
+| L₋₋ in 10³⁷ (J m s)⁻¹ | 1.131 ± 0.061 | 0.873 ± 0.047 |
+| L₊₋ in 10³⁷ (J m s)⁻¹ | 0.178 ± 0.086 | 0.032 ± 0.077 |
+| σ₊ / σ₋ in S/m | 0.103 ± 0.019 / 0.245 ± 0.030 | — |
+
+κ = 0.347 ± 0.047 S/m and κ_NE = 0.510 ± 0.009 S/m, as in V-2.
+
+**The readings, by the letter**
+
+| reading | numbers | outcome |
+|---|---|---|
+| box size | t₊ = 0.265 ± 0.061 (1×), 0.334 ± 0.039 (2×), 0.282 ± 0.033 (8×); 8× minus 1× is 0.018, 2 combined SE are 0.139 | **not resolved** |
+| robustness, mean of the single-run ratios | 0.265 ± 0.047, differs by 0.031 | **differs by more than the headline's SE** (0.023) |
+| robustness, without `m1_1x_s3` | 0.308 ± 0.020, differs by 0.012 | within the headline's SE |
+| R1, which ion is worse (`ucmd-inverse`) | g₊ − g₋ = −0.79 ± 0.75 | **not resolved** |
+
+- **The mean of ratios** is pulled down by one run: `m1_1x_s3` has the lowest κ (0.099 S/m) and gives 0.002. The other six lie
+  between 0.25 and 0.38. This is the case for which the ratio of means was fixed as the headline. The headline does not change.
+- **R1 came out as expected:** 0.295 is below 0.48. Of the error of 0.75, the measured t₊ (0.16 ± 0.1) alone gives 0.74. "Not
+  resolved" does not say that M1 gets both ions equally wrong. Details: `ucmd-inverse/docs/findings.md` §1.
+
+**How far to trust it**
+
+- **The lags (0.19–0.94 ns) are before the ions' diffusive regime.** The true error may be larger than the jackknife's.
+- **The slow modes of V-2 are about 3.6 K too warm** (before ADR 0020).
+- **The error is smaller than expected** (0.04 to 0.06). From seven runs it is itself good to about 30 %. With 0.06, R1 would
+  read the same.
+- **One concentration (0.993 mol/L) and one temperature.** Two or three runs per box size.
+- **No parameter is chosen from this** (ADR 0027).
+
+**Provenance.** `tplus.json` names umbrella commit `5154fe1`, ucmd-analysis `8d6b182` and the SHA-256 of the seven trajectories.
+`tplus.py` is unchanged since that commit.
