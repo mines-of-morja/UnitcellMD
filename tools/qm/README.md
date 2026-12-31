@@ -770,8 +770,10 @@ Estimates scale the measured VC descriptor step (M06-2X/aug-cc-pVTZ, 1 + 6 SCF +
 | 1860, c43a, 6ed4 | curves EC, DMC (with the held-out δ at +0.45 Å), EMC | 2.2, 3.3, 7.8 h | `r1_li_scan_<SP>.json` |
 | f2cf, 7650 | curves VC, PF₆⁻ (face, along Li–P), after fe4d | 1.7, 3 h | `r1_li_scan_VC.json`, `r1_li_scan_PF6FACE.json` |
 
-Total about 45 CPU h. Not queued yet: the off-axis points (L5), the α-P probes (R1-M3, a cross-check), the r_CoM runs
-(GPU, they need the R1 charges: `qm-pol` with `fixed_charge = true`), and the Li⁺ override fit, which needs the curves.
+Total about 45 CPU h. The off-axis points (L5) and the B0 checks of EC, DMC and EMC ran on 2026-12-23: the points are
+`r1_li_offaxis_<SP>.json`, the results of both are in `studies/2026-12-22_r1-l5-and-checks/README.md` §4. Not queued yet:
+the α-P probes (R1-M3, a cross-check), the r_CoM runs (GPU, they need the R1 charges: `qm-pol` with
+`fixed_charge = true`), and the Li⁺ override fit, which needs the curves.
 
 ## R1-t: relaxed torsion scans (`torsion_scan.py`)
 
@@ -794,5 +796,11 @@ tools/oracle/.venv/bin/python -m pytest tools/qm/test_torsion_scan.py           
 - `--geom-level`/`--energy-level` override the levels and mark the file `smoke`.
 - **Smoke test (2026-12-30, 4 threads, not evidence):** DMC φ at HF/STO-3G, 3 points, 32 s. The frozen dihedral ends at
   its grid value (0.000005°, 15.000000°, 30.000000°); relative energies 0, 2.04, 7.34 kJ/mol.
-- **Not run:** DMC step 1 (13 points, geometry level, about 15 min) and the full set (about 6 h wall, about 70 core-h,
-  estimates of design §2.5).
+- **DMC step 1 (2026-12-31, queue job `j20261230-212456-9b7e`; author's go 2026-12-30):** `--scan DMC-phi --no-energy`,
+  13 relaxed points at B3LYP5-D3(BJ)/def2-SVP, 279 s on 12 threads; `results/torsion_scan_DMC-phi.json` (git head
+  c5722b4, clean). Relative energies (kJ/mol) at φ = 0, 15, …, 180°: 0, 2.55, 9.39, 18.79, 28.83, 36.75, 40.01,
+  38.02, 32.39, 25.10, 17.90, 12.68, 10.79. The barrier is at 90° (40.0 kJ/mol). End-point check (`report`, proposed
+  band 0.5 kJ/mol): cis-cis 0.00 and cis-trans 10.79 against r1_minima's 0.00 and 10.79, both pass. Geometry level only:
+  no M06-2X single points yet, so no profile for a fit.
+- **Not run:** the full set (about 6 h wall, about 70 core-h, estimates of design §2.5). It waits for the author's
+  answers to design §5, the EMC grid (Q2) above all.
