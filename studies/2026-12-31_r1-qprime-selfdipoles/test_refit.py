@@ -91,6 +91,16 @@ def test_without_self_dipoles_it_is_r1s_resp(species):
     assert old == new
 
 
+def test_the_diagnostics_parts_add_up(emc):
+    """M is linear in the charge–dipole weights: 1-4 pairs and the pairs beyond give the whole map, no pairs give nothing."""
+    top, data = emc
+    near = rf.dipole_map(top, data.x[0], lambda w: w == top.scale_14_coulomb)
+    far = rf.dipole_map(top, data.x[0], lambda w: w == 1.0)
+    assert np.abs(near).max() > 0 and np.abs(far).max() > 0
+    np.testing.assert_allclose(near + far, rf.dipole_map(top, data.x[0]), atol=1e-14)
+    assert np.abs(rf.dipole_map(top, data.x[0], lambda w: w < 0)).max() == 0.0
+
+
 def test_conditioning_of_a_known_case():
     """Two directions with Σq = 0 in three free atoms, a diagonal design: (1,−1,0)/√2 and (1,1,−2)/√6."""
     rows = [np.diag([3.0, 3.0, 1.0])]

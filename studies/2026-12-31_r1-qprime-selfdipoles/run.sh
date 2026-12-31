@@ -67,6 +67,7 @@ done
 [ "${1:-}" = packages ] && exit 0
 
 # 3. The checks, and the table
+run limits --out "$LOCAL/limits.json"
 run monomers --out "$LOCAL/monomers.json"
 run conformers --out "$LOCAL/conformers.json"
 run pairs --runs "$UCMD_RUNS" --out "$LOCAL/pairs.json"
