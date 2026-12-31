@@ -1,0 +1,449 @@
+{
+ "band_T7_kJ_mol": 1.0,
+ "relaxation_allowance_kJ_mol": {
+  "value": 2.0,
+  "status": "proposed, pending the author"
+ },
+ "species": {
+  "EMC": {
+   "RT_kJ_mol": 2.4789570296023884,
+   "target": {
+    "value": 40.3485,
+    "uncertainty": "none assigned; SC-7 used 40.5 +- 1.0 kJ/mol (docs/design/SC-7-emc-refit.md Q1)",
+    "kind": "derived",
+    "T_C": 25.0,
+    "ledger_id": "goldberg2026_table4_antoine_emc"
+   },
+   "complete": true,
+   "models": {
+    "m1": {
+     "coulomb": [
+      -14.639599570618692,
+      0.039252924417397306
+     ],
+     "lj": [
+      -37.88770336018112,
+      0.038425534544061266
+     ],
+     "induction": [
+      0.0,
+      0.0
+     ],
+     "inter": [
+      -52.527302930799806,
+      0.0065036024946835665
+     ],
+     "alone": [
+      -20.94616969208749,
+      0.1539300335565381
+     ],
+     "error_kind": "SE over runs",
+     "n_frames": 33,
+     "bonded_max_abs": 1.2369127944111824e-10,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 55.0062599604022
+    },
+    "b1": {
+     "coulomb": [
+      -11.264696499401657,
+      0.030203850736989293
+     ],
+     "lj": [
+      -37.88770336018112,
+      0.038425534544061266
+     ],
+     "induction": [
+      0.0,
+      0.0
+     ],
+     "inter": [
+      -49.15239985958278,
+      0.009980750285391082
+     ],
+     "alone": [
+      -1.854696343809713,
+      0.15963206149169581
+     ],
+     "error_kind": "SE over runs",
+     "n_frames": 33,
+     "bonded_max_abs": 1.2369127944111824e-10,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 51.63135688918517
+    },
+    "b2": {
+     "coulomb": [
+      -7.595964643626492,
+      0.022351135578430267
+     ],
+     "lj": [
+      -37.88770336018112,
+      0.038425534544061266
+     ],
+     "induction": [
+      0.0,
+      0.0
+     ],
+     "inter": [
+      -45.483668003807615,
+      0.01608958718598393
+     ],
+     "alone": [
+      -33.89047133901815,
+      0.16412552638817846
+     ],
+     "error_kind": "SE over runs",
+     "n_frames": 33,
+     "bonded_max_abs": 1.2369127944111824e-10,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 47.962625033410006
+    },
+    "r0": {
+     "coulomb": [
+      -10.359847664020299,
+      0.028581496665270885
+     ],
+     "lj": [
+      -36.99355356088079,
+      0.03751869192897785
+     ],
+     "induction": [
+      2.3755490723976003,
+      0.006816540309984324
+     ],
+     "inter": [
+      -44.97785215250349,
+      0.002124854934421214
+     ],
+     "alone": [
+      -84.86800760916653,
+      0.1538830206395252
+     ],
+     "error_kind": "SE over runs",
+     "n_frames": 33,
+     "bonded_max_abs": 1.2369127944111824e-10,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 47.45680918210588
+    },
+    "r1": {
+     "coulomb": [
+      -7.595964643626492,
+      0.022351135578430267
+     ],
+     "lj": [
+      -36.96172789005839,
+      0.03748641447983147
+     ],
+     "induction": [
+      1.6973183410446853,
+      0.005224251534214015
+     ],
+     "inter": [
+      -42.8603741926402,
+      0.010156854067847063
+     ],
+     "alone": [
+      -40.96398627491291,
+      0.1588868470465858
+     ],
+     "error_kind": "SE over runs",
+     "n_frames": 33,
+     "bonded_max_abs": 1.2369127944111824e-10,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 45.33933122224259
+    }
+   },
+   "step_0a": {
+    "model": "m1",
+    "u_gas": [
+     -21.842996850074275,
+     0.03236579846924584
+    ],
+    "relaxation": 0.8968271579867846,
+    "lj_only_bound": 39.46983323179673,
+    "coulomb_share": 0.27870457369389595,
+    "dh_vap_from_frames": 54.10943280241541,
+    "dh_vap_md": [
+     54.56,
+     0.05
+    ],
+    "bound_minus_target": -0.8786667682032743,
+    "rule": "none pre-registered (B gives the number for DMC only); for the author",
+    "d2_reproduced": true
+   },
+   "step_0b": {
+    "b1": {
+     "dh_vap_fixed_structure": 51.63135688918517,
+     "minus_target": 11.282856889185169,
+     "minus_m1_relaxation": 50.734529731198386,
+     "verdict": "out"
+    },
+    "b2": {
+     "dh_vap_fixed_structure": 47.962625033410006,
+     "minus_target": 7.614125033410005,
+     "minus_m1_relaxation": 47.06579787542322,
+     "verdict": "out"
+    },
+    "r0": {
+     "dh_vap_fixed_structure": 47.45680918210588,
+     "minus_target": 7.108309182105877,
+     "minus_m1_relaxation": 46.559982024119094,
+     "verdict": "out"
+    },
+    "r1": {
+     "dh_vap_fixed_structure": 45.33933122224259,
+     "minus_target": 4.990831222242591,
+     "minus_m1_relaxation": 44.44250406425581,
+     "verdict": "out"
+    }
+   }
+  },
+  "DMC": {
+   "RT_kJ_mol": 2.4789570296023884,
+   "target": {
+    "value": 38.02,
+    "uncertainty": "+-0.19 kJ/mol (printed)",
+    "kind": "measured",
+    "T_C": 25.0,
+    "ledger_id": "kozlova2008_table1_dmc_dhvap"
+   },
+   "complete": true,
+   "models": {
+    "m1": {
+     "coulomb": [
+      -16.70591693480773,
+      0.005874327495231313
+     ],
+     "lj": [
+      -32.337309243893216,
+      0.016036473941422713
+     ],
+     "induction": [
+      0.0,
+      0.0
+     ],
+     "inter": [
+      -49.04322617870095,
+      0.010162146446194953
+     ],
+     "alone": [
+      -55.593973475021706,
+      0.1472258466601133
+     ],
+     "error_kind": "half the difference of the halves",
+     "n_frames": 26,
+     "bonded_max_abs": 9.276845958083868e-11,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 51.52218320830334
+    },
+    "b1": {
+     "coulomb": [
+      -12.854660614660075,
+      0.004520104259987612
+     ],
+     "lj": [
+      -32.337309243893216,
+      0.016036473941422713
+     ],
+     "induction": [
+      0.0,
+      0.0
+     ],
+     "inter": [
+      -45.1919698585533,
+      0.011516369681441319
+     ],
+     "alone": [
+      -30.823340599059044,
+      0.14019811125141501
+     ],
+     "error_kind": "half the difference of the halves",
+     "n_frames": 26,
+     "bonded_max_abs": 9.276845958083868e-11,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 47.67092688815569
+    },
+    "b2": {
+     "coulomb": [
+      -8.407707953257365,
+      0.013434055481482687
+     ],
+     "lj": [
+      -32.337309243893216,
+      0.016036473941422713
+     ],
+     "induction": [
+      0.0,
+      0.0
+     ],
+     "inter": [
+      -40.74501719715059,
+      0.0026024184599435785
+     ],
+     "alone": [
+      -18.882845760739855,
+      0.13803367852130144
+     ],
+     "error_kind": "half the difference of the halves",
+     "n_frames": 26,
+     "bonded_max_abs": 9.276845958083868e-11,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 43.22397422675298
+    },
+    "r0": {
+     "coulomb": [
+      -10.978150166751858,
+      0.015632561921854027
+     ],
+     "lj": [
+      -31.179633572962338,
+      0.01546236817506319
+     ],
+     "induction": [
+      2.53603693265583,
+      0.0022000801670762904
+     ],
+     "inter": [
+      -39.62174680705838,
+      0.0023702739138649065
+     ],
+     "alone": [
+      -53.493918813490396,
+      0.15409346140095792
+     ],
+     "error_kind": "half the difference of the halves",
+     "n_frames": 26,
+     "bonded_max_abs": 9.276845958083868e-11,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 42.10070383666077
+    },
+    "r1": {
+     "coulomb": [
+      -8.407707953257365,
+      0.013434055481482687
+     ],
+     "lj": [
+      -31.454791737318036,
+      0.015598822531135426
+     ],
+     "induction": [
+      2.0856452668523917,
+      0.002390051862164899
+     ],
+     "inter": [
+      -37.77685442372301,
+      0.00022528481251882226
+     ],
+     "alone": [
+      -26.062655185465182,
+      0.14571124468750085
+     ],
+     "error_kind": "half the difference of the halves",
+     "n_frames": 26,
+     "bonded_max_abs": 9.276845958083868e-11,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 40.2558114533254
+    }
+   },
+   "step_0a": {
+    "model": "m1",
+    "u_gas": [
+     -56.698021724314565,
+     0.01721504507941836
+    ],
+    "relaxation": 1.104048249292859,
+    "lj_only_bound": 33.71221802420275,
+    "coulomb_share": 0.3406365819804686,
+    "dh_vap_from_frames": 50.41813495901048,
+    "dh_vap_md": [
+     50.23,
+     0.03
+    ],
+    "bound_minus_target": -4.307781975797255,
+    "rule": "B \u00a73 row 0a: yes if bound >= target - band",
+    "verdict": "no"
+   },
+   "step_0b": {
+    "b1": {
+     "dh_vap_fixed_structure": 47.67092688815569,
+     "minus_target": 9.650926888155688,
+     "minus_m1_relaxation": 46.56687863886283,
+     "verdict": "out"
+    },
+    "b2": {
+     "dh_vap_fixed_structure": 43.22397422675298,
+     "minus_target": 5.203974226752976,
+     "minus_m1_relaxation": 42.11992597746012,
+     "verdict": "out"
+    },
+    "r0": {
+     "dh_vap_fixed_structure": 42.10070383666077,
+     "minus_target": 4.080703836660767,
+     "minus_m1_relaxation": 40.99665558736791,
+     "verdict": "out"
+    },
+    "r1": {
+     "dh_vap_fixed_structure": 40.2558114533254,
+     "minus_target": 2.2358114533253968,
+     "minus_m1_relaxation": 39.15176320403254,
+     "verdict": "in"
+    }
+   }
+  },
+  "EC": {
+   "RT_kJ_mol": 2.5953595062565338,
+   "target": {
+    "value": 60.96,
+    "uncertainty": null,
+    "kind": "quoted",
+    "T_C": 39.0,
+    "ledger_id": "caleman2012_ec_oplsaa"
+   },
+   "complete": true,
+   "models": {
+    "m0": {
+     "coulomb": [
+      -25.969506039670332,
+      0.022543641531667546
+     ],
+     "lj": [
+      -33.985732631328936,
+      0.038230209840460105
+     ],
+     "induction": [
+      0.0,
+      0.0
+     ],
+     "inter": [
+      -59.955238670999265,
+      0.060773851372125876
+     ],
+     "alone": [
+      74.46911392172697,
+      0.05036860875790694
+     ],
+     "error_kind": "half the difference of the halves",
+     "n_frames": 31,
+     "bonded_max_abs": 3.637978807091713e-10,
+     "bonded_cancel": true,
+     "dh_vap_fixed_structure": 62.5505981772558
+    }
+   },
+   "step_0a": {
+    "model": "m0",
+    "u_gas": [
+     73.97,
+     0.03
+    ],
+    "relaxation": 0.49911392172697333,
+    "lj_only_bound": 36.0819782158585,
+    "coulomb_share": 0.4331482388415868,
+    "dh_vap_from_frames": 62.05148425552883,
+    "dh_vap_md": [
+     62.0,
+     0.05
+    ],
+    "bound_minus_target": -24.878021784141502
+   }
+  }
+ }
+}
