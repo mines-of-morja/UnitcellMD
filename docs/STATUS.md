@@ -30,6 +30,9 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — M1's thermostat target at −20 °C is confirmed.** Three new 1 ns checks give T_com = 253.153 ± 0.144 K for T₀ = 253.15 K, outcome A of the fixed reading. The
+  failed check of the 100 ns run was scatter; its values stay upper limits. [Study](../studies/2026-12-31_m1-Tm20-tcom-repeat/README.md).
+
 - **2026-12-31 — two confirmation calculations planned and queued** (branch `claude/confirm-1231`; readings fixed before the runs, no result yet).
   - **T_com of M1 at −20 °C:** three more 1 ns checks with new seeds, same build as the failed one. ADR 0020's own rule on their mean decides
     whether the thermostat target stays. [Study](../studies/2026-12-31_m1-Tm20-tcom-repeat/README.md).

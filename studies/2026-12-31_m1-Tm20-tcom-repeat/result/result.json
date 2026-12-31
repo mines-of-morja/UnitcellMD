@@ -1,0 +1,64 @@
+{
+ "T0_K": 253.15,
+ "verdict_three_new": {
+  "T_com_K": 253.15316712180018,
+  "se_K": 0.14369946759726052,
+  "deviation_K": 0.0031671218001747548,
+  "allowed_K": 0.5,
+  "pass": true
+ },
+ "outcome": "A: the target is confirmed",
+ "three_new_with_scatter_error": {
+  "T_com_K": 253.15316712180018,
+  "se_K": 0.1372620909910523,
+  "deviation_K": 0.0031671218001747548,
+  "allowed_K": 0.5,
+  "pass": true
+ },
+ "all_four_reported_only": {
+  "T_com_K": 252.94829156360933,
+  "se_K": 0.13481041238517077,
+  "deviation_K": -0.2017084363906747,
+  "allowed_K": 0.5,
+  "pass": true,
+  "se_from_scatter_K": 0.2267034079047708
+ },
+ "single_runs": [
+  {
+   "T_com_K": 253.37769557881882,
+   "se_K": 0.26674998227725766,
+   "deviation_K": 0.22769557881881042,
+   "allowed_K": 0.5334999645545153,
+   "pass": true,
+   "T_onstep_K": 250.17251153282461
+  },
+  {
+   "T_com_K": 253.17769790000287,
+   "se_K": 0.2465769290478268,
+   "deviation_K": 0.027697900002863207,
+   "allowed_K": 0.5,
+   "pass": true,
+   "T_onstep_K": 250.15031937959742
+  },
+  {
+   "T_com_K": 252.90410788657888,
+   "se_K": 0.23214240867633573,
+   "deviation_K": -0.24589211342112094,
+   "allowed_K": 0.5,
+   "pass": true,
+   "T_onstep_K": 250.11634251679337
+  }
+ ],
+ "first_check": {
+  "T_com_K": 252.33366488903673,
+  "se_K": 0.32393783926817155,
+  "deviation_K": -0.8163351109632799,
+  "allowed_K": 0.6478756785363431,
+  "pass": false
+ },
+ "seeds": [
+  20261401,
+  20261402,
+  20261403
+ ]
+}
