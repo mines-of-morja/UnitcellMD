@@ -30,6 +30,15 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — BW-3, more DMC and EMC pairs: part 1 is running (CPU queue, about 62 h), the trimers wait.** Written by Claude, for the author to check. Plan, code,
+  tests and geometries: `studies/2026-12-31_bw3-pairs-trimers`.
+  - **Pairs:** 47 DMC and 13 EMC pairs bring 2 SE below 0.10. Recommended: 48 new DMC and 16 new EMC pairs, 62 h of the CPU worker. The reading
+    comes from the new pairs alone.
+  - **Trimers (all bands proposed):** three-body energy by MP2/aug-cc-pVDZ plus damped ATM. R0, R1 and ATM expect +1 to +2 kJ/mol per molecule
+    against an excess of 12 to 14, so the three-body term is not expected to carry it. This is a model estimate, not QM.
+  - **Decided 2026-12-31** ([record](decisions/author-2026-12-31.md)): 48 + 16 new pairs, read without the old ones; R1 keeps its own q′.
+  - **Waiting for the author:** whether and how part 2 runs (README §11).
+
 - **2026-12-31 — M1 control A1 is finished and analysed (GRU-4, its M1 half).** `studies/2026-12-21_gruber-m1-control-A1` §6,
   `result/result.json`, `analyze.py` with a test. Written by Claude, for the author to check.
   - **Density** within 0.4 % of Gruber at all five temperatures. **Viscosity** 2.3 (45 °C) to 4.6 times (−20 °C) too high; the
