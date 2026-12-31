@@ -1,0 +1,272 @@
+{
+ "45": {
+  "drift_of_the_box_nm": 4.2500262024791624e-05,
+  "yeh_hummer_1e-10": 0.3205,
+  "species": {
+   "Li": {
+    "own": 1.3737,
+    "se": 0.0521,
+    "project": 1.3747,
+    "ratio": 0.9993,
+    "corrected": 1.6943,
+    "R_nm": 0.281
+   },
+   "PF6": {
+    "own": 2.0957,
+    "se": 0.0246,
+    "project": 2.0962,
+    "ratio": 0.9998,
+    "corrected": 2.4163,
+    "R_nm": 0.197
+   },
+   "EC": {
+    "own": 3.304,
+    "se": 0.0396,
+    "project": 3.3036,
+    "ratio": 1.0001,
+    "corrected": 3.6245,
+    "R_nm": 0.131
+   },
+   "DMC": {
+    "own": 2.5868,
+    "se": 0.0397,
+    "project": 2.5873,
+    "ratio": 0.9998,
+    "corrected": 2.9074,
+    "R_nm": 0.164
+   },
+   "EMC": {
+    "own": 2.3022,
+    "se": 0.051,
+    "project": 2.3026,
+    "ratio": 0.9998,
+    "corrected": 2.6227,
+    "R_nm": 0.181
+   },
+   "VC": {
+    "own": 3.8751,
+    "se": 0.008,
+    "project": 3.8746,
+    "ratio": 1.0002,
+    "corrected": 4.1957,
+    "R_nm": 0.113
+   }
+  }
+ },
+ "25": {
+  "drift_of_the_box_nm": 7.99521499703637e-05,
+  "yeh_hummer_1e-10": 0.1682,
+  "species": {
+   "Li": {
+    "own": 0.6741,
+    "se": 0.014,
+    "project": 0.6741,
+    "ratio": 0.9999,
+    "corrected": 0.8423,
+    "R_nm": 0.295
+   },
+   "PF6": {
+    "own": 1.0625,
+    "se": 0.0633,
+    "project": 1.0623,
+    "ratio": 1.0002,
+    "corrected": 1.2308,
+    "R_nm": 0.202
+   },
+   "EC": {
+    "own": 1.7914,
+    "se": 0.0134,
+    "project": 1.7913,
+    "ratio": 1.0,
+    "corrected": 1.9596,
+    "R_nm": 0.127
+   },
+   "DMC": {
+    "own": 1.3201,
+    "se": 0.0139,
+    "project": 1.32,
+    "ratio": 1.0001,
+    "corrected": 1.4883,
+    "R_nm": 0.167
+   },
+   "EMC": {
+    "own": 1.1885,
+    "se": 0.0193,
+    "project": 1.1885,
+    "ratio": 1.0,
+    "corrected": 1.3567,
+    "R_nm": 0.183
+   },
+   "VC": {
+    "own": 1.9131,
+    "se": 0.0846,
+    "project": 1.912,
+    "ratio": 1.0005,
+    "corrected": 2.0813,
+    "R_nm": 0.119
+   }
+  }
+ },
+ "10": {
+  "drift_of_the_box_nm": 6.512667520297555e-05,
+  "yeh_hummer_1e-10": 0.0831,
+  "species": {
+   "Li": {
+    "own": 0.3255,
+    "se": 0.0075,
+    "project": 0.3254,
+    "ratio": 1.0003,
+    "corrected": 0.4086,
+    "R_nm": 0.299
+   },
+   "PF6": {
+    "own": 0.5446,
+    "se": 0.0065,
+    "project": 0.5446,
+    "ratio": 1.0001,
+    "corrected": 0.6277,
+    "R_nm": 0.194
+   },
+   "EC": {
+    "own": 0.973,
+    "se": 0.012,
+    "project": 0.9729,
+    "ratio": 1.0001,
+    "corrected": 1.0561,
+    "R_nm": 0.116
+   },
+   "DMC": {
+    "own": 0.6649,
+    "se": 0.0077,
+    "project": 0.6648,
+    "ratio": 1.0002,
+    "corrected": 0.748,
+    "R_nm": 0.163
+   },
+   "EMC": {
+    "own": 0.6255,
+    "se": 0.008,
+    "project": 0.6254,
+    "ratio": 1.0001,
+    "corrected": 0.7085,
+    "R_nm": 0.172
+   },
+   "VC": {
+    "own": 1.2271,
+    "se": 0.0264,
+    "project": 1.2272,
+    "ratio": 0.9999,
+    "corrected": 1.3102,
+    "R_nm": 0.093
+   }
+  }
+ },
+ "-5": {
+  "drift_of_the_box_nm": 4.7554972088637015e-05,
+  "yeh_hummer_1e-10": 0.0384,
+  "species": {
+   "Li": {
+    "own": 0.1489,
+    "se": 0.0047,
+    "project": 0.1488,
+    "ratio": 1.0007,
+    "corrected": 0.1873,
+    "R_nm": 0.3
+   },
+   "PF6": {
+    "own": 0.2497,
+    "se": 0.0027,
+    "project": 0.2497,
+    "ratio": 1.0001,
+    "corrected": 0.2881,
+    "R_nm": 0.195
+   },
+   "EC": {
+    "own": 0.4389,
+    "se": 0.0145,
+    "project": 0.4389,
+    "ratio": 1.0001,
+    "corrected": 0.4773,
+    "R_nm": 0.118
+   },
+   "DMC": {
+    "own": 0.3091,
+    "se": 0.0022,
+    "project": 0.309,
+    "ratio": 1.0002,
+    "corrected": 0.3475,
+    "R_nm": 0.162
+   },
+   "EMC": {
+    "own": 0.2728,
+    "se": 0.0115,
+    "project": 0.2728,
+    "ratio": 1.0,
+    "corrected": 0.3111,
+    "R_nm": 0.18
+   },
+   "VC": {
+    "own": 0.5037,
+    "se": 0.0449,
+    "project": 0.504,
+    "ratio": 0.9995,
+    "corrected": 0.5421,
+    "R_nm": 0.104
+   }
+  }
+ },
+ "-20": {
+  "drift_of_the_box_nm": 5.8457852539994803e-05,
+  "yeh_hummer_1e-10": 0.0102,
+  "species": {
+   "Li": {
+    "own": 0.0505,
+    "se": 0.0025,
+    "project": 0.0505,
+    "ratio": 1.0006,
+    "corrected": 0.0607,
+    "R_nm": 0.244
+   },
+   "PF6": {
+    "own": 0.0812,
+    "se": 0.0051,
+    "project": 0.0812,
+    "ratio": 1.0002,
+    "corrected": 0.0914,
+    "R_nm": 0.162
+   },
+   "EC": {
+    "own": 0.1512,
+    "se": 0.0082,
+    "project": 0.1512,
+    "ratio": 1.0001,
+    "corrected": 0.1614,
+    "R_nm": 0.092
+   },
+   "DMC": {
+    "own": 0.1038,
+    "se": 0.0099,
+    "project": 0.1037,
+    "ratio": 1.0004,
+    "corrected": 0.114,
+    "R_nm": 0.13
+   },
+   "EMC": {
+    "own": 0.093,
+    "se": 0.0061,
+    "project": 0.093,
+    "ratio": 1.0001,
+    "corrected": 0.1032,
+    "R_nm": 0.144
+   },
+   "VC": {
+    "own": 0.2091,
+    "se": 0.0216,
+    "project": 0.209,
+    "ratio": 1.0005,
+    "corrected": 0.2192,
+    "R_nm": 0.068
+   }
+  }
+ }
+}
