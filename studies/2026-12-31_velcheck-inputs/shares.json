@@ -31,7 +31,7 @@
     -0.071,
     0.426
    ],
-   "leak_expected": -0.015,
+   "leak_expected": -0.014,
    "fast part, lag 0 to 1 ps, from the log": 0.83
   },
   "share": {
@@ -490,6 +490,22 @@
     0.14
    ]
   },
+  "LJ_share_leaving_one_run_out": [
+   0.14,
+   0.16,
+   0.19,
+   0.08,
+   0.06,
+   0.14
+  ],
+  "eta_slow_by_run_from_log": [
+   4.98,
+   4.03,
+   3.76,
+   5.04,
+   3.56,
+   3.71
+  ],
   "share_block_errors": {
    "LJ cyc-cyc": [
     0.012,
@@ -1203,6 +1219,20 @@
     0.062
    ]
   },
+  "LJ_share_leaving_one_run_out": [
+   0.21,
+   0.1,
+   0.12,
+   0.12,
+   0.18
+  ],
+  "eta_slow_by_run_from_log": [
+   5.44,
+   4.67,
+   3.8,
+   4.64,
+   7.39
+  ],
   "share_block_errors": {
    "LJ cyc-cyc": [
     -0.029,
@@ -1451,7 +1481,7 @@
     1.284,
     0.383
    ],
-   "leak_expected": -0.069,
+   "leak_expected": -0.068,
    "fast part, lag 0 to 1 ps, from the log": 1.24
   },
   "share": {
@@ -1910,6 +1940,22 @@
     0.094
    ]
   },
+  "LJ_share_leaving_one_run_out": [
+   0.55,
+   0.73,
+   0.72,
+   0.74,
+   0.73,
+   0.73
+  ],
+  "eta_slow_by_run_from_log": [
+   29.78,
+   28.9,
+   30.5,
+   47.08,
+   31.03,
+   31.28
+  ],
   "share_block_errors": {
    "LJ cyc-cyc": [
     0.034,
@@ -2624,6 +2670,22 @@
     0.116
    ]
   },
+  "LJ_share_leaving_one_run_out": [
+   0.5,
+   0.76,
+   0.75,
+   0.77,
+   0.74,
+   0.75
+  ],
+  "eta_slow_by_run_from_log": [
+   52.49,
+   41.34,
+   43.25,
+   80.87,
+   45.91,
+   42.52
+  ],
   "share_block_errors": {
    "LJ cyc-cyc": [
     0.028,
@@ -2844,6 +2906,241 @@
    "r6 lin-lin": [
     -1.011,
     0.274
+   ]
+  }
+ },
+ "EMC": {
+  "runs": [
+   "emc_s1a",
+   "emc_s2a",
+   "emc_s3a"
+  ],
+  "cut_ps": 48,
+  "G_molecular_lag0_GPa": 7.1,
+  "eta_slow_mPa_s": {
+   "frames": [
+    0.503,
+    0.483
+   ],
+   "log": [
+    1.088,
+    0.119
+   ],
+   "frames minus log": [
+    -0.585,
+    0.385
+   ],
+   "sum of parts minus log": [
+    0.002,
+    0.006
+   ],
+   "fast_leak": [
+    -0.0,
+    0.377
+   ],
+   "leak_expected": -0.007,
+   "fast part, lag 0 to 1 ps, from the log": 0.69
+  },
+  "share": {
+   "LJ lin-lin": [
+    0.33,
+    0.178
+   ],
+   "Coulomb lin-lin": [
+    0.678,
+    0.165
+   ],
+   "all lin-lin": [
+    1.008,
+    0.013
+   ],
+   "LJ": [
+    0.33,
+    0.178
+   ],
+   "Coulomb": [
+    0.678,
+    0.165
+   ],
+   "r12": [
+    2.072,
+    0.646
+   ],
+   "r6": [
+    -1.742,
+    0.48
+   ],
+   "kinetic": [
+    -0.008,
+    0.013
+   ]
+  },
+  "share_without_noise_removal": {
+   "LJ lin-lin": [
+    0.327,
+    0.055
+   ],
+   "Coulomb lin-lin": [
+    0.681,
+    0.071
+   ],
+   "all lin-lin": [
+    1.008,
+    0.016
+   ],
+   "LJ": [
+    0.327,
+    0.055
+   ],
+   "Coulomb": [
+    0.681,
+    0.071
+   ],
+   "r12": [
+    2.075,
+    0.873
+   ],
+   "r6": [
+    -1.748,
+    0.927
+   ],
+   "kinetic": [
+    -0.008,
+    0.016
+   ]
+  },
+  "share_frames": {
+   "LJ lin-lin": [
+    0.025,
+    2.058
+   ],
+   "Coulomb lin-lin": [
+    0.974,
+    1.878
+   ],
+   "all lin-lin": [
+    0.999,
+    0.186
+   ],
+   "LJ": [
+    0.025,
+    2.058
+   ],
+   "Coulomb": [
+    0.974,
+    1.878
+   ],
+   "r12": [
+    3.138,
+    14.346
+   ],
+   "r6": [
+    -3.112,
+    12.289
+   ],
+   "kinetic": [
+    0.001,
+    0.186
+   ]
+  },
+  "share_half_cut": {
+   "LJ lin-lin": [
+    0.437,
+    0.125
+   ],
+   "Coulomb lin-lin": [
+    0.57,
+    0.112
+   ],
+   "all lin-lin": [
+    1.006,
+    0.014
+   ],
+   "LJ": [
+    0.437,
+    0.125
+   ],
+   "Coulomb": [
+    0.57,
+    0.112
+   ],
+   "r12": [
+    1.935,
+    0.429
+   ],
+   "r6": [
+    -1.498,
+    0.306
+   ],
+   "kinetic": [
+    -0.006,
+    0.014
+   ]
+  },
+  "LJ_share_leaving_one_run_out": [
+   0.36,
+   0.48,
+   0.18
+  ],
+  "eta_slow_by_run_from_log": [
+   1.18,
+   1.23,
+   0.85
+  ],
+  "share_block_errors": {
+   "LJ lin-lin": [
+    0.33,
+    0.141
+   ],
+   "Coulomb lin-lin": [
+    0.678,
+    0.14
+   ],
+   "all lin-lin": [
+    1.008,
+    0.015
+   ],
+   "LJ": [
+    0.33,
+    0.141
+   ],
+   "Coulomb": [
+    0.678,
+    0.14
+   ],
+   "r12": [
+    2.072,
+    0.41
+   ],
+   "r6": [
+    -1.742,
+    0.331
+   ],
+   "kinetic": [
+    -0.008,
+    0.015
+   ]
+  },
+  "share_by_run": {
+   "LJ": [
+    0.28,
+    0.07,
+    0.75
+   ],
+   "Coulomb": [
+    0.71,
+    0.92,
+    0.29
+   ]
+  },
+  "r12_r6_by_pair": {
+   "r12 lin-lin": [
+    2.072,
+    0.646
+   ],
+   "r6 lin-lin": [
+    -1.742,
+    0.48
    ]
   }
  }

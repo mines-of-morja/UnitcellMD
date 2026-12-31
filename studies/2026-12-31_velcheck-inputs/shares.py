@@ -4,7 +4,7 @@
 SPLITDIR has the npz files of stress_split.py. Shear components, skip and temperature T0 are the project's, the cut-off lag is its t_cut.
 Two estimators of eta_part = V/kT * integral of <P_part(0) P_total(t)>, both time orders averaged, both additive:
   frames  both factors from the 1 ps frames, trapezoid (this is the total that E14 compares with the log);
-  log     P_total(t) from the logged 3 fs tensor: eta_part = V/kT <P_part(0) J(0)>, J = half the integral over 1 ps < |t| < cut. Less noise.
+  log     P_total(t) from the logged tensor (every 2 or 3 fs): eta_part = V/kT <P_part(0) J(0)>, J = half the integral over 1 ps < |t| < cut. Less noise.
 In "log" the fast part F of the total (frame value minus the log's mean over 1 ps) is taken off every part with its regression factor: F has no
 correlation with J beyond noise (`fast_leak`; `leak_expected` is the same from all origins of the log), so this only removes noise.
 Errors: jackknife over the runs; `share_block_errors` has the jackknife over 3 blocks of time origins per run.
@@ -91,9 +91,8 @@ def eta_frames(a, tot, cut):
     return c.sum(0) - (c[0] + c[-1]) / 2
 
 
-def windows(log, t_frames, cut):
+def windows(log, t_frames, cut, dt):
     """J and the 1 ps mean of the logged stress around each frame, from the running integral"""
-    dt = 0.003
     run = np.concatenate(
         [np.zeros((1, 5)), np.cumsum((log[1:] + log[:-1]) / 2 * dt, 0)]
     )
@@ -105,7 +104,7 @@ def windows(log, t_frames, cut):
     return J(cut), J(cut / 2), at(t + 0.5) - at(t - 0.5)
 
 
-def log_only(log, cut, skip, dt=0.003):
+def log_only(log, cut, skip, dt):
     """from all origins of the log: the integral over lag 0 to 1 ps, and <F J> with F = 0.1 ps mean minus 1 ps mean"""
     run = np.concatenate(
         [np.zeros((1, 5)), np.cumsum((log[1:] + log[:-1]) / 2 * dt, 0)]
@@ -113,7 +112,9 @@ def log_only(log, cut, skip, dt=0.003):
     n = lambda t: round(t / dt)
     i = np.arange(n(skip + cut), len(log) - n(cut) - 2)
     J = (run[i + n(cut)] - run[i + n(1)] + run[i - n(1)] - run[i - n(cut)]) / 2
-    F = (run[i + 16] - run[i - 16]) / (32 * dt) - (run[i + n(0.5)] - run[i - n(0.5)])
+    F = (run[i + n(0.05)] - run[i - n(0.05)]) / (2 * n(0.05) * dt) - (
+        run[i + n(0.5)] - run[i - n(0.5)]
+    )
     return (log[i] * (run[i + n(1)] - run[i - n(1)]) / 2).mean(), (F * J).mean()
 
 
@@ -176,12 +177,15 @@ def main():
             fac = V / (KB * T) / BAR * 1e-4  # bar^2 ps -> mPa s
             tot = sum(parts.values())
             t = np.arange(len(tot), dtype=float)
-            log = shear(
-                np.loadtxt(Path(runs) / run / "out/thermo.tsv", usecols=range(9, 15))
+            log = np.loadtxt(
+                Path(runs) / run / "out/thermo.tsv", usecols=(1, *range(9, 15))
             )
+            dt = log[1, 0] - log[0, 0]  # 3 fs in A1, 2 fs in the EMC runs
+            assert log[0, 0] == 0 and np.allclose(np.diff(log[:, 0]), dt, atol=2e-6)
+            log = shear(log[:, 1:])
             keep = (t >= skip + cut) & (t <= t[-1] - cut - 1)
-            lo.append(np.array(log_only(log, cut, skip)) * fac)
-            J, Jh, mean = windows(log, t[keep], cut)
+            lo.append(np.array(log_only(log, cut, skip, dt)) * fac)
+            J, Jh, mean = windows(log, t[keep], cut, dt)
             F = tot[keep] - mean
             leak.append(blocks((F * J).mean(1)) * fac)
             logc.append(blocks((mean * J).mean(1)) * fac)
@@ -227,6 +231,19 @@ def main():
             ("share_half_cut", half),
         ):
             d[name] = {k: jack(v, sm(e)) for k, v in table(e, pairs).items()}
+        d["LJ_share_leaving_one_run_out"] = [
+            round(float(np.delete(a, i).mean() / np.delete(b, i).mean()), 2)
+            for a, b in [
+                (
+                    table(lg, pairs)["LJ"].reshape(-1, BLOCKS).mean(1),
+                    sm(lg).reshape(-1, BLOCKS).mean(1),
+                )
+            ]
+            for i in range(len(a))
+        ]
+        d["eta_slow_by_run_from_log"] = [
+            round(float(x), 2) for x in logc.reshape(-1, BLOCKS).mean(1)
+        ]
         d["share_block_errors"] = {
             k: jack(v, sm(lg), by_run=False) for k, v in table(lg, pairs).items()
         }
