@@ -82,7 +82,7 @@ def eta_z(Mcurves, dt, z, k2, T, mass, vol):
 
 def fit(T, label, out, gfiles, ufiles):
     rng = np.random.default_rng(1)
-    zmax = {"T45": 200, "T25": 300, "T10": 500, "Tm5": 800, "Tm20": 1500}.get(label.split("_")[0], 100)
+    zmax = {"T45": 200, "T25": 300, "T10": 500, "Tm5": 800, "Tm20": 1500, "emc": 45}.get(label.split("_")[0], 100)
     tz = np.geomspace(10, zmax, 9)
     skip = 100 if "emc" in label or "gk" in label else 500
     G = np.array([np.load(f)["G"] for f in gfiles])

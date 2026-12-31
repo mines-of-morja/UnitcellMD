@@ -52,3 +52,33 @@ so G_s and τ_s depend on where the cut is put; the same cut at 1 and 5 ps is re
 | 12 | from 45 to −20 °C G_s rises by less than 1.5, τ_s by the rest of the factor in η | same | G_s carries more than half of ln η |
 | 13 | fast part below 0.5 mPa s, nearly independent of temperature | Enskog-like, collisional | above a quarter of η at 25 °C |
 | 14 | neat EMC: G_s like the electrolyte's, τ_s shorter | no salt, no Li⁺ clusters | — |
+
+## 4. Result: is the number right?
+
+**In short.** The chain from the stored files to D, σ and η has no hidden factor. The reported viscosity is nevertheless wrong, and in the other direction than
+suspected: the project's fit reads it **too low**, by 10 to 50 %, because the stress relaxes for much longer than the window of the fit. The model is even more viscous than reported.
+
+### 4.1 Diffusion (criteria 1 to 3): no finding
+
+| check | result | limit |
+|---|---|---|
+| own unwrapping from folded positions against the stored unwrapped ones | equal to 10⁻¹³ nm in all 70 runs read; box constant | none left |
+| largest step of a molecule centre | 0.68 nm in 2 ps (45 °C); half a box is 2.1 nm. The expectation "below 0.3 nm" was wrong, the limit of 1 nm holds | – |
+| drift of the box's centre in 30 ns | below 10⁻⁴ nm | – |
+| D, own code against the project's, 6 species × 5 temperatures (`result/diffusion.json`) | ratio 0.9993 to 1.0007 | 0.1 % |
+| velocities against positions | not repeated: `velcheck-velocities` §5, displacement against ∫v dt has slope 1.0000 | 0.01 % |
+
+### 4.2 The pressure tensor and the prefactor (criteria 4, 5, 7, 8): no finding
+
+- **Prefactor, units, components, integration:** own Green–Kubo equals V-1's `running_eta` to 10⁻¹⁵ on the same data (`compare_gk.py`). Off-diagonal and diagonal parts
+  agree with each other within two standard errors at all temperatures, Helfand's form with Green–Kubo at long lags within about one.
+- **Tensor of single frames:** not repeated: `velcheck-inputs/tensor.json`, own evaluation from printed parameters within 2 bar of the stored rows.
+- **The decisive test, `memory.py`:** the stored tensor's G(t) is put into the equation of motion of the transverse momentum, and the motion it predicts is compared with the
+  motion seen in the positions of *other* runs. Nothing is fitted. Ratio predicted/measured of the growth between 4 and 40 ps, smallest box vector:
+
+| 45 °C | 25 °C | 10 °C | −5 °C | −20 °C | together |
+|---|---|---|---|---|---|
+| 0.987(58) | 1.060(88) | 1.009(124) | 0.950(88) | 0.973(96) | **0.994(37)** |
+
+  An error factor f in the shear stress would show as 1/f². So f = 1.00 ± 0.02, and **an error of more than 8 % in the viscosity from tensor, volume, temperature or prefactor is
+  excluded (2 SE)**. Water (SPC/Fw, CPU engine) 0.93(6), neat EMC 1.23(16). At larger k the ratio falls slowly, the usual k dependence of η.
