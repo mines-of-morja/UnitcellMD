@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import stats
+
 from velo import FORMULA, IUPAC, dump
 
 HERE = Path(__file__).resolve().parent
