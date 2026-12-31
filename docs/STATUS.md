@@ -36,6 +36,14 @@ Last update: 2026-12-31.
   - **Li⁺(EC)₄:** the stored flat cluster has S₄ symmetry, so its optimizer could not leave a saddle point. New start with twisted rings, then the same
     single point. [Study](../studies/2026-12-31_li-ec4-twisted/README.md). Open, the author's: a frequency calculation (about 10 h of CPU).
 
+- **2026-12-31 — R1 tested on neat EMC, DMC and EC against existing QM; one question to settle before any R1 liquid run.**
+  [Study](../studies/2026-12-31_r1-conformers-pairs/README.md), rules committed before the results. Written by Claude, for the author to check.
+  - **Conformers:** R1 fails (largest miss 11.6 kJ/mol; M1 15.7, R0 12.9). F2's condition for R1-t is met.
+  - **Contact pairs against SAPT2+:** R1 agrees for EMC (ρ 0.89), underbinds DMC (0.87, narrow) and EC (0.57). They do not explain EMC's excess ΔH_vap.
+  - **Positive induction of cohesion step 0:** a matter of definition, not a bug; the true response is negative in every pair. But R1's q′ were fitted
+    without the dipoles a molecule induces in itself, so the R1 molecule has only 69–87 % of its QM potential. R1's good ΔH_vap for DMC rests on this.
+  - **Open, the author's:** fit R1's q′ with these dipoles included (no new QM)? The Li⁺ fit, R1-t's fit and R1 liquid runs depend on it.
+
 - **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
   above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
   centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.

@@ -126,10 +126,13 @@ Ratio model / measured. Empty means not computed.
 |---|---|---|---|---|---|---|---|
 | band | ±1 kJ/mol | ±1 kJ/mol | ±20 % | 4.2 | ±1 % | ±20 % | ±15 % |
 | **M1** | 1.35 | 1.32 | 2.8 | 15.7 | 1.001 | 2.5 | 0.49 |
-| R0 | | | | | no VC | no VC | no VC |
-| R1 | | | | | | | |
+| R0 | | | | 12.9 | no VC | no VC | no VC |
+| R1 | | | | 11.6 | | | |
 
 ρ, η, σ: Gruber electrolyte, 1 M, 25 °C.
+
+Added 2026-12-31: the conformer gaps of R0 and R1. Both fail, so F2's condition for R1-t is met. On contact pairs R1 agrees with SAPT2+ for EMC and
+underbinds DMC and EC ([study](../../studies/2026-12-31_r1-conformers-pairs/README.md)).
 
 Corrected 2026-12-22, not a new reading: ΔH_vap EMC 1.31 → 1.35 (#105) and η 2.7 → 2.5 (#119), for the reasons in §1.
 

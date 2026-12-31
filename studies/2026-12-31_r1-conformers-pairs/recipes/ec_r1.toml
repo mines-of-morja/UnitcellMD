@@ -1,0 +1,24 @@
+# EC in R1, one molecule, for the pair and monomer checks of this study. EMC and DMC use the recipes of cohesion step 0
+# (../../2026-12-23_cohesion-step0/recipes), so that both studies test the same models. EC is LigParGen's (base set
+# opls-aa-carbonates), as R0 and R1 have it, not M1's Caleman EC (docs/design/forcefield-iteration.md §5).
+format = "ucmd-build"
+version = "0.1"
+name = "ec_r1"
+description = "EC, R1 (qm-pol; our q', alpha and K_LJ; neat solvent, no Li+ overrides)"
+seed = 20261231
+
+[[component]]
+name = "EC"
+molecule = { library = "EC", set = "opls-aa-carbonates" }
+count = 1
+
+[forcefield]
+source = "qm-pol"
+params = "../../2026-12-23_cohesion-step0/local/r1_params_neat.json"
+
+[box]
+length_nm = 3.0
+
+[packing]
+method = "insertion"
+tolerance_nm = 0.2
