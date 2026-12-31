@@ -30,6 +30,13 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — R1's q′ fitted again with the self-dipoles inside the fit: a candidate, not adopted.** [Study](../studies/2026-12-31_r1-qprime-selfdipoles/README.md),
+  readings committed before the fit; QM only, nothing compared with experiment. Written by Claude, for the author to check.
+  - **By its own criterion the candidate is no full repair:** it works for EC and VC, but DMC and EMC keep a (smaller) defect. It is still closer to QM than R1 as simulated in ESP, dipoles
+    and contact pairs (ρ EMC 1.02, DMC 1.00, EC 0.71), and worse in the conformers (largest miss 14.8 instead of 11.6 kJ/mol).
+  - **Open, the author's (README §7):** keep q′, take the candidate, or take the molecule's own field off its Drude particles (a change of the model's form). Until then the Li⁺ fit of
+    2026-12-31 is provisional and L5/L6 stay unopened.
+
 - **2026-12-31 — R1 tested on neat EMC, DMC and EC against existing QM; one question to settle before any R1 liquid run.**
   [Study](../studies/2026-12-31_r1-conformers-pairs/README.md), rules committed before the results. Written by Claude, for the author to check.
   - **Conformers:** R1 fails (largest miss 11.6 kJ/mol; M1 15.7, R0 12.9). F2's condition for R1-t is met.
