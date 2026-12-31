@@ -1,5 +1,6 @@
 """Tests on synthetic data: known D and viscosity come back, the readings follow the README, the inputs are the control's."""
 
+import hashlib
 import importlib.util
 import math
 import tomllib
@@ -21,31 +22,40 @@ def load(name):
 
 
 analyze, pipeline = load("analyze"), load("pipeline")
+BLOBS = {
+    "centres.py": "d29511ef8ce3cdf748936fd654c2d33beb6c81df",
+    "transverse.py": "bd91495501fcd68e082c1946c0c1518fa8e99925",
+}
 PLAN = tomllib.loads((HERE / "plan.toml").read_text())
 
 
-def test_green_kubo_gives_back_a_known_viscosity(tmp_path):
-    """Six runs of 600 ps whose stress decays with one time: eta = V/(kT) <P^2> tau."""
-    rng = np.random.default_rng(1)
-    c = analyze.v1.c
-    t0, v, tau, dt, eta = 298.15, 69.0, 2.0, 0.02, 1.4
-    var = eta * 1e-3 * c.BOLTZMANN_J_PER_K * t0 / (v * 1e-27) / (tau * 1e-12) / 1e10  # bar^2
-    a, n = math.exp(-dt / tau), 30000
-    v1 = analyze.v1
-    curves = []
-    for _ in range(6):
-        noise = rng.normal(size=(5, n)) * math.sqrt(var * (1 - a * a))
-        x = np.empty((5, n))
-        x[:, 0] = rng.normal(size=5) * math.sqrt(var)
-        for i in range(1, n):
-            x[:, i] = a * x[:, i - 1] + noise[:, i]
-        d, parts = v1.segments(np.arange(n) * dt, x, 50.0, 125.0)
-        n_lag = int(v1.T_MAX_FRACTION * 125.0 / d) + 1
-        curves += [v1.running_eta(p, d, v, t0, n_lag) for p in parts]
-    res = v1.tdm(np.array(curves), np.arange(n_lag) * dt, n_boot=30)
-    assert len(curves) == 24
-    assert res["eta_mPa_s"] == pytest.approx(eta, abs=4 * res["eta_sd_mPa_s"])
-    assert res["eta_sd_mPa_s"] / eta < 0.12
+def test_copied_code_is_the_committed_one():
+    """Blob ids of claude/velcheck-transport at 8457f82."""
+    for name, blob in BLOBS.items():
+        raw = (HERE / "from_transport" / name).read_bytes()
+        assert hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest() == blob, name
+
+
+def test_motion_gives_back_a_known_viscosity(tmp_path):
+    """Independent random walkers do not share momentum: S(k) = N m^2 D, so eta(k) = kT rho/(k^2 m D) for every k."""
+    kt = 1.380649e-23 * 298.15
+    n, frames, box, mass, d = 400, 4001, 4.09, 90.08, 0.6e-3  # nm2/ps
+    for r in (1, 2, 3):
+        rng = np.random.default_rng(r)
+        x = np.cumsum(rng.normal(size=(frames, n, 3)) * math.sqrt(2 * d), axis=0) + rng.uniform(0, box, (1, n, 3))
+        run = tmp_path / "runs/nvt" / f"s{r}"
+        run.mkdir(parents=True)
+        edge = np.full(3, box)
+        np.savez(run / "c.npz", r=x, box=edge, box_last=edge, t=np.arange(frames) * 1.0, mass=np.full(n, mass))
+        analyze.tool("transverse.py", "displace", run / "c.npz", run / "transverse.npz")
+    p = {**PLAN["protocol"], "nvt_skip_ps": 0.0}
+    out = analyze.viscosity(tmp_path, ["s1", "s2", "s3"], p)
+    rho, m = n * mass * 1.66053906892e-27 / (box * 1e-9) ** 3, mass * 1.66053906892e-27
+    k2 = (2 * math.pi / (box * 1e-9)) ** 2
+    known = kt * rho / (k2 * m * d * 1e-6) * 1e3
+    value, se = out["smallest_k"]
+    assert abs(value / known - 1) < 4 * se / value and se / value < 0.12
+    assert set(out) >= {"eta_mPa_s", "eta_sd_mPa_s", "lower_bound", "yeh_hummer_dD_m2_s"}
 
 
 def walk(path, d_nm2_ps, t0, seed, hot=1.0):
@@ -116,19 +126,15 @@ def test_inputs_are_the_controls(tmp_path, monkeypatch):
     arm = pipeline.Arm(HERE / "plan.toml", "m1")
     arm.t_set = lambda: 294.2
     seeds = set()
-    for stage, part in (("dthalf", ""), ("nvt", ""), ("gk", "a"), ("gk", "b")):
-        for r in (1, 2, 3) if stage != "dthalf" else (1,):
-            text, steps = arm.toml(stage, arm.package("nvt"), r, part)
-            doc = tomllib.loads(text)
-            seeds.add(doc["run"]["seed"])
-            assert doc["run"]["timestep_fs"] == 1.0 and doc["run"]["steps"] == steps
-            (ff,) = doc["providers"]
-            assert (ff["cutoff_nm"], ff["ewald_tolerance"], ff["dispersion_correction"]) == (1.4, 1e-5, True)
-            if stage == "gk":
-                assert doc["output"]["thermo"]["every"] == 3 and doc["output"]["thermo"]["pressure_tensor"]
-                assert doc["thermostat"]["tau_ps"] == 1.0
-            if stage != "dthalf":
-                assert doc["output"]["trajectory"]["velocities"]
-                assert doc["thermostat"]["temperature_K"] == 294.2
-    assert len(seeds) == 10
-    assert max(PLAN["protocol"]["gk_starts_ps"].values()) <= PLAN["protocol"]["nvt_steps"] * 1e-3
+    for stage, r in (("dthalf", 1), ("nvt", 1), ("nvt", 2), ("nvt", 3)):
+        text, steps = arm.toml(stage, r)
+        doc = tomllib.loads(text)
+        seeds.add(doc["run"]["seed"])
+        assert doc["run"]["timestep_fs"] == 1.0 and doc["run"]["steps"] == steps
+        (ff,) = doc["providers"]
+        assert (ff["cutoff_nm"], ff["ewald_tolerance"], ff["dispersion_correction"]) == (1.4, 1e-5, True)
+        assert "pressure_tensor" not in doc["output"]["thermo"]
+        if stage == "nvt":
+            assert steps == 5_000_000 and doc["output"]["trajectory"]["every"] == 1000
+            assert doc["output"]["trajectory"]["velocities"] and doc["thermostat"]["temperature_K"] == 294.2
+    assert len(seeds) == 4

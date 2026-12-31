@@ -1,0 +1,26 @@
+# Test 2: what makes M1's neat DMC viscous? DIAGNOSTIC ARMS, NEVER A MODEL. One change per arm, no measured value.
+# Every arm starts from test 1's package, so all but the density arm have exactly test 1's volume.
+seed = 20261500000
+
+[protocol]
+T0_K = 298.15
+nvt_steps = 5000000
+nvt_skip_ps = 500.0
+eta_lag_ps = [20.0, 100.0]         # fixed before any DMC run, from neat EMC (README of 2026-12-31_m1-neat-dmc)
+eta_check_lag_ps = [40.0, 200.0]
+
+[arms.lj090]                       # LJ depth of every DMC atom x 0.9
+from = { study = "2026-12-31_m1-neat-dmc", arm = "m1" }
+change.lj_depth = 0.9
+
+[arms.q114]                        # every charge / 1.14: LigParGen's factor taken out (cohesion step 2's B1)
+from = { study = "2026-12-31_m1-neat-dmc", arm = "m1" }
+change.charges = 0.8771929824561403
+
+[arms.tors050]                     # the four torsions about the two C-O bonds x 0.5; methyl rotors unchanged
+from = { study = "2026-12-31_m1-neat-dmc", arm = "m1" }
+change.torsions = 0.5
+
+[arms.rho098]                      # M1 unchanged at 0.98 of its density
+from = { study = "2026-12-31_m1-neat-dmc", arm = "m1" }
+change.density = 0.98

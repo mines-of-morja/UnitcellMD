@@ -1,10 +1,9 @@
 """Neat DMC: diffusion and viscosity of one arm, with the protocol of the M1 control (README.md). Standard library.
 
-    pipeline.py PLAN ARM STAGE [PART]      from the UnitcellMD root; PLAN is the plan.toml of a study folder
+    pipeline.py PLAN ARM STAGE      from the UnitcellMD root; PLAN is the plan.toml of a study folder
 
 STAGE  start    the arm's package at its volume, then the 20 ps run that gives the thermostat target (ADR 0020)
-       nvt      3 runs, Nose-Hoover tau 0.1 ps, a frame every 2 ps; the Green-Kubo start packages
-       gk a|b   3 runs, Nose-Hoover tau 1 ps, pressure tensor every 3 fs
+       nvt      3 runs, Nose-Hoover tau 0.1 ps, a frame with velocities every 1 ps: D and viscosity both come from these
        dry      write every run.toml of the arm that can be written, start nothing
 
 Inputs, start and restart of the runs are those of studies/2026-12-21_gruber-m1-control-A1/control.py, which is imported.
@@ -23,7 +22,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-STAGE_SEED = {"dthalf": 1, "nvt": 2, "gk": 3}
+STAGE_SEED = {"dthalf": 1, "nvt": 2}
+FRAME_STEPS = 1000  # the control writes every 2000; the viscosity needs the motion of the centres (from_transport/)
 
 
 def load_control():
@@ -51,34 +51,34 @@ class Arm:
         top = Path(os.environ.get("NEAT_DMC_DATA", Path.home() / "ucmd-runs")) / study
         return top / "smoke" / arm if self.smoke else top / arm
 
-    def seed(self, stage: str, replica: int = 1, part: int = 0) -> int:
+    def seed(self, stage: str, replica: int = 1) -> int:
         arm = list(self.doc["arms"]).index(self.name)
-        return self.doc["seed"] + 1000 * arm + 100 * STAGE_SEED[stage] + 10 * replica + part
+        return self.doc["seed"] + 1000 * arm + 100 * STAGE_SEED[stage] + 10 * replica
 
-    def package(self, kind: str, replica: int = 0, part: str = "") -> Path:
-        return self.data / "packages" / (f"{kind}_s{replica}{part}.ucsys" if replica else f"{kind}.ucsys")
+    def package(self) -> Path:
+        return self.data / "packages/nvt.ucsys"
 
-    def run(self, stage: str, replica: int = 1, part: str = "") -> Path:
-        return self.data / "runs" / stage / f"s{replica}{part}"
+    def run(self, stage: str, replica: int = 1) -> Path:
+        return self.data / "runs" / stage / f"s{replica}"
 
-    def toml(self, stage: str, system: Path, replica: int, part: str = "") -> tuple[str, int]:
+    def toml(self, stage: str, replica: int = 1) -> tuple[str, int]:
         p = self.doc["protocol"]
-        steps = {"dthalf": 20_000, "nvt": p["nvt_steps"], "gk": p["gk_steps"]}[stage]
-        if self.smoke:
-            steps = 7 if stage == "gk" else 6
+        steps = 6 if self.smoke else {"dthalf": 20_000, "nvt": p["nvt_steps"]}[stage]
         temperature = p["T0_K"] if stage == "dthalf" else self.t_set()
-        run = self.run(stage, replica, part)
-        title = f"{self.study.name}: {self.name}, {stage} s{replica}{part}"
-        seed = self.seed(stage, replica, "ab".index(part) if part else 0)
-        rel = os.path.relpath(system, run)
-        return self.c.run_toml(stage, rel, title, temperature, steps, seed), steps
+        rel = os.path.relpath(self.package(), self.run(stage, replica))
+        title = f"{self.study.name}: {self.name}, {stage} s{replica}"
+        text = self.c.run_toml(stage, rel, title, temperature, steps, self.seed(stage, replica))
+        if stage == "nvt" and not self.smoke:
+            assert text.count("every = 2000\n") == 1  # the trajectory block
+            text = text.replace("every = 2000\n", f"every = {FRAME_STEPS}\n")
+        return text, steps
 
     def t_set(self) -> float:
         return json.loads((self.data / "temperature.json").read_text())["T_set_K"]
 
     def base(self) -> Path:
         """The arm's package: from a finished NPT run, or made from another package by make_package.py."""
-        out = self.package("nvt")
+        out = self.package()
         if out.exists():
             return out
         src = self.arm["from"]
@@ -101,8 +101,8 @@ class Arm:
         return out
 
     def start(self) -> None:
-        base = self.base()
-        text, steps = self.toml("dthalf", base, 1)
+        self.base()
+        text, steps = self.toml("dthalf")
         run = self.run("dthalf")
         self.c.engine_run(run, text, "dthalf", steps)
         out = self.data / "temperature.json"
@@ -120,42 +120,29 @@ class Arm:
         print(out.read_text(), flush=True)
 
     def nvt(self) -> None:
-        starts = self.doc["protocol"]["gk_starts_ps"]
         for r in self.c.REPLICAS:
-            text, steps = self.toml("nvt", self.package("nvt"), r)
-            run = self.run("nvt", r)
-            self.c.engine_run(run, text, "nvt", steps)
-            for part, ps in starts.items():
-                at = ps * 2e-6 if self.smoke else ps
-                self.c.package_from_frame(self.package("nvt"), run, at, self.package("gk", r, part))
-
-    def gk(self, part: str) -> None:
-        for r in self.c.REPLICAS:
-            text, steps = self.toml("gk", self.package("gk", r, part), r, part)
-            self.c.engine_run(self.run("gk", r, part), text, "gk", steps)
+            text, steps = self.toml("nvt", r)
+            self.c.engine_run(self.run("nvt", r), text, "nvt", steps)
 
     def dry(self) -> None:
         """Every input file, with 294 K in place of a target that does not exist yet; starts nothing."""
         if not (self.data / "temperature.json").exists():
             self.t_set = lambda: 294.0
-        jobs = [("dthalf", 1, "")]
-        jobs += [("nvt", r, "") for r in self.c.REPLICAS]
-        jobs += [("gk", r, p) for p in "ab" for r in self.c.REPLICAS]
-        for stage, r, part in jobs:
-            system = self.package("gk", r, part) if stage == "gk" else self.package("nvt")
-            text, steps = self.toml(stage, system, r, part)
+        for stage, r in [("dthalf", 1)] + [("nvt", r) for r in self.c.REPLICAS]:
+            text, steps = self.toml(stage, r)
             doc = tomllib.loads(text)
             digest = hashlib.sha256(text.encode()).hexdigest()[:8]
-            print(f"{self.name} {stage} s{r}{part}: {steps} steps, seed {doc['run']['seed']}, "
-                  f"T {doc['velocities']['temperature_K']:.3f} K, {doc['system']}, run.toml {digest}")  # fmt: skip
+            print(
+                f"{self.name} {stage} s{r}: {steps} steps, a frame every {doc['output']['trajectory']['every']}, "
+                f"seed {doc['run']['seed']}, T {doc['velocities']['temperature_K']:.3f} K, "
+                f"{doc['system']}, run.toml {digest}"
+            )
 
 
 def main(argv: list[str]) -> int:
     match argv:
         case [plan, arm, "start" | "nvt" | "dry" as stage]:
             getattr(Arm(Path(plan), arm), stage)()
-        case [plan, arm, "gk", "a" | "b" as part]:
-            Arm(Path(plan), arm).gk(part)
         case _:
             print(__doc__, file=sys.stderr)
             return 2
