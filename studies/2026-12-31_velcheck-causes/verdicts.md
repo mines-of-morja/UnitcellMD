@@ -74,6 +74,9 @@ other quantities. No program error is left that could produce the main error; **
 ## What does not fit well, also for H19
 - "LJ too attractive" names where the energy sits, not the faulty term. Study D3 says so itself: at contact the LJ terms must carry charge
   penetration, which point charges cannot. The pair studies found DMC and EC within their bands; only EMC overbinds.
+- Charges have a share beyond the 1.14 factor: with the same LJ terms, RESP charges raise D of DMC from 0.60 to 1.03 (measured 2.6; Wang & Wu 2026),
+  about a third of the gap on a log scale. LJ and charges are not separated here.
+- In favour: in our 1 M scan of 2026-11-24, the Nernst-Einstein conductivity goes as ε(EMC)^(−4.0 ± 0.6), so a modest change of the LJ depth is enough.
 - M0's EC has the same LJ types as DMC and EMC, and its ΔH_vap is only 1.7 % too high. The types are not wrong in every molecule.
 - λ from the dynamics is 1.12 to 1.14, the pairs give 1.15 to 1.19, but ΔH_vap asks for 1.32 to 1.35. One scale of the energies does not describe all three.
   ΔH_vap may also be carried by many weak contacts beyond the first shell (inference, not tested).
