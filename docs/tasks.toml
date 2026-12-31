@@ -762,8 +762,8 @@ acceptance = "No experimental number enters a parameter (Q-AI.1); residuals and 
 [[task]]
 id = "INV-1"
 title = "t+ and the Onsager coefficients of M1 from V-2's seven trajectories (no new MD)"
-state = "open"
-claimed_by = ""
+state = "done"
+claimed_by = "claude/inv-results"
 priority = 2
 needs = "cpu"
 author = false
@@ -772,11 +772,13 @@ goal = "ucmd-inverse asks which ion M1 gets more wrong (its rule R1, docs/design
 deliverable = "studies/2026-12-24_m1-tplus-v2 is ready (README with method, checks and readings; tplus.py, run.sh, tests). Submit run.sh as a CPU command job on the workstation (command in the README), then fill in the README's Result section and commit result/tplus.json."
 acceptance = "kappa, kappa_NE and the ions' D of every run reproduce docs/research/finite-size/v2.json to 1e-6, or the script writes nothing. t+ (SOL and COM), L_ij and sigma+- with jackknife errors over runs. No parameter is chosen from them."
 
+result = "studies/2026-12-24_m1-tplus-v2 (README, Result): t+ of M1 in the solvent frame 0.295 +- 0.023 (seven runs); box size not resolved. Rule R1 (ucmd-inverse): not resolved, g+ - g- = -0.79 +- 0.75; the measured t+ (0.16 +- 0.1) is the limit. No parameter chosen."
+
 [[task]]
 id = "INV-2"
 title = "I2 stage A: slopes of neat EMC's density and heat of vaporization for 14 force-field parameters"
-state = "open"
-claimed_by = ""
+state = "done"
+claimed_by = "claude/inv-results"
 priority = 2
 needs = "cpu"
 author = false
@@ -784,6 +786,8 @@ after = ["SC-7"]
 goal = "M1's EMC is too cohesive. Which single LJ or charge parameter could be the cause, and which cannot? Design: ucmd-inverse docs/design-i2.md, stage A approved by the author 2026-12-27; stage B (DMC and EC, about 5 GPU h) is not decided and waits for D5."
 deliverable = "studies/2026-12-27_i2a-emc-gradient is ready (README, study.toml for nine gas runs, gradient.py, run.sh, tests). R8's limit is 3.36 SE (question 4, decided by the author 2026-12-27); it is on ucmd-inverse main since 2026-12-28 (ucmd-inverse#3). Next: follow the README on the compute workstation and commit result/gradient.json."
 acceptance = "The recomputed energy of the first and last frame of all 12 runs matches the run's own within 2 % of its standard deviation, or nothing is written. Rules R8 and R9 are read by ucmd-inverse as written before the run. No parameter is chosen from them."
+
+result = "studies/2026-12-27_i2a-emc-gradient (README, Result), read by ucmd-inverse: R8 agrees (errors 6-16 %, at most 1.7 combined SE). R9: seven of 14 parameters are ruled out as the ONLY cause (eps of carbonyl C, ester O, alkyl C; sigma of carbonyl O, alkyl C, H; overall charge factor), seven are not resolved, none reads possible. Stage B is not decided. No parameter chosen."
 
 # --- BW: from the liquid back to the QM (forcefield-iteration.md section 8, author 2026-12-30) ---
 
