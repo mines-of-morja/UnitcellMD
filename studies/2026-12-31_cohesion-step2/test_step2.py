@@ -171,3 +171,9 @@ def test_target_rows():
     assert a.target_row(t, "EC (neat)", "enthalpy of vaporization", 39)["value"] == 60.96
     assert a.target_row(t, "EMC (neat)", "density", 25)["value"] == 1.00688
     assert a.target_row(t, "EC (neat)", "density", 39)["T_C"] == 39.85  # primary row within 1 K
+
+
+def test_fixed_structure_error_from_step0():
+    fx = a.fixed_structure(STEP0, "DMC", "b2")
+    assert fx["se"] == STEP0["species"]["DMC"]["models"]["b2"]["inter"][1] and "step 0" in fx["how"]
+    assert a.fixed_structure(STEP0, "EC", "b1")["se"] is None  # derived: no error given

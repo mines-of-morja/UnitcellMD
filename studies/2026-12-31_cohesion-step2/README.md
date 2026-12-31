@@ -110,4 +110,62 @@ These rules were fixed on 2026-12-31, before any step-2 number. **They are propo
 
 ## Result
 
-Not run yet.
+Run on 2026-12-31, all 28 runs complete. The numbers are in `result/result.json` (`analyze.py --studies $HOME/ucmd-runs`).
+The rules gave the verdicts below; the rules themselves are **proposed, pending the author**. Written by Claude, for the
+author to check.
+
+**ΔH_vap in kJ/mol.**
+- "fixed" is step 0's value at fixed structure on M1's frames.
+- "MD" is the variant's own liquid and gas runs.
+- r = fixed − MD, the relaxation.
+- d = r minus the control's r (the differential of R2a).
+
+| species | model | fixed | MD | r | d | MD − target | ρ (g/cm³) | ρ vs T7 |
+|---|---|---|---|---|---|---|---|---|
+| EMC (target 40.35, derived) | M1 (SC-7 e100) | 55.01 | 54.59 ± 0.06 | +0.41 ± 0.06 | — | +14.25 | 1.0389 | +3.18 % |
+| | B1 | 51.63 | 49.52 ± 0.06 | **+2.11 ± 0.06** | +1.70 | +9.17 | 1.0188 | +1.19 % |
+| | B2 | 47.96 | 46.04 ± 0.04 | +1.92 ± 0.04 | +1.51 | +5.69 | 1.0061 | −0.07 % |
+| DMC (target 38.02 ± 0.19, measured) | M1 | 51.52 | 51.37 ± 0.03 | +0.15 ± 0.03 | — | +13.35 | 1.0926 | +2.75 % |
+| | B1 | 47.67 | 45.71 ± 0.10 | +1.96 ± 0.10 | +1.81 | +7.69 | 1.0659 | +0.24 % |
+| | B2 | 43.22 | 41.52 ± 0.10 | +1.71 ± 0.10 | +1.56 | +3.50 | 1.0486 | −1.38 % |
+| EC (target 60.96 at 39 °C, quoted) | M0 | 62.55 | 62.79 ± 0.07 | −0.23 ± 0.09 | — | +1.83 | 1.2839 | −2.80 % |
+| | B1 | 56.56 (derived) | 55.09 ± 0.05 | +1.47 | +1.70 | −5.87 | 1.2599 | −4.63 % |
+
+Errors: MD from 5 liquid blocks and the spread of 3 gas seeds; r adds step 0's error of u_inter. EC's derived B1 value
+has no error, so its r has none either. The densities have standard errors of at most 0.0006 g/cm³. The density targets are EMC 1.00688 and DMC 1.06333 (measured, 25 °C),
+and EC 1.321 (quoted, 39.85 °C).
+
+**Verdicts under the proposed rules.**
+- **R2a: the 2 kJ/mol allowance does not hold, narrowly.** EMC B1 relaxes by 2.11 ± 0.06, which is 0.11 above the allowance.
+  - The other three variants relax by 1.71 to 1.96.
+  - All five values of d lie between 1.51 and 1.81, EC's B1 included. So whenever the charges change,
+    the liquid relaxes by about 1.5–2 kJ/mol more than the control does.
+  - In this sample, 2 kJ/mol is about the right size but not an upper bound.
+- **R2b: B2 is above the band for both species,** EMC by +5.69 and DMC by +3.50. R1's charges alone, on M1's LJ, do
+  not repair ΔH_vap; by the rule, part of the excess lies in the LJ or another term.
+  - B2 brings the density into T7's ± 1 % band for EMC (−0.07 %), but not for DMC (−1.38 %).
+- **R2d: no single charge factor fits the three carbonates.** B1 leaves EMC (+9.17) and DMC (+7.69) above their
+  targets but takes EC 5.87 below its own.
+
+**R1 re-read** (no verdict): R1's step-0 value minus B2's r gives EMC 43.42 (+3.07) and DMC 38.55 (+0.53). If R1
+relaxes as B2 does, step 0b's DMC "in" survives without the allowance, and EMC stays out.
+- This rests on R1's current q′ and self-induction. #197 and #199 have put both in question, so the re-read would be
+  redone after the author decides on R1's charges.
+
+**Protocol check.** The BAOAB controls lie above the values of the runs that gave step 0's frames: DMC 51.37 against
+50.23 with the on-step Nosé–Hoover chain, and EC 62.79 against 62.00. That is the direction ADR 0020 predicts for an
+on-step Nosé–Hoover chain, whose slow modes run warm.
+
+**Run notes.**
+- **Engines:** liquids with ucmd 2ea7e82 (the queue's gpu-hip-mixed build, the same as SC-7; OpenMM 8.5, HIP mixed,
+  Radeon VII); gas runs with ucmd a404a1d on the CPU.
+- **dmc_b1** was stopped by SIGTERM at step 462,175 (job 915b) and continued from that checkpoint.
+- **dmc_b2** was killed with SIGKILL at 1372 ps. The GPU had gone idle 4.5 min before, while a ROCm container outside
+  the queue (`rocm-mi50-714v5`) was using the same GPU. The study driver's watchdog was not involved. The run
+  continued from its 1 ns checkpoint (job ee4e), and its thermo table has every row once.
+- **The driver exited 0 despite that failure.** `run.sh` now fails the job unless every run of the plan is done.
+- **Reported temperatures:** the liquids report 292.3–292.7 K (EC: 307.1 K) for 298.15 K (312.15 K), as SC-7's e100
+  did (292.20 K). This is the on-step kinetic temperature of BAOAB at 1 fs, which ADR 0020 measured to lie ΔT_half
+  below T₀ while the molecular centres sit at T₀ (V-3: T_com − T₀ = +0.22 ± 0.32 K). It is not a fault of these runs.
+
+**Not done here:** conformer populations of B1 and B2 (R2c), from the stored trajectories.

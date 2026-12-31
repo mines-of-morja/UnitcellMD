@@ -30,14 +30,16 @@ Last update: 2026-12-31.
 
 ## Current
 
-- **2026-12-31 — cohesion step 2 (B1 and B2 as relaxed liquids) is queued** (author's go 2026-12-31). Written by Claude, for the author to
-  check. [Study](../studies/2026-12-31_cohesion-step2/README.md); branch `claude/cohesion-step2`, which builds on #186.
-  - B1 (charges / 1.14) and B2 (R1's q′ on M1's LJ and bonded terms) of EMC and DMC, plus DMC's M1 and EC (M0, B1) as controls. Protocol
-    as SC-7 step 1a, so SC-7's e100 is EMC's M1 control.
-  - Jobs: GPU 915b (EMC/DMC, about 2 h) and 14e9 (EC, about 1 h); CPU fd18 and e3ee (gas, about 1.7 h); then f3fc (analysis).
-    About 3 h of GPU in total, more than the 2.5 h of the proposal, because DMC's and EC's controls are rerun.
-  - Rules R2a (does the 2 kJ/mol allowance hold), R2b (B2 against the target) and R2d (EC) are fixed before any number; they are proposed,
-    pending the author.
+- **2026-12-31 — cohesion step 2 (B1 and B2 as relaxed liquids) has run; the 2 kJ/mol allowance misses narrowly, and charges alone do not
+  repair ΔH_vap.** Written by Claude, for the author to check. [Study](../studies/2026-12-31_cohesion-step2/README.md#result), `result/result.json`;
+  branch `claude/cohesion-step2` (#198, which builds on #186). The rules are proposed, pending the author.
+  - **R2a:** the relaxation r = ΔH_vap(fixed, step 0) − ΔH_vap(MD) is +2.11 ± 0.06 (EMC B1), +1.92 (EMC B2), +1.96 (DMC B1) and +1.71 (DMC B2)
+    kJ/mol. So the allowance "does not hold", by 0.11. Against the controls, every charge change relaxes by 1.5–1.8 kJ/mol.
+  - **R2b:** B2 (R1's q′ on M1's LJ) relaxed is still above the target, EMC by +5.69 and DMC by +3.50. B2's density: EMC −0.07 %, DMC −1.38 %.
+  - **R2d:** B1 leaves EMC (+9.17) and DMC (+7.69) above their targets and takes EC to −5.87, so no single charge factor fits.
+  - **R1 re-read** (no verdict; depends on the q′ decision of #199): EMC 43.42 (+3.07), DMC 38.55 (+0.53).
+  - **Runs:** dmc_b2 was killed at 1372 ps while a ROCm container outside the queue shared the GPU; it continued from its 1 ns checkpoint (job ee4e).
+    The study driver exits 0 after a failed run, so `run.sh` now checks every run itself.
 
 - **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
   above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular

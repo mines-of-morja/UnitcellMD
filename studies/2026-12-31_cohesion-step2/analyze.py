@@ -141,15 +141,18 @@ def sc7_e100(sc7: dict) -> dict:
 def fixed_structure(step0: dict, species: str, model: str) -> dict:
     """Step 0's dH_vap at fixed structure (-u_inter + RT on M1's frames). EC's B1 was not computed in step 0: every
     charge scaled by s scales every Coulomb energy by s^2, so it is -(u_Coul / 1.14^2 + u_LJ) + RT of M0's terms
-    (test_analyze.py checks this rule on step 0's EMC and DMC B1 to 1e-9 kJ/mol)."""
+    (test_step2.py checks this rule on step 0's EMC and DMC B1 to 1e-9 kJ/mol). The error is step 0's error of
+    u_inter (its error_kind); for the derived EC B1 it is not given (the frame terms are correlated)."""
     sp = step0["species"][species]
     if model in sp["models"]:
-        return {"value": sp["models"][model]["dh_vap_fixed_structure"], "how": "step 0"}
+        m = sp["models"][model]
+        return {"value": m["dh_vap_fixed_structure"], "se": m["inter"][1], "how": f"step 0 ({m['error_kind']})"}
     base = "m0" if "m0" in sp["models"] else "m1"
     if model != "b1":
         raise KeyError(f"{species} {model}: not in step 0")
     return {
         "value": b1_from_terms(sp["models"][base], sp["RT_kJ_mol"]),
+        "se": None,
         "how": f"step 0's {base} terms, Coulomb / 1.14^2",
     }
 
@@ -238,9 +241,11 @@ def analyze(studies: Path) -> dict:
                 complete = False
                 md = {"missing": str(exc)}
             fx = fixed_structure(step0, s0, model)
-            row = {"dh_vap_fixed_kJ_mol": fx["value"], "fixed_how": fx["how"], **md}
+            row = {"dh_vap_fixed_kJ_mol": fx["value"], "dh_vap_fixed_se_kJ_mol": fx["se"], "fixed_how": fx["how"], **md}
             if "dh_vap_md_kJ_mol" in md:
                 row["relaxation_r_kJ_mol"] = fx["value"] - md["dh_vap_md_kJ_mol"][0]
+                md_se = md["dh_vap_md_kJ_mol"][1]
+                row["relaxation_r_se_kJ_mol"] = None if fx["se"] is None else math.hypot(fx["se"], md_se)
             rows[model] = row
         tgt = target_row(targets, system, "enthalpy of vaporization", t_c)
         rho_t = target_row(targets, system, "density", t_c)

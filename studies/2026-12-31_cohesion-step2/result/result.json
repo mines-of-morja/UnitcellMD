@@ -1,0 +1,389 @@
+{
+ "study": "2026-12-31_cohesion-step2",
+ "band_T7_kJ_mol": 1.0,
+ "relaxation_allowance_kJ_mol": {
+  "value": 2.0,
+  "status": "proposed, pending the author"
+ },
+ "species": {
+  "emc": {
+   "T_C": 25,
+   "target_dh_vap": {
+    "value": 40.3485,
+    "uncertainty": "none assigned; SC-7 used 40.5 +- 1.0 kJ/mol (docs/design/SC-7-emc-refit.md Q1)",
+    "kind": "derived",
+    "T_C": 25.0,
+    "ledger_id": "goldberg2026_table4_antoine_emc"
+   },
+   "target_density": {
+    "value": 1.00688,
+    "uncertainty": "u = 6e-5 g/cm3 (standard)",
+    "kind": "measured",
+    "T_C": 25.0,
+    "ledger_id": "oh2018_table1_emc_density_nd"
+   },
+   "control": "m1",
+   "step0_md_of_frames_kJ_mol": [
+    54.56,
+    0.05
+   ],
+   "models": {
+    "m1": {
+     "dh_vap_fixed_kJ_mol": 55.0062599604022,
+     "dh_vap_fixed_se_kJ_mol": 0.0065036024946835665,
+     "fixed_how": "step 0 (SE over runs)",
+     "source": "studies/2026-12-07_sc7-step1a/result/step1a.json, point e100",
+     "rho_g_cm3": [
+      1.0389392118514194,
+      0.0005805556628273298
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      -73.99285509056106,
+      null
+     ],
+     "u_gas_kJ_mol": [
+      -21.877274372041544,
+      0.03995973932447831
+     ],
+     "u_gas_seeds_kJ_mol": [
+      -21.848182345521305,
+      -21.956284195267802,
+      -21.827356575335532
+     ],
+     "dh_vap_md_kJ_mol": [
+      54.594537748121915,
+      0.05841896750485473
+     ],
+     "relaxation_r_kJ_mol": 0.4117222122802815,
+     "relaxation_r_se_kJ_mol": 0.058779865683260345,
+     "dh_vap_md_minus_target": 14.246037748121914,
+     "rho_rel_to_target": 0.03184015160835396
+    },
+    "b1": {
+     "dh_vap_fixed_kJ_mol": 51.63135688918517,
+     "dh_vap_fixed_se_kJ_mol": 0.009980750285391082,
+     "fixed_how": "step 0 (SE over runs)",
+     "source": "2026-12-31_cohesion-step2 + 2026-12-31_cohesion-step2-gas",
+     "rho_g_cm3": [
+      1.0188269863924506,
+      0.00022063502357616566
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      -49.258099917484934,
+      0.027166695656627205
+     ],
+     "u_gas_kJ_mol": [
+      -2.2178633665131033,
+      0.05108471860707861
+     ],
+     "u_gas_seeds_kJ_mol": [
+      -2.271212800949977,
+      -2.11572790579553,
+      -2.2666493927938034
+     ],
+     "dh_vap_md_kJ_mol": [
+      49.519193580574225,
+      0.05785912052619026
+     ],
+     "relaxation_r_kJ_mol": 2.1121633086109455,
+     "relaxation_r_se_kJ_mol": 0.058713654326089645,
+     "dh_vap_md_minus_target": 9.170693580574223,
+     "rho_rel_to_target": 0.011865352765424442,
+     "differential_d_kJ_mol": 1.700441096330664
+    },
+    "b2": {
+     "dh_vap_fixed_kJ_mol": 47.962625033410006,
+     "dh_vap_fixed_se_kJ_mol": 0.01608958718598393,
+     "fixed_how": "step 0 (SE over runs)",
+     "source": "2026-12-31_cohesion-step2 + 2026-12-31_cohesion-step2-gas",
+     "rho_g_cm3": [
+      1.0061295486872126,
+      0.00015698091472312556
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      -77.61103059751294,
+      0.021973422243127625
+     ],
+     "u_gas_kJ_mol": [
+      -34.049547140341105,
+      0.030964245677787727
+     ],
+     "u_gas_seeds_kJ_mol": [
+      -34.099514433523666,
+      -34.056246387244414,
+      -33.99288060025524
+     ],
+     "dh_vap_md_kJ_mol": [
+      46.04044048677422,
+      0.03796861592775238
+     ],
+     "relaxation_r_kJ_mol": 1.9221845466357834,
+     "relaxation_r_se_kJ_mol": 0.04123700536271457,
+     "dh_vap_md_minus_target": 5.691940486774222,
+     "rho_rel_to_target": -0.0007453234871954706,
+     "differential_d_kJ_mol": 1.510462334355502
+    }
+   }
+  },
+  "dmc": {
+   "T_C": 25,
+   "target_dh_vap": {
+    "value": 38.02,
+    "uncertainty": "+-0.19 kJ/mol (printed)",
+    "kind": "measured",
+    "T_C": 25.0,
+    "ledger_id": "kozlova2008_table1_dmc_dhvap"
+   },
+   "target_density": {
+    "value": 1.06333,
+    "uncertainty": "+-0.00056 g/cm3 (expanded, 95 %)",
+    "kind": "measured",
+    "T_C": 25.0,
+    "ledger_id": "density_dmc_pereiro2004"
+   },
+   "control": "m1",
+   "step0_md_of_frames_kJ_mol": [
+    50.23,
+    0.03
+   ],
+   "models": {
+    "m1": {
+     "dh_vap_fixed_kJ_mol": 51.52218320830334,
+     "dh_vap_fixed_se_kJ_mol": 0.010162146446194953,
+     "fixed_how": "step 0 (half the difference of the halves)",
+     "source": "2026-12-31_cohesion-step2 + 2026-12-31_cohesion-step2-gas",
+     "rho_g_cm3": [
+      1.09260602649022,
+      0.00010780352110561868
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      -105.53723643462253,
+      0.013939306516361962
+     ],
+     "u_gas_kJ_mol": [
+      -56.64122152182458,
+      0.03013674940485602
+     ],
+     "u_gas_seeds_kJ_mol": [
+      -56.70010373535135,
+      -56.600629868360926,
+      -56.6229309617615
+     ],
+     "dh_vap_md_kJ_mol": [
+      51.374971942400336,
+      0.03320433602480526
+     ],
+     "relaxation_r_kJ_mol": 0.14721126590300315,
+     "relaxation_r_se_kJ_mol": 0.03472459000826494,
+     "dh_vap_md_minus_target": 13.354971942400333,
+     "rho_rel_to_target": 0.02753239962214926
+    },
+    "b1": {
+     "dh_vap_fixed_kJ_mol": 47.67092688815569,
+     "dh_vap_fixed_se_kJ_mol": 0.011516369681441319,
+     "fixed_how": "step 0 (half the difference of the halves)",
+     "source": "2026-12-31_cohesion-step2 + 2026-12-31_cohesion-step2-gas",
+     "rho_g_cm3": [
+      1.0659344609796404,
+      0.00025615677181420993
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      -74.9205826968848,
+      0.014977783237354308
+     ],
+     "u_gas_kJ_mol": [
+      -31.688128212108854,
+      0.09746390880870975
+     ],
+     "u_gas_seeds_kJ_mol": [
+      -31.62281442526221,
+      -31.561730955958424,
+      -31.879839255105935
+     ],
+     "dh_vap_md_kJ_mol": [
+      45.711411514378334,
+      0.09860804992990006
+     ],
+     "relaxation_r_kJ_mol": 1.9595153737773572,
+     "relaxation_r_se_kJ_mol": 0.09927826691485546,
+     "dh_vap_md_minus_target": 7.691411514378331,
+     "rho_rel_to_target": 0.0024493440226838192,
+     "differential_d_kJ_mol": 1.812304107874354
+    },
+    "b2": {
+     "dh_vap_fixed_kJ_mol": 43.22397422675298,
+     "dh_vap_fixed_se_kJ_mol": 0.0026024184599435785,
+     "fixed_how": "step 0 (half the difference of the halves)",
+     "source": "2026-12-31_cohesion-step2 + 2026-12-31_cohesion-step2-gas",
+     "rho_g_cm3": [
+      1.0486218601392547,
+      0.0003139913175697456
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      -58.6460420168856,
+      0.02936378660640868
+     ],
+     "u_gas_kJ_mol": [
+      -19.60923845852029,
+      0.09936599885922265
+     ],
+     "u_gas_seeds_kJ_mol": [
+      -19.531665093150174,
+      -19.806478872391267,
+      -19.489571410019433
+     ],
+     "dh_vap_md_kJ_mol": [
+      41.5157605879677,
+      0.10361386824724643
+     ],
+     "relaxation_r_kJ_mol": 1.7082136387852813,
+     "relaxation_r_se_kJ_mol": 0.10364654492552271,
+     "dh_vap_md_minus_target": 3.4957605879676947,
+     "rho_rel_to_target": -0.013832149813082784,
+     "differential_d_kJ_mol": 1.5610023728822782
+    }
+   }
+  },
+  "ec": {
+   "T_C": 39,
+   "target_dh_vap": {
+    "value": 60.96,
+    "uncertainty": null,
+    "kind": "quoted",
+    "T_C": 39.0,
+    "ledger_id": "caleman2012_ec_oplsaa"
+   },
+   "target_density": {
+    "value": 1.321,
+    "uncertainty": null,
+    "kind": "quoted",
+    "T_C": 39.85,
+    "ledger_id": "borodin2009_table6_ec_dmc_pure"
+   },
+   "control": "m0",
+   "step0_md_of_frames_kJ_mol": [
+    62.0,
+    0.05
+   ],
+   "models": {
+    "m0": {
+     "dh_vap_fixed_kJ_mol": 62.5505981772558,
+     "dh_vap_fixed_se_kJ_mol": 0.060773851372125876,
+     "fixed_how": "step 0 (half the difference of the halves)",
+     "source": "2026-12-31_cohesion-step2-ec + 2026-12-31_cohesion-step2-ec-gas",
+     "rho_g_cm3": [
+      1.283948987005436,
+      0.00019889192826115005
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      13.762796041972468,
+      0.01650092921829275
+     ],
+     "u_gas_kJ_mol": [
+      73.95266176134675,
+      0.06476534068212493
+     ],
+     "u_gas_seeds_kJ_mol": [
+      74.0538330026987,
+      73.83202663672182,
+      73.97212564461974
+     ],
+     "dh_vap_md_kJ_mol": [
+      62.78522522563082,
+      0.06683434759716604
+     ],
+     "relaxation_r_kJ_mol": -0.23462704837501747,
+     "relaxation_r_se_kJ_mol": 0.09033432918519992,
+     "dh_vap_md_minus_target": 1.8252252256308168,
+     "rho_rel_to_target": -0.028047700979987877
+    },
+    "b1": {
+     "dh_vap_fixed_kJ_mol": 56.563783765525095,
+     "dh_vap_fixed_se_kJ_mol": null,
+     "fixed_how": "step 0's m0 terms, Coulomb / 1.14^2",
+     "source": "2026-12-31_cohesion-step2-ec + 2026-12-31_cohesion-step2-ec-gas",
+     "rho_g_cm3": [
+      1.2598759508402664,
+      0.0002881660592594528
+     ],
+     "u_liq_per_molecule_kJ_mol": [
+      24.9368922563814,
+      0.011088793291437925
+     ],
+     "u_gas_kJ_mol": [
+      77.43618141726567,
+      0.04678491936377878
+     ],
+     "u_gas_seeds_kJ_mol": [
+      77.48705673967443,
+      77.34273447568737,
+      77.47875303643522
+     ],
+     "dh_vap_md_kJ_mol": [
+      55.09464866714081,
+      0.048081077530932284
+     ],
+     "relaxation_r_kJ_mol": 1.4691350983842852,
+     "relaxation_r_se_kJ_mol": null,
+     "dh_vap_md_minus_target": -5.865351332859191,
+     "rho_rel_to_target": -0.0462710440270504,
+     "differential_d_kJ_mol": 1.7037621467593027
+    }
+   }
+  }
+ },
+ "rules": {
+  "status": "proposed, pending the author (fixed 2026-12-31, before any step-2 number)",
+  "complete": true,
+  "R2a": {
+   "rule": "the allowance holds if |r_v| <= 2.0 kJ/mol for B1 and B2 of EMC and DMC, r_v = dH_vap(fixed, step 0) - dH_vap(MD, step 2)",
+   "r_kJ_mol": {
+    "emc_b1": 2.1121633086109455,
+    "emc_b2": 1.9221845466357834,
+    "dmc_b1": 1.9595153737773572,
+    "dmc_b2": 1.7082136387852813
+   },
+   "max_abs_r_kJ_mol": 2.1121633086109455,
+   "verdict": "does not hold"
+  },
+  "R2b": {
+   "rule": "B2 relaxed within +-1.0 of the target: R1's charges alone could repair dH_vap; above: part of the excess is in the LJ or another term; below: R1's charges overshoot",
+   "per_species": {
+    "emc": {
+     "dh_vap_md": 46.04044048677422,
+     "minus_target": 5.691940486774222,
+     "side": "above"
+    },
+    "dmc": {
+     "dh_vap_md": 41.5157605879677,
+     "minus_target": 3.4957605879676947,
+     "side": "above"
+    }
+   }
+  },
+  "R2d": {
+   "rule": "if EC's B1 falls below its target - band while EMC's and DMC's B1 stay above theirs + band, no single charge factor fits the three carbonates",
+   "b1_side": {
+    "emc": "above",
+    "dmc": "above",
+    "ec": "below"
+   },
+   "verdict": "no single charge factor"
+  }
+ },
+ "r1_reread": {
+  "note": "no verdict: R1's step-0 value minus B2's measured relaxation, assuming R1 relaxes as B2 (same q')",
+  "per_species": {
+   "emc": {
+    "dh_vap_fixed": 45.33933122224259,
+    "minus_r_b2": 43.41714667560681,
+    "minus_target": 3.068646675606807
+   },
+   "dmc": {
+    "dh_vap_fixed": 40.2558114533254,
+    "minus_r_b2": 38.54759781454012,
+    "minus_target": 0.5275978145401155
+   }
+  }
+ }
+}
