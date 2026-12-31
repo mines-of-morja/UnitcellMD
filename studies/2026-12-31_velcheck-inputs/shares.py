@@ -6,7 +6,8 @@ Two estimators of eta_part = V/kT * integral of <P_part(0) P_total(t)>, both tim
   frames  both factors from the 1 ps frames, trapezoid (this is the total that E14 compares with the log);
   log     P_total(t) from the logged 3 fs tensor: eta_part = V/kT <P_part(0) J(0)>, J = half the integral over 1 ps < |t| < cut. Less noise.
 In "log" the fast part F of the total (frame value minus the log's mean over 1 ps) is taken off every part with its regression factor: F has no
-correlation with J beyond noise (reported as `fast_leak`), so this only removes noise. Error: jackknife over blocks of time origins, 3 per run.
+correlation with J beyond noise (`fast_leak`; `leak_expected` is the same from all origins of the log), so this only removes noise.
+Errors: jackknife over the runs; `share_block_errors` has the jackknife over 3 blocks of time origins per run.
 """
 
 import json
@@ -22,6 +23,12 @@ SETS = {
     "T45": (318.15, 82, 100, ()),
     "T25": (298.15, 61, 100, ("T25_s3a",)),
     "Tm20": (253.15, 81, 100, ()),
+    "Tm20x2": (
+        253.15,
+        160,
+        100,
+        (),
+    ),  # the project's cut keeps two thirds of eta at -20 C; twice the cut as a look at the rest
     "EMC": (298.15, 48, 50, ()),
 }
 BLOCKS = 3
@@ -98,7 +105,22 @@ def windows(log, t_frames, cut):
     return J(cut), J(cut / 2), at(t + 0.5) - at(t - 0.5)
 
 
-def jack(num, den=None):
+def log_only(log, cut, skip, dt=0.003):
+    """from all origins of the log: the integral over lag 0 to 1 ps, and <F J> with F = 0.1 ps mean minus 1 ps mean"""
+    run = np.concatenate(
+        [np.zeros((1, 5)), np.cumsum((log[1:] + log[:-1]) / 2 * dt, 0)]
+    )
+    n = lambda t: round(t / dt)
+    i = np.arange(n(skip + cut), len(log) - n(cut) - 2)
+    J = (run[i + n(cut)] - run[i + n(1)] + run[i - n(1)] - run[i - n(cut)]) / 2
+    F = (run[i + 16] - run[i - 16]) / (32 * dt) - (run[i + n(0.5)] - run[i - n(0.5)])
+    return (log[i] * (run[i + n(1)] - run[i - n(1)]) / 2).mean(), (F * J).mean()
+
+
+def jack(num, den=None, by_run=True):
+    if by_run:
+        num = num.reshape(-1, BLOCKS).mean(1)
+        den = None if den is None else den.reshape(-1, BLOCKS).mean(1)
     n = len(num)
     f = (
         (lambda i: num[i].mean())
@@ -140,9 +162,11 @@ def main():
     out = {}
     for tag, runs in (a.split("=") for a in sys.argv[3:]):
         T, cut, skip, bad = SETS[tag]
-        fr, lg, half, raw, logc, leak, g0, used = {}, {}, {}, {}, [], [], [], []
+        fr, lg, half, raw, logc, leak, g0, used, lo = {}, {}, {}, {}, [], [], [], [], []
         for f in sorted(
-            split.glob(f"gk_{tag}_s*.npz" if tag != "EMC" else "emc_s*.npz")
+            split.glob(
+                f"gk_{tag.removesuffix('x2')}_s*.npz" if tag != "EMC" else "emc_s*.npz"
+            )
         ):
             run = f.stem.removeprefix("gk_")
             if run in bad:
@@ -156,6 +180,7 @@ def main():
                 np.loadtxt(Path(runs) / run / "out/thermo.tsv", usecols=range(9, 15))
             )
             keep = (t >= skip + cut) & (t <= t[-1] - cut - 1)
+            lo.append(np.array(log_only(log, cut, skip)) * fac)
             J, Jh, mean = windows(log, t[keep], cut)
             F = tot[keep] - mean
             leak.append(blocks((F * J).mean(1)) * fac)
@@ -189,6 +214,10 @@ def main():
                 "frames minus log": jack(sm(fr) - logc),
                 "sum of parts minus log": jack(sm(lg) - logc),
                 "fast_leak": jack(np.concatenate(leak)),
+                "leak_expected": round(float(np.mean(lo, 0)[1]), 3),
+                "fast part, lag 0 to 1 ps, from the log": round(
+                    float(np.mean(lo, 0)[0]), 2
+                ),
             },
         }
         for name, e in (
@@ -198,6 +227,18 @@ def main():
             ("share_half_cut", half),
         ):
             d[name] = {k: jack(v, sm(e)) for k, v in table(e, pairs).items()}
+        d["share_block_errors"] = {
+            k: jack(v, sm(lg), by_run=False) for k, v in table(lg, pairs).items()
+        }
+        d["share_by_run"] = {
+            k: [
+                round(float(x), 2)
+                for x in v.reshape(-1, BLOCKS).mean(1)
+                / sm(lg).reshape(-1, BLOCKS).mean(1)
+            ]
+            for k, v in table(lg, pairs).items()
+            if k[0] in "(LCn" and "-" not in k
+        }
         d["r12_r6_by_pair"] = {k: jack(v, sm(lg)) for k, v in lg.items() if k[0] == "r"}
         out[tag] = d
     dst.write_text(json.dumps(out, indent=1))

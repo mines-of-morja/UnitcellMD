@@ -1,0 +1,2850 @@
+{
+ "T45": {
+  "runs": [
+   "T45_s1a",
+   "T45_s1b",
+   "T45_s2a",
+   "T45_s2b",
+   "T45_s3a",
+   "T45_s3b"
+  ],
+  "cut_ps": 82,
+  "G_molecular_lag0_GPa": 7.85,
+  "eta_slow_mPa_s": {
+   "frames": [
+    4.143,
+    0.522
+   ],
+   "log": [
+    4.182,
+    0.271
+   ],
+   "frames minus log": [
+    -0.039,
+    0.699
+   ],
+   "sum of parts minus log": [
+    0.0,
+    0.003
+   ],
+   "fast_leak": [
+    -0.071,
+    0.426
+   ],
+   "leak_expected": -0.015,
+   "fast part, lag 0 to 1 ps, from the log": 0.83
+  },
+  "share": {
+   "LJ cyc-cyc": [
+    0.012,
+    0.017
+   ],
+   "LJ cyc-ion": [
+    0.046,
+    0.225
+   ],
+   "LJ cyc-lin": [
+    0.078,
+    0.105
+   ],
+   "LJ ion-ion": [
+    -0.017,
+    0.053
+   ],
+   "LJ ion-lin": [
+    -0.352,
+    0.24
+   ],
+   "LJ lin-lin": [
+    0.362,
+    0.077
+   ],
+   "Coulomb cyc-cyc": [
+    0.029,
+    0.064
+   ],
+   "Coulomb cyc-ion": [
+    -0.216,
+    0.408
+   ],
+   "Coulomb cyc-lin": [
+    0.178,
+    0.204
+   ],
+   "Coulomb ion-ion": [
+    0.305,
+    0.273
+   ],
+   "Coulomb ion-lin": [
+    0.778,
+    0.42
+   ],
+   "Coulomb lin-lin": [
+    -0.209,
+    0.074
+   ],
+   "all cyc-cyc": [
+    0.041,
+    0.067
+   ],
+   "all cyc-ion": [
+    -0.17,
+    0.222
+   ],
+   "all cyc-lin": [
+    0.256,
+    0.194
+   ],
+   "all ion-ion": [
+    0.288,
+    0.246
+   ],
+   "all ion-lin": [
+    0.426,
+    0.213
+   ],
+   "all lin-lin": [
+    0.153,
+    0.099
+   ],
+   "LJ": [
+    0.129,
+    0.1
+   ],
+   "Coulomb": [
+    0.865,
+    0.099
+   ],
+   "r12": [
+    1.305,
+    0.121
+   ],
+   "r6": [
+    -1.177,
+    0.071
+   ],
+   "kinetic": [
+    0.007,
+    0.002
+   ],
+   "(a) LJ with a linear molecule": [
+    0.088,
+    0.303
+   ],
+   "(a2) all with a linear molecule": [
+    0.835,
+    0.256
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.541,
+    0.114
+   ],
+   "(c) all with an ion": [
+    0.543,
+    0.184
+   ],
+   "no ion": [
+    0.45,
+    0.185
+   ]
+  },
+  "share_without_noise_removal": {
+   "LJ cyc-cyc": [
+    0.012,
+    0.014
+   ],
+   "LJ cyc-ion": [
+    0.046,
+    0.228
+   ],
+   "LJ cyc-lin": [
+    0.074,
+    0.114
+   ],
+   "LJ ion-ion": [
+    -0.018,
+    0.056
+   ],
+   "LJ ion-lin": [
+    -0.362,
+    0.266
+   ],
+   "LJ lin-lin": [
+    0.362,
+    0.075
+   ],
+   "Coulomb cyc-cyc": [
+    0.029,
+    0.068
+   ],
+   "Coulomb cyc-ion": [
+    -0.221,
+    0.423
+   ],
+   "Coulomb cyc-lin": [
+    0.182,
+    0.216
+   ],
+   "Coulomb ion-ion": [
+    0.311,
+    0.296
+   ],
+   "Coulomb ion-lin": [
+    0.791,
+    0.431
+   ],
+   "Coulomb lin-lin": [
+    -0.212,
+    0.085
+   ],
+   "all cyc-cyc": [
+    0.041,
+    0.066
+   ],
+   "all cyc-ion": [
+    -0.175,
+    0.243
+   ],
+   "all cyc-lin": [
+    0.255,
+    0.193
+   ],
+   "all ion-ion": [
+    0.293,
+    0.266
+   ],
+   "all ion-lin": [
+    0.429,
+    0.206
+   ],
+   "all lin-lin": [
+    0.15,
+    0.102
+   ],
+   "LJ": [
+    0.114,
+    0.117
+   ],
+   "Coulomb": [
+    0.879,
+    0.117
+   ],
+   "r12": [
+    1.307,
+    0.122
+   ],
+   "r6": [
+    -1.193,
+    0.15
+   ],
+   "kinetic": [
+    0.007,
+    0.002
+   ],
+   "(a) LJ with a linear molecule": [
+    0.074,
+    0.333
+   ],
+   "(a2) all with a linear molecule": [
+    0.834,
+    0.26
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.546,
+    0.116
+   ],
+   "(c) all with an ion": [
+    0.547,
+    0.166
+   ],
+   "no ion": [
+    0.446,
+    0.165
+   ]
+  },
+  "share_frames": {
+   "LJ cyc-cyc": [
+    -0.05,
+    0.03
+   ],
+   "LJ cyc-ion": [
+    -0.279,
+    0.318
+   ],
+   "LJ cyc-lin": [
+    0.191,
+    0.118
+   ],
+   "LJ ion-ion": [
+    0.013,
+    0.054
+   ],
+   "LJ ion-lin": [
+    -0.286,
+    0.33
+   ],
+   "LJ lin-lin": [
+    0.299,
+    0.109
+   ],
+   "Coulomb cyc-cyc": [
+    0.052,
+    0.084
+   ],
+   "Coulomb cyc-ion": [
+    -0.006,
+    0.482
+   ],
+   "Coulomb cyc-lin": [
+    0.06,
+    0.213
+   ],
+   "Coulomb ion-ion": [
+    0.528,
+    0.35
+   ],
+   "Coulomb ion-lin": [
+    0.641,
+    0.617
+   ],
+   "Coulomb lin-lin": [
+    -0.166,
+    0.097
+   ],
+   "all cyc-cyc": [
+    0.002,
+    0.081
+   ],
+   "all cyc-ion": [
+    -0.285,
+    0.21
+   ],
+   "all cyc-lin": [
+    0.251,
+    0.264
+   ],
+   "all ion-ion": [
+    0.541,
+    0.341
+   ],
+   "all ion-lin": [
+    0.354,
+    0.307
+   ],
+   "all lin-lin": [
+    0.133,
+    0.178
+   ],
+   "LJ": [
+    -0.113,
+    0.105
+   ],
+   "Coulomb": [
+    1.109,
+    0.106
+   ],
+   "r12": [
+    1.13,
+    0.107
+   ],
+   "r6": [
+    -1.243,
+    0.161
+   ],
+   "kinetic": [
+    0.004,
+    0.006
+   ],
+   "(a) LJ with a linear molecule": [
+    0.203,
+    0.338
+   ],
+   "(a2) all with a linear molecule": [
+    0.738,
+    0.41
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.556,
+    0.059
+   ],
+   "(c) all with an ion": [
+    0.61,
+    0.137
+   ],
+   "no ion": [
+    0.385,
+    0.135
+   ]
+  },
+  "share_half_cut": {
+   "LJ cyc-cyc": [
+    0.025,
+    0.017
+   ],
+   "LJ cyc-ion": [
+    0.057,
+    0.156
+   ],
+   "LJ cyc-lin": [
+    0.064,
+    0.091
+   ],
+   "LJ ion-ion": [
+    -0.01,
+    0.037
+   ],
+   "LJ ion-lin": [
+    -0.289,
+    0.162
+   ],
+   "LJ lin-lin": [
+    0.371,
+    0.043
+   ],
+   "Coulomb cyc-cyc": [
+    0.015,
+    0.049
+   ],
+   "Coulomb cyc-ion": [
+    -0.118,
+    0.281
+   ],
+   "Coulomb cyc-lin": [
+    0.189,
+    0.138
+   ],
+   "Coulomb ion-ion": [
+    0.171,
+    0.162
+   ],
+   "Coulomb ion-lin": [
+    0.683,
+    0.256
+   ],
+   "Coulomb lin-lin": [
+    -0.166,
+    0.04
+   ],
+   "all cyc-cyc": [
+    0.04,
+    0.061
+   ],
+   "all cyc-ion": [
+    -0.061,
+    0.147
+   ],
+   "all cyc-lin": [
+    0.253,
+    0.166
+   ],
+   "all ion-ion": [
+    0.161,
+    0.141
+   ],
+   "all ion-lin": [
+    0.395,
+    0.119
+   ],
+   "all lin-lin": [
+    0.204,
+    0.063
+   ],
+   "LJ": [
+    0.218,
+    0.083
+   ],
+   "Coulomb": [
+    0.775,
+    0.083
+   ],
+   "r12": [
+    1.301,
+    0.082
+   ],
+   "r6": [
+    -1.083,
+    0.047
+   ],
+   "kinetic": [
+    0.007,
+    0.003
+   ],
+   "(a) LJ with a linear molecule": [
+    0.146,
+    0.192
+   ],
+   "(a2) all with a linear molecule": [
+    0.852,
+    0.176
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.533,
+    0.08
+   ],
+   "(c) all with an ion": [
+    0.495,
+    0.14
+   ],
+   "no ion": [
+    0.497,
+    0.14
+   ]
+  },
+  "share_block_errors": {
+   "LJ cyc-cyc": [
+    0.012,
+    0.065
+   ],
+   "LJ cyc-ion": [
+    0.046,
+    0.222
+   ],
+   "LJ cyc-lin": [
+    0.078,
+    0.144
+   ],
+   "LJ ion-ion": [
+    -0.017,
+    0.041
+   ],
+   "LJ ion-lin": [
+    -0.352,
+    0.259
+   ],
+   "LJ lin-lin": [
+    0.362,
+    0.067
+   ],
+   "Coulomb cyc-cyc": [
+    0.029,
+    0.086
+   ],
+   "Coulomb cyc-ion": [
+    -0.216,
+    0.394
+   ],
+   "Coulomb cyc-lin": [
+    0.178,
+    0.183
+   ],
+   "Coulomb ion-ion": [
+    0.305,
+    0.271
+   ],
+   "Coulomb ion-lin": [
+    0.778,
+    0.436
+   ],
+   "Coulomb lin-lin": [
+    -0.209,
+    0.098
+   ],
+   "all cyc-cyc": [
+    0.041,
+    0.061
+   ],
+   "all cyc-ion": [
+    -0.17,
+    0.217
+   ],
+   "all cyc-lin": [
+    0.256,
+    0.184
+   ],
+   "all ion-ion": [
+    0.288,
+    0.248
+   ],
+   "all ion-lin": [
+    0.426,
+    0.26
+   ],
+   "all lin-lin": [
+    0.153,
+    0.11
+   ],
+   "LJ": [
+    0.129,
+    0.159
+   ],
+   "Coulomb": [
+    0.865,
+    0.158
+   ],
+   "r12": [
+    1.305,
+    0.166
+   ],
+   "r6": [
+    -1.177,
+    0.088
+   ],
+   "kinetic": [
+    0.007,
+    0.004
+   ],
+   "(a) LJ with a linear molecule": [
+    0.088,
+    0.311
+   ],
+   "(a2) all with a linear molecule": [
+    0.835,
+    0.287
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.541,
+    0.117
+   ],
+   "(c) all with an ion": [
+    0.543,
+    0.185
+   ],
+   "no ion": [
+    0.45,
+    0.184
+   ]
+  },
+  "share_by_run": {
+   "LJ": [
+    0.07,
+    -0.05,
+    -0.21,
+    0.33,
+    0.53,
+    0.07
+   ],
+   "Coulomb": [
+    0.92,
+    1.04,
+    1.2,
+    0.67,
+    0.46,
+    0.92
+   ],
+   "(a) LJ with a linear molecule": [
+    -0.01,
+    0.21,
+    -1.03,
+    0.09,
+    1.64,
+    -0.27
+   ],
+   "(a2) all with a linear molecule": [
+    0.51,
+    0.57,
+    1.96,
+    0.59,
+    0.1,
+    1.45
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.74,
+    0.85,
+    0.55,
+    0.47,
+    -0.04,
+    0.59
+   ],
+   "(c) all with an ion": [
+    1.04,
+    0.58,
+    -0.12,
+    0.19,
+    0.66,
+    0.88
+   ],
+   "no ion": [
+    -0.05,
+    0.42,
+    1.11,
+    0.8,
+    0.34,
+    0.11
+   ]
+  },
+  "r12_r6_by_pair": {
+   "r12 ion-ion": [
+    -0.005,
+    0.057
+   ],
+   "r6 ion-ion": [
+    -0.013,
+    0.012
+   ],
+   "r12 cyc-ion": [
+    -0.097,
+    0.319
+   ],
+   "r6 cyc-ion": [
+    0.143,
+    0.12
+   ],
+   "r12 ion-lin": [
+    -0.327,
+    0.274
+   ],
+   "r6 ion-lin": [
+    -0.025,
+    0.14
+   ],
+   "r12 cyc-cyc": [
+    0.057,
+    0.167
+   ],
+   "r6 cyc-cyc": [
+    -0.045,
+    0.164
+   ],
+   "r12 cyc-lin": [
+    0.8,
+    0.383
+   ],
+   "r6 cyc-lin": [
+    -0.722,
+    0.356
+   ],
+   "r12 lin-lin": [
+    0.878,
+    0.429
+   ],
+   "r6 lin-lin": [
+    -0.516,
+    0.355
+   ]
+  }
+ },
+ "T25": {
+  "runs": [
+   "T25_s1a",
+   "T25_s1b",
+   "T25_s2a",
+   "T25_s2b",
+   "T25_s3b"
+  ],
+  "cut_ps": 61,
+  "G_molecular_lag0_GPa": 8.22,
+  "eta_slow_mPa_s": {
+   "frames": [
+    4.348,
+    1.407
+   ],
+   "log": [
+    5.19,
+    0.609
+   ],
+   "frames minus log": [
+    -0.842,
+    0.971
+   ],
+   "sum of parts minus log": [
+    0.001,
+    0.004
+   ],
+   "fast_leak": [
+    -0.527,
+    0.468
+   ],
+   "leak_expected": -0.019,
+   "fast part, lag 0 to 1 ps, from the log": 0.94
+  },
+  "share": {
+   "LJ cyc-cyc": [
+    -0.029,
+    0.045
+   ],
+   "LJ cyc-ion": [
+    -0.098,
+    0.229
+   ],
+   "LJ cyc-lin": [
+    0.171,
+    0.115
+   ],
+   "LJ ion-ion": [
+    0.021,
+    0.028
+   ],
+   "LJ ion-lin": [
+    -0.311,
+    0.304
+   ],
+   "LJ lin-lin": [
+    0.39,
+    0.118
+   ],
+   "Coulomb cyc-cyc": [
+    0.076,
+    0.101
+   ],
+   "Coulomb cyc-ion": [
+    0.258,
+    0.433
+   ],
+   "Coulomb cyc-lin": [
+    -0.137,
+    0.124
+   ],
+   "Coulomb ion-ion": [
+    0.167,
+    0.339
+   ],
+   "Coulomb ion-lin": [
+    0.595,
+    0.669
+   ],
+   "Coulomb lin-lin": [
+    -0.1,
+    0.113
+   ],
+   "all cyc-cyc": [
+    0.048,
+    0.102
+   ],
+   "all cyc-ion": [
+    0.16,
+    0.209
+   ],
+   "all cyc-lin": [
+    0.034,
+    0.208
+   ],
+   "all ion-ion": [
+    0.188,
+    0.312
+   ],
+   "all ion-lin": [
+    0.284,
+    0.428
+   ],
+   "all lin-lin": [
+    0.289,
+    0.186
+   ],
+   "LJ": [
+    0.144,
+    0.082
+   ],
+   "Coulomb": [
+    0.859,
+    0.083
+   ],
+   "r12": [
+    1.128,
+    0.371
+   ],
+   "r6": [
+    -0.984,
+    0.295
+   ],
+   "kinetic": [
+    -0.003,
+    0.003
+   ],
+   "(a) LJ with a linear molecule": [
+    0.25,
+    0.301
+   ],
+   "(a2) all with a linear molecule": [
+    0.607,
+    0.448
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.471,
+    0.118
+   ],
+   "(c) all with an ion": [
+    0.632,
+    0.084
+   ],
+   "no ion": [
+    0.371,
+    0.082
+   ]
+  },
+  "share_without_noise_removal": {
+   "LJ cyc-cyc": [
+    -0.04,
+    0.047
+   ],
+   "LJ cyc-ion": [
+    -0.116,
+    0.27
+   ],
+   "LJ cyc-lin": [
+    0.15,
+    0.126
+   ],
+   "LJ ion-ion": [
+    0.023,
+    0.029
+   ],
+   "LJ ion-lin": [
+    -0.368,
+    0.335
+   ],
+   "LJ lin-lin": [
+    0.396,
+    0.137
+   ],
+   "Coulomb cyc-cyc": [
+    0.084,
+    0.118
+   ],
+   "Coulomb cyc-ion": [
+    0.288,
+    0.509
+   ],
+   "Coulomb cyc-lin": [
+    -0.151,
+    0.153
+   ],
+   "Coulomb ion-ion": [
+    0.186,
+    0.384
+   ],
+   "Coulomb ion-lin": [
+    0.664,
+    0.71
+   ],
+   "Coulomb lin-lin": [
+    -0.112,
+    0.127
+   ],
+   "all cyc-cyc": [
+    0.045,
+    0.115
+   ],
+   "all cyc-ion": [
+    0.172,
+    0.244
+   ],
+   "all cyc-lin": [
+    -0.001,
+    0.253
+   ],
+   "all ion-ion": [
+    0.208,
+    0.357
+   ],
+   "all ion-lin": [
+    0.296,
+    0.473
+   ],
+   "all lin-lin": [
+    0.284,
+    0.207
+   ],
+   "LJ": [
+    0.045,
+    0.081
+   ],
+   "Coulomb": [
+    0.959,
+    0.079
+   ],
+   "r12": [
+    1.107,
+    0.402
+   ],
+   "r6": [
+    -1.062,
+    0.389
+   ],
+   "kinetic": [
+    -0.004,
+    0.002
+   ],
+   "(a) LJ with a linear molecule": [
+    0.178,
+    0.308
+   ],
+   "(a2) all with a linear molecule": [
+    0.579,
+    0.528
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.498,
+    0.103
+   ],
+   "(c) all with an ion": [
+    0.676,
+    0.059
+   ],
+   "no ion": [
+    0.327,
+    0.057
+   ]
+  },
+  "share_frames": {
+   "LJ cyc-cyc": [
+    -0.003,
+    0.041
+   ],
+   "LJ cyc-ion": [
+    -0.19,
+    0.457
+   ],
+   "LJ cyc-lin": [
+    0.132,
+    0.166
+   ],
+   "LJ ion-ion": [
+    0.022,
+    0.055
+   ],
+   "LJ ion-lin": [
+    -0.339,
+    0.507
+   ],
+   "LJ lin-lin": [
+    0.219,
+    0.169
+   ],
+   "Coulomb cyc-cyc": [
+    0.056,
+    0.177
+   ],
+   "Coulomb cyc-ion": [
+    0.014,
+    0.995
+   ],
+   "Coulomb cyc-lin": [
+    -0.133,
+    0.291
+   ],
+   "Coulomb ion-ion": [
+    0.439,
+    0.617
+   ],
+   "Coulomb ion-lin": [
+    0.744,
+    0.742
+   ],
+   "Coulomb lin-lin": [
+    0.04,
+    0.205
+   ],
+   "all cyc-cyc": [
+    0.053,
+    0.184
+   ],
+   "all cyc-ion": [
+    -0.176,
+    0.568
+   ],
+   "all cyc-lin": [
+    -0.001,
+    0.364
+   ],
+   "all ion-ion": [
+    0.461,
+    0.565
+   ],
+   "all ion-lin": [
+    0.404,
+    0.46
+   ],
+   "all lin-lin": [
+    0.259,
+    0.24
+   ],
+   "LJ": [
+    -0.159,
+    0.181
+   ],
+   "Coulomb": [
+    1.159,
+    0.18
+   ],
+   "r12": [
+    0.759,
+    0.306
+   ],
+   "r6": [
+    -0.917,
+    0.381
+   ],
+   "kinetic": [
+    -0.0,
+    0.003
+   ],
+   "(a) LJ with a linear molecule": [
+    0.012,
+    0.393
+   ],
+   "(a2) all with a linear molecule": [
+    0.663,
+    0.563
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.651,
+    0.119
+   ],
+   "(c) all with an ion": [
+    0.689,
+    0.356
+   ],
+   "no ion": [
+    0.311,
+    0.358
+   ]
+  },
+  "share_half_cut": {
+   "LJ cyc-cyc": [
+    -0.014,
+    0.028
+   ],
+   "LJ cyc-ion": [
+    -0.023,
+    0.109
+   ],
+   "LJ cyc-lin": [
+    0.192,
+    0.053
+   ],
+   "LJ ion-ion": [
+    0.012,
+    0.016
+   ],
+   "LJ ion-lin": [
+    -0.21,
+    0.18
+   ],
+   "LJ lin-lin": [
+    0.362,
+    0.054
+   ],
+   "Coulomb cyc-cyc": [
+    0.065,
+    0.058
+   ],
+   "Coulomb cyc-ion": [
+    0.142,
+    0.216
+   ],
+   "Coulomb cyc-lin": [
+    -0.007,
+    0.046
+   ],
+   "Coulomb ion-ion": [
+    0.069,
+    0.202
+   ],
+   "Coulomb ion-lin": [
+    0.466,
+    0.368
+   ],
+   "Coulomb lin-lin": [
+    -0.052,
+    0.054
+   ],
+   "all cyc-cyc": [
+    0.052,
+    0.06
+   ],
+   "all cyc-ion": [
+    0.119,
+    0.116
+   ],
+   "all cyc-lin": [
+    0.185,
+    0.089
+   ],
+   "all ion-ion": [
+    0.081,
+    0.186
+   ],
+   "all ion-lin": [
+    0.255,
+    0.23
+   ],
+   "all lin-lin": [
+    0.31,
+    0.085
+   ],
+   "LJ": [
+    0.319,
+    0.078
+   ],
+   "Coulomb": [
+    0.683,
+    0.077
+   ],
+   "r12": [
+    1.164,
+    0.209
+   ],
+   "r6": [
+    -0.845,
+    0.145
+   ],
+   "kinetic": [
+    -0.002,
+    0.002
+   ],
+   "(a) LJ with a linear molecule": [
+    0.344,
+    0.17
+   ],
+   "(a2) all with a linear molecule": [
+    0.75,
+    0.237
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.461,
+    0.054
+   ],
+   "(c) all with an ion": [
+    0.455,
+    0.063
+   ],
+   "no ion": [
+    0.547,
+    0.062
+   ]
+  },
+  "share_block_errors": {
+   "LJ cyc-cyc": [
+    -0.029,
+    0.078
+   ],
+   "LJ cyc-ion": [
+    -0.098,
+    0.166
+   ],
+   "LJ cyc-lin": [
+    0.171,
+    0.122
+   ],
+   "LJ ion-ion": [
+    0.021,
+    0.037
+   ],
+   "LJ ion-lin": [
+    -0.311,
+    0.258
+   ],
+   "LJ lin-lin": [
+    0.39,
+    0.105
+   ],
+   "Coulomb cyc-cyc": [
+    0.076,
+    0.075
+   ],
+   "Coulomb cyc-ion": [
+    0.258,
+    0.322
+   ],
+   "Coulomb cyc-lin": [
+    -0.137,
+    0.108
+   ],
+   "Coulomb ion-ion": [
+    0.167,
+    0.313
+   ],
+   "Coulomb ion-lin": [
+    0.595,
+    0.53
+   ],
+   "Coulomb lin-lin": [
+    -0.1,
+    0.092
+   ],
+   "all cyc-cyc": [
+    0.048,
+    0.079
+   ],
+   "all cyc-ion": [
+    0.16,
+    0.192
+   ],
+   "all cyc-lin": [
+    0.034,
+    0.183
+   ],
+   "all ion-ion": [
+    0.188,
+    0.282
+   ],
+   "all ion-lin": [
+    0.284,
+    0.342
+   ],
+   "all lin-lin": [
+    0.289,
+    0.133
+   ],
+   "LJ": [
+    0.144,
+    0.119
+   ],
+   "Coulomb": [
+    0.859,
+    0.12
+   ],
+   "r12": [
+    1.128,
+    0.258
+   ],
+   "r6": [
+    -0.984,
+    0.177
+   ],
+   "kinetic": [
+    -0.003,
+    0.006
+   ],
+   "(a) LJ with a linear molecule": [
+    0.25,
+    0.262
+   ],
+   "(a2) all with a linear molecule": [
+    0.607,
+    0.351
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.471,
+    0.099
+   ],
+   "(c) all with an ion": [
+    0.632,
+    0.137
+   ],
+   "no ion": [
+    0.371,
+    0.135
+   ]
+  },
+  "share_by_run": {
+   "LJ": [
+    -0.09,
+    0.35,
+    0.27,
+    0.26,
+    0.05
+   ],
+   "Coulomb": [
+    1.09,
+    0.65,
+    0.75,
+    0.73,
+    0.96
+   ],
+   "(a) LJ with a linear molecule": [
+    -0.64,
+    1.06,
+    0.94,
+    0.34,
+    -0.02
+   ],
+   "(a2) all with a linear molecule": [
+    1.09,
+    -1.13,
+    0.67,
+    0.57,
+    1.35
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.5,
+    0.33,
+    0.73,
+    0.05,
+    0.67
+   ],
+   "(c) all with an ion": [
+    0.56,
+    0.64,
+    0.84,
+    0.32,
+    0.76
+   ],
+   "no ion": [
+    0.44,
+    0.36,
+    0.17,
+    0.68,
+    0.24
+   ]
+  },
+  "r12_r6_by_pair": {
+   "r12 ion-ion": [
+    0.036,
+    0.028
+   ],
+   "r6 ion-ion": [
+    -0.015,
+    0.002
+   ],
+   "r12 cyc-ion": [
+    0.086,
+    0.208
+   ],
+   "r6 cyc-ion": [
+    -0.184,
+    0.149
+   ],
+   "r12 ion-lin": [
+    -0.527,
+    0.319
+   ],
+   "r6 ion-lin": [
+    0.217,
+    0.287
+   ],
+   "r12 cyc-cyc": [
+    -0.085,
+    0.203
+   ],
+   "r6 cyc-cyc": [
+    0.057,
+    0.169
+   ],
+   "r12 cyc-lin": [
+    0.578,
+    0.412
+   ],
+   "r6 cyc-lin": [
+    -0.407,
+    0.32
+   ],
+   "r12 lin-lin": [
+    1.04,
+    0.698
+   ],
+   "r6 lin-lin": [
+    -0.65,
+    0.583
+   ]
+  }
+ },
+ "Tm20": {
+  "runs": [
+   "Tm20_s1a",
+   "Tm20_s1b",
+   "Tm20_s2a",
+   "Tm20_s2b",
+   "Tm20_s3a",
+   "Tm20_s3b"
+  ],
+  "cut_ps": 81,
+  "G_molecular_lag0_GPa": 8.96,
+  "eta_slow_mPa_s": {
+   "frames": [
+    35.87,
+    2.849
+   ],
+   "log": [
+    33.096,
+    2.818
+   ],
+   "frames minus log": [
+    2.774,
+    0.868
+   ],
+   "sum of parts minus log": [
+    -0.01,
+    0.004
+   ],
+   "fast_leak": [
+    1.284,
+    0.383
+   ],
+   "leak_expected": -0.069,
+   "fast part, lag 0 to 1 ps, from the log": 1.24
+  },
+  "share": {
+   "LJ cyc-cyc": [
+    0.034,
+    0.067
+   ],
+   "LJ cyc-ion": [
+    -0.039,
+    0.072
+   ],
+   "LJ cyc-lin": [
+    0.161,
+    0.072
+   ],
+   "LJ ion-ion": [
+    -0.009,
+    0.007
+   ],
+   "LJ ion-lin": [
+    0.188,
+    0.119
+   ],
+   "LJ lin-lin": [
+    0.364,
+    0.068
+   ],
+   "Coulomb cyc-cyc": [
+    -0.013,
+    0.063
+   ],
+   "Coulomb cyc-ion": [
+    0.241,
+    0.137
+   ],
+   "Coulomb cyc-lin": [
+    -0.045,
+    0.063
+   ],
+   "Coulomb ion-ion": [
+    0.153,
+    0.072
+   ],
+   "Coulomb ion-lin": [
+    -0.077,
+    0.249
+   ],
+   "Coulomb lin-lin": [
+    0.042,
+    0.061
+   ],
+   "all cyc-cyc": [
+    0.021,
+    0.066
+   ],
+   "all cyc-ion": [
+    0.202,
+    0.083
+   ],
+   "all cyc-lin": [
+    0.116,
+    0.074
+   ],
+   "all ion-ion": [
+    0.144,
+    0.075
+   ],
+   "all ion-lin": [
+    0.111,
+    0.148
+   ],
+   "all lin-lin": [
+    0.406,
+    0.12
+   ],
+   "LJ": [
+    0.698,
+    0.151
+   ],
+   "Coulomb": [
+    0.302,
+    0.151
+   ],
+   "r12": [
+    1.282,
+    0.14
+   ],
+   "r6": [
+    -0.584,
+    0.074
+   ],
+   "kinetic": [
+    0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.713,
+    0.189
+   ],
+   "(a2) all with a linear molecule": [
+    0.633,
+    0.08
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.441,
+    0.101
+   ],
+   "(c) all with an ion": [
+    0.457,
+    0.117
+   ],
+   "no ion": [
+    0.543,
+    0.116
+   ]
+  },
+  "share_without_noise_removal": {
+   "LJ cyc-cyc": [
+    0.036,
+    0.064
+   ],
+   "LJ cyc-ion": [
+    -0.036,
+    0.069
+   ],
+   "LJ cyc-lin": [
+    0.168,
+    0.071
+   ],
+   "LJ ion-ion": [
+    -0.009,
+    0.007
+   ],
+   "LJ ion-lin": [
+    0.188,
+    0.114
+   ],
+   "LJ lin-lin": [
+    0.363,
+    0.065
+   ],
+   "Coulomb cyc-cyc": [
+    -0.012,
+    0.06
+   ],
+   "Coulomb cyc-ion": [
+    0.232,
+    0.13
+   ],
+   "Coulomb cyc-lin": [
+    -0.043,
+    0.06
+   ],
+   "Coulomb ion-ion": [
+    0.147,
+    0.07
+   ],
+   "Coulomb ion-lin": [
+    -0.074,
+    0.239
+   ],
+   "Coulomb lin-lin": [
+    0.04,
+    0.059
+   ],
+   "all cyc-cyc": [
+    0.023,
+    0.064
+   ],
+   "all cyc-ion": [
+    0.197,
+    0.079
+   ],
+   "all cyc-lin": [
+    0.124,
+    0.072
+   ],
+   "all ion-ion": [
+    0.139,
+    0.074
+   ],
+   "all ion-lin": [
+    0.114,
+    0.142
+   ],
+   "all lin-lin": [
+    0.403,
+    0.116
+   ],
+   "LJ": [
+    0.71,
+    0.143
+   ],
+   "Coulomb": [
+    0.29,
+    0.143
+   ],
+   "r12": [
+    1.283,
+    0.135
+   ],
+   "r6": [
+    -0.573,
+    0.072
+   ],
+   "kinetic": [
+    0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.719,
+    0.181
+   ],
+   "(a2) all with a linear molecule": [
+    0.641,
+    0.079
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.433,
+    0.096
+   ],
+   "(c) all with an ion": [
+    0.449,
+    0.11
+   ],
+   "no ion": [
+    0.551,
+    0.11
+   ]
+  },
+  "share_frames": {
+   "LJ cyc-cyc": [
+    0.029,
+    0.063
+   ],
+   "LJ cyc-ion": [
+    -0.053,
+    0.072
+   ],
+   "LJ cyc-lin": [
+    0.167,
+    0.062
+   ],
+   "LJ ion-ion": [
+    -0.011,
+    0.007
+   ],
+   "LJ ion-lin": [
+    0.222,
+    0.113
+   ],
+   "LJ lin-lin": [
+    0.355,
+    0.056
+   ],
+   "Coulomb cyc-cyc": [
+    -0.013,
+    0.057
+   ],
+   "Coulomb cyc-ion": [
+    0.271,
+    0.137
+   ],
+   "Coulomb cyc-lin": [
+    -0.048,
+    0.064
+   ],
+   "Coulomb ion-ion": [
+    0.091,
+    0.086
+   ],
+   "Coulomb ion-lin": [
+    -0.058,
+    0.229
+   ],
+   "Coulomb lin-lin": [
+    0.047,
+    0.065
+   ],
+   "all cyc-cyc": [
+    0.017,
+    0.056
+   ],
+   "all cyc-ion": [
+    0.218,
+    0.084
+   ],
+   "all cyc-lin": [
+    0.119,
+    0.071
+   ],
+   "all ion-ion": [
+    0.08,
+    0.089
+   ],
+   "all ion-lin": [
+    0.164,
+    0.139
+   ],
+   "all lin-lin": [
+    0.402,
+    0.112
+   ],
+   "LJ": [
+    0.71,
+    0.143
+   ],
+   "Coulomb": [
+    0.289,
+    0.143
+   ],
+   "r12": [
+    1.243,
+    0.146
+   ],
+   "r6": [
+    -0.533,
+    0.066
+   ],
+   "kinetic": [
+    0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.745,
+    0.17
+   ],
+   "(a2) all with a linear molecule": [
+    0.685,
+    0.091
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.448,
+    0.081
+   ],
+   "(c) all with an ion": [
+    0.462,
+    0.109
+   ],
+   "no ion": [
+    0.538,
+    0.108
+   ]
+  },
+  "share_half_cut": {
+   "LJ cyc-cyc": [
+    0.041,
+    0.053
+   ],
+   "LJ cyc-ion": [
+    -0.021,
+    0.064
+   ],
+   "LJ cyc-lin": [
+    0.18,
+    0.062
+   ],
+   "LJ ion-ion": [
+    -0.007,
+    0.006
+   ],
+   "LJ ion-lin": [
+    0.175,
+    0.104
+   ],
+   "LJ lin-lin": [
+    0.346,
+    0.055
+   ],
+   "Coulomb cyc-cyc": [
+    -0.007,
+    0.051
+   ],
+   "Coulomb cyc-ion": [
+    0.2,
+    0.114
+   ],
+   "Coulomb cyc-lin": [
+    -0.031,
+    0.055
+   ],
+   "Coulomb ion-ion": [
+    0.13,
+    0.058
+   ],
+   "Coulomb ion-lin": [
+    -0.048,
+    0.21
+   ],
+   "Coulomb lin-lin": [
+    0.043,
+    0.049
+   ],
+   "all cyc-cyc": [
+    0.033,
+    0.05
+   ],
+   "all cyc-ion": [
+    0.179,
+    0.066
+   ],
+   "all cyc-lin": [
+    0.149,
+    0.065
+   ],
+   "all ion-ion": [
+    0.122,
+    0.061
+   ],
+   "all ion-lin": [
+    0.126,
+    0.12
+   ],
+   "all lin-lin": [
+    0.389,
+    0.099
+   ],
+   "LJ": [
+    0.713,
+    0.125
+   ],
+   "Coulomb": [
+    0.287,
+    0.125
+   ],
+   "r12": [
+    1.291,
+    0.116
+   ],
+   "r6": [
+    -0.578,
+    0.059
+   ],
+   "kinetic": [
+    0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.701,
+    0.16
+   ],
+   "(a2) all with a linear molecule": [
+    0.665,
+    0.067
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.433,
+    0.085
+   ],
+   "(c) all with an ion": [
+    0.428,
+    0.094
+   ],
+   "no ion": [
+    0.572,
+    0.094
+   ]
+  },
+  "share_block_errors": {
+   "LJ cyc-cyc": [
+    0.034,
+    0.054
+   ],
+   "LJ cyc-ion": [
+    -0.039,
+    0.054
+   ],
+   "LJ cyc-lin": [
+    0.161,
+    0.058
+   ],
+   "LJ ion-ion": [
+    -0.009,
+    0.009
+   ],
+   "LJ ion-lin": [
+    0.188,
+    0.087
+   ],
+   "LJ lin-lin": [
+    0.364,
+    0.068
+   ],
+   "Coulomb cyc-cyc": [
+    -0.013,
+    0.049
+   ],
+   "Coulomb cyc-ion": [
+    0.241,
+    0.117
+   ],
+   "Coulomb cyc-lin": [
+    -0.045,
+    0.092
+   ],
+   "Coulomb ion-ion": [
+    0.153,
+    0.092
+   ],
+   "Coulomb ion-lin": [
+    -0.077,
+    0.175
+   ],
+   "Coulomb lin-lin": [
+    0.042,
+    0.056
+   ],
+   "all cyc-cyc": [
+    0.021,
+    0.045
+   ],
+   "all cyc-ion": [
+    0.202,
+    0.088
+   ],
+   "all cyc-lin": [
+    0.116,
+    0.076
+   ],
+   "all ion-ion": [
+    0.144,
+    0.087
+   ],
+   "all ion-lin": [
+    0.111,
+    0.109
+   ],
+   "all lin-lin": [
+    0.406,
+    0.078
+   ],
+   "LJ": [
+    0.698,
+    0.098
+   ],
+   "Coulomb": [
+    0.302,
+    0.098
+   ],
+   "r12": [
+    1.282,
+    0.104
+   ],
+   "r6": [
+    -0.584,
+    0.066
+   ],
+   "kinetic": [
+    0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.713,
+    0.129
+   ],
+   "(a2) all with a linear molecule": [
+    0.633,
+    0.116
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.441,
+    0.073
+   ],
+   "(c) all with an ion": [
+    0.457,
+    0.09
+   ],
+   "no ion": [
+    0.543,
+    0.089
+   ]
+  },
+  "share_by_run": {
+   "LJ": [
+    1.54,
+    0.49,
+    0.6,
+    0.57,
+    0.55,
+    0.53
+   ],
+   "Coulomb": [
+    -0.54,
+    0.52,
+    0.4,
+    0.43,
+    0.45,
+    0.47
+   ],
+   "(a) LJ with a linear molecule": [
+    1.69,
+    0.56,
+    0.77,
+    0.47,
+    0.27,
+    0.67
+   ],
+   "(a2) all with a linear molecule": [
+    0.45,
+    0.65,
+    0.92,
+    0.45,
+    0.71,
+    0.71
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    -0.04,
+    0.48,
+    0.7,
+    0.41,
+    0.7,
+    0.4
+   ],
+   "(c) all with an ion": [
+    0.01,
+    1.01,
+    0.53,
+    0.4,
+    0.34,
+    0.51
+   ],
+   "no ion": [
+    0.99,
+    -0.01,
+    0.47,
+    0.6,
+    0.66,
+    0.49
+   ]
+  },
+  "r12_r6_by_pair": {
+   "r12 ion-ion": [
+    -0.014,
+    0.006
+   ],
+   "r6 ion-ion": [
+    0.004,
+    0.003
+   ],
+   "r12 cyc-ion": [
+    0.064,
+    0.13
+   ],
+   "r6 cyc-ion": [
+    -0.103,
+    0.07
+   ],
+   "r12 ion-lin": [
+    0.162,
+    0.133
+   ],
+   "r6 ion-lin": [
+    0.026,
+    0.056
+   ],
+   "r12 cyc-cyc": [
+    0.264,
+    0.291
+   ],
+   "r6 cyc-cyc": [
+    -0.23,
+    0.224
+   ],
+   "r12 cyc-lin": [
+    -0.345,
+    0.486
+   ],
+   "r6 cyc-lin": [
+    0.506,
+    0.441
+   ],
+   "r12 lin-lin": [
+    1.151,
+    0.287
+   ],
+   "r6 lin-lin": [
+    -0.786,
+    0.222
+   ]
+  }
+ },
+ "Tm20x2": {
+  "runs": [
+   "Tm20_s1a",
+   "Tm20_s1b",
+   "Tm20_s2a",
+   "Tm20_s2b",
+   "Tm20_s3a",
+   "Tm20_s3b"
+  ],
+  "cut_ps": 160,
+  "G_molecular_lag0_GPa": 8.96,
+  "eta_slow_mPa_s": {
+   "frames": [
+    55.69,
+    5.355
+   ],
+   "log": [
+    51.063,
+    6.179
+   ],
+   "frames minus log": [
+    4.627,
+    1.603
+   ],
+   "sum of parts minus log": [
+    -0.014,
+    0.008
+   ],
+   "fast_leak": [
+    1.955,
+    1.107
+   ],
+   "leak_expected": -0.109,
+   "fast part, lag 0 to 1 ps, from the log": 1.23
+  },
+  "share": {
+   "LJ cyc-cyc": [
+    0.028,
+    0.095
+   ],
+   "LJ cyc-ion": [
+    -0.071,
+    0.085
+   ],
+   "LJ cyc-lin": [
+    0.12,
+    0.088
+   ],
+   "LJ ion-ion": [
+    -0.012,
+    0.009
+   ],
+   "LJ ion-lin": [
+    0.237,
+    0.172
+   ],
+   "LJ lin-lin": [
+    0.41,
+    0.081
+   ],
+   "Coulomb cyc-cyc": [
+    -0.018,
+    0.086
+   ],
+   "Coulomb cyc-ion": [
+    0.274,
+    0.176
+   ],
+   "Coulomb cyc-lin": [
+    -0.062,
+    0.063
+   ],
+   "Coulomb ion-ion": [
+    0.215,
+    0.102
+   ],
+   "Coulomb ion-lin": [
+    -0.16,
+    0.359
+   ],
+   "Coulomb lin-lin": [
+    0.037,
+    0.087
+   ],
+   "all cyc-cyc": [
+    0.01,
+    0.095
+   ],
+   "all cyc-ion": [
+    0.203,
+    0.114
+   ],
+   "all cyc-lin": [
+    0.058,
+    0.081
+   ],
+   "all ion-ion": [
+    0.204,
+    0.105
+   ],
+   "all ion-lin": [
+    0.078,
+    0.21
+   ],
+   "all lin-lin": [
+    0.447,
+    0.152
+   ],
+   "LJ": [
+    0.713,
+    0.21
+   ],
+   "Coulomb": [
+    0.287,
+    0.21
+   ],
+   "r12": [
+    1.319,
+    0.199
+   ],
+   "r6": [
+    -0.606,
+    0.104
+   ],
+   "kinetic": [
+    -0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.768,
+    0.258
+   ],
+   "(a2) all with a linear molecule": [
+    0.583,
+    0.118
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.441,
+    0.125
+   ],
+   "(c) all with an ion": [
+    0.484,
+    0.153
+   ],
+   "no ion": [
+    0.516,
+    0.152
+   ]
+  },
+  "share_without_noise_removal": {
+   "LJ cyc-cyc": [
+    0.03,
+    0.09
+   ],
+   "LJ cyc-ion": [
+    -0.066,
+    0.081
+   ],
+   "LJ cyc-lin": [
+    0.129,
+    0.089
+   ],
+   "LJ ion-ion": [
+    -0.011,
+    0.009
+   ],
+   "LJ ion-lin": [
+    0.235,
+    0.165
+   ],
+   "LJ lin-lin": [
+    0.408,
+    0.079
+   ],
+   "Coulomb cyc-cyc": [
+    -0.017,
+    0.083
+   ],
+   "Coulomb cyc-ion": [
+    0.264,
+    0.165
+   ],
+   "Coulomb cyc-lin": [
+    -0.06,
+    0.06
+   ],
+   "Coulomb ion-ion": [
+    0.207,
+    0.101
+   ],
+   "Coulomb ion-lin": [
+    -0.154,
+    0.346
+   ],
+   "Coulomb lin-lin": [
+    0.036,
+    0.084
+   ],
+   "all cyc-cyc": [
+    0.013,
+    0.09
+   ],
+   "all cyc-ion": [
+    0.198,
+    0.107
+   ],
+   "all cyc-lin": [
+    0.069,
+    0.081
+   ],
+   "all ion-ion": [
+    0.196,
+    0.105
+   ],
+   "all ion-lin": [
+    0.081,
+    0.203
+   ],
+   "all lin-lin": [
+    0.443,
+    0.147
+   ],
+   "LJ": [
+    0.724,
+    0.202
+   ],
+   "Coulomb": [
+    0.276,
+    0.202
+   ],
+   "r12": [
+    1.319,
+    0.191
+   ],
+   "r6": [
+    -0.595,
+    0.1
+   ],
+   "kinetic": [
+    0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.772,
+    0.249
+   ],
+   "(a2) all with a linear molecule": [
+    0.593,
+    0.117
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.433,
+    0.12
+   ],
+   "(c) all with an ion": [
+    0.475,
+    0.145
+   ],
+   "no ion": [
+    0.525,
+    0.144
+   ]
+  },
+  "share_frames": {
+   "LJ cyc-cyc": [
+    0.021,
+    0.084
+   ],
+   "LJ cyc-ion": [
+    -0.086,
+    0.091
+   ],
+   "LJ cyc-lin": [
+    0.135,
+    0.071
+   ],
+   "LJ ion-ion": [
+    -0.012,
+    0.008
+   ],
+   "LJ ion-lin": [
+    0.282,
+    0.147
+   ],
+   "LJ lin-lin": [
+    0.395,
+    0.073
+   ],
+   "Coulomb cyc-cyc": [
+    -0.028,
+    0.072
+   ],
+   "Coulomb cyc-ion": [
+    0.337,
+    0.181
+   ],
+   "Coulomb cyc-lin": [
+    -0.067,
+    0.07
+   ],
+   "Coulomb ion-ion": [
+    0.109,
+    0.127
+   ],
+   "Coulomb ion-lin": [
+    -0.13,
+    0.316
+   ],
+   "Coulomb lin-lin": [
+    0.045,
+    0.087
+   ],
+   "all cyc-cyc": [
+    -0.007,
+    0.078
+   ],
+   "all cyc-ion": [
+    0.252,
+    0.116
+   ],
+   "all cyc-lin": [
+    0.068,
+    0.087
+   ],
+   "all ion-ion": [
+    0.098,
+    0.129
+   ],
+   "all ion-lin": [
+    0.151,
+    0.199
+   ],
+   "all lin-lin": [
+    0.439,
+    0.146
+   ],
+   "LJ": [
+    0.736,
+    0.192
+   ],
+   "Coulomb": [
+    0.265,
+    0.191
+   ],
+   "r12": [
+    1.265,
+    0.192
+   ],
+   "r6": [
+    -0.529,
+    0.081
+   ],
+   "kinetic": [
+    -0.001,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.812,
+    0.223
+   ],
+   "(a2) all with a linear molecule": [
+    0.659,
+    0.135
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.45,
+    0.105
+   ],
+   "(c) all with an ion": [
+    0.501,
+    0.143
+   ],
+   "no ion": [
+    0.5,
+    0.142
+   ]
+  },
+  "share_half_cut": {
+   "LJ cyc-cyc": [
+    0.033,
+    0.075
+   ],
+   "LJ cyc-ion": [
+    -0.039,
+    0.073
+   ],
+   "LJ cyc-lin": [
+    0.155,
+    0.082
+   ],
+   "LJ ion-ion": [
+    -0.01,
+    0.007
+   ],
+   "LJ ion-lin": [
+    0.184,
+    0.151
+   ],
+   "LJ lin-lin": [
+    0.382,
+    0.073
+   ],
+   "Coulomb cyc-cyc": [
+    -0.012,
+    0.071
+   ],
+   "Coulomb cyc-ion": [
+    0.227,
+    0.135
+   ],
+   "Coulomb cyc-lin": [
+    -0.041,
+    0.056
+   ],
+   "Coulomb ion-ion": [
+    0.168,
+    0.088
+   ],
+   "Coulomb ion-lin": [
+    -0.081,
+    0.299
+   ],
+   "Coulomb lin-lin": [
+    0.034,
+    0.066
+   ],
+   "all cyc-cyc": [
+    0.022,
+    0.072
+   ],
+   "all cyc-ion": [
+    0.188,
+    0.085
+   ],
+   "all cyc-lin": [
+    0.114,
+    0.073
+   ],
+   "all ion-ion": [
+    0.158,
+    0.09
+   ],
+   "all ion-lin": [
+    0.103,
+    0.167
+   ],
+   "all lin-lin": [
+    0.416,
+    0.131
+   ],
+   "LJ": [
+    0.705,
+    0.173
+   ],
+   "Coulomb": [
+    0.294,
+    0.173
+   ],
+   "r12": [
+    1.295,
+    0.164
+   ],
+   "r6": [
+    -0.59,
+    0.079
+   ],
+   "kinetic": [
+    0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.721,
+    0.222
+   ],
+   "(a2) all with a linear molecule": [
+    0.632,
+    0.095
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.429,
+    0.107
+   ],
+   "(c) all with an ion": [
+    0.449,
+    0.116
+   ],
+   "no ion": [
+    0.551,
+    0.116
+   ]
+  },
+  "share_block_errors": {
+   "LJ cyc-cyc": [
+    0.028,
+    0.071
+   ],
+   "LJ cyc-ion": [
+    -0.071,
+    0.069
+   ],
+   "LJ cyc-lin": [
+    0.12,
+    0.074
+   ],
+   "LJ ion-ion": [
+    -0.012,
+    0.01
+   ],
+   "LJ ion-lin": [
+    0.237,
+    0.11
+   ],
+   "LJ lin-lin": [
+    0.41,
+    0.088
+   ],
+   "Coulomb cyc-cyc": [
+    -0.018,
+    0.065
+   ],
+   "Coulomb cyc-ion": [
+    0.274,
+    0.143
+   ],
+   "Coulomb cyc-lin": [
+    -0.062,
+    0.106
+   ],
+   "Coulomb ion-ion": [
+    0.215,
+    0.121
+   ],
+   "Coulomb ion-lin": [
+    -0.16,
+    0.226
+   ],
+   "Coulomb lin-lin": [
+    0.037,
+    0.07
+   ],
+   "all cyc-cyc": [
+    0.01,
+    0.063
+   ],
+   "all cyc-ion": [
+    0.203,
+    0.116
+   ],
+   "all cyc-lin": [
+    0.058,
+    0.089
+   ],
+   "all ion-ion": [
+    0.204,
+    0.116
+   ],
+   "all ion-lin": [
+    0.078,
+    0.139
+   ],
+   "all lin-lin": [
+    0.447,
+    0.098
+   ],
+   "LJ": [
+    0.713,
+    0.132
+   ],
+   "Coulomb": [
+    0.287,
+    0.132
+   ],
+   "r12": [
+    1.319,
+    0.133
+   ],
+   "r6": [
+    -0.606,
+    0.087
+   ],
+   "kinetic": [
+    -0.0,
+    0.001
+   ],
+   "(a) LJ with a linear molecule": [
+    0.768,
+    0.172
+   ],
+   "(a2) all with a linear molecule": [
+    0.583,
+    0.145
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    0.441,
+    0.092
+   ],
+   "(c) all with an ion": [
+    0.484,
+    0.114
+   ],
+   "no ion": [
+    0.516,
+    0.114
+   ]
+  },
+  "share_by_run": {
+   "LJ": [
+    1.72,
+    0.42,
+    0.47,
+    0.54,
+    0.55,
+    0.5
+   ],
+   "Coulomb": [
+    -0.72,
+    0.58,
+    0.53,
+    0.45,
+    0.45,
+    0.51
+   ],
+   "(a) LJ with a linear molecule": [
+    1.92,
+    0.55,
+    0.81,
+    0.44,
+    0.26,
+    0.68
+   ],
+   "(a2) all with a linear molecule": [
+    0.31,
+    0.63,
+    1.07,
+    0.36,
+    0.68,
+    0.7
+   ],
+   "(b) Coulomb + LJ with an ion": [
+    -0.09,
+    0.5,
+    0.84,
+    0.41,
+    0.71,
+    0.39
+   ],
+   "(c) all with an ion": [
+    -0.03,
+    1.25,
+    0.57,
+    0.38,
+    0.36,
+    0.62
+   ],
+   "no ion": [
+    1.03,
+    -0.25,
+    0.43,
+    0.62,
+    0.64,
+    0.38
+   ]
+  },
+  "r12_r6_by_pair": {
+   "r12 ion-ion": [
+    -0.016,
+    0.007
+   ],
+   "r6 ion-ion": [
+    0.004,
+    0.004
+   ],
+   "r12 cyc-ion": [
+    0.03,
+    0.148
+   ],
+   "r6 cyc-ion": [
+    -0.101,
+    0.081
+   ],
+   "r12 ion-lin": [
+    0.194,
+    0.201
+   ],
+   "r6 ion-lin": [
+    0.044,
+    0.079
+   ],
+   "r12 cyc-cyc": [
+    0.351,
+    0.389
+   ],
+   "r6 cyc-cyc": [
+    -0.324,
+    0.295
+   ],
+   "r12 cyc-lin": [
+    -0.661,
+    0.615
+   ],
+   "r6 cyc-lin": [
+    0.782,
+    0.564
+   ],
+   "r12 lin-lin": [
+    1.421,
+    0.351
+   ],
+   "r6 lin-lin": [
+    -1.011,
+    0.274
+   ]
+  }
+ }
+}
