@@ -30,6 +30,16 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — M1 control A1 is finished and analysed (GRU-4, its M1 half).** `studies/2026-12-21_gruber-m1-control-A1` §6,
+  `result/result.json`, `analyze.py` with a test. Written by Claude, for the author to check.
+  - **Density** within 0.4 % of Gruber at all five temperatures. **Viscosity** 2.3 (45 °C) to 4.6 times (−20 °C) too high; the
+    −20 °C value passes its rule only just.
+  - **Conductivity** 0.48(9) of the measured value at 25 °C and 0.63(14) at 45 °C. At 10, −5 and −20 °C the ions are not diffusive in
+    30 ns, so no transport is reported there.
+  - **Undecided:** whether the viscosity alone explains the low conductivity (Walden ratios 1.09(22) and 1.36(33) against ± 15 %).
+  - **Against the older, twice as large box at 25 °C:** the same η, σ and ion D within 2 SE; ρ, D of DMC and the free Li⁺ fraction differ.
+  - **Next:** nothing for M1. R1 waits for neat EMC and DMC (entry below).
+
 - **2026-12-31 — R1's two misses diagnosed; R1's charges now sum exactly.** [research/r1-misses](research/r1-misses/README.md), written by
   Claude, to be checked.
   - **q′:** OPLS&Pol's printed EC charges give 1.27 times our gas-phase ESP, but fit the ESP in a water continuum. So they look like the charges
