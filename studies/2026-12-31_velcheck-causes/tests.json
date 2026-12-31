@@ -1,0 +1,348 @@
+{
+ "measured_fits": {
+  "eta_vft": [
+   -2.193700362477599,
+   495.54749823992694,
+   144.88536423627113
+  ],
+  "eta_worst_residual_ln": 0.0016905036528360728,
+  "sigma_vft": [
+   4.618558085112835,
+   -287.28058447281785,
+   168.263840408329
+  ],
+  "rho_slope_per_K": -0.0011535076923076875,
+  "lowest_measured_T_K": 253.14999999999998
+ },
+ "M1_per_T": {
+  "45": {
+   "eta": 4.52706,
+   "err": 0.466985,
+   "ratio": 2.32891426807624,
+   "dT_eta_K": -39.469317607456844,
+   "dT_eta_err": 3.729239120676681,
+   "extrapolated": false,
+   "lambda_eta": 1.1416291838695203,
+   "lambda_err": 0.015277012303979936,
+   "dT_rho_K": -0.15604577342693235,
+   "rho_excess_expected_from_dT_eta_percent": 3.7738235001356677,
+   "plateau_check": 4.07644,
+   "dT_plateau_check_K": -35.57141404701122,
+   "sigma_reported_by_the_study": true,
+   "dT_sigma_K": -28.680684501983137,
+   "dT_sigma_err": 11.610700729742803,
+   "lambda_sigma": 1.099080223589984
+  },
+  "25": {
+   "eta": 6.85378,
+   "err": 0.648282,
+   "ratio": 2.4205901569867034,
+   "dT_eta_K": -32.942330183058004,
+   "dT_eta_err": 2.7648395868713465,
+   "extrapolated": false,
+   "lambda_eta": 1.1242133389497984,
+   "lambda_err": 0.01172013443563937,
+   "dT_rho_K": 1.3697351223026664,
+   "rho_excess_expected_from_dT_eta_percent": 3.09545864780276,
+   "plateau_check": 6.20521,
+   "dT_plateau_check_K": -29.966191446470248,
+   "sigma_reported_by_the_study": true,
+   "dT_sigma_K": -32.24418520074829,
+   "dT_sigma_err": 6.237418792872347,
+   "lambda_sigma": 1.121261677654892
+  },
+  "10": {
+   "eta": 10.6142,
+   "err": 1.28503,
+   "ratio": 2.642616175573565,
+   "dT_eta_K": -29.493975768313675,
+   "dT_eta_err": 2.8924844351147527,
+   "extrapolated": false,
+   "lambda_eta": 1.116275479195299,
+   "lambda_err": 0.012729086402156604,
+   "dT_rho_K": 1.7078342980607952,
+   "rho_excess_expected_from_dT_eta_percent": 2.733838606743999,
+   "plateau_check": 7.80804,
+   "dT_plateau_check_K": -21.633784427376554,
+   "sigma_reported_by_the_study": false,
+   "dT_sigma_K": -31.273411822319048,
+   "dT_sigma_err": 2.305381435733537,
+   "lambda_sigma": 1.1241616461799058
+  },
+  "-5": {
+   "eta": 24.8122,
+   "err": 3.10461,
+   "ratio": 3.998517408365362,
+   "dT_eta_K": -31.58208012298769,
+   "dT_eta_err": 2.123551092388837,
+   "extrapolated": true,
+   "lambda_eta": 1.133501110968075,
+   "lambda_err": 0.010174868695939839,
+   "dT_rho_K": 3.0342233721890466,
+   "rho_excess_expected_from_dT_eta_percent": 2.8904806094294457,
+   "plateau_check": 19.2057,
+   "dT_plateau_check_K": -27.02140340984195,
+   "sigma_reported_by_the_study": false,
+   "dT_sigma_K": -33.93412169515477,
+   "dT_sigma_err": 2.108360133101044,
+   "lambda_sigma": 1.1448839503997572
+  },
+  "-20": {
+   "eta": 50.3537,
+   "err": 6.81615,
+   "ratio": 4.638970012437238,
+   "dT_eta_K": -27.197083991707757,
+   "dT_eta_err": 1.796096236903253,
+   "extrapolated": true,
+   "lambda_eta": 1.120366156242523,
+   "lambda_err": 0.008905773259005467,
+   "dT_rho_K": 4.074528528368274,
+   "rho_excess_expected_from_dT_eta_percent": 2.457815264001909,
+   "plateau_check": 21.4468,
+   "dT_plateau_check_K": -14.041112240733753,
+   "sigma_reported_by_the_study": false,
+   "dT_sigma_K": -31.4547486804922,
+   "dT_sigma_err": 0.9772533304377049,
+   "lambda_sigma": 1.141882825605315
+  }
+ },
+ "constant_factor": {
+  "mean": 1.062178489084007,
+  "err": 0.05048044057627136,
+  "chi2": 27.39083878807901,
+  "dof": 4
+ },
+ "constant_shift_K": {
+  "mean": -30.57060132735691,
+  "err": 1.0821178210780957,
+  "chi2": 10.323051337774626,
+  "dof": 4
+ },
+ "constant_lambda": {
+  "mean": 1.125884125983988,
+  "err": 0.0049997483000363925,
+  "chi2": 2.59665657245017,
+  "dof": 4
+ },
+ "measured_at_other_salt": {
+  "1.5": {
+   "mean": 0.4030390462669823,
+   "err": 0.05048044057627136,
+   "chi2": 5.543873326897955,
+   "dof": 4
+  },
+  "1.75": {
+   "mean": 0.041182604136378705,
+   "err": 0.05048044057627136,
+   "chi2": 2.0373104207518433,
+   "dof": 4
+  },
+  "2": {
+   "mean": -0.42817509268960036,
+   "err": 0.05048044057627136,
+   "chi2": 10.769241411824826,
+   "dof": 4
+  }
+ },
+ "Ea_eta_kJ_mol": {
+  "M1_all": [
+   25.13550032413215,
+   1.5532818017383017
+  ],
+  "M1_warm": [
+   18.031891611216444,
+   3.3620807906102628
+  ],
+  "M1_cold": [
+   31.015520702273104,
+   3.6058708091303315
+  ],
+  "measured_all": 17.49603082735606,
+  "measured_warm": 15.45548342447334,
+  "measured_cold": 19.72373703324934
+ },
+ "D_eta_1e-10_m2_s_mPa_s": {
+  "measured 1 mol/kg EC:DMC x_EC 0.355, Li": {
+   "D_eta": 7.334999999999999,
+   "a_nm": 0.29757627667082437
+  },
+  "measured 1 mol/kg EC:DMC x_EC 0.355, PF6": {
+   "D_eta": 10.3342,
+   "a_nm": 0.21121344558654723
+  },
+  "measured 1 mol/kg EC:DMC x_EC 0.355, EC": {
+   "D_eta": 13.757199999999997,
+   "a_nm": 0.15866033708752483
+  },
+  "measured 1 mol/kg EC:DMC x_EC 0.355, DMC": {
+   "D_eta": 18.7124,
+   "a_nm": 0.11664575305041025
+  },
+  "measured neat DMC 298 K": {
+   "D_eta": 14.136,
+   "a_nm": 0.1544087428820385
+  },
+  "M1 Gruber 25 C, Li": {
+   "D_eta": 6.100899120779999,
+   "rel_err": 0.0733428421616679,
+   "a_nm": 0.3579506285405388
+  },
+  "M1 Gruber 25 C, PF6": {
+   "D_eta": 8.76131719582,
+   "rel_err": 0.09295936382022353,
+   "a_nm": 0.24925711809492712
+  },
+  "M1 Gruber 25 C, EC": {
+   "D_eta": 13.75772281582,
+   "rel_err": 0.08467620640022717,
+   "a_nm": 0.15873416728780484
+  },
+  "M1 Gruber 25 C, DMC": {
+   "D_eta": 10.52746776402,
+   "rel_err": 0.08180063360081104,
+   "a_nm": 0.20744026235913274
+  },
+  "M1 Gruber 25 C, EMC": {
+   "D_eta": 9.625990080620001,
+   "rel_err": 0.0812156425330729,
+   "a_nm": 0.22686712293027456
+  },
+  "M1 Gruber 25 C, VC": {
+   "D_eta": 14.585111137420002,
+   "rel_err": 0.09375894154567468,
+   "a_nm": 0.14972945042172117
+  },
+  "M1 neat EMC 25 C": {
+   "D_eta": 8.5356,
+   "rel_err": 0.06019026196166643,
+   "a_nm": 0.25584852558058263
+  },
+  "OPLS-AA/CM1A DMC (other group)": {
+   "D_eta": 10.275,
+   "rel_err": 0.22260145830303577,
+   "a_nm": 0.21253729196551052
+  },
+  "GAFF2 DMC (other group)": {
+   "D_eta": 12.194,
+   "rel_err": 0.14363471038890652,
+   "a_nm": 0.17908977160452855
+  },
+  "GROMOS 54A7 DMC (other group)": {
+   "D_eta": 11.04,
+   "rel_err": 0.3031342263226671,
+   "a_nm": 0.19780984374507438
+  },
+  "AFM DMC (other group)": {
+   "D_eta": 13.629,
+   "rel_err": 0.10397289430702582,
+   "a_nm": 0.16023337551879235
+  },
+  "TraPPE-UA DMC 303 K (other group)": {
+   "D_eta": 15.628554,
+   "a_nm": 0.14200576979490942
+  }
+ },
+ "order_EC_over_DMC": {
+  "M1_as_simulated": 1.3570557352707218,
+  "err": 0.017731077106253917,
+  "M1_with_yeh_hummer": 1.306840650022233,
+  "measured_with_salt": [
+   0.7650130548302873,
+   0.7621951219512195,
+   0.735191637630662,
+   0.8254310344827587,
+   0.8077803203661327,
+   0.8633720930232559
+  ],
+  "measured_no_salt": [
+   0.9029126213592233,
+   0.9044943820224719,
+   0.8961038961038962,
+   0.8888888888888888,
+   0.894736842105263,
+   0.895049504950495
+  ],
+  "x_EC_with_salt": [
+   0.129,
+   0.248,
+   0.355,
+   0.476,
+   0.569,
+   0.672
+  ]
+ },
+ "added_growth_from_conductivity": {
+  "45": {
+   "reported_by_the_study": true,
+   "sigma_NE_over_measured": 0.7984705623285888,
+   "se": 0.006739668621837861,
+   "sigma_over_measured": 0.6320754842885645,
+   "ionicity": 0.785931
+  },
+  "25": {
+   "reported_by_the_study": true,
+   "sigma_NE_over_measured": 0.5862359753237851,
+   "se": 0.0238828060175331,
+   "sigma_over_measured": 0.4821728778094448,
+   "ionicity": 0.82109
+  },
+  "10": {
+   "reported_by_the_study": false,
+   "sigma_NE_over_measured": 0.42147845486069013,
+   "se": 0.006768544339096487,
+   "sigma_over_measured": 0.39564611169039016,
+   "ionicity": 0.959431
+  },
+  "-5": {
+   "reported_by_the_study": false,
+   "sigma_NE_over_measured": 0.2975689893217288,
+   "se": 0.005479788182247156,
+   "sigma_over_measured": 0.22726367115818175,
+   "ionicity": 0.778526
+  },
+  "-20": {
+   "reported_by_the_study": false,
+   "sigma_NE_over_measured": 0.18102828688844227,
+   "se": 0.009044065152833188,
+   "sigma_over_measured": 0.14055613882472928,
+   "ionicity": 0.8091
+  }
+ },
+ "added_apparent_dT_neat_K": {
+  "EMC": {
+   "from_density": -22.572585291887695,
+   "from_dHvap": -284.2
+  },
+  "DMC": {
+   "from_density": -18.541766489764893,
+   "from_dHvap": -244.19999999999987
+  },
+  "EC": {
+   "from_density": 2.364610526315771,
+   "from_dHvap": -67.99999999999997
+  }
+ },
+ "added_cohesion_to_viscosity": {
+  "found_factor_for_M1_EMC": 2.769230769230769,
+  "4 models": {
+   "slope_ln_eta_per_kJ_mol": 0.060789030798780654,
+   "slope_err": 0.010393016600772848,
+   "chi2": 2.821814002084065,
+   "predicted_factor_for_M1_EMC": 2.372186556869968,
+   "range_1se": [
+    2.046492519653768,
+    2.7497139650169027
+   ]
+  },
+  "3 models, OPLS-AA left out": {
+   "slope_ln_eta_per_kJ_mol": 0.056930343232614165,
+   "slope_err": 0.013798866185964095,
+   "chi2": 2.6411032066051217,
+   "predicted_factor_for_M1_EMC": 2.245616687721719,
+   "range_1se": [
+    1.8457732379094642,
+    2.7320768362021375
+   ]
+  }
+ }
+}
