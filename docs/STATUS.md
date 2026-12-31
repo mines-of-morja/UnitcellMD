@@ -30,6 +30,11 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — the start check subtracts the 32-bit charge offset (D1); the refused DMC start now passes on the GPU.** ucmd-engine branch
+  `claude/start-check-float32`; note in [ADR 0012](decisions/0012-precision-tiers.md). Limits unchanged. It explains 20 of 20
+  recorded GPU starts; DMC's rest is 1.3·10⁻⁸. Open: the build of the `-pol`
+  queue tags. C0 stays held (D2).
+
 - **2026-12-31 — BW-3, more DMC and EMC pairs: part 1 is running (CPU queue, about 62 h), the trimers wait.** Written by Claude, for the author to check. Plan, code,
   tests and geometries: `studies/2026-12-31_bw3-pairs-trimers`.
   - **Pairs:** 47 DMC and 13 EMC pairs bring 2 SE below 0.10. Recommended: 48 new DMC and 16 new EMC pairs, 62 h of the CPU worker. The reading
