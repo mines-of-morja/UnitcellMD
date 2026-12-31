@@ -12,7 +12,8 @@ Reads, per species of the target (EC, DMC, EMC, VC, Li, PF6; design docs/design/
 Writes `r1_params.json`, the file the builder's `qm-pol` source reads:
 - per species and template atom: q' (two-stage RESP on the lowest minimum, design §2.2, except for
   the two choices of UnitcellMD#76: PF₆⁻ without the hyperbolic restraint, EMC jointly over its two
-  nearly degenerate minima; CHARGE_CONFORMERS and UNRESTRAINED below) and α
+  nearly degenerate minima; CHARGE_CONFORMERS and UNRESTRAINED below), stored to 10⁻⁶ e with the
+  smallest correction that makes the sum exactly the formal charge (c.round_charges), and α
   (α-V split of the molecular A, design §2.3; per atom and lumped onto the heavy atoms);
 - per species: A, μ (mean and SD over the descriptor structures), the multi-conformer RESP and the
   ESP fit quality as reported quantities;
@@ -122,7 +123,7 @@ def species_entry(sp: str, results: Path, free: dict, radii: str, mode: str, inp
     restrained = sp not in UNRESTRAINED
     resp = resp_for(m, charge_conformers(sp, m), radii, restrained)
     multi = resp_for(m, m["unique"], radii, restrained) if len(m["unique"]) > 1 else None
-    q = resp["charges"]
+    q = c.round_charges(resp["charges"], resp["classes"], m["charge"])
 
     def mean(x):
         return float((w * x).sum())
@@ -132,7 +133,7 @@ def species_entry(sp: str, results: Path, free: dict, radii: str, mode: str, inp
 
     return {
         "charge": m["charge"],
-        "atoms": [{"name": n, "element": e, "q_e": round(qi, 6), "alpha_A3": round(ai, 6),
+        "atoms": [{"name": n, "element": e, "q_e": qi, "alpha_A3": round(ai, 6),
                    "alpha_lumped_A3": round(li, 6)}
                   for n, e, qi, ai, li in zip(names, el, q, alpha, lumped, strict=True)],
         "A_A3": mean(a), "A_sd_A3": sd(a), "mu_D": mean(mu), "mu_sd_D": sd(mu),
