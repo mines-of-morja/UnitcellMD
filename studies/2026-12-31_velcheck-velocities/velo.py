@@ -83,6 +83,10 @@ def split(s, x, v):
 
 
 def config(h5):
+    if "parameters/ucmd/run_config_toml" not in h5:  # plain-OpenMM cross-check: no run.toml
+        return {
+            "run": {"integrator": "openmm NoseHooverIntegrator", "timestep_fs": 1.0, "steps": None}
+        }
     return tomllib.loads(_text(h5["parameters/ucmd/run_config_toml"][()]))
 
 

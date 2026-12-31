@@ -43,8 +43,10 @@ def main(path, t0, skip, nmax, out):
         idx = np.arange(first, len(tv), stride)
         idx = idx[: len(idx) // NB * NB]
         cfg = config(h)
-        vol = h["observables/volume/value"][:][idx]
-        tlog = h["observables/temperature/value"][:][idx]
+        box = p["box/edges/value"][:].astype(float)
+        vol = np.abs(np.linalg.det(box if box.ndim == 3 else box[:, None, :] * np.eye(3)))[idx]
+        obs = "observables/temperature/value"
+        tlog = h[obs][:][idx] if obs in h else np.full(len(idx), np.nan)
         els = sorted({str(e) for e in s.el})
         T = {"centre": {n: [] for n in s.species}, "rotation": {}, "internal": {}, "element": {e: [] for e in els}}  # fmt: skip
         poly = [n for n in s.species if s.nat[s.name == n][0] > 2]

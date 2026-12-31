@@ -52,7 +52,8 @@ def table(runs, kind):
         for n, blocks in r["T_K"][kind].items():
             b = np.array(blocks)
             naive = b.mean() * np.sqrt(2 / (dof(r, kind, n) * r["frames"]))
-            g.setdefault(n, []).append(b.var(ddof=1) / (len(b) * naive**2))
+            key = (n, r["set"] == "M1big-dense")  # its frames are 0.08 ps apart, so its own g
+            g.setdefault(key, []).append(b.var(ddof=1) / (len(b) * naive**2))
             rows.append(
                 [
                     label,
@@ -65,8 +66,8 @@ def table(runs, kind):
             )
     g = {n: max(1.0, float(np.mean(v))) for n, v in g.items()}
     for row in rows:
-        row[5] *= np.sqrt(g[row[1]])
-    return rows, g
+        row[5] *= np.sqrt(g[row[1], row[0].startswith("M1big-dense")])
+    return rows, {n: v for (n, dense), v in g.items() if not dense}
 
 
 def pool(rows):
@@ -167,7 +168,7 @@ def main(folder, out):
     print("\nkinetic pressure / ideal - 1 (%):", res["kinetic_pressure"]["ratio_minus_1_pct"], "+-", res["kinetic_pressure"]["se_pct"])  # fmt: skip
     on = [r["_"][0] - r["_"][1] for r in ucmd.values() if not r["_"][3]]
     res["T_all_minus_target_K"] = [float(np.mean(on)), float(np.min(on)), float(np.max(on))]
-    lg = [abs(r["_"][0] / r["_"][2] - 1) for r in ucmd.values()]
+    lg = [abs(r["_"][0] / r["_"][2] - 1) for r in ucmd.values() if r["flag"] == "on"]
     res["T_all_over_log_minus_1_max"] = float(np.max(lg))
     print("T_all - target (K), mean/min/max:", res["T_all_minus_target_K"], " |T_all/T_log-1| max", res["T_all_over_log_minus_1_max"])  # fmt: skip
     res["other"] = {k: {"T_all": float(np.mean(r["T_all_K"])), **{q: {n: float(np.mean(b)) for n, b in r["T_K"][q].items()} for q in ("centre", "rotation", "internal", "element")}} for k, r in runs.items() if r["flag"] not in ("on", "half")}  # fmt: skip
