@@ -17,7 +17,7 @@ ETA = {"45": 4.9, "25": 8.8, "10": 17.0, "-5": 35.0, "-20": 125.0}  # mPa s, bes
 
 
 def main() -> None:
-    ref = json.load(open(sys.argv[1]))["points"]
+    ref = json.load(open(sys.argv[1]))["points"]  # noqa: SIM115
     out = {}
     for t, eta in ETA.items():
         tag = "T" + t.replace("-", "m")
@@ -49,7 +49,7 @@ def main() -> None:
                                  "corrected": round(D + yh, 4), "R_nm": round(KB * T / (6 * np.pi * eta * 1e-3 * (D + yh) * 1e-10) * 1e9, 3)}  # fmt: skip
         out[t] = row
         print(t, "drift", f"{max(drift):.1e}", "YH", round(yh, 3), {s: (v["own"], v["ratio"], v["R_nm"]) for s, v in row["species"].items()}, flush=True)
-    json.dump(out, open(sys.argv[2], "w"), indent=1)
+    json.dump(out, open(sys.argv[2], "w"), indent=1)  # noqa: SIM115
 
 
 if __name__ == "__main__":

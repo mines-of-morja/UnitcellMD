@@ -69,7 +69,7 @@ def main() -> None:
         if r < 15:
             sds.append(out["eta_sd_mPa_s"])
     f, h, ok = np.array(fit), np.array(half), ~np.array(edge)
-    q = lambda x: [round(float(x.mean() / eta0), 3), round(float(x.std(ddof=1) / len(x) ** 0.5 / eta0), 3), round(float(x.std(ddof=1) / eta0), 3)]  # noqa: E731
+    q = lambda x: [round(float(x.mean() / eta0), 3), round(float(x.std(ddof=1) / len(x) ** 0.5 / eta0), 3), round(float(x.std(ddof=1) / eta0), 3)]
     print(json.dumps({"label": label, "eta0": eta0, "segments": len(curves), "repeats": len(f),
                       "fit/true: mean, se, sd": q(f), "fit/true percentiles 5 50 95": np.percentile(f / eta0, [5, 50, 95]).round(3).tolist(),
                       "fits not at the window's edge: share": round(float(ok.mean()), 2), "their fit/true": q(f[ok]) if ok.sum() > 2 else None,

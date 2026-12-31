@@ -1,6 +1,6 @@
 # 2026-12-31 — Is there a systematic error between the stored trajectory and D, σ, η?
 
-Written by Claude, for the author to check. Part "transport" of the search for a systematic error (author's question of 2026-12-31).
+**Result: §4 to §6; the answer in two lines is at the top of §4 and §5.** Written by Claude, for the author to check. Part "transport" of the search for a systematic error (author's question of 2026-12-31).
 §1 to §3 were committed before the first comparison was computed. Data: `../2026-12-21_gruber-m1-control-A1` unless named otherwise.
 
 ## 1. Question
@@ -56,7 +56,7 @@ so G_s and τ_s depend on where the cut is put; the same cut at 1 and 5 ps is re
 ## 4. Result: is the number right?
 
 **In short.** The chain from the stored files to D, σ and η has no hidden factor. The reported viscosity is nevertheless wrong, and in the other direction than
-suspected: the project's fit reads it **too low**, by 10 to 50 %, because the stress relaxes for much longer than the window of the fit. The model is even more viscous than reported.
+suspected: the project's fit reads it **too low**, by 10 % at 45 °C to 60 % at −20 °C, because the stress relaxes for much longer than the window of the fit. The model is even more viscous than reported.
 
 ### 4.1 Diffusion (criteria 1 to 3): no finding
 
@@ -124,3 +124,58 @@ and a finite lag can only make it too low.
 - 1 M EC:EMC 3:7, 20 °C: 11.2(8) in the box of 8.6 nm, V-1's 12.8(1.7) stands.
 - **What this changes:** the activation energy of η over 10 to 45 °C is 27 kJ/mol, not 18 (measured 15.6). M1 at 25 °C is as viscous as the measured liquid at −14 °C, about 40 K colder. The Walden
   ratios of A1 §6 rise from 1.09 and 1.36 to about 1.4 and 1.5 (exponent 0.922): conductivity is low, but *less* low than the viscosity would make it.
+
+## 5. Too stiff or too slow? (criteria 11 to 14)
+
+**Answer: too slow. The liquid is not remarkably stiff; the stress it carries takes 3 times (45 °C) to 12 times (−20 °C) too long to relax, if the real liquid is equally stiff.**
+
+`relaxation.py` joins the tensor (0.5 to 20 ps) and the motion (10 ps to 1.5 ns) in one spectrum G(t) = Σ g_i exp(−t/τ_i); both sides are met within their errors at 45 to −20 °C.
+η is the best value of §4.4; the errors of G_s and η_fast are 1 to 5 %, that of τ_s is the range of η.
+
+| | η_fast, to 0.5 ps | stiffness G_s at 0.5 ps (at 5 ps) | **mean time τ_s of M1** | half of the slow η comes after | time the measured η would need at M1's stiffness |
+|---|---|---|---|---|---|
+| 45 °C | 0.59 mPa s | 0.53 GPa (0.19) | **8 ps** | 13(4) ps | 2.6 ps |
+| 25 °C | 0.66 | 0.64 (0.28) | **13** | 18(3) | 3.4 |
+| 10 °C | 0.68 | 0.68 (0.38) | **24** | 32(6) | 4.9 |
+| −5 °C | 0.73 | 0.78 (0.49) | **44** | 51(8) | 7.0 |
+| −20 °C | 0.81 | 0.92 (0.65) | **135** (80 to 210) | 210(110) | 11 |
+| neat EMC, 25 °C | 0.50 | 0.46 (0.09) | **4** | not resolved | about 0.3 |
+
+- **Temperature:** from 45 to −20 °C the stiffness rises by 1.7 and the time by 16. The stiffness carries 17 % of the change in ln η (32 % if the cut is put at 5 ps). It rises somewhat more than
+  expected (1.5), but this is no finding by criterion 12.
+- **Can stiffness explain the error instead?** Only if the real liquid's G_s were 0.17 GPa at 45 °C and 0.08 GPa at −20 °C, so softer in the cold. Liquids stiffen on cooling, so I call this implausible;
+  it is an inference, because no measured value was found.
+- **Neat EMC is different in one point:** M1 has collected the whole measured viscosity (0.65) after 0.9 ps. The real EMC has almost no slow part, or a softer fast one. Here the split does not decide.
+- **Where to look:** for a motion of 10 to 100 ps at 25 °C, not for vibrations. The fast part is 8 % of η.
+- **Measurements:** I found no shear modulus or relaxation time of these mixtures that I could read. According to PubMed, Yamaguchi et al. 2009 measured the shear relaxation of LiClO₄ in propylene carbonate
+  with DMC at 15 to 95 MHz ([10.1021/jp903871f](https://doi.org/10.1021/jp903871f); abstract only). That is too slow for this liquid: M1 predicts the drop at 1/(2πτ_s) = 13 GHz (25 °C) and 1.2 GHz (−20 °C), the
+  measured viscosity at M1's stiffness 47 and 15 GHz. Brillouin scattering, or dielectric and Kerr-effect spectra to 50 GHz, at 25 and −20 °C would tell the two apart.
+
+## 6. Other checks, and the known-answer test (criteria 9 and 10)
+
+- **Water (criterion 9), no finding:** SPC/Fw, CPU engine, own code: 0.774(22) at 5 ps, 0.743(31) mPa s at 8 ps against Wu 2006's 0.75(1). The motion gives 0.67 to 0.69(3) at k = 2.5 to 5 nm⁻¹, a little lower.
+- **Stokes–Einstein (criterion 10), no finding.** Radius from D (box-corrected) and the best η at 45, 25, 10, −5, −20 °C, nm: PF₆⁻ 0.197, 0.202, 0.194, 0.195, 0.162; EMC 0.181, 0.183,
+  0.172, 0.180, 0.144. EC, 0.131 to 0.092, is half its van der Waals radius or less (0.26 nm, own estimate from atom and bond volumes), the low edge of what was expected. With the *reported* viscosities PF₆⁻ would read 0.211, 0.249, 0.288, 0.261, 0.346. A radius that stays the same from 45 to −5 °C is an independent sign that the new values are right;
+  at −20 °C it favours 100 rather than 125 mPa s.
+- **Viscosity against a published simulation of the same model:** only water (Wu 2006), whose stress relaxes within 1 ps. It could not show the window error. For the carbonates there was none.
+- **Cheapest such test (plan, not submitted):** neat LigParGen DMC, 500 molecules, 25 °C, against 1.37(30) mPa s and D = 0.75(3)·10⁻⁹ m²/s of Wei et al. 2026
+  ([10.1021/acs.jctc.6c00942](https://doi.org/10.1021/acs.jctc.6c00942), read by `velcheck-causes`). Three NVT runs of 20 ns, frames every 1 ps, **no pressure tensor**, η by `transverse.py`: about 12 GPU hours at A1's
+  124 ns/day; expected error about 4 %. Readings: η within 2 joint SE of 1.37 and D within 10 % → agrees; otherwise → report. The published error of 22 % limits the test, D is the sharper half.
+
+## 7. Which error would change what? (task 5)
+
+| error in | D | σ | η | D·η | excluded by |
+|---|---|---|---|---|---|
+| time axis, factor a | ×1/a | ×1/a | ×a | – | not by any product; by velocity against displacement (0.01 %) |
+| stress, factor f | – | – | ×f² | ×f² | `memory.py`: f = 1.00(2) |
+| volume or k_BT in the prefactor | – | ×1/x | ×x | ×x | own prefactor (10⁻¹⁵), `memory.py` 8 % |
+| real temperature too low | down | down | up | about constant | molecule speeds (`velcheck-velocities`, 0.02 %) |
+| window of the estimator | – | – | too low, more in the cold | falls on cooling | **this is what was found** |
+
+## 8. Limits
+
+- The motion and the tensor share the trajectories' forces, masses and thermostat. A wrong force field, wrong forces or wrong masses would pass every test here.
+- −20 °C rests on lags of 1 to 4 ns in 30 ns runs; its value is good to a factor of 1.5. −5 °C and warmer: 10 to 20 %.
+- The k → 0 step adds 3 to 25 %. The "certain" factors do not use it.
+- **For the author:** should the viscosity of A1 (§6 there) be replaced by the values of §4.4, and should R1 be judged with this estimator? It needs no extra run: the NVT runs suffice, and the 42 ns of `gk` runs
+  (about 2 of A1's 6 GPU days) could be dropped. I changed nothing in A1, V-1 or `ucmd-analysis`.

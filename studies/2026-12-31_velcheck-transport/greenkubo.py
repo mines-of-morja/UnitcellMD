@@ -37,7 +37,7 @@ def main() -> None:
             x = p[:, s * n : (s + 1) * n]
             d = x[:3] - x[:3].mean(0)
             g = acf(np.concatenate([d, x[3:]]), max(k) + 1)
-            run = lambda y: np.r_[0, np.cumsum((y[1:] + y[:-1]) / 2)][k] * dt * c  # noqa: E731
+            run = lambda y: np.r_[0, np.cumsum((y[1:] + y[:-1]) / 2)][k] * dt * c  # noqa: B023
             off, dia = run(g[3:].mean(0)), run(g[:3].sum(0) / 4)
             both = 0.6 * off + 0.4 * dia
             h = np.cumsum(np.concatenate([d, x[3:]]), axis=1) * dt

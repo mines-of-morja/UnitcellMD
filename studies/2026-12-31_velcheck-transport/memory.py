@@ -11,6 +11,7 @@ G(t) enters only up to the largest lag, where it is well known. A tensor too lar
 import sys
 
 import numpy as np
+
 from greenkubo import acf
 from transverse import AMU_PER_NM_PS_IN_MPAS, KB, msd, shells
 
@@ -56,7 +57,10 @@ def main() -> None:
     # comparison windows in ps
     wins = [(a, b) for a, b in ((4, 10), (10, 20), (20, 40), (40, 80), (4, 40), (10, 60)) if b <= tmax]
     print(f"T {T}  M/V {M / vol * 1.66053906660e-27 / 1e-27:.1f} kg/m3  L {vol ** (1 / 3):.4f} nm  tensor runs {len(tens)}, U runs {len(us)}")
-    print("running eta (mPa s) at " + ", ".join(f"{t} ps: {np.trapezoid(G.mean(0)[: round(t / dt) + 1], dx=dt) * AMU_PER_NM_PS_IN_MPAS:.3f}" for t in (5, 10, 20, 40) if t <= tmax))
+    print(
+        "running eta (mPa s) at "
+        + ", ".join(f"{t} ps: {np.trapezoid(G.mean(0)[: round(t / dt) + 1], dx=dt) * AMU_PER_NM_PS_IN_MPAS:.3f}" for t in (5, 10, 20, 40) if t <= tmax)
+    )
     for s in shells(4):
         k2 = s * (2 * np.pi) ** 2 / vol ** (2 / 3)
         grid = np.unique([round(x / dtu) for w in wins for x in w])
@@ -68,7 +72,7 @@ def main() -> None:
             ia, ib = np.searchsorted(grid, [round(a / dtu), round(b / dtu)])
             m = u[ib] - u[ia]
             meas, se = m.mean(), m.std(ddof=1) / np.sqrt(m.size)
-            f = lambda c: c[round(b / dt)] - c[round(a / dt)]  # noqa: E731, B023
+            f = lambda c: c[round(b / dt)] - c[round(a / dt)]  # noqa: B023
             j = np.array([f(c) for c in jack])
             sj = np.sqrt((len(j) - 1) / len(j) * ((j - j.mean()) ** 2).sum()) if len(j) else np.nan
             r = f(pred_all) / meas

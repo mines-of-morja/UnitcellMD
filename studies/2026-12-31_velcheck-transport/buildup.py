@@ -9,6 +9,7 @@ import json
 import sys
 
 import numpy as np
+
 from memory import stress_correlation
 from transverse import AMU_PER_NM_PS_IN_MPAS
 
@@ -38,7 +39,7 @@ def main() -> None:
         return np.array(gs), np.array(ru), g[0] * GPA
 
     q = [quantities(g) for g in sets]
-    err = lambda k: np.sqrt((n - 1) * np.var([x[k] for x in q[1:]], axis=0))  # noqa: E731
+    err = lambda k: np.sqrt((n - 1) * np.var([x[k] for x in q[1:]], axis=0))
     gs, ru, g0 = q[0]
     eg, er = err(0), err(1)
     out = {"T_K": T, "eta0": [eta0, se0], "G_at_zero_GPa": round(g0, 2)}

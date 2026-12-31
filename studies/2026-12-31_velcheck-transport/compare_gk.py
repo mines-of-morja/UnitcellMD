@@ -3,6 +3,7 @@
 import sys
 
 import numpy as np
+
 from greenkubo import KB, acf
 from synthetic import v1
 
@@ -14,4 +15,4 @@ theirs = v1.running_eta(five, dt, V, T, n)
 g = acf(five, n).mean(0)
 mine = np.r_[0, np.cumsum((g[1:] + g[:-1]) / 2)] * dt * V * 1e-27 / (KB * T) * 1e10 * 1e-12 * 1e3
 i = [round(t / dt) for t in (1, 5, 20, 60)]
-print("V-1:", theirs[i].round(4), "own:", mine[i].round(4), "largest relative difference beyond 1 ps", f"{abs(mine[i[0]:] / theirs[i[0]:] - 1).max():.1e}")
+print("V-1:", theirs[i].round(4), "own:", mine[i].round(4), "largest relative difference beyond 1 ps", f"{abs(mine[i[0] :] / theirs[i[0] :] - 1).max():.1e}")
