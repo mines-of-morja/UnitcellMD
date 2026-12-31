@@ -82,3 +82,45 @@ suspected: the project's fit reads it **too low**, by 10 to 50 %, because the st
 
   An error factor f in the shear stress would show as 1/f². So f = 1.00 ± 0.02, and **an error of more than 8 % in the viscosity from tensor, volume, temperature or prefactor is
   excluded (2 SE)**. Water (SPC/Fw, CPU engine) 0.93(6), neat EMC 1.23(16). At larger k the ratio falls slowly, the usual k dependence of η.
+
+### 4.3 The project's estimator (criterion 6): **finding, it reads too low**
+
+`synthetic.py`: 100 synthetic data sets per temperature, same number and length of runs, given to the unchanged estimator of V-1. The true relaxation is the joint spectrum of
+§5 (tensor at short times, motion at long times). "Seen" is what A1 reports, "predicted" what the estimator would report if the true viscosity is that of the spectrum.
+
+| T / °C | true η put in | fit/true, mean (SD of one study) | fit: predicted, **seen** | value at t_cut/2: predicted, **seen** |
+|---|---|---|---|---|
+| 45 | 5.5 | 0.77 (0.07) | 4.3 ± 0.4, **4.5** | 3.9 ± 0.4, **4.1** |
+| 25 | 8.8 | 0.82 (0.11) | 7.2 ± 1.0, **6.9** | 6.0 ± 0.8, **6.2** |
+| 10 | 17.3 | 0.69 (0.10) | 11.9 ± 1.8, **10.6** | 8.4 ± 1.8, **7.8** |
+| −5 | 33.7 | 0.80 (0.11) | 26.8 ± 3.7, **24.8** | 19.3 ± 4.3, **19.2** |
+| −20 | 123 | 0.44 (0.14) | 54 ± 17, **50** | 26 ± 10, **21** |
+
+- **21 against 50 mPa s at −20 °C: both are wrong, both too low.** Ten of ten reported numbers are what this estimator gives for the true values of the second column.
+- **Why:** the window ends where the noise passes 40 % of the signal. That lag is about a fifth of the segment, 60 to 150 ps, whatever the liquid does. Half of the slow
+  viscosity arises after 13 (45 °C) to 210 ps (−20 °C), and the tail reaches a nanosecond in the cold. Two exponentials inside the window cannot know it.
+- **The validity rule τ₂ < t_cut does not protect:** at −20 °C it lets 53 % of the synthetic studies pass, and those read 0.51 of the truth. The reported error is right for the
+  scatter at −5 to 45 °C (0.8 to 1.1 of it), but it does not contain the bias.
+- The stress is not Gaussian in reality and the synthetic one is; the true tail beyond about 1 ns is not known.
+
+### 4.4 Best estimate of M1's viscosity
+
+From the motion (`transverse.py`, 90 ns per temperature, no pressure tensor): η(k) at the box vectors, extrapolated to k = 0, with the older box of 12 975 atoms as second
+sample. "Certain" is the lower of two readings, each minus 2 SE: the smallest box vector alone, and the two smallest together. No extrapolation enters there, and both a finite k
+and a finite lag can only make it too low.
+
+| T / °C | reported | η(k_min), this box | k → 0: this box, older box | spectrum (§5) | **best (range)** mPa s | measured | **factor: best, certain** |
+|---|---|---|---|---|---|---|---|
+| 45 | 4.5(5) | 4.57(9) | 4.8(1), 5.1(2) | 5.5(6) | **4.9** (4.3 to 5.6) | 1.94 | **2.5, ≥ 2.2** |
+| 25 | 6.9(6) | 8.15(24) | 8.7(4), 9.1(4) | 8.8(7) | **8.8** (7.7 to 9.6) | 2.83 | **3.1, ≥ 2.7** |
+| 10 | 10.6(1.3) | 16.7(6) | 17(1), – | 17.3(1.4) | **17** (14 to 19) | 4.02 | **4.2, ≥ 3.5** |
+| −5 | 24.8(3.1) | 33.7(1.7) | 37(3), – | 33.7(2.5) | **35** (30 to 41) | 6.21 | **5.6, ≥ 4.8** |
+| −20 | 50(7) | 104(12) | 128(17), 180(15) | 123(26) | **125** (80 to 190) | 10.85 | **11.5, ≥ 7.4** |
+
+- Lags of the slope: 40–200, 100–600, 200–1000, 400–2000, 1000–4000 ps. They were set after looking at the curves, so that the slope is flat; earlier lags give *lower* values.
+- The older box at −20 °C is 3 % richer in salt and its molecule centres are 0.8 K too cold; part of the difference to 128 is that.
+- **Neat EMC, 25 °C:** the motion gives 2.6(2), alike in our runs and in the plain-OpenMM runs, which never saw our tensor; Green–Kubo without a fit gives 1.9(3) at 30 to 50 ps, V-1 reported
+  1.80(13). Best 2.3 (1.8 to 3.0) against 0.65: factor 3.5, ≥ 2.8.
+- 1 M EC:EMC 3:7, 20 °C: 11.2(8) in the box of 8.6 nm, V-1's 12.8(1.7) stands.
+- **What this changes:** the activation energy of η over 10 to 45 °C is 27 kJ/mol, not 18 (measured 15.6). M1 at 25 °C is as viscous as the measured liquid at −14 °C, about 40 K colder. The Walden
+  ratios of A1 §6 rise from 1.09 and 1.36 to about 1.4 and 1.5 (exponent 0.922): conductivity is low, but *less* low than the viscosity would make it.

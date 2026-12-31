@@ -13,7 +13,7 @@ import sys
 import numpy as np
 
 KB = 1.380649e-23
-ETA = {"45": 4.8, "25": 8.6, "10": 16.5, "-5": 35.0, "-20": 115.0}  # mPa s, README §4
+ETA = {"45": 4.9, "25": 8.8, "10": 17.0, "-5": 35.0, "-20": 125.0}  # mPa s, best estimates of README §4.4
 
 
 def main() -> None:
