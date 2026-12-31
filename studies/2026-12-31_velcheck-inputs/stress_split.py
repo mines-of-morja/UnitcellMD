@@ -8,6 +8,7 @@ w[frame, pair, term, comp] with the terms r^-12, r^-6, Coulomb direct, Coulomb r
 import ctypes
 import json
 import sys
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -70,16 +71,17 @@ if __name__ == "__main__":
 
     lib = ctypes.CDLL(sys.argv[1])
     a1, out = Path(sys.argv[2]), Path(sys.argv[3])
-    runs = [r for r in sys.argv[4:] if "/" in r]
+    runs = [r for r in sys.argv[4:] if "/" in r or r.startswith("emc_")]
     for run in runs:
-        with h5py.File(a1 / f"runs/{run}/out/trajectory.h5", "r") as h:
+        d = a1 / "runs" / run
+        with h5py.File(d / "out/trajectory.h5", "r") as h:
             p = h["particles/all"]
             step = p["position/step"][:]
             idx = range(len(step))
             if "--frames" in sys.argv:
                 want = [int(s) for s in sys.argv[sys.argv.index("--frames") + 1].split(",")]
                 idx = np.searchsorted(step, want)
-            b = Box(a1 / f"packages/{run}.ucsys")
+            b = Box(d / tomllib.loads((d / "run.toml").read_text())["system"])
             w, at, kin, Ls = [], [], [], []
             for i in idx:
                 L = float(p["box/edges/value"][i][0, 0])

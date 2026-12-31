@@ -42,6 +42,8 @@ up to the project's own cut (61.3 ps at 25 °C).
 | E14 | slow part of η from 1 ps frames equals ∫ from 1 ps to the cut of the logged 3 fs tensor | off by > 2 SE of the difference |
 | E15 | my guess: LJ larger than Coulomb; pairs with a linear carbonate 60 to 80 %, near their share of the volume pairs (0.70 of the volume, so 0.49 linear-linear, 0.42 linear-other, 0.09 rest) | - |
 
+| E16 | neat EMC (3 runs of `2026-11-28_v1-viscosity-gk`, also × 2.8 too viscous; added before the first number was seen): no ion, no EC. If LJ is the carrier here too, its share is above half | Coulomb above half: then the EMC error is not an LJ matter |
+
 **What would speak AGAINST "the LJ attraction of DMC and EMC makes the liquid viscous":** (a) LJ of the pairs with at least one linear molecule carries less than half of
 the slow η; (b) Coulomb plus everything that involves an ion carries more than half; (c) from 45 to −20 °C that LJ share falls and the ions' grows, by more than 2 SE
 (then the growing error on cooling comes from the ions); (d) linear-linear carries less than its 0.49 of the volume pairs, by more than 2 SE.
@@ -90,6 +92,9 @@ Not verified at the original print: Li+ (2.87 Å, 0.0005 kcal/mol, Jensen and Jo
 - **issue 117:** the bridge dropped `velocities = true` without a word; 14 M1 runs of 3 to 16 December have no velocities, so their T_com was never checked. A1 has them.
 
 **Asked against realized** (`scan_outputs.py`, 374 runs with a log): steps, time step, intervals, pressure tensor, temperature and pressure agree with `run.toml` except for the stopped runs,
-the 14 runs above, the NaCl run, and the Langevin runs, which log 1.7 to 2 % too cold as the 1 fs step demands (section 4).
+the 14 runs above, the NaCl run, the CPU engine's NPT runs (see below) and the Langevin runs, which log 1.7 to 2 % too cold as the 1 fs step demands (section 4).
 
-Seven suspicions of the same kind are listed with file and line of thought in `bugs.md`; none of them changes an A1 number. One is open: the run log does not record the bridge's commit.
+The logged *atomic* mean pressure is about 60 bar too low in the viscosity runs (−65 bar against −6 bar for the molecular pressure of the NVT runs at the same volume). It is the time step again:
+number density × kT × 1.7 % = 62 bar. It is isotropic, so it does not enter the shear stress. The CPU engine's NPT water shows the same, −115 to −137 bar.
+
+Seven suspicions of the same kind are listed with their place in the code in `bugs.md`; none of them changes an A1 number. One is open: the run log does not record the bridge's commit.
