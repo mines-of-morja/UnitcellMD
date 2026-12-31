@@ -56,8 +56,10 @@ This paragraph and §3.1 were added after the refused first start, before any va
 | M1, V-1's runs (3 runs, 4.37 nm box, `transverse_v1emc.json`) | 2.66 ± 0.25 | 4.1 |
 | **R0** (1 run, 3.23 nm box, `result/transverse_r0.json`) | **1.20 ± 0.06** | **1.8** |
 
-Errors are statistical only. R0's value does not depend on the lags (1.22 at 20–100 ps, 1.21 at 40–200 ps). R0's smallest box vector alone gives 1.11 ± 0.04. So R0 brings the factor from 4.1 down to 1.8
-but does not remove it. Its EMC is also still too cohesive (ΔH_vap about 47.5 against 40.35 kJ/mol).
+Errors are statistical only. R0's smallest box vector alone gives 1.11 ± 0.04. The step to k = 0 adds an uncertainty that the ± 0.06 does not contain: this
+script gives 1.20, 1.22 and 1.21 for lags of 10–60, 20–100 and 40–200 ps, a second, independent evaluation of the same centres by another session 1.22, 1.32
+and 1.37. **R0 is therefore quoted as 1.2 to 1.4 mPa·s, 1.8 to 2.1 times the measured value.** So R0 brings the factor from 4.1 down to about 2.
+Its EMC is also still too cohesive (ΔH_vap about 47.5 against 40.35 kJ/mol).
 
 ## 4. Readings (fixed before the runs)
 
@@ -69,9 +71,11 @@ Share of a step = its change of ln D divided by ln(D_R0 / D_m1); LJ, charges and
 - **Torsions:** a share of `no_torsion` below 0.25 means that the barriers are not the cause of M1's slowness. Above 0.6 they are a strong lever, and QM torsions
   must be tested in the liquid. In between: a secondary term.
 - **Viscosity:** the same shares, computed with ln(1/η) instead of ln D. The two must name the same main cause; if they do not, the viscosity decides.
+  Lags of 10–60 ps for every variant. η at the smallest box vector is reported beside η(k → 0); if the two name different main causes, the viscosity reading
+  is open. (This sentence was added on 2026-12-31 while `m1` was running, before any variant was analysed.)
 - **Valid only if** the centres of every run lie within 1 K of 298.15 K.
 
-**What it cannot show:** why R0 is still 1.8 times too viscous. There is no measured D for EMC, and OPLS&Pol's own DMC is still 1.65 times
+**What it cannot show:** why R0 is still about 2 times too viscous. There is no measured D for EMC, and OPLS&Pol's own DMC is still 1.65 times
 too slow (1.573 against 2.60). DMC and EC need their own runs.
 
 ## 5. Running it
