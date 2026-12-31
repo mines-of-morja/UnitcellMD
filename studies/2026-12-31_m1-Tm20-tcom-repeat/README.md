@@ -1,6 +1,6 @@
 # 2026-12-31 Is M1's liquid at −20 °C at its temperature? The failed T_com check, three more times
 
-**Status: planned and queued.** Written by Claude, for the author to check. Asked for in "Open", item 1, of
+**Status: done, outcome A (target confirmed); see "Result".** Written by Claude, for the author to check. Asked for in "Open", item 1, of
 [the 100 ns run](../2026-12-16_gruber-vc-nvt-Tm20-long/README.md). The readings below were committed before the first run started.
 
 **Question.** ADR 0020 asks that the molecule centres of a transport run sit at T₀ within 2 SE or 0.5 K. The 100 ns run at −20 °C
@@ -70,5 +70,23 @@ Data: `~/ucmd-runs/2026-12-31_m1-Tm20-tcom-repeat` (about 0.6 GB per run). When 
 
     HDF5_USE_FILE_LOCKING=FALSE ucmd-analysis/.venv/bin/python CHECKOUT/studies/2026-12-31_m1-Tm20-tcom-repeat/evaluate.py
 
-It checks that each trajectory records the first check's engine, package, image and reference energy, applies the rule, and writes
+It checks that each trajectory records the first check's engine, package, image and start positions, applies the rule, and writes
 `result/result.json`. Tests: `ucmd-analysis/.venv/bin/python -m pytest studies/2026-12-31_m1-Tm20-tcom-repeat`.
+
+## Result (2026-12-31)
+
+**Outcome A: the target stays.** The mean of the three new runs is **253.153 ± 0.144 K**, 0.003 K from T₀ (allowed: 0.5 K). The scatter of the runs gives the same
+error (0.137 K). All numbers: `result/result.json`.
+
+| run | T_com (K) | deviation (K) | allowed (K) | |
+|---|---|---|---|---|
+| seed 20261401 | 253.38 ± 0.27 | +0.23 | 0.53 | passes |
+| seed 20261402 | 253.18 ± 0.25 | +0.03 | 0.50 | passes |
+| seed 20261403 | 252.90 ± 0.23 | −0.25 | 0.50 | passes |
+| mean of all four, with the failed check (no verdict) | 252.95 ± 0.13 | −0.20 | 0.50 | |
+
+- The failed check (−0.82 K) counts as scatter of a 1 ns check. Its limits for the 100 ns run are limits at −20 °C, and the estimate "D at T₀ would be 5–6 % higher" is
+  dropped, as the reading above says. They stay upper limits.
+- **One change to `evaluate.py` after the runs.** It first refused all three, because `reference_energy_kjmol` differed from the first check's. That value cannot agree:
+  the engine takes it at positions displaced at random with the run's own seed (`STREAM_CONFORMANCE` in `ucmd-cli`). It now compares the first stored positions instead, a
+  stricter proof of the same start; all four runs agree bit for bit. The rule, the seeds and the data are unchanged.

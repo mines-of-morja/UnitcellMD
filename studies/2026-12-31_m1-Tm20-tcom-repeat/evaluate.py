@@ -11,6 +11,7 @@ never enters the verdict. No verdict before all three runs are there. Exit 0 wit
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -28,7 +29,9 @@ EXPECTED = {
     "openmm_version": "8.5",
     "platform": "HIP",
     "precision": "mixed",
-    "reference_energy_kjmol": "365606.71107057435",
+    # sha256 of the first stored frame's positions. Until 2026-12-31 this line compared reference_energy_kjmol, which cannot
+    # agree: the engine takes it at positions displaced at random with the run's own seed (ucmd-cli, STREAM_CONFORMANCE).
+    "start_positions_sha256": "e080a432b9c1ecdcec7af754cfcfa266247d1ce3d90e0d8bc47874f919d86a10",
 }
 
 
@@ -75,6 +78,7 @@ def provenance(path: Path) -> dict:
 
     with h5py.File(path, "r") as f:
         attrs = {**f["parameters/ucmd"].attrs, **f["parameters/ucmd/backend"].attrs}
+        attrs["start_positions_sha256"] = hashlib.sha256(f["particles/all/position/value"][0].tobytes()).hexdigest()
     return {k: v.decode() if isinstance(v, bytes) else str(v) for k, v in attrs.items() if k in EXPECTED}
 
 
