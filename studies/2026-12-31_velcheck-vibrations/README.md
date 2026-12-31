@@ -142,3 +142,28 @@ A1 production runs, 3 × 29 ns per temperature, 173 DMC and 141 EMC; "trans" = o
   effect is +1.5 to +1.9 in ln η per mole fraction (Uchida 2021), the viscosity rises by 5 to 8 % neat and about 20 % in the electrolyte (upper bound); scaled with the squared
   dipole 2 to 3 % and 9 %. It cannot explain a viscosity 2.3 to 4.6 times too high. It is a real error for Li⁺ coordination and conductivity.
 - **EMC's straight ethyl group** is an error of M1 with unknown sign for η; DMC has no ethyl group and the same excess, so it is not the main cause.
+
+## 7. Result, E6: 0 to 200 cm⁻¹ (the cage)
+
+Dense run, 25 °C, in cm⁻¹ (`lowfreq.py`, bins of 4). Maximum of the spectrum, and √⟨ν²⟩ below 600 cm⁻¹, a measure of how stiff the cage is.
+
+| | EC | DMC | EMC | VC | PF₆⁻ |
+|---|---|---|---|---|---|
+| centre of mass, maximum / rms | 29 / 77 | 29 / 85 | 29 / 82 | 29 / 75 | 20 / 58 |
+| rotation, maximum / rms | 49 / 88 | 61 / 103 | 57 / 102 | 49 / 87 | 20 / 54 |
+
+- Li⁺ rattles in one broad band, median about 350 cm⁻¹.
+- **Verdict: not testable** (by the rule in §2, not "passed"). Five searches found no far-IR, OKE, low-frequency Raman or neutron band of liquid EC, DMC or EMC.
+  A cage that is too stiff is therefore **not excluded** by this study.
+- *What would test it:* the displacement in 2 ps grows by about 1.14 % per K in M1 (DMC 0.67 Å² at −20 °C, 1.14 at 25 °C, 1.41 at 45 °C). If M1 behaved like the real liquid about
+  30 K colder, the real value would be about 1.4 times larger: visible to quasi-elastic neutron scattering on DMC or EMC, hardly in the band position.
+
+## 8. Do the frequencies matter for the viscosity, and limits
+
+- **No (inference).** At 25 °C a C=O bond vibrates by √(kT/k) = 0.0023 nm; 20 % in k changes that by 0.0002 nm, against contacts of 0.3 nm. The period is below 0.05 ps. For
+  flexible water the *equilibrium* bond length and angle control diffusion and permittivity at fixed force constants (Wu, Tepper & Voth 2006): geometry, not frequency.
+- *Covered:* clock, masses, force units, bonded constants, equipartition. *Not covered:* whether σ, ε, charges or their mixing are physically right, long-time dynamics, the
+  Green–Kubo analysis, constraints or time steps other than 1 fs.
+- The replay used five frames of one run at one temperature. The production runs have no 2 fs frames; there the clock is known to 3 % only.
+- The mode-projected temperatures of §4 failed twice by the letter; the explanation came afterwards.
+- Trans counts are small numbers (6 jumps: 95 % limits 2.2 to 13). The liquid's lowering of the barrier is taken from M1 and assumed for the real molecule.
