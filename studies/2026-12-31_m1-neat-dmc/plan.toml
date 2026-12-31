@@ -1,0 +1,15 @@
+# Test 1: M1's neat DMC. No new parameter: the package comes from cohesion step 2's M1 control (its density run).
+seed = 20261400000
+
+[protocol]
+T0_K = 298.15
+npt_average_ps = 1500.0            # step 2's own window: 2 ns, the first 0.5 ns left out
+nvt_steps = 3000000
+nvt_skip_ps = 500.0
+gk_starts_ps = { a = 1500.0, b = 3000.0 }
+gk_steps = 600000                  # as V-1's neat EMC
+gk_skip_ps = 50.0
+gk_segment_ps = 125.0
+
+[arms.m1.from]
+npt_run = "$HOME/ucmd-runs/2026-12-31_cohesion-step2/runs/dmc_m1/T25C"
