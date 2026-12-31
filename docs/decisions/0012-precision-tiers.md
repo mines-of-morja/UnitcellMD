@@ -59,5 +59,5 @@
     `validation/start-check-float32/REPORT.md`.
   - **Consequence in both directions:** the limit now holds for the deviation without the known part. A start that
     passed only because an error and the offset had opposite signs is now refused.
-  - **State:** in ucmd-engine on branch `claude/start-check-float32`; not yet run on a GPU. The queue tags use it only
+  - **State:** in ucmd-engine on branch `claude/start-check-float32`; run on the GPU on 2026-12-31, as predicted. The queue tags use it only
     after they are moved to a build that has it.

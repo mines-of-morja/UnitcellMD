@@ -30,9 +30,9 @@ Last update: 2026-12-30.
 
 ## Current
 
-- **2026-12-31 — the start check subtracts the 32-bit charge offset (D1), written and tested without a GPU.** ucmd-engine branch
+- **2026-12-31 — the start check subtracts the 32-bit charge offset (D1); the refused DMC start now passes on the GPU.** ucmd-engine branch
   `claude/start-check-float32`; note in [ADR 0012](decisions/0012-precision-tiers.md). Limits unchanged. It explains 20 of 20
-  recorded GPU starts; DMC's rest is 1.3·10⁻⁸. Open: one start check on the GPU (about 1 min), then the build of the `-pol`
+  recorded GPU starts; DMC's rest is 1.3·10⁻⁸. Open: the build of the `-pol`
   queue tags. C0 stays held (D2).
 
 - **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
