@@ -9,7 +9,6 @@ import json
 import sys
 
 import numpy as np
-
 from memory import stress_correlation
 from transverse import AMU_PER_NM_PS_IN_MPAS
 

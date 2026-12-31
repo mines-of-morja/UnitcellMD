@@ -9,7 +9,6 @@ import sys
 
 import h5py
 import numpy as np
-
 from velo import System
 
 path, skip, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]

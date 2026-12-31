@@ -17,7 +17,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import h5py
 import numpy as np
-
 from scan_runs import label, walk
 
 

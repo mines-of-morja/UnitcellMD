@@ -3,7 +3,6 @@
 import sys
 
 import numpy as np
-
 from greenkubo import KB, acf
 from synthetic import v1
 

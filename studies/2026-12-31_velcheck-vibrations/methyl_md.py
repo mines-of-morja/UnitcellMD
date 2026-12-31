@@ -9,7 +9,6 @@ from pathlib import Path
 
 import h5py
 import numpy as np
-
 from conformers_md import dihedral
 from equip import molecules
 

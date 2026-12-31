@@ -7,7 +7,6 @@ import json
 import sys
 
 import numpy as np
-
 from relaxation import msd_all
 
 E, KB = 1.602176634e-19, 1.380649e-23

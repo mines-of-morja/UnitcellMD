@@ -1,7 +1,6 @@
 """Checks of the frequency shift, the on-step energy, the spectrum's normalisation and the coordinate thermometer."""
 
 import numpy as np
-
 from compare import C, half, peak, shifted, t_on
 from conformers_md import dihedral
 from equip import unit

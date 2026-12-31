@@ -10,10 +10,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import printed_ff as P
 from scipy.spatial import cKDTree
 from scipy.special import erfc
-
-import printed_ff as P
 
 BAR = 1e25 / 6.02214076e23  # 1 kJ/mol/nm^3 in bar
 RC, ALPHA, KMAX = 1.4, 3.3, 21

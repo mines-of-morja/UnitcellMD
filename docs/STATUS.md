@@ -30,6 +30,16 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — why M1 is too viscous** (branch `claude/viscosity-causes`; five studies on stored runs, written by Claude, not yet reviewed by the author).
+  - **The number:** V-1's Green–Kubo fit reads too low because its window ends before the stress has relaxed. From the motion of the molecule centres M1 has 4.9, 8.8, 17, 35 and
+    about 125 mPa s at 45, 25, 10, −5 and −20 °C, that is 2.5 to about 11 times the measured values. A1's reported values are **not** changed; that is the author's decision.
+    [Study](../studies/2026-12-31_velcheck-transport/README.md).
+  - **Not the cause:** molecule speeds (right within 0.02 %), clock, pressure tensor, masses, inputs, the known bugs
+    ([speeds](../studies/2026-12-31_velcheck-velocities/README.md), [vibrations](../studies/2026-12-31_velcheck-vibrations/README.md), [inputs](../studies/2026-12-31_velcheck-inputs/README.md)).
+  - **The cause so far:** the force field of DMC and EMC. With R1's charges on M1's other terms, neat EMC diffuses 2.81 and neat DMC 2.85 times faster. Only diffusion was measured, not yet
+    viscosity, and without polarization ([causes](../studies/2026-12-31_velcheck-causes/answer.md)).
+  - **Prepared, not started:** M1's neat DMC against published values ([plan](../studies/2026-12-31_m1-neat-dmc/README.md)).
+
 - **2026-12-31 — two confirmation calculations planned and queued** (branch `claude/confirm-1231`; readings fixed before the runs, no result yet).
   - **T_com of M1 at −20 °C:** three more 1 ns checks with new seeds, same build as the failed one. ADR 0020's own rule on their mean decides
     whether the thermostat target stays. [Study](../studies/2026-12-31_m1-Tm20-tcom-repeat/README.md).

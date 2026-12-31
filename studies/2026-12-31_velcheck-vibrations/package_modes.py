@@ -16,7 +16,6 @@ from pathlib import Path
 
 import numpy as np
 import openmm as mm
-
 from modes import MOLECULES, modes, terms
 
 MAX_START = 60

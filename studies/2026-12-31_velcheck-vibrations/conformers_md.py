@@ -15,7 +15,6 @@ from pathlib import Path
 
 import h5py
 import numpy as np
-
 from equip import molecules
 
 ESTER = {"DMC": {"methyl a": (5, 1, 0, 2), "methyl b": (4, 3, 0, 2)}, "EMC": {"methyl": (4, 3, 0, 2), "ethyl": (5, 1, 0, 2)}}

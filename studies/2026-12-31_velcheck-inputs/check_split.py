@@ -16,7 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/oracle"))
 import openmm as mm
 import oracle as O
 from openmm import unit
-
 from stress_split import BAR, SYM, Box, frame
 
 lib, a1, npz = ctypes.CDLL(sys.argv[1]), Path(sys.argv[2]), np.load(sys.argv[3])

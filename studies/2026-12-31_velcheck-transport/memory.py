@@ -11,7 +11,6 @@ G(t) enters only up to the largest lag, where it is well known. A tensor too lar
 import sys
 
 import numpy as np
-
 from greenkubo import acf
 from transverse import AMU_PER_NM_PS_IN_MPAS, KB, msd, shells
 

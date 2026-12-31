@@ -12,7 +12,6 @@ import sys
 
 import h5py
 import numpy as np
-
 from velo import System, config, dump
 
 path, skip, nlag, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4]

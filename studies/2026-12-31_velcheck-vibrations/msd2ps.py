@@ -14,7 +14,6 @@ from pathlib import Path
 
 import h5py
 import numpy as np
-
 from equip import molecules
 
 ELEMENT = [(2, "H"), (8, "Li"), (13, "C"), (17, "O"), (20, "F"), (99, "P")]

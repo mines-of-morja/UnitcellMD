@@ -1,7 +1,6 @@
 """Analytic checks of modes.py (way A)."""
 
 import numpy as np
-
 from modes import (
     C_CM_S,
     COULOMB,

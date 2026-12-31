@@ -15,7 +15,6 @@ from pathlib import Path
 
 import numpy as np
 import openmm as mm
-
 from package_modes import one_molecule
 
 SCANS = {  # molecule, torsion, start conformer (minimum of way B nearest to it), grid

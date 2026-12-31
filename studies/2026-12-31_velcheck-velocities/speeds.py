@@ -11,7 +11,6 @@ import sys
 
 import h5py
 import numpy as np
-
 from velo import BAR, KB, System, config, dump, split
 
 NB, BINS = 10, 40

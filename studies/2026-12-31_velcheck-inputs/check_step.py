@@ -12,7 +12,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-
 import printed_ff as P
 
 ff = P.load(sys.argv[1])

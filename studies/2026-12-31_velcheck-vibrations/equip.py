@@ -15,7 +15,6 @@ from pathlib import Path
 
 import h5py
 import numpy as np
-
 from compare import t_on
 
 KB = 0.00831446261815324
