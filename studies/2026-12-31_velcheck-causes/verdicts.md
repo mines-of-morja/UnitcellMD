@@ -97,7 +97,7 @@ scaling gives × 1.10, 0.10 of the 0.82 on the log scale. So M1's LJ terms are *
 
 **A causal test from finished runs** (`arms_diffusion.py`; expectation and reading committed before any D was computed, 8e08b0e). SC-7 step 1 changed only the LJ terms of
 neat EMC, cohesion step 2 only the charges of EMC and DMC. The inputs are the same except for system and seed: 2 ns NPT, 25 °C, Langevin 1/ps. D has no finite-size
-correction and is slowed by the thermostat, so only ratios count. Step 2's ΔH_vap and density are read with its own `md_point()`; its official analysis has not run.
+correction and is slowed by the thermostat, so only ratios count. Step 2's ΔH_vap and density are read with its own `md_point()`; its own `result.json` of 23:42 has the same numbers.
 
 | neat liquid | change to M1 | density | ΔH_vap, kJ/mol | D / D(M1) | expected |
 |---|---|---|---|---|---|
@@ -109,12 +109,16 @@ correction and is slowed by the thermostat, so only ratios count. Step 2's ΔH_v
 | | R1's charges on M1's LJ (B2) | 1.006 | 46.0 | **2.81** | 2.0 |
 | DMC | none | 1.093 | 51.4 | 1 | |
 | | charges / 1.14 (B1) | 1.066 | 45.7 | **1.62** | 1.6 |
+| | R1's charges on M1's LJ (B2) | 1.049 | 41.5 | **2.85** | 2.2 |
+| EC, 39 °C (M0) | none | 1.284 | 62.8 | 1 | |
+| | charges / 1.14 (B1) | 1.260 | 55.1 | **1.57** | not predicted |
 
-DMC's B2 was still running. Measured: EMC 1.007 g/cm³, 40.35 kJ/mol; M1's EMC is × 2.77 too viscous.
+*(Rows B2 of DMC and EC added at 23:55, when those runs had finished; same script.)* Measured: EMC 1.007 g/cm³ and 40.35 kJ/mol, DMC 1.063 and 38.02. M1's EMC is × 3.5 (at least 2.8) too viscous:
+corrected at 23:55, see the last section; V-1's estimator had given 2.77.
 
 **Readings, by the letter:**
 1. *Arms with about the right ΔH_vap less than 1.4 × faster: refuted.* They are 2.85 and 3.58 × faster. **"Too cohesive" survives the test that could have refuted it, for EMC,**
-   if viscosity goes as 1/D.
+   if viscosity goes as 1/D. (The limit 1.4 was the cube root of 2.77; with 3.5 it is 1.5, and the reading is the same.)
 2. *Equal slopes of LJ and charge arms.* **Not equal:** ln D rises 0.074(1) per kJ/mol for LJ, 0.120(3) for charges. So the terms act on the motion by themselves, and
    "too cohesive" is **not the whole cause**.
    The clearest pair: B2 and LJ × 0.85 have the same ΔH_vap (46.0), B2 is even denser, and still moves 1.42 × faster (1.50 and 1.39 in the two halves of the runs, added afterwards).
@@ -124,7 +128,8 @@ flow around a molecule, more so in a thin liquid (general theory, not tested her
 The pair B2 and LJ × 0.85 is less exposed, because their D differ less.
 
 **How sure.** The errors above come from groups of molecules. M1's EMC differs by 21 % between the halves of its run, so its true error is nearer 10 %. In each half the charge slope
-stays 1.4 to 1.8 times the LJ slope. DMC's single arm gives 0.085(5), between the two. The LJ line is not straight (χ² 11 for 2), the two charge arms are (0.5 for 1).
+stays 1.4 to 1.8 times the LJ slope. DMC's two charge arms give 0.110(3) together (0.085 and 0.106 alone), EC's 0.058(2); neither has an LJ arm, so "charges act more strongly" is
+shown for EMC only. The LJ line is not straight (χ² 11 for 2) and DMC's charge line is not either (39 for 1); EMC's charge arms are (0.5 for 1).
 
 **Why the same kind of charges speeds up DMC and EMC but slows down EC** (`charge_swap.py`: M1's frames, LigParGen's charges against Wang & Wu's RESP charges)
 
@@ -156,7 +161,7 @@ The steps are in one order; another order would share differently. For EMC the f
 | cause | before | now |
 |---|---|---|
 | H19 DMC and EMC too attractive | supported | **supported, but incomplete**: it holds for every arm, and its strength depends on which term holds the molecules |
-| H17 charges (factor 1.14 and its distribution) | unlikely alone | **supported as a main cause for EMC and DMC**: / 1.14 alone gives 58 % of EMC's log gap; R1's charges give all of it, with ΔH_vap still 5.7 too high |
+| H17 charges (factor 1.14 and its distribution) | unlikely alone | **supported as a main cause for EMC and DMC**: / 1.14 alone gives 47 % (39 to 58) of EMC's log gap in viscosity and 33 % of DMC's in D; R1's charges 82 % (68 to 100) and 72 %, with ΔH_vap still 5.7 and 3.5 too high |
 | LJ terms too deep | read into H19 | **open**: a depth × 0.75 would do it too, but nothing independent asks for so much, and R0 does without |
 | H18 polarization | excluded as *necessary* | unchanged for neat DMC (TraPPE, AFM); 29 % of the way in the one ladder that exists |
 
@@ -164,4 +169,21 @@ The steps are in one order; another order would share differently. For EMC the f
 shown to be its cause: both LJ and charges can. For the charges there is a second, independent sign (quantum chemistry gives other charges); for the LJ depth there is not.
 
 **Open:** how much is density alone (every fast arm is also thinner; B2 and LJ × 0.85 say it is not all); viscosity itself in these arms; why charges act more strongly per
-kJ/mol; EC (step 2's B1 for EC will tell); whether R1's charges, themselves an open question (#197, #199, #200), are right. **None of this proposes a parameter.**
+kJ/mol; whether R1's charges, themselves an open question (#197, #199, #200), are right. **None of this proposes a parameter.**
+
+## Correction, 2026-12-31, 23:55: the viscosities used above read too low
+Written by Claude, for the author to check. `velcheck-transport` showed (its README, sections 4.3 and 4.4; a second code agrees) that V-1's estimator, which gave every M1 viscosity above, reads 10 % (45 °C)
+to 60 % (−20 °C) too low. `corrected_eta.py` repeats test 1 with its best values:
+
+| T / °C | 45 | 25 | 10 | −5 | −20 | constant? |
+|---|---|---|---|---|---|---|
+| η, model / measured | 2.5 | 3.1 | 4.2 | 5.6 | 11.5 | **no**: χ² 26 for 4 |
+| shift from η, K | −42(5) | −40(3) | −40(3) | −37(2) | −38(4) | **yes**: −38.8(1.4), χ² 1.4 for 4 (before: 10.3) |
+| shift from σ, K (unchanged) | −29(12) | −32(6) | −31(2) | −34(2) | −31(1) | yes: −31.8(8) |
+
+- **Stands, and stronger:** no constant factor, so no wrong clock, mass or prefactor. One temperature shift, or one energy scale (1.160(7), χ² 0.8 for 4), now describes the viscosity very well.
+- **Withdrawn: "viscosity and conductivity give the same shift".** They differ by 7 K, about 4 standard errors. The agreement at 31 K was partly made by the low viscosities.
+- **What I missed:** H11 and H13 were "excluded" because η and σ agreed. As causes of the *main* error they stay excluded, since the correction makes the error larger. But the analysis did have a real error
+  of up to a factor 2.5, and my tests did not see it. It hid a part of the model's error.
+- Not recomputed: test 5 (EMC 2.77 → 3.5 against a prediction of 2.4: the cohesion slope then explains 70 % of the log gap, not 86 %), and the Stokes-Einstein numbers. The outside value for DMC, 1.37(30), is
+  itself a published estimate whose method I did not check for the same weakness.

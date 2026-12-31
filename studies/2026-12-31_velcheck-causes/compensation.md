@@ -55,5 +55,7 @@ Written by Claude, for the author to check. The text above is unchanged. Numbers
   "polarization" and "scaled LJ" cannot be told apart from R0 alone.
 - **What still speaks for one origin:** all of it is the short-range balance of charges and LJ terms. **What speaks against a single number:** a kJ/mol from charges slows EMC 1.6 times as
   much (on a log scale) as one from LJ.
-- **The sentence "What would speak against it" above was put to the test for EMC:** with ΔH_vap near the measured value the liquid is 2.9 to 3.6 × faster, not still twice too slow. It
+- **The sentence "What would speak against it" above was put to the test for EMC:** with ΔH_vap near the measured value the liquid is 2.9 to 3.6 × faster, against a gap of 3.5 (2.8 to 4.6) in viscosity, not still twice too slow. It
   holds. The same test for DMC's viscosity is `studies/2026-12-31_m1-dmc-sensitivity`.
+- **A new entry, and the largest on the program side (23:55): the viscosity estimator against the model's error.** V-1's Green-Kubo fit reads 10 to 60 % too low (`velcheck-transport`), so M1 looked less viscous than
+  it is, most of all in the cold, and η and σ seemed to ask for the same 31 K. With corrected values it is 39 and 32 K. "At most 13 %" for program errors, above, holds for D and not for η.
