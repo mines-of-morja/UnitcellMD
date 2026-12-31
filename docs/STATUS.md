@@ -30,6 +30,12 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — two confirmation calculations planned and queued** (branch `claude/confirm-1231`; readings fixed before the runs, no result yet).
+  - **T_com of M1 at −20 °C:** three more 1 ns checks with new seeds, same build as the failed one. ADR 0020's own rule on their mean decides
+    whether the thermostat target stays. [Study](../studies/2026-12-31_m1-Tm20-tcom-repeat/README.md).
+  - **Li⁺(EC)₄:** the stored flat cluster has S₄ symmetry, so its optimizer could not leave a saddle point. New start with twisted rings, then the same
+    single point. [Study](../studies/2026-12-31_li-ec4-twisted/README.md). Open, the author's: a frequency calculation (about 10 h of CPU).
+
 - **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
   above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
   centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
