@@ -1,0 +1,53 @@
+{
+ "EMC": {
+  "frames": 11,
+  "D_1e-9_m2_s": {
+   "CM1A": 0.4137,
+   "RESP": 0.546
+  },
+  "CM1A": {
+   "u_coulomb_kJ_mol": -14.70545806808338,
+   "dipole_D_rms": 0.9566454130874508,
+   "mean_H_charge": 0.1077965
+  },
+  "RESP": {
+   "u_coulomb_kJ_mol": -10.412489362166687,
+   "dipole_D_rms": 1.1691493429955782,
+   "mean_H_charge": 0.0438875
+  }
+ },
+ "DMC": {
+  "frames": 11,
+  "D_1e-9_m2_s": {
+   "CM1A": 0.6016,
+   "RESP": 1.032
+  },
+  "CM1A": {
+   "u_coulomb_kJ_mol": -16.623910454514427,
+   "dipole_D_rms": 0.8843124981528128,
+   "mean_H_charge": 0.10637616666666667
+  },
+  "RESP": {
+   "u_coulomb_kJ_mol": -10.914837348349472,
+   "dipole_D_rms": 0.7854634106889457,
+   "mean_H_charge": 0.066
+  }
+ },
+ "EC": {
+  "frames": 11,
+  "D_1e-9_m2_s": {
+   "CM1A": 0.4375,
+   "RESP": 0.0604
+  },
+  "CM1A": {
+   "u_coulomb_kJ_mol": -25.928486411884922,
+   "dipole_D_rms": 5.987127434754218,
+   "mean_H_charge": 0.13387274999999998
+  },
+  "RESP": {
+   "u_coulomb_kJ_mol": -35.32281152948789,
+   "dipole_D_rms": 7.129834808736238,
+   "mean_H_charge": 0.0557
+  }
+ }
+}

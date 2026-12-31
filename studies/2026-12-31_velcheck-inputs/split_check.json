@@ -1,0 +1,102 @@
+{
+ "gk/T25_s1a|0": {
+  "own_bar": [
+   146.4,
+   496.6,
+   291.2,
+   56.8,
+   -0.8,
+   16.2
+  ],
+  "from_log_and_openmm_bar": [
+   -22.9,
+   328.0,
+   123.5,
+   57.8,
+   0.5,
+   15.1
+  ],
+  "isotropic_difference_bar": -168.49,
+  "largest_other_difference_bar": 1.28
+ },
+ "gk/T25_s1a|3000": {
+  "own_bar": [
+   -171.0,
+   -423.4,
+   293.9,
+   413.8,
+   83.1,
+   -151.2
+  ],
+  "from_log_and_openmm_bar": [
+   -339.2,
+   -591.7,
+   125.2,
+   413.4,
+   82.3,
+   -150.7
+  ],
+  "isotropic_difference_bar": -168.4,
+  "largest_other_difference_bar": 0.84
+ },
+ "gk/T25_s1a|900000": {
+  "own_bar": [
+   -348.7,
+   183.0,
+   147.0,
+   -120.4,
+   -151.8,
+   503.0
+  ],
+  "from_log_and_openmm_bar": [
+   -515.9,
+   13.7,
+   -19.8,
+   -119.4,
+   -150.9,
+   502.4
+  ],
+  "isotropic_difference_bar": -167.73,
+  "largest_other_difference_bar": 1.59
+ },
+ "gk/T45_s2b|600000": {
+  "own_bar": [
+   525.6,
+   -268.8,
+   130.6,
+   -128.8,
+   43.3,
+   243.2
+  ],
+  "from_log_and_openmm_bar": [
+   363.9,
+   -432.5,
+   -34.0,
+   -129.0,
+   41.6,
+   242.0
+  ],
+  "isotropic_difference_bar": -163.32,
+  "largest_other_difference_bar": 1.73
+ },
+ "gk/Tm20_s2a|1500000": {
+  "own_bar": [
+   -144.4,
+   246.1,
+   -283.5,
+   59.4,
+   139.0,
+   206.3
+  ],
+  "from_log_and_openmm_bar": [
+   -328.4,
+   63.7,
+   -465.0,
+   60.8,
+   139.0,
+   206.4
+  ],
+  "isotropic_difference_bar": -182.58,
+  "largest_other_difference_bar": 1.48
+ }
+}
