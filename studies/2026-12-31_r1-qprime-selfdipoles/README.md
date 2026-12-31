@@ -17,6 +17,8 @@ choose the way of fitting without seeing which one comes closer to experiment.
   step 0 arm runs after the decision.
 - **One leak, already there:** #197 §7.4 estimates how ΔH_vap at fixed structure moves if the self-dipoles are taken out of R1. That is a related
   model, not this candidate, but it hints at the direction. It is not used here, neither in the readings nor in the recommendation.
+- **Correction to the line above, added after the results:** that estimate is not only a "related model". It describes option C of §7, which was added after the
+  plan. So C is not chosen blind: a reader of #197 §7.4 has already seen an estimate for it at fixed structure. For the candidate and for B2 no such number exists.
 
 **Known when this was written:** #197's results, among them its diagnostic with the molecules' own field switched off (ρ of R1: 1.02 EMC, 1.02 DMC,
 0.69 EC). The candidate should land near these pair values. So the pair reading is not a blind prediction; the ESP and dipole reading is.
@@ -227,7 +229,7 @@ group, such as water or ammonia, permanent atomic multipoles do not polarize sit
 compensating it: the isolated molecule is then, by construction, as good as point charges make it. Its price is a departure from the published form. If the form shall stay as published, B is better than A in
 every ESP, dipole and pair number here, and the conformers are R1-t's task in any case; then B2 deserves a plan first, because of DMC.
 
-This rests on quantum chemistry only. How each option moves ΔH_vap was neither computed nor used (§1, with the one leak named there).
+This rests on quantum chemistry only. How each option moves ΔH_vap was not computed here and not used. For C an estimate exists in #197 §7.4 (§1, correction).
 
 ## 8. Checks and limits
 
