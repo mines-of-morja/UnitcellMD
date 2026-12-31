@@ -26,6 +26,11 @@ def main() -> int:
     psi4.core.set_output_file(f"{out}/qm_{name}.out", False)
     kinds = [q[0] for q in MOLECULES[name]["atoms"]]
     x = np.array(json.loads(Path(a).read_text())["molecules"][name]["x_A"])  # symmetric to 1e-6 A, so Psi4 finds the point group
+    if name == "EC":  # the force field's ring is planar, the real one is twisted (C2): start off the saddle point
+        nz = np.cross(x[2] - x[1], x[5] - x[1])
+        nz /= np.linalg.norm(nz)
+        x[[3, 6, 7]] += 0.2 * nz
+        x[[4, 8, 9]] -= 0.2 * nz
     charge = -1 if name == "PF6" else 0
     lines = [f"{charge} 1"] + [f"{SYMBOL.get(k, k)} {p[0]:.8f} {p[1]:.8f} {p[2]:.8f}" for k, p in zip(kinds, x)]
     mol = psi4.geometry("\n".join(lines))
