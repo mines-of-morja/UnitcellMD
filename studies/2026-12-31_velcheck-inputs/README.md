@@ -95,6 +95,6 @@ Not verified at the original print: Li+ (2.87 Å, 0.0005 kcal/mol, Jensen and Jo
 the 14 runs above, the NaCl run, the CPU engine's NPT runs (see below) and the Langevin runs, which log 1.7 to 2 % too cold as the 1 fs step demands (section 4).
 
 The logged *atomic* mean pressure is about 60 bar too low in the viscosity runs (−65 bar against −6 bar for the molecular pressure of the NVT runs at the same volume). It is the time step again:
-number density × kT × 1.7 % = 62 bar. It is isotropic, so it does not enter the shear stress. The CPU engine's NPT water shows the same, −115 to −137 bar.
+number density × kT × 1.7 % = 62 bar. It is isotropic, so it does not enter the shear stress. The CPU engine's NPT water reads −115 to −137 bar, probably for the same reason (not computed).
 
 Seven suspicions of the same kind are listed with their place in the code in `bugs.md`; none of them changes an A1 number. One is open: the run log does not record the bridge's commit.

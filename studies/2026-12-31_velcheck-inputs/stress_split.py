@@ -14,7 +14,11 @@ from pathlib import Path
 import numpy as np
 
 BAR = 1e25 / 6.02214076e23
-RC, ALPHA, KMAX = 1.4, 2.1, 9  # own Ewald split; neglected terms about 3e-5 of the direct one
+RC, ALPHA, KMAX = (
+    1.4,
+    2.1,
+    9,
+)  # own Ewald split; neglected terms about 3e-5 of the direct one
 
 
 class Box:
@@ -35,16 +39,23 @@ class Box:
             first.append(len(q))
         self.q, self.mass = np.array(q, float), np.array(mass, float)
         self.t, self.mol, self.first = (np.array(v, np.int32) for v in (t, mol, first))
-        s, e = (np.array([at[k][w] for k in names]) for w in ("sigma_nm", "epsilon_kjmol"))
+        s, e = (
+            np.array([at[k][w] for k in names]) for w in ("sigma_nm", "epsilon_kjmol")
+        )
         s6 = np.sqrt(np.outer(s, s)) ** 6
         e = np.sqrt(np.outer(e, e))
         self.c12, self.c6 = 4 * e * s6**2, 4 * e * s6
         self.head = np.searchsorted(self.mol, np.arange(n))
         self.M = np.bincount(self.mol, self.mass)
-        self.ms = np.repeat(np.arange(len(first) - 1), [c["count"] for c in doc["components"]])
+        self.ms = np.repeat(
+            np.arange(len(first) - 1), [c["count"] for c in doc["components"]]
+        )
 
     def com(self, x):
-        return np.stack([np.bincount(self.mol, self.mass * x[:, c]) for c in range(3)], 1) / self.M[:, None]
+        return (
+            np.stack([np.bincount(self.mol, self.mass * x[:, c]) for c in range(3)], 1)
+            / self.M[:, None]
+        )
 
 
 SYM = ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))
@@ -59,7 +70,25 @@ def frame(lib, b, x, v, L):
     ptr = lambda z: z.ctypes.data_as(ctypes.c_void_p)
     x, u = np.ascontiguousarray(x), np.ascontiguousarray(u)
     f = ctypes.c_double
-    lib.split(len(x), ns, ptr(b.first), ptr(b.mol), ptr(x), ptr(u), ptr(b.q), ptr(b.t), len(b.c6), ptr(b.c12), ptr(b.c6), f(L), f(RC), f(ALPHA), KMAX, ptr(m), ptr(a))
+    lib.split(
+        len(x),
+        ns,
+        ptr(b.first),
+        ptr(b.mol),
+        ptr(x),
+        ptr(u),
+        ptr(b.q),
+        ptr(b.t),
+        len(b.c6),
+        ptr(b.c12),
+        ptr(b.c6),
+        f(L),
+        f(RC),
+        f(ALPHA),
+        KMAX,
+        ptr(m),
+        ptr(a),
+    )
     P = b.com(v)
     k = np.stack([np.bincount(b.ms, b.M * P[:, i] * P[:, j], ns) for i, j in SYM], 1)
     f = BAR / L**3
@@ -79,15 +108,31 @@ if __name__ == "__main__":
             step = p["position/step"][:]
             idx = range(len(step))
             if "--frames" in sys.argv:
-                want = [int(s) for s in sys.argv[sys.argv.index("--frames") + 1].split(",")]
+                want = [
+                    int(s) for s in sys.argv[sys.argv.index("--frames") + 1].split(",")
+                ]
                 idx = np.searchsorted(step, want)
             b = Box(d / tomllib.loads((d / "run.toml").read_text())["system"])
             w, at, kin, Ls = [], [], [], []
             for i in idx:
                 L = float(p["box/edges/value"][i][0, 0])
-                r = frame(lib, b, p["position/value"][i].astype(float), p["velocity/value"][i].astype(float), L)
+                r = frame(
+                    lib,
+                    b,
+                    p["position/value"][i].astype(float),
+                    p["velocity/value"][i].astype(float),
+                    L,
+                )
                 for lst, z in zip((w, at, kin), r, strict=True):
                     lst.append(z)
                 Ls.append(L)
-        np.savez(out / (run.replace("/", "_") + ".npz"), w=w, at=at, kin=kin, L=Ls, step=step[list(idx)], species=b.species)
+        np.savez(
+            out / (run.replace("/", "_") + ".npz"),
+            w=w,
+            at=at,
+            kin=kin,
+            L=Ls,
+            step=step[list(idx)],
+            species=b.species,
+        )
         print(run, len(w), flush=True)
