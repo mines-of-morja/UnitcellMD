@@ -2,8 +2,9 @@
 
 - **Label:** diagnostic, step 3 of [forcefield-iteration.md](../../docs/design/forcefield-iteration.md) §8, task BW-3. Nothing is fitted and no
   parameter is chosen (ADR 0027).
-- **State (2026-12-31): plan, code, tests and geometries. No quantum chemistry of the picked pairs or trimers has run, and nothing is
-  queued.** Written by Claude, for the author to check.
+- **State (2026-12-31): part 1 is in the CPU queue** (48 DMC pairs, then 16 EMC pairs, one per job, low priority; first job
+  `j20261231-095655-f290`). The size was approved before the first job
+  ([decision](../../docs/decisions/author-2026-12-31.md)). **Part 2 (trimers) is not approved and not queued.** Written by Claude, for the author to check.
 - **Fixed:** everything taken over from D3 and set B (§3, §4). **Proposals, the author's choice:** the sample sizes (§3) and, for the
   trimers, level, number and bands (§5 to §7). They are marked **PROPOSAL**. A choice is entered in `bw3.py` (`PLAN`, `TRIMERS`)
   before the first job.
@@ -46,7 +47,7 @@ mean QM energy. "Overbinds" if ρ − 1 > max(2 SE, 0.10).
 CPU h: wall hours of the workstation's CPU worker (12 threads), from the measured means of 2304 s per DMC pair and 7106 s per EMC pair (D3's
 first pair, 14 200 s beside another job, left out). If the true ratio is 1.10, no size decides: the band sits there.
 
-**PROPOSAL (recommended): 48 new DMC pairs and 16 new EMC pairs, 62 h.** DMC is the open question and needs the pairs. EMC has its reading;
+**Approved 2026-12-31: 48 new DMC pairs and 16 new EMC pairs, 62 h.** DMC is the open question and needs the pairs. EMC has its reading;
 16 pairs repeat it independently. Cheaper: 36 DMC and 12 EMC (47 h), with 2 SE = 0.114 and 0.103.
 
 **No look before the end.** The size is fixed before the first job. `report-pairs` gives a reading only when exactly the planned pairs are in.
@@ -243,6 +244,8 @@ counterpoise, to the 10⁻⁶ kcal/mol printed (HF −0.868023, MP2 −0.804927 
 - **The two DMC runs** used the Nosé–Hoover chain at 1 fs; the temperature of the molecule centres was not measured (step 0, Caveats).
 
 ## 11. Questions for the author
+
+**Answered 2026-12-31:** 1 (48 + 16) and 2 (yes, apart). Open: 3 to 5.
 
 1. **Part 1 size:** 48 DMC + 16 EMC new pairs (62 h), or 36 + 12 (47 h)?
 2. **Keep the old 12 pairs apart** from the reading, as proposed?

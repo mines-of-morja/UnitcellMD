@@ -830,7 +830,7 @@ after = []
 goal = "Is the excess cohesion a pair term or a many-body term?"
 deliverable = "Studies like 2026-12-22_m1-dmc-ec-pairs with more pairs, then trimers with a cluster reference."
 acceptance = "Bands and sample size fixed before the QM runs."
-waits_for = "the author's choice of the sample size, then of level and bands for the trimers (studies/2026-12-31_bw3-pairs-trimers README section 11). Plan, code, tests and geometries are ready; no job is queued"
+waits_for = "part 1 (48 DMC and 16 EMC pairs, approved 2026-12-31) runs in the CPU queue; part 2 waits for the author's choice of level and bands for the trimers (studies/2026-12-31_bw3-pairs-trimers README section 11)"
 
 # ---- 2026-12-23: review of the wiki against the repositories (RV-*) ----
 # Open items that need the author: a tagged spec, which source is normative, an acceptance criterion, a method
