@@ -30,6 +30,23 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
+  above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
+  centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
+- **2026-12-31 — the start check subtracts the 32-bit charge offset (D1); the refused DMC start now passes on the GPU.** ucmd-engine branch
+  `claude/start-check-float32`; note in [ADR 0012](decisions/0012-precision-tiers.md). Limits unchanged. It explains 20 of 20
+  recorded GPU starts; DMC's rest is 1.3·10⁻⁸. Open: the build of the `-pol`
+  queue tags. C0 stays held (D2).
+
+- **2026-12-31 — BW-3, more DMC and EMC pairs: part 1 is running (CPU queue, about 62 h), the trimers wait.** Written by Claude, for the author to check. Plan, code,
+  tests and geometries: `studies/2026-12-31_bw3-pairs-trimers`.
+  - **Pairs:** 47 DMC and 13 EMC pairs bring 2 SE below 0.10. Recommended: 48 new DMC and 16 new EMC pairs, 62 h of the CPU worker. The reading
+    comes from the new pairs alone.
+  - **Trimers (all bands proposed):** three-body energy by MP2/aug-cc-pVDZ plus damped ATM. R0, R1 and ATM expect +1 to +2 kJ/mol per molecule
+    against an excess of 12 to 14, so the three-body term is not expected to carry it. This is a model estimate, not QM.
+  - **Decided 2026-12-31** ([record](decisions/author-2026-12-31.md)): 48 + 16 new pairs, read without the old ones; R1 keeps its own q′.
+  - **Waiting for the author:** whether and how part 2 runs (README §11).
+
 - **2026-12-31 — M1 control A1 is finished and analysed (GRU-4, its M1 half).** `studies/2026-12-21_gruber-m1-control-A1` §6,
   `result/result.json`, `analyze.py` with a test. Written by Claude, for the author to check.
   - **Density** within 0.4 % of Gruber at all five temperatures. **Viscosity** 2.3 (45 °C) to 4.6 times (−20 °C) too high; the

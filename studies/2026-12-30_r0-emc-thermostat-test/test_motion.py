@@ -31,3 +31,10 @@ def test_equal_temperature_gives_three_equal_numbers():
     x, m, mol = box(20000)
     t = temperatures(x, RNG.normal(size=x.shape) * np.sqrt(KB * 300.0 / m)[:, None], m, mol, False)
     assert all(abs(v - 300.0) < 5.0 for v in t.values()), t
+
+
+def test_half_step_readings():
+    from half_step_reading import reading
+
+    assert reading(1.2).startswith("time step") and reading(5.1).startswith("heat flow")
+    assert reading(3.0).startswith("undecided") and reading(-25.0).startswith("not foreseen")
