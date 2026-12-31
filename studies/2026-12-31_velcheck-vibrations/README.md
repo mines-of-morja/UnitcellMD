@@ -50,14 +50,9 @@ data are found, the reading is "not testable", not "passed".
 
 ## 3. Method
 
-| step | file |
-|---|---|
-| A: own Hessian code, constants typed in from the original tables (kcal/mol, Å) | `modes.py`, `test_modes.py` |
-| B: package through OpenMM; E1 ratios; conformers of the liquid frame | `package_modes.py` → `result/a_against_b.json` |
-| replay of two steps from five stored frames | `slice_frames.py`, `replay.py` → `result/replay.json` |
-| C: velocity spectra, projected on the modes of B; positions and energies | `spectrum.py`, `compare.py`, `test_spectra.py` → `result/b_against_c.json` |
-| kinetic temperature of single stretches, bends, torsions in 3 × 30 ns (A1 control, 25 °C) | `equip.py` → same file |
-| displacement in 2 ps, all temperatures | `msd2ps.py` → `result/msd2ps.json` |
+A: `modes.py` (own Hessian, constants typed in from the original tables). B and E1: `package_modes.py`. Replay: `slice_frames.py`, `replay.py`. C: `spectrum.py`
+(velocity spectra projected on the modes of B), `compare.py`. Temperatures of single stretches, bends, torsions: `equip.py`. Displacement in 2 ps: `msd2ps.py`. Shapes:
+`conformers_md.py`, `methyl_md.py`, `jumps.py`, `torsion_scan_mm.py`. Results in `result/`, 9 tests in `test_modes.py` and `test_spectra.py`.
 
 *Frequency shift.* One velocity Verlet step of x″ = −ω²x is a linear map with trace 2 − ω²Δt², i.e. a rotation by the angle ω̃Δt with
 cos ω̃Δt = 1 − ω²Δt²/2, so sin(ω̃Δt/2) = ωΔt/2. *Energy.* The map conserves p²/2m + ½kx²(1 − s²), s = ωΔt/2; the sampled (shadow) energy is ω̃
@@ -105,12 +100,45 @@ All in cm⁻¹. A = gas phase, printed constants; C = band in the liquid of the 
 | PF₆⁻, symmetric stretch ν₁ | 678 | 683 | 741 ᵃᵈ | 0.92 |
 | PF₆⁻, ν₂ stretch | 678 | 683 | 567 ᵈ | 1.20 |
 | PF₆⁻, ν₃ stretch | 1121 | 1124 | 838 ᵈ | 1.34 |
-| PF₆⁻, bends ν₄, ν₅ | 479 to 518 | – | 558, 470 ᵈ | – |
+| PF₆⁻, bends ν₄ / ν₅ ᵉ | 479 / 518 | 483 / 521 | 558 / 470 ᵈ | 0.86 / 1.11 |
 
 ᵃ band ledger of Phelan 2025 as used in `2026-12-08_gruber-vc-spectra`; ᵇ Uchida 2021; ᶜ Katon & Cohen 1975, value seen only in a search extract, not in the paper;
-ᵈ set listed in arXiv:1807.03539.
+ᵈ set listed in arXiv:1807.03539; ᵉ assigned by the rule ν₅/ν₆ = √2 of such a force field (517.7/366.1 = 1.414).
 
 - **Verdict: no finding of a wrong constant, unit or mass.** No common factor: the ratios run from 0.92 to 1.34, both signs, inside one ion (ν₁ 8 % low, ν₃ 34 % high).
   None sits at 0.71, 1.41, 0.49 or 2.05.
 - **Why the bands lie 3 to 10 % low.** The printed constants already give these numbers (A), and package and trajectory only repeat them (B, C). OPLS uses
   K(C=O) = 570 kcal/mol/Å², the AMBER value for carbonyls in general; the bonded terms have no stretch–stretch coupling, so ν₁ and ν₂ of PF₆⁻ coincide by construction.
+
+## 6. Are the molecules too rigid inside?
+
+A1 production runs, 3 × 29 ns per temperature, 173 DMC and 141 EMC; "trans" = one C–O–C=O turned by 180°.
+
+| T (°C) | −20 | −5 | 10 | 25 | 45 |
+|---|---|---|---|---|---|
+| DMC trans (%) | 0 | 0 | 0.04 | 0.09 | 0.16 |
+| DMC cis→trans jumps in 15 molecule-µs | 0 | 0 | 0 | 1 | 6 |
+| EMC trans (%) | 0.24 | 0.24 | 0.43 | 0.06 | 0.06 |
+| EMC ethyl group anti (%) | 95.8 | 95.1 | 94.4 | 93.5 | 92.5 |
+| EMC ethyl jumps per molecule and ns | 18 | 23 | 29 | 36 | 45 |
+
+- **Population.** Measured for DMC at 25 °C (Uchida 2021, Table S V): 3.4 % neat, 5.2 % at x_EC = 0.35, about 10 % in 1 mol/kg LiPF₆. M1 has 0.09 % in its electrolyte: **40 to
+  100 times too few.** Below 45 °C the count is what the packing left behind (1 or 2 molecules), not an equilibrium; at 45 °C (6 jumps) it is roughly one.
+- **Barriers, relaxed scans in the gas (kJ/mol, from cis).** QM: DMC B3LYP-D3BJ/def2-SVP (stored in `tools/qm`), EMC M06-2X/aug-cc-pVTZ (other session, not yet committed there).
+
+| | M1 barrier | QM barrier | M1 trans | QM trans |
+|---|---|---|---|---|
+| DMC C–O–C=O | 54.8 | 40.0 | 28.6 | 10.8 |
+| EMC, methyl side | 54.2 | 41.6 | 27.5 | 12.6 |
+| EMC, ethyl side | 55.3 | 42.9 | 29.1 | 14.2 |
+
+  The dihedral term makes 52 of the 55. In the liquid the measured gap is 8.0 ± 0.4 (Bohets & van der Veken 1999, abstract). Not compared: methyl rotors (M1 7.3 and 12.4),
+  no QM scan stored. EMC's ethyl gauche lies at +8.0 in M1, at +0.2 in M06-2X (`2026-12-21_m1-conformers-qm`): the group is too straight.
+- **Inside the cis well M1 is not stiffer in a way that counts:** 81 against 74 kJ/mol/rad² (from the 15° points); rms angle 10.2° against 10.9°.
+- **Does it make the liquid more viscous? No (inference).** Freezing torsions does raise the viscosity of n-alkanes (Braga & Travis 2012, abstract), because there the chain
+  bends while it flows. DMC does not: with the QM barrier and transition-state theory it jumps once per 0.3 to 0.7 µs, or per 15 to 60 ns if the liquid lowers the barrier by
+  6 to 8 kJ/mol as counted in M1 (`jumps.py`). Diffusion over 0.5 nm, (0.5 nm)²/6D, takes 0.02 ns in neat DMC (D = 24.8e-10 m²/s, Uchida 2021). Real and model DMC flow with a *fixed* mix of shapes; only the mix differs.
+- **A repaired torsion would move M1 the wrong way (inference).** Trans is polar (3.76 against 0.34 D, Borodin in Uchida 2021). If each trans molecule acts like one EC, whose measured
+  effect is +1.5 to +1.9 in ln η per mole fraction (Uchida 2021), the viscosity rises by 5 to 8 % neat and about 20 % in the electrolyte (upper bound); scaled with the squared
+  dipole 2 to 3 % and 9 %. It cannot explain a viscosity 2.3 to 4.6 times too high. It is a real error for Li⁺ coordination and conductivity.
+- **EMC's straight ethyl group** is an error of M1 with unknown sign for η; DMC has no ethyl group and the same excess, so it is not the main cause.
