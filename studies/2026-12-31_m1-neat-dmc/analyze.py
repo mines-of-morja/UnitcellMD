@@ -3,7 +3,9 @@
     HDF5_USE_FILE_LOCKING=FALSE ucmd-analysis/.venv/bin/python <this file> [--data DIR] [--step2 RESULT.json] [--out FILE]
 
 D: ucmd_analysis.transport.diffusion as in the EMC cross-check of 2026-12-21, three runs, plus Yeh-Hummer with the arm's
-own viscosity. Viscosity: V-1's analysis, unchanged. A run whose molecule centres miss T0 (ADR 0020) does not enter.
+own viscosity. Viscosity: from the motion of the molecule centres in the same runs, without the pressure tensor. The code in
+from_transport/ is an unchanged copy from commit 8457f82 of claude/velcheck-transport, which showed that V-1's Green-Kubo
+estimator reads too low. A run whose molecule centres miss T0 (ADR 0020) does not enter.
 Density and heat of vaporization are cohesion step 2's (its result.json); they are not computed here.
 """
 
@@ -11,6 +13,7 @@ import argparse
 import importlib.util
 import json
 import math
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -36,6 +39,7 @@ def load(name: str, path: Path):
     return mod
 
 
+# only its temperature check and its Yeh-Hummer formula are used, not its viscosity
 v1 = load("v1", HERE.parent / "2026-11-28_v1-viscosity-gk/analyze.py")
 
 
@@ -57,33 +61,71 @@ def diffusion_run(path: Path, t0: float, skip_ps: float) -> dict:
     return {"D_m2_s": d["mean"], "block_se": d["sem"], **v1.t_com_check(path, t0, skip_ps)}
 
 
+def tool(name: str, *args) -> None:
+    done = subprocess.run(
+        [sys.executable, str(HERE / "from_transport" / name), *map(str, args)], check=False, capture_output=True
+    )
+    if done.returncode:
+        sys.exit(f"{name} {args}: {done.stderr.decode()[-800:]}")
+
+
+def motion(run: Path) -> Path:
+    """U(t) of one run (from_transport/transverse.py), made once; about a minute."""
+    out = run / "transverse.npz"
+    if not out.exists():
+        tool("centres.py", run / "out/trajectory.h5", run / "centres.npz")
+        tool("transverse.py", "displace", run / "centres.npz", run / "transverse.part.npz")
+        (run / "transverse.part.npz").rename(out)
+    return out
+
+
+def shear(files: list[Path], t0: float, skip_ps: float, lag_ps: list[float], out: Path) -> dict:
+    """Viscosity in mPa s for one lag window: mean of the two extrapolations to k = 0, which bracket; half their distance
+    is added to the larger statistical error."""
+    tool("transverse.py", "eta", t0, *lag_ps, "--skip", skip_ps, "--out", out, *files)
+    d = json.loads(out.read_text())
+    (a, ea), (b, eb) = d["eta0_1/eta_linear_in_k2"], d["eta0_eta_linear_in_k2"]
+    k1 = d["shells"]["1"]
+    return {
+        "eta": [(a + b) / 2, math.hypot(max(ea, eb), (a - b) / 2)],
+        "k_min": [k1["eta_mPa_s"], k1["se"]],
+        "L": d["L_nm"],
+    }
+
+
+def viscosity(data: Path, good: list[str], p: dict) -> dict:
+    files = [motion(data / "runs/nvt" / s) for s in good]
+    main, check = (
+        shear(files, p["T0_K"], p["nvt_skip_ps"], p[k], data / f"{k}.json") for k in ("eta_lag_ps", "eta_check_lag_ps")
+    )
+    eta, late = main["eta"], check["eta"]
+    return {
+        "eta_mPa_s": eta[0],
+        "eta_sd_mPa_s": eta[1],
+        "smallest_k": main["k_min"],
+        "check_window": check,
+        # a slope that still rises with the lag means that the window ends too early
+        "lower_bound": late[0] - eta[0] > 2.0 * late[1],
+        "yeh_hummer_dD_m2_s": v1.yeh_hummer_dd(eta[0], main["L"], p["T0_K"]),
+    }
+
+
 def arm(data: Path, plan: dict) -> dict:
-    """D and viscosity of one arm; `complete` only if all three runs of D entered."""
+    """D and viscosity of one arm, from the same runs; `complete` only if all three runs entered."""
     p = plan["protocol"]
     runs = {}
     for r in (1, 2, 3):
         path = data / f"runs/nvt/s{r}/out/trajectory.h5"
         if path.is_file():
             runs[f"s{r}"] = diffusion_run(path, p["T0_K"], p["nvt_skip_ps"])
-    good = [v["D_m2_s"] for v in runs.values() if v["ok"]]
+    good = [k for k, v in runs.items() if v["ok"]]
     out = {"nvt": runs, "complete": len(good) == 3}
-    if len(good) >= 2:
-        out["D_box_1e-9_m2_s"] = [1e9 * x for x in mean_se(good)]
-    v1.SYSTEMS["dmc"] = {
-        "runs": [f"s{r}{x}" for r in (1, 2, 3) for x in "ab"],
-        "T_K": p["T0_K"],
-        "skip_ps": p["gk_skip_ps"],
-        "segment_ps": p["gk_segment_ps"],
-        "eta_ref_mPa_s": 0.57,
-        "ref": "nmr_uchida2021_diffusion_ec_dmc (neat DMC, 298 K)",
-    }
-    eta = v1.analyse_system("dmc", data / "runs/gk")
-    out["viscosity"] = eta
-    if "eta_mPa_s" in eta and "D_box_1e-9_m2_s" in out:
-        d, se = out["D_box_1e-9_m2_s"]
-        dd = 1e9 * eta["yeh_hummer_dD_m2_s"]
-        rel = eta["eta_sd_mPa_s"] / eta["eta_mPa_s"]
-        out["D_YH_1e-9_m2_s"] = [d + dd, math.hypot(se, dd * rel)]
+    if len(good) < 2:
+        return out
+    d, se = out["D_box_1e-9_m2_s"] = [1e9 * x for x in mean_se([runs[k]["D_m2_s"] for k in good])]
+    out["viscosity"] = eta = viscosity(data, good, p)
+    dd = 1e9 * eta["yeh_hummer_dD_m2_s"]
+    out["D_YH_1e-9_m2_s"] = [d + dd, math.hypot(se, dd * eta["eta_sd_mPa_s"] / eta["eta_mPa_s"])]
     return out
 
 
@@ -109,7 +151,7 @@ def reading(a: dict, step2: dict | None) -> dict:
             "B: D differs; our program or package is suspect until explained (first at the outside density, README 4)"
         )
     else:
-        out["verdict"] = "C: only the viscosity differs; the pressure tensor or its analysis is suspect"
+        out["verdict"] = "C: only the viscosity differs; one of the two ways to the viscosity is suspect (README 4)"
     if step2:
         m = step2["species"]["dmc"]["models"]["m1"]
         h, r = m["dh_vap_md_kJ_mol"], m["rho_g_cm3"]

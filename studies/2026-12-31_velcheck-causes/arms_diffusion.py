@@ -126,7 +126,7 @@ def main():
     ]
     solved = json.loads((root / "studies/2026-12-07_sc7-step1a/result/solve.json").read_text())
     (b,) = (p for p in solved["points_used"] if p["s_sigma"] == 0.98)
-    out = {"EMC": {}, "DMC": {}}
+    out = {"EMC": {}, "DMC": {}, "EC": {}}
     for name, label, p, folder in (
         ("e100", "M1", a["e100"], "2026-12-07_sc7-step1a/runs/emc_e100"),
         ("e085", "LJ depth x 0.85", a["e085"], "2026-12-07_sc7-step1a/runs/emc_e085"),
@@ -135,25 +135,36 @@ def main():
     ):
         row = {"change": label, "rho_g_cm3": p["rho_g_cm3"], "dHvap": p["dh_vap_kjmol"]}
         out["EMC"][name] = row | diffusion(root / "studies" / folder / "T25C/out/trajectory.h5")
-    for species, arms in (("emc", ("b1", "b2")), ("dmc", ("m1", "b1", "b2"))):
+    for species, arms in (("emc", ("b1", "b2")), ("dmc", ("m1", "b1", "b2")), ("ec", ("m0", "b1"))):
         for arm in arms:
             try:
                 p = step2.md_point(runs, species, arm)
             except step2.NotFinished:
                 out.setdefault("not_finished", []).append(f"{species}_{arm}")
                 continue
-            label = {"m1": "M1", "b1": "charges / 1.14", "b2": "R1's charges on M1's LJ"}[arm]
+            label = {
+                "m1": "M1",
+                "m0": "M0",
+                "b1": "charges / 1.14",
+                "b2": "R1's charges on M1's LJ",
+            }[arm]
             row = {
                 "change": label,
                 "rho_g_cm3": p["rho_g_cm3"][0],
                 "dHvap": p["dh_vap_md_kJ_mol"][0],
             }
-            h5 = runs / f"2026-12-31_cohesion-step2/runs/{species}_{arm}/T25C/out/trajectory.h5"
+            # EC was added after the others: 39 C, 1000 molecules, cut-off 1.1 nm, otherwise the same protocol
+            study, t = ("-ec", 39) if species == "ec" else ("", 25)
+            h5 = (
+                runs
+                / f"2026-12-31_cohesion-step2{study}/runs/{species}_{arm}/T{t}C/out/trajectory.h5"
+            )
             out[species.upper()][arm] = row | diffusion(h5)
     fits = {}
     for species, ref, sets in (
         ("EMC", "e100", {"LJ": ("e085", "e070", "1b"), "charges": ("b1", "b2")}),
         ("DMC", "m1", {"charges": ("b1", "b2")}),
+        ("EC", "m0", {"charges": ("b1",)}),
     ):
         rows = out[species]
         for r in rows.values():

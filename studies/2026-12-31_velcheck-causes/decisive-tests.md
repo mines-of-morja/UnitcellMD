@@ -41,6 +41,7 @@ Not among the three, but close: the published OPLS-AA ester types for the LJ ter
 
 ## Notes added later the same evening
 - **Costs from the logs of the M1 control** (6485 atoms): 0.19 GPU h per ns for NVT, 1.18 with the pressure tensor every 3 fs. Test 3 is then about 3 GPU h, not 5.
-- **Test 1** is ready to submit: `studies/2026-12-31_m1-neat-dmc`. Its density and ΔH_vap come from cohesion step 2, so it runs only D and viscosity.
+- **Test 1** is ready to submit: `studies/2026-12-31_m1-neat-dmc`. Its density and ΔH_vap come from cohesion step 2, so it runs only D and viscosity. Both come from the
+  same NVT runs, without the pressure tensor (about 2.7 GPU h), because V-1's Green-Kubo estimator reads too low.
 - **Test 2** was changed to small steps of single terms at one density, with no measured value in it: `studies/2026-12-31_m1-dmc-sensitivity`. Its README says why. For EMC, finished runs
   already did what test 2 above asks for, in D: `verdicts.md`, addition.
