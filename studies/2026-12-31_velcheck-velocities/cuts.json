@@ -1,0 +1,35 @@
+{
+ "cut_nm": {
+  "EC-EC": 0.6925,
+  "EC-DMC": 0.7275,
+  "EC-EMC": 0.7725,
+  "DMC-DMC": 0.7225,
+  "DMC-EMC": 0.7525,
+  "EMC-EMC": 0.7725
+ },
+ "peak_nm": {
+  "EC-EC": 0.5425,
+  "EC-DMC": 0.5475,
+  "EC-EMC": 0.5025,
+  "DMC-DMC": 0.5675,
+  "DMC-EMC": 0.5725,
+  "EMC-EMC": 0.6275
+ },
+ "g_peak": {
+  "EC-EC": 1.892,
+  "EC-DMC": 1.3931,
+  "EC-EMC": 1.2745,
+  "DMC-DMC": 1.6822,
+  "DMC-EMC": 1.5626,
+  "EMC-EMC": 1.3712
+ },
+ "g_min": {
+  "EC-EC": 0.6612,
+  "EC-DMC": 0.7897,
+  "EC-EMC": 0.9047,
+  "DMC-DMC": 0.6758,
+  "DMC-EMC": 0.7525,
+  "EMC-EMC": 0.7964
+ },
+ "replicas": 3
+}
