@@ -239,6 +239,53 @@ def resp_two_stage(
     return {"charges": q2.tolist(), "stage1": q1.tolist(), "classes": topo}
 
 
+CHARGE_DECIMALS = 6  # the parameter file stores q' to 10⁻⁶ e
+
+
+def round_charges(charges: Sequence[float], classes: Sequence[int], total: float) -> list[float]:
+    """The charges on the 10⁻⁶ e grid with Σ q = total exactly and equal charges within a class.
+
+    Rounding atom by atom moves the sum by up to half a unit per atom (DMC and EC −1, VC +1, PF₆⁻
+    −3 · 10⁻⁶ e). Of all grid sets with the right sum this returns the closest one: the least
+    Σ_atoms (q_i − q_i^fit)². A class of n equivalent atoms moves as a whole and shifts the sum by n
+    units, so the sum is corrected in whole classes (a knapsack over the classes, done in integers).
+
+    ValueError if equivalent atoms differ by more than 10⁻⁹ e, if the fit misses the total by more
+    than rounding can (half a unit per atom), or if no set of whole classes reaches the total."""
+    scale = 10**CHARGE_DECIMALS
+    members: dict[int, list[int]] = {}
+    for i, k in enumerate(classes):
+        members.setdefault(k, []).append(i)
+    q = [float(x) for x in charges]
+    if any(max(q[i] for i in m) - min(q[i] for i in m) > 1e-9 for m in members.values()):
+        raise ValueError("equivalent atoms differ in charge")
+    if abs(sum(q) - total) > 0.5 * len(q) / scale:
+        raise ValueError(f"the charges sum to {sum(q)}, not to {total}: not a rounding error")
+    x = {k: scale * sum(q[i] for i in m) / len(m) for k, m in members.items()}
+    near = {k: round(v) for k, v in x.items()}
+    short = round(total * scale) - sum(near[k] * len(m) for k, m in members.items())
+    # best[s] = (cost, shifts so far) of the classes seen, for a sum shifted by s units. |short| is
+    # at most len(q)/2; a larger shift of one class only pays back what another one overshoots.
+    reach = abs(short) + max(len(m) for m in members.values())
+    best: dict[int, tuple[float, tuple[int, ...]]] = {0: (0.0, ())}
+    for k, m in members.items():
+        new: dict[int, tuple[float, tuple[int, ...]]] = {}
+        for s, (cost, shifts) in best.items():
+            for d in range(-reach, reach + 1):
+                t = s + d * len(m)
+                w = cost + len(m) * (near[k] + d - x[k]) ** 2
+                if t not in new or w < new[t][0]:
+                    new[t] = (w, (*shifts, d))
+        best = new
+    if short not in best:
+        raise ValueError(f"equivalent atoms cannot carry a total of {total} e in steps of 1e-{CHARGE_DECIMALS} e")
+    out = [0.0] * len(q)
+    for (k, m), d in zip(members.items(), best[short][1], strict=True):
+        for i in m:
+            out[i] = (near[k] + d) / scale
+    return out
+
+
 def esp_rms(xyz, pts, esp, q) -> float:
     """RMS (hartree/e) of the fitted charges' ESP against the QM ESP."""
     (r,) = _design([xyz], [pts])

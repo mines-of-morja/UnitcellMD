@@ -1,7 +1,7 @@
 # I2 stage A: how neat EMC reacts to each of 14 force-field parameters
 
 - **Label:** exploration (one run per ε value, engine not a tagged release).
-- **State:** prepared 2026-12-27, **not run**. Method, checks and readings were written before any result.
+- **State:** prepared 2026-12-27, **run 2026-12-30** ([result](#result)). Method, checks and readings were written before any result.
 - **Question:** M1's EMC is too cohesive. Which single parameter could be the cause, and which cannot?
 - **Design:** [ucmd-inverse, docs/design-i2.md at commit 1feb658](https://github.com/mines-of-morja/ucmd-inverse/blob/1feb658c82ba6f9572b2ab5111234c96b7c45528/docs/design-i2.md).
   Stage A was approved by the author on 2026-12-27, in the session that wrote it: "continue, agreed", in answer to the question
@@ -13,7 +13,7 @@
 | | runs | state |
 |---|---|---|
 | liquid | `2026-12-07_sc7-step1a`: `emc_e100`, `emc_e085`, `emc_e070` (every EMC ε × 1.00, 0.85, 0.70) | exist on the compute workstation; 2 ns, a frame every 10 ps |
-| gas | `study.toml` here: SC-7's nine gas runs again, now with a frame every 10 ps | **to run**, CPU |
+| gas | `study.toml` here: SC-7's nine gas runs again, now with a frame every 10 ps | run 2026-12-30, CPU |
 
 The gas runs use SC-7's packages, protocol, study seed and run names, so they also get SC-7's seeds (checked with
 `ucmd_study.py plan`). With the same engine build they should repeat the same trajectories.
@@ -104,4 +104,63 @@ file into another checkout or worktree. Then renew the snapshot in `ucmd-inverse
 
 ## Result
 
-Not run yet.
+Run on 2026-12-30 as two CPU queue jobs; written by Claude, for the author to check. File: `result/gradient.json`. All checks above
+passed: the recomputed energies match to 0.04 % of the standard deviation of U or better (limit 2 %).
+
+**The method works, and no single parameter is named as the cause.** Seven of 14 are ruled out as the *only* cause, seven are not
+resolved, none reads "possible".
+
+**R8: "agrees".** Slopes for all ε together:
+
+| ε × | ∂ln ρ/∂ln ε here | SC-7's map | apart, SE | ∂ln ΔH_vap/∂ln ε here | SC-7's map | apart, SE |
+|---|---|---|---|---|---|---|
+| 1.00 | 0.234 ± 0.029 | 0.219 ± 0.006 | +0.5 | 1.064 ± 0.067 | 1.061 ± 0.016 | +0.0 |
+| 0.85 | 0.225 ± 0.034 | 0.272 ± 0.002 | −1.4 | 1.098 ± 0.099 | 1.043 ± 0.007 | +0.6 |
+| 0.70 | 0.420 ± 0.066 | 0.334 ± 0.004 | +1.3 | 1.195 ± 0.101 | 1.023 ± 0.024 | +1.7 |
+
+The largest error is 16 % (limit 25 %), the largest difference 1.7 combined SE (limit 3.36; the earlier limit of 2.64 would read the
+same).
+
+**R9, single causes.** The question is narrow: can *one* parameter, changed alone, move ln ρ and ln ΔH_vap in the proportion that neat
+EMC needs (−0.031 and −0.299)? "Ruled out as the only cause" needs a miss of more than 2.91 SE at **both** ε × 1.00 and × 0.85.
+
+| parameter | miss in SE at ε × 1.00 / × 0.85 | reading |
+|---|---|---|
+| ε, carbonyl C | −3.6 / −5.0 | ruled out as the only cause |
+| ε, carbonyl O | +0.4 / −0.3 | not resolved |
+| ε, ester O | −4.8 / −5.0 | ruled out as the only cause |
+| ε, alkyl C | −4.4 / −3.7 | ruled out as the only cause |
+| ε, H | −1.1 / −0.7 | not resolved |
+| σ, carbonyl C | +1.7 / +2.1 | not resolved |
+| σ, carbonyl O | +3.7 / +3.6 | ruled out as the only cause |
+| σ, ester O | +1.2 / +0.7 | not resolved |
+| σ, alkyl C | +3.8 / +4.8 | ruled out as the only cause |
+| σ, H | +4.1 / +4.8 | ruled out as the only cause |
+| overall charge factor | −4.0 / −3.5 | ruled out as the only cause |
+| charge from O to C in C=O | −2.4 / −1.3 | not resolved |
+| charge from ester O to carbonyl C | +0.7 / +1.7 | not resolved |
+| charge from alkyl C to its H | −3.0 / −1.4 | not resolved |
+
+**What this does not say**
+
+- **"Ruled out as the only cause" does not mean "right".** Each of the seven may be wrong together with others. Combinations are
+  not tested, and neither are torsions, many-body effects or the form of the potential.
+- **"Not resolved" does not mean "possible".** With the errors of these seven, the test would also have passed a proportion known to
+  be wrong, at one or both points. So the small miss of ε(carbonyl O) is no evidence for it.
+- **Lennard-Jones or charges stays open:** both kinds are in both groups.
+
+**How far to trust it**
+
+- **The 14 readings are not independent.** All slopes at one ε come from the same 150 liquid frames.
+- **R9's limit assumes normal errors, but these come from 10 blocks.** Chance exceeds 2.91 SE more often than the intended 5 %. With
+  Student's t (9 degrees of freedom) the limit for one point and 14 parameters would be 3.91 SE; only ε(ester O) and σ(H) exceed that
+  at both points. The rule stands as fixed.
+- **R8 tests the formula, not the runs:** SC-7's map comes from the same liquid runs. The parabola through three points has no check
+  on its own shape.
+- **The slopes are local and the needed change is large.** It also contains the measured ΔH_vap, with ±1 kJ/mol.
+- **One liquid run per ε.**
+- **No parameter is chosen from this** (ADR 0027).
+
+**Provenance.** `gradient.json` names umbrella commit `5154fe1`, the hash of `gradient.py` (the file at that commit) and the SHA-256 of
+every input. On 2026-12-31 the trajectories and thermo tables still had these hashes. The nine gas runs repeat SC-7's `thermo.tsv` byte
+for byte (engine build `d4aefdc`, as in SC-7). The file records the version of ucmd-analysis (0.0.0) but not its commit. The readings were computed by `ucmd-inverse gradient` from `gradient.json` at commit `1a1f88b`.
