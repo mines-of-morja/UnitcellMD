@@ -1,0 +1,87 @@
+{
+ "Tm20": {
+  "T_K": 253.15,
+  "DMC_trans_fraction": 0.0,
+  "DMC_jumps_all_runs": 0,
+  "DMC_molecules_ever_trans": [
+   0,
+   0,
+   0
+  ],
+  "DMC_molecule_us": 15.051,
+  "EMC_trans_fraction": 0.002364066193853428,
+  "EMC_jumps_all_runs": 0,
+  "EMC_molecule_us": 12.267,
+  "EMC_ethyl_anti": 0.9575649541920515,
+  "EMC_ethyl_anti_se": 9.049359646022577e-06,
+  "EMC_ethyl_jumps_per_ns": 18.116758231234087
+ },
+ "Tm5": {
+  "T_K": 268.15,
+  "DMC_trans_fraction": 0.0,
+  "DMC_jumps_all_runs": 0,
+  "DMC_molecules_ever_trans": [
+   0,
+   0,
+   0
+  ],
+  "DMC_molecule_us": 15.051,
+  "EMC_trans_fraction": 0.002364066193853428,
+  "EMC_jumps_all_runs": 0,
+  "EMC_molecule_us": 12.267,
+  "EMC_ethyl_anti": 0.9508514728493623,
+  "EMC_ethyl_anti_se": 0.00010782726294562737,
+  "EMC_ethyl_jumps_per_ns": 23.357722493233958
+ },
+ "T10": {
+  "T_K": 283.15,
+  "DMC_trans_fraction": 0.00042372999589822984,
+  "DMC_jumps_all_runs": 1,
+  "DMC_molecules_ever_trans": [
+   0,
+   0,
+   1
+  ],
+  "DMC_molecule_us": 15.051,
+  "EMC_trans_fraction": 0.004297086872463185,
+  "EMC_jumps_all_runs": 1,
+  "EMC_molecule_us": 12.267,
+  "EMC_ethyl_anti": 0.9435275449521258,
+  "EMC_ethyl_anti_se": 0.00040343470774983973,
+  "EMC_ethyl_jumps_per_ns": 29.203648175504153
+ },
+ "T25": {
+  "T_K": 298.15,
+  "DMC_trans_fraction": 0.0008785521269611463,
+  "DMC_jumps_all_runs": 2,
+  "DMC_molecules_ever_trans": [
+   1,
+   1,
+   0
+  ],
+  "DMC_molecule_us": 15.051,
+  "EMC_trans_fraction": 0.0006257007138824533,
+  "EMC_jumps_all_runs": 2,
+  "EMC_molecule_us": 12.267,
+  "EMC_ethyl_anti": 0.9351857114345613,
+  "EMC_ethyl_anti_se": 6.837948297274405e-05,
+  "EMC_ethyl_jumps_per_ns": 35.794660328864225
+ },
+ "T45": {
+  "T_K": 318.15,
+  "DMC_trans_fraction": 0.001575999210206618,
+  "DMC_jumps_all_runs": 13,
+  "DMC_molecules_ever_trans": [
+   1,
+   2,
+   4
+  ],
+  "DMC_molecule_us": 15.051,
+  "EMC_trans_fraction": 0.0005826613734799084,
+  "EMC_jumps_all_runs": 2,
+  "EMC_molecule_us": 12.267,
+  "EMC_ethyl_anti": 0.925028714453942,
+  "EMC_ethyl_anti_se": 0.00018069463961193022,
+  "EMC_ethyl_jumps_per_ns": 44.45227393876573
+ }
+}
