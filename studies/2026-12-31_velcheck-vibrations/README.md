@@ -70,7 +70,7 @@ times the action, which gives ⟨p²/m⟩ = kT·s√(1 − s²)/arcsin s. `test_
 | E4, exact estimator (added afterwards) | 28 coordinates, 25 °C, 3 × 30 ns: ratio 0.9996 ± 0.0006, χ² = 20 for 28; C–H stretch 283.1 ± 0.3 K (expected 282.7), centres 297.7 ± 0.4 K (298.15) | no deviation |
 
 - **E2, the one difference.** The improper of the carbonyl carbon is written (OS, C, O, OS) in the LigParGen templates of DMC and EMC, (O, C, OS, OS) in
-  OPLS (GROMACS `improper_O_C_X_Y`) and in EC and VC. With the template's order way A agrees to 1e-4 cm⁻¹, so the builder copies its source
+  OPLS (GROMACS `improper_O_C_X_Y`) and in VC (EC has none, §5). With the template's order way A agrees to 1e-4 cm⁻¹, so the builder copies its source
   faithfully. Effect: one mode 5 % higher. No effect on the liquid is expected (inference). The raw LigParGen files were not opened again.
 - **The limit on a wrong time axis (the main number of this study).**
   - *Dense run:* |f − 1| < 2e-5, from positions, velocities, forces and masses of the same frames. The remaining 1.5e-5 follows the thermostat.
@@ -88,27 +88,33 @@ times the action, which gives ⟨p²/m⟩ = kT·s√(1 − s²)/arcsin s. `test_
 
 ## 5. Result, E5: model against nature
 
-All in cm⁻¹. A = gas phase, printed constants; C = band in the liquid of the dense run.
+In cm⁻¹. A = gas phase, printed constants; C = liquid, dense run; QM = B3LYP/def2-SVP, harmonic, unscaled (`qm_modes.py`). EC is paired with QM by eigenvector overlap
+(in brackets; `result/qm_compare.json`).
 
-| motion | A | C | measured | C/measured |
-|---|---|---|---|---|
-| EC, ring O–C stretch (93 % O) | 665 | 664 | 715 ᵃ | 0.93 |
-| EC, ring breathing | 862 | 872 | 893 ᵃ | 0.98 |
-| DMC, O–CH₃ / C–O stretch, cis-cis | 902 | 914 | 916 ᵇ | 1.00 |
-| EMC, same | 907, 927 | 916, 935 | 928, 937 ᵃ | 0.99 to 1.00 |
-| DMC, C=O stretch | 1597 | 1605 | 1748 ᶜ | 0.92 |
-| PF₆⁻, symmetric stretch ν₁ | 678 | 683 | 741 ᵃᵈ | 0.92 |
-| PF₆⁻, ν₂ stretch | 678 | 683 | 567 ᵈ | 1.20 |
-| PF₆⁻, ν₃ stretch | 1121 | 1124 | 838 ᵈ | 1.34 |
-| PF₆⁻, bends ν₄ / ν₅ ᵉ | 479 / 518 | 483 / 521 | 558 / 470 ᵈ | 0.86 / 1.11 |
+| motion | A | C | QM (overlap) | measured | A/QM | C/measured |
+|---|---|---|---|---|---|---|
+| EC, ring breathing (all ring C–O in phase) | 665 | 664 | 909 (0.63) | 893 ᵃ | **0.73** | **0.74** |
+| EC, ring deformation | 577 | 587 | 728 (0.69) | 715 ᵃ | 0.79 | 0.82 |
+| EC, C–C stretch | 862 | 872 | 966 (0.85) | – | 0.89 | – |
+| EC, C=O out of plane | 406 | 435 | 771 (0.85) | – | **0.53** | – |
+| EC, C=O stretch | 1607 | 1612 | 1958 (0.92) | – | 0.82 | – |
+| EC, C–H stretches | 2908 to 2983 | – | 3048 to 3133 (0.73 to 0.84) | – | 0.95 | – |
+| DMC, C=O stretch | 1597 | 1605 | – | 1748 ᶜ | – | 0.92 |
+| PF₆⁻ ν₁ / ν₂ / ν₃ stretches | 678 / 678 / 1121 | 683 / 683 / 1124 | ᵈ | 741 / 567 / 838 ᵉ | – | 0.92 / 1.20 / 1.34 |
+| PF₆⁻ ν₄ / ν₅ bends ᶠ | 479 / 518 | 483 / 521 | ᵈ | 558 / 470 ᵉ | – | 0.86 / 1.11 |
 
-ᵃ band ledger of Phelan 2025 as used in `2026-12-08_gruber-vc-spectra`; ᵇ Uchida 2021; ᶜ Katon & Cohen 1975, value seen only in a search extract, not in the paper;
-ᵈ set listed in arXiv:1807.03539; ᵉ assigned by the rule ν₅/ν₆ = √2 of such a force field (517.7/366.1 = 1.414).
+ᵃ Raman, Phelan 2025 and Uchida 2021 (894), paired with the QM mode by position (inference); ᶜ Katon & Cohen 1975, value seen only in a search extract; ᵈ my QM run for
+PF₆⁻ failed a symmetry check (the three ν₅ modes must be equal; it gives 452, 560 and an imaginary one) and is not used; ᵉ set listed in arXiv:1807.03539; ᶠ by the rule
+ν₅/ν₆ = √2 of such a force field (517.7/366.1 = 1.414).
 
-- **Verdict: no finding of a wrong constant, unit or mass.** No common factor: the ratios run from 0.92 to 1.34, both signs, inside one ion (ν₁ 8 % low, ν₃ 34 % high).
-  None sits at 0.71, 1.41, 0.49 or 2.05.
-- **Why the bands lie 3 to 10 % low.** The printed constants already give these numbers (A), and package and trajectory only repeat them (B, C). OPLS uses
-  K(C=O) = 570 kcal/mol/Å², the AMBER value for carbonyls in general; the bonded terms have no stretch–stretch coupling, so ν₁ and ν₂ of PF₆⁻ coincide by construction.
+- **Correction.** Before the QM modes existed I paired by nearest frequency (EC 664 with 715, 872 with 893: ratios 0.93 and 0.98). The eigenvectors show that this was wrong. The table of
+  `2026-12-08_gruber-vc-spectra` pairs the same way ("by position only", as it says); its main reading, no band shift on Li⁺ binding, does not depend on it.
+- **By the letter two ratios are suspicious** (0.73 near 0.71, 0.53 near 0.49), so both were traced:
+  - *C–O stretch:* K = 214 kcal/mol/Å², the same in the OPLS table, in GROMACS (179075.2 kJ/mol/nm²) and in the topology file EC came from. No lost factor 2.
+  - *C=O out of plane:* EC has **no improper** on its carbonyl carbon, DMC, EMC and VC have one. The published topology (Caleman 2012, `96-49-1.top`) has none either.
+- **Verdict: no wrong constant, unit or mass in our files; the source's bonded terms are poor.** No common factor: 0.53 to 1.34, both signs, inside one molecule or ion.
+- **Why most bands lie low.** The printed constants already give these numbers (A); package and trajectory repeat them (B, C). OPLS uses one generic K for all carbonyls (570) and a soft
+  ester C–O (214), and has no stretch–stretch coupling, so ν₁ and ν₂ of PF₆⁻ coincide by construction. The earlier "3 to 10 % low" holds for C=O, C–H and PF₆⁻ ν₁; EC's ring is 11 to 27 % low.
 
 ## 6. Are the molecules too rigid inside?
 
@@ -160,7 +166,8 @@ Dense run, 25 °C, in cm⁻¹ (`lowfreq.py`, bins of 4). Maximum of the spectrum
 
 ## 8. Do the frequencies matter for the viscosity, and limits
 
-- **No (inference).** At 25 °C a C=O bond vibrates by √(kT/k) = 0.0023 nm; 20 % in k changes that by 0.0002 nm, against contacts of 0.3 nm. The period is below 0.05 ps. For
+- **No (inference).** At 25 °C a C=O bond vibrates by √(kT/k) = 0.0023 nm; 20 % in k changes that by 0.0002 nm, against contacts of 0.3 nm. EC's soft
+  C=O out-of-plane motion makes EC floppier, which should not raise the viscosity (inference), and DMC has the excess without it. The period is below 0.05 ps. For
   flexible water the *equilibrium* bond length and angle control diffusion and permittivity at fixed force constants (Wu, Tepper & Voth 2006): geometry, not frequency.
 - *Covered:* clock, masses, force units, bonded constants, equipartition. *Not covered:* whether σ, ε, charges or their mixing are physically right, long-time dynamics, the
   Green–Kubo analysis, constraints or time steps other than 1 fs.
