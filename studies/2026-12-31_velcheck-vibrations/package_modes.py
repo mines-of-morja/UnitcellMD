@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import openmm as mm
+
 from modes import MOLECULES, modes, terms
 
 MAX_START = 60
@@ -122,7 +123,9 @@ def main() -> int:
                 d2 = modes(hy, mol.m, KJ_NM2)[0][6:] - np.array(way_a[name + "_lpg"]["nu_cm1"])[6:]
                 print(f"E2 {name}, improper in LigParGen's atom order: B - A max {np.abs(d2).max():.4f} cm-1")
                 res.setdefault("b_minus_a_lpg_order_cm1", {})[name] = d2.tolist()
-            print(f"E2 {name}: {len(d)} modes, B - A max {np.abs(d).max():.4f} cm-1; ratio {np.mean(nu[6:] / np.array(way_a[name]['nu_cm1'])[6:]):.7f}")
+            print(
+                f"E2 {name}: {len(d)} modes, B - A max {np.abs(d).max():.4f} cm-1; ratio {np.mean(nu[6:] / np.array(way_a[name]['nu_cm1'])[6:]):.7f}"
+            )
             conf = {}
             for x0 in block[:MAX_START] if name in ("DMC", "EMC") else block[:5]:
                 y, hy = mol.relax(x0 - x0.mean(0))

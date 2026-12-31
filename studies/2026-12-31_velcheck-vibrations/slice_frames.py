@@ -1,6 +1,6 @@
 """Copy a few frame pairs of the dense run (x, v at steps 2i and 2i+2) to an .npz for replay.py (the oracle venv has no h5py).
 
-    slice_frames.py trajectory.h5 OUT.npz FRAME [FRAME ...]
+slice_frames.py trajectory.h5 OUT.npz FRAME [FRAME ...]
 """
 
 import sys

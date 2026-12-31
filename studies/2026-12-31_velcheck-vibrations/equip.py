@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import h5py
 import numpy as np
+
 from compare import t_on
 
 KB = 0.00831446261815324
@@ -72,7 +74,7 @@ def molecules(g, elements):
 
 
 def main() -> int:
-    b = json.load(open(sys.argv[1]))["species"]
+    b = json.loads(Path(sys.argv[1]).read_text())["species"]
     t_star, out = float(sys.argv[2]), sys.argv[3]
     acc: dict[str, list] = {}
     blocks = 0
@@ -120,7 +122,7 @@ def main() -> int:
         t, se = float(np.mean(q)), float(np.std(q, ddof=1) / np.sqrt(len(q)))
         res[k] = {"T_K": t, "se": se, "expected_K": want * t_star, "ratio": t / (want * t_star), "se_ratio": se / (want * t_star)}
         print(f"{k:30s} {t:7.2f} +- {se:4.2f}  expected {want * t_star:7.2f}  ratio {t / want / t_star:.4f} +- {se / want / t_star:.4f}")
-    json.dump(res, open(out, "w"), indent=1)
+    Path(out).write_text(json.dumps(res, indent=1))
     return 0
 
 

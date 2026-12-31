@@ -15,6 +15,7 @@ from __future__ import annotations
 import itertools
 import json
 import sys
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -52,8 +53,8 @@ def rotations(x, ref, m):
 
 def main() -> int:
     traj, sysjson, bjson, sp, out = sys.argv[1:6]
-    doc = json.load(open(sysjson))
-    b = json.load(open(bjson))["species"].get(sp)
+    doc = json.loads(Path(sysjson).read_text())
+    b = json.loads(Path(bjson).read_text())["species"].get(sp)
     off = 0
     for comp in doc["components"]:
         n = len(doc["molecule_types"][comp["molecule_type"]]["atoms"])

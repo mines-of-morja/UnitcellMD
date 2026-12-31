@@ -9,6 +9,7 @@ basis are typically a few per cent above measured fundamentals.
 import json
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import psi4
@@ -24,10 +25,12 @@ def main() -> int:
     psi4.set_memory("3 GB")
     psi4.core.set_output_file(f"{out}/qm_{name}.out", False)
     kinds = [q[0] for q in MOLECULES[name]["atoms"]]
-    x = np.array(json.load(open(a))["molecules"][name]["x_A"])
+    x = np.array(json.loads(Path(a).read_text())["molecules"][name]["x_A"])  # symmetric to 1e-6 A, so Psi4 finds the point group
     charge = -1 if name == "PF6" else 0
     lines = [f"{charge} 1"] + [f"{SYMBOL.get(k, k)} {p[0]:.8f} {p[1]:.8f} {p[2]:.8f}" for k, p in zip(kinds, x)]
-    mol = psi4.geometry("\n".join(lines + ["no_com"]))
+    mol = psi4.geometry("\n".join(lines))
+    mol.symmetrize(1e-3)
+    print(name, "point group", mol.schoenflies_symbol(), flush=True)
     psi4.set_options({"basis": "def2-svp", "scf_type": "df", "g_convergence": "gau"})
     t0 = time.time()
     psi4.optimize("b3lyp", molecule=mol)
@@ -38,9 +41,9 @@ def main() -> int:
     nu = np.asarray(va["omega"].data)
     keep = np.asarray(va["TRV"].data) == "V"
     print(name, "hessian in %.0f s" % (time.time() - t1), np.round(nu.real[keep], 1), flush=True)
-    json.dump({"level": "B3LYP/def2-SVP", "psi4": psi4.__version__, "x_A": (mol.geometry().np * 0.529177210903).tolist(),
+    Path(f"{out}/qm_{name}.json").write_text(json.dumps({"level": "B3LYP/def2-SVP", "psi4": psi4.__version__, "x_A": (wfn.molecule().geometry().np * 0.529177210903).tolist(),
                "nu_cm1": [float(q.real - abs(q.imag)) for q in nu[keep]], "ir_km_mol": np.asarray(va["IR_intensity"].data)[keep].real.tolist(),
-               "q_mw": np.asarray(va["q"].data).real[:, keep].T.round(6).tolist()}, open(f"{out}/qm_{name}.json", "w"))  # fmt: skip
+               "q_mw": np.asarray(va["q"].data).real[:, keep].T.round(6).tolist()}))  # fmt: skip
     return 0
 
 

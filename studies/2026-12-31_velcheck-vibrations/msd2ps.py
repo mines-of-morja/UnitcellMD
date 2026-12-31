@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import h5py
 import numpy as np
+
 from equip import molecules
 
 ELEMENT = [(2, "H"), (8, "Li"), (13, "C"), (17, "O"), (20, "F"), (99, "P")]
@@ -50,10 +52,15 @@ def main() -> int:
     res = {"dense_25C": {"label_ps": label, "msd_A2": r}}
     for t in ("Tm20", "Tm5", "T10", "T25", "T45"):
         rr = [run(f"{a1}/{t}_s{s}/out/trajectory.h5", 1, np.arange(1000, 15000, 350)) for s in (1, 2, 3)]
-        res[t] = {"label_ps": rr[0][0], "msd_A2": {k: [float(np.mean([q[1][k][0] for q in rr])), float(np.sqrt(sum(q[1][k][1] ** 2 for q in rr)) / 3)] for k in rr[0][1]}}
+        res[t] = {
+            "label_ps": rr[0][0],
+            "msd_A2": {
+                k: [float(np.mean([q[1][k][0] for q in rr])), float(np.sqrt(sum(q[1][k][1] ** 2 for q in rr)) / 3)] for k in rr[0][1]
+            },
+        }
     for k, v in res.items():
         print(k, v["label_ps"], {s: f"{q[0]:.4f}({q[1]:.4f})" for s, q in v["msd_A2"].items()})
-    json.dump(res, open(out, "w"), indent=0)
+    Path(out).write_text(json.dumps(res, indent=0))
     return 0
 
 

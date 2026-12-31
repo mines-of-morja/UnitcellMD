@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import h5py
 import numpy as np
+
 from equip import molecules
 
 ESTER = {"DMC": {"methyl a": (5, 1, 0, 2), "methyl b": (4, 3, 0, 2)}, "EMC": {"methyl": (4, 3, 0, 2), "ethyl": (5, 1, 0, 2)}}
@@ -75,8 +77,11 @@ def main() -> int:
         h_, _ = np.histogram(np.abs(p), bins=36, range=(0, 180), density=True)
         r["hist_abs_phi_5deg"] = h_.round(6).tolist()
         res[f"{sp} {k}"] = r
-    json.dump(res, open(out, "w"))
-    print(path.split("/")[-3], {k: {q: (round(w, 5) if isinstance(w, float) else w) for q, w in v.items() if not q.startswith("hist")} for k, v in res.items()})
+    Path(out).write_text(json.dumps(res))
+    print(
+        path.split("/")[-3],
+        {k: {q: (round(w, 5) if isinstance(w, float) else w) for q, w in v.items() if not q.startswith("hist")} for k, v in res.items()},
+    )
     return 0
 
 

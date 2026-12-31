@@ -69,8 +69,12 @@ def main() -> int:
             (c, _), (se, _), _ = fit(m[s], (v1 - v0)[s], (v - v0)[s], v0[s])
             row["lam_v_element"][e] = [c, se]
         rows.append(row)
-        print(f"t {row['t_ps']:.3f} label {label:.6f} ps: lam_x {lx:.7f} +- {ex:.1e} (res {rx:.1e})  lam_v {lv:.7f} +- {ev:.1e} (res {rv:.1e})"
-              f"  kappa {kap:+.1e}\n   ", "  ".join(f"{e} {c:.6f}({se:.0e})" for e, (c, se) in row["lam_v_element"].items()), flush=True)
+        print(
+            f"t {row['t_ps']:.3f} label {label:.6f} ps: lam_x {lx:.7f} +- {ex:.1e} (res {rx:.1e})  lam_v {lv:.7f} +- {ev:.1e} (res {rv:.1e})"
+            f"  kappa {kap:+.1e}\n   ",
+            "  ".join(f"{e} {c:.6f}({se:.0e})" for e, (c, se) in row["lam_v_element"].items()),
+            flush=True,
+        )
     out.write_text(json.dumps(rows, indent=1))
     return 0
 

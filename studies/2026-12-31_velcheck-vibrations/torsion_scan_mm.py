@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import openmm as mm
+
 from package_modes import one_molecule
 
 SCANS = {  # molecule, torsion, start conformer (minimum of way B nearest to it), grid
@@ -54,7 +55,7 @@ def main() -> int:
         system.addForce(hold)
         ctx = mm.Context(system, mm.VerletIntegrator(0.001), mm.Platform.getPlatformByName("Reference"))
 
-        def terms():
+        def terms(ctx=ctx):
             e = {n: ctx.getState(getEnergy=True, groups={g}).getPotentialEnergy()._value for g, n in oracle.TERMS.items()}
             return sum(e.values()), e
 

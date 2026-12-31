@@ -1,13 +1,24 @@
 """Analytic checks of modes.py (way A)."""
 
 import numpy as np
-from modes import C_CM_S, COULOMB, MOLECULES, OMEGA2, gradient, hessian, modes, solve, terms
+
+from modes import (
+    C_CM_S,
+    COULOMB,
+    MOLECULES,
+    OMEGA2,
+    gradient,
+    hessian,
+    modes,
+    solve,
+    terms,
+)
 
 
 def test_diatomic_carbonyl():
     """K = 570 kcal/mol/A^2 in the K(r - r0)^2 form: nu = sqrt(2K/mu)/(2 pi c)."""
-    t = dict(x=np.array([[0, 0, 0], [0, 0, 1.229]]), m=np.array([12.011, 15.999]), bonds=[(0, 1, 570.0, 1.229)], angles=[],
-             torsions=[], impropers=[], nonb=[])  # fmt: skip
+    t = {"x": np.array([[0, 0, 0], [0, 0, 1.229]]), "m": np.array([12.011, 15.999]), "bonds": [(0, 1, 570.0, 1.229)], "angles": [],
+             "torsions": [], "impropers": [], "nonb": []}  # fmt: skip
     mu = 12.011 * 15.999 / 28.010
     want = np.sqrt(2 * 570 * 418.4 / mu) * 1e12 / (2 * np.pi * C_CM_S)  # 418.4: kcal/mol/A^2 -> kJ/mol/nm^2
     nu, _ = modes(hessian(t["x"], t), t["m"], OMEGA2)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -93,7 +94,7 @@ def main() -> int:
         w = sum(want) / n
         res["ranges"][f"{lo}-{hi}"] = {"T_K": float(g), "se": float(e), "expected": float(w), "modes_in_box": n}
         print(f"{lo:5d}-{hi:<5d} T {g:7.2f} +- {e:4.2f}  expected {w:7.2f}  ratio {g / w:.4f} +- {e / w:.4f}  ({n} modes)")
-    json.dump(res, open(out, "w"), indent=0)
+    Path(out).write_text(json.dumps(res, indent=0))
     return 0
 
 
