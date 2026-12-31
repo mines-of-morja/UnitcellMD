@@ -13,7 +13,8 @@
 #   UCMD_STEP2_DATA      the folder with the four study folders that prepare.sh wrote (default: $HOME/ucmd-runs)
 #   UCMD_STEP2_UCMD      the engine for the GPU studies (default: $HOME/.cache/ucmd-scan/ucmd)
 #
-# Exit codes: the driver's (0: every run complete). It is resumable: a stopped job continues from the checkpoints.
+# Exit codes: 0 every run of the plan is done; 1 a run failed or is missing; 2 not started; else the driver's.
+# It is resumable: a stopped job continues from the checkpoints; --retry-failed runs a failed run again.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"                    # the checkout with this study's plans
@@ -38,4 +39,13 @@ if [ "$gpu" = 1 ]; then
   args+=(--ucmd "${UCMD_STEP2_UCMD:-$HOME/.cache/ucmd-scan/ucmd}")
 fi
 echo "cohesion step 2: $s, start $(date -Is)"
-exec python3 "$ROOT/tools/study/ucmd_study.py" run "$d" "${args[@]}"
+status=0
+python3 "$ROOT/tools/study/ucmd_study.py" run "$d" "${args[@]}" || status=$?
+[ "$status" = 0 ] || { echo "cohesion step 2: driver exit $status" >&2; exit "$status"; }
+
+# The driver exits 0 even when a run failed (job 915b, dmc_b2), so the job checks every run of the plan itself.
+n_plan=$(python3 "$ROOT/tools/study/ucmd_study.py" plan "$d" | grep -c '^ *[0-9]\+  ')
+counts=$(python3 "$ROOT/tools/study/ucmd_study.py" status --json "$d" \
+  | python3 -c 'import json, sys; print(json.dumps(json.load(sys.stdin)["counts"], sort_keys=True))')
+echo "cohesion step 2: $s, runs $counts of $n_plan planned, end $(date -Is)"
+[ "$counts" = "{\"done\": $n_plan}" ] || { echo "cohesion step 2: not every run is done" >&2; exit 1; }
