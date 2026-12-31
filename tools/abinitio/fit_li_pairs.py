@@ -509,15 +509,24 @@ class DrudeModel(Model):
     the electrostatics are tools/ffcheck/li_binding_drude.py's; `exclusion="screened"` is spec
     0.2.0's "all-drude-pairs". The cores are massless during the relaxation, so OpenMM's minimizer
     moves only the Drude particles. The ions are at ±1.
+
+    `self_polarization=False` is a diagnostic, not R1: the q′–dipole terms inside the partner get
+    weight 0 (the Thole dipole–dipole terms stay), so that the isolated partner carries its q′ and no
+    induced dipoles. In R1 the partner's own q′ induce dipoles in it (1-4 and farther pairs), also
+    without Li⁺. The Coulomb and LJ terms inside the rigid partner that this drops cancel in E_int.
     """
 
     def __init__(self, package: Path, curve: Curve, params: dict, *, li_lj: tuple[float, float],
-                 exclusion: str = "screened", tt: bool = True):  # fmt: skip
+                 exclusion: str = "screened", tt: bool = True,
+                 self_polarization: bool = True):  # fmt: skip
         import li_binding_drude as lbd
         import oracle
 
         if exclusion not in ("screened", "exclude"):
             raise ValueError(f"exclusion must be screened or exclude, not {exclusion}")
+        if not self_polarization and exclusion != "screened":
+            raise ValueError("self_polarization=False needs the screened reading")
+        self.self_polarization = self_polarization
         self.curve, self.exclusion, self.tt, self.li_lj = curve, exclusion, tt, li_lj
         self.pkg = load_package_ff(package)
         self.molecule, m = match_partner(self.pkg, curve)
@@ -535,6 +544,9 @@ class DrudeModel(Model):
             off += n * comp["count"]
         if li is None or partner is None:
             raise ValueError(f"{package}: needs one Li⁺ and the partner {self.molecule}")
+        if not self_polarization:
+            inside = list(itertools.combinations(partner, 2))
+            top = dataclasses.replace(top, excluded=inside, pairs14=[])
         self.top, self.li, self.partner = top, li, partner
         self.others = [i for i in range(top.n_atoms) if i != li and i not in partner]
         atoms = self.pkg.molecule_types[self.molecule]["atoms"]
@@ -636,6 +648,7 @@ class DrudeModel(Model):
         return {"model": "drude", "package": self.pkg.source,
                 "package_system_json_sha256": self.pkg.sha256, "molecule_type": self.molecule,
                 "exclusion": self.exclusion, "tang_toennies": self.tt,
+                "self_polarization": self.self_polarization,
                 "li_lj_sigma_nm_epsilon_kjmol": list(self.li_lj),
                 "pair_types": ["Li+ (Drude core)", self.pair_type],
                 "pair_atoms_qm_order": self.pair_atoms.tolist()}  # fmt: skip

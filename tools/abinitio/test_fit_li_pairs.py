@@ -524,6 +524,36 @@ def test_drude_relaxation_does_not_see_the_pair_term(ec_drude, ec_curve):
     assert m.e_elec(ec_curve.li_nm[k : k + 1], 1.0)[0] < fixed - 1.0
 
 
+def test_without_self_polarization_the_induction_does_not_see_q(tmp_path, ec_curve):
+    """self_polarization=False: beyond Coulomb and LJ, E_int does not depend on q′ (Li⁺ unpolarizable here), so
+    no dipole is induced by the partner's own charges. In R1's form (True) it does depend on q′."""
+    pytest.importorskip("oracle")
+    el, b, _ = partner_of(ec_curve)
+    path = write_package(tmp_path / "ec.ucsys", {"EC": (el, b, None)})
+    q = np.array([a["charge_e"] for a in json.loads((path / "system.json").read_text())
+                  ["molecule_types"]["EC"]["atoms"]])  # fmt: skip
+    alpha = [0.0 if e == "H" else 0.9 for e in el]
+    li = ec_curve.li_nm[[0, 3, 9]]
+    r = np.linalg.norm(li[:, None] - ec_curve.partner_nm[None], axis=2)
+    induction = {}
+    for own in (False, True):
+        for scale in (1.0, 2.0):
+            prm = json.loads(write_params(tmp_path / "p.json", "EC", el, scale * q, alpha, 1e-9).read_text())  # fmt: skip
+            m = f.DrudeModel(path, ec_curve, prm, li_lj=(0.15, 0.7), self_polarization=own)
+            assert m.describe()["self_polarization"] is own
+            coulomb = K_E * (m.q_prime[None] / r).sum(axis=1)
+            induction[own, scale] = m.e_rest(li, 1.0) - m.e_lj_rest(li) - coulomb
+    assert induction[False, 1.0] == pytest.approx(induction[False, 2.0], abs=1e-4)
+    assert (induction[False, 1.0] < 0).all()
+    assert (np.abs(induction[True, 1.0] - induction[True, 2.0]) > 0.5).all()
+
+
+def test_without_self_polarization_needs_the_screened_reading(tmp_path, ec_curve):
+    with pytest.raises(ValueError, match="screened"):
+        f.DrudeModel(tmp_path, ec_curve, {}, li_lj=(0.15, 0.7), exclusion="exclude",
+                     self_polarization=False)  # fmt: skip
+
+
 @pytest.mark.parametrize("form", sorted(f.C4_FORMS))
 def test_drude_model_refuses_c4(ec_drude, form):
     with pytest.raises(f.Refused, match="twice"):
