@@ -22,6 +22,8 @@ verdicts. **Not blind:** I knew the table of deviations and part of the literatu
 | 5. what other groups find | `literature.md` |
 | 6. tests that would decide | `decisive-tests.md` |
 | 7. the carrying claims checked again, and M1's DMC beside models that work | `second-look.md`, `claims.py`, `li_shell.py`, `dmc_models.py` |
+| 8. R0's evidence; D from finished runs with one kind of term changed | additions to `verdicts.md` and `compensation.md`, `arms_diffusion.py`, `charge_swap.py` |
+| **the answer in one table** | **`answer.md`** |
 
 `tests.py` needs scipy (ucmd-builder's environment has it) and runs in seconds.
 
@@ -41,11 +43,12 @@ verdicts. **Not blind:** I knew the table of deviations and part of the literatu
    viscosity integral.
 4. **Others see it too.** With the same parameters LAMMPS gives D(EMC) = 0.414 against our 0.395·10⁻⁹ m²/s, and GROMACS gives neat DMC × 2.5 too viscous with 51.6 kJ/mol
    of ΔH_vap (ours 50.2, measured 38.0). Other solvent parameters do better, two of them with fixed charges.
-5. **What is left:** DMC and EMC attract each other too strongly (the only "supported" cause). Beside a fixed-charge model that gets DMC right (TraPPE-UA), M1's DMC
-   has 7 kJ/mol too much Coulomb and 5 kJ/mol too much Lennard-Jones energy on the same structure; most of the first comes from charge on the methyl hydrogens.
-   How much each does to the viscosity is not known.
+5. **What is left:** DMC and EMC attract each other too strongly, and **the charges are the strongest lever found.** In finished runs (same protocol, one kind of term changed):
+   - taking LigParGen's factor 1.14 out of the charges makes EMC 1.8 and DMC 1.6 times faster; R1's charges on M1's LJ terms make EMC 2.8 times faster, which is its whole gap;
+   - a smaller LJ depth does it too (× 0.75: 2.9 times), but R0 keeps M1's depth for EMC and is 2.3 times faster all the same;
+   - per kJ/mol of cohesion, charges act 1.6 times as strongly as LJ depth. So "too cohesive" is right but not the whole cause.
 6. **The cancellations are mostly between terms of the model**, not between program errors. 13 are listed; four are numerical (temperature, step, box), all known, at
-   most 13 % in D. The large ones probably have one origin: LJ terms that carry what point charges miss. That is inference.
+   most 13 % in D. The large ones probably have one origin, the short-range balance of charges and LJ terms. That is inference.
 
 ## 5. How small an error could hide
 - One constant factor on all times: about 10 % would pass test 1 of `verdicts.md`. The outside D(EMC) narrows it to about 5 %, if the boxes are comparable (not checked).
@@ -60,6 +63,9 @@ verdicts. **Not blind:** I knew the table of deviations and part of the literatu
 - The literature was searched, not reviewed systematically. Everybody in table A took the parameters from the same generator, so an error *inside* it is invisible.
 - One energy scale (1.12 to 1.14) fits the dynamics but not ΔH_vap (1.32 to 1.35). "Too cohesive" is not a complete explanation.
 
+- The diffusion in point 5 is from runs made for density: 1.5 ns, friction thermostat, each arm at its own density. Ratios are good to about 10 %. Viscosity was not measured in any arm.
+- Cohesion step 2 is read before its own analysis has run, and its DMC B2 was not finished.
+
 ## 7. Questions for the author
-1. May test 1 of `decisive-tests.md` be queued (M1's neat DMC, about 5.5 GPU h, no new parameter)?
-2. May test 2 be run as a diagnostic arm (LJ depth of DMC lowered to the measured ΔH_vap, never a model)? It is the test that can refute the explanation above.
+1. May test 1 be queued (`../2026-12-31_m1-neat-dmc`: M1's neat DMC, D and viscosity, about 5.6 GPU h, no new parameter)?
+2. May the four arms of test 2 run as diagnostics, never a model (`../2026-12-31_m1-dmc-sensitivity`: about 6.5 GPU h for D, 8 more for viscosity)? It can refute the explanation above for DMC.

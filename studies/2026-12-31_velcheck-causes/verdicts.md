@@ -119,6 +119,10 @@ DMC's B2 was still running. Measured: EMC 1.007 g/cm³, 40.35 kJ/mol; M1's EMC i
    "too cohesive" is **not the whole cause**.
    The clearest pair: B2 and LJ × 0.85 have the same ΔH_vap (46.0), B2 is even denser, and still moves 1.42 × faster (1.50 and 1.39 in the two halves of the runs, added afterwards).
 
+**The thermostat is not a small effect here.** M1's EMC has D 0.286 in these runs, against 0.395 in V-1's box without friction: 28 % less (perhaps 10 of it chance). A friction bath takes away the
+flow around a molecule, more so in a thin liquid (general theory, not tested here), so the faster arms probably lose more and the true factors are, if anything, larger.
+The pair B2 and LJ × 0.85 is less exposed, because their D differ less.
+
 **How sure.** The errors above come from groups of molecules. M1's EMC differs by 21 % between the halves of its run, so its true error is nearer 10 %. In each half the charge slope
 stays 1.4 to 1.8 times the LJ slope. DMC's single arm gives 0.085(5), between the two. The LJ line is not straight (χ² 11 for 2), the two charge arms are (0.5 for 1).
 
