@@ -1,0 +1,64 @@
+# Relaxed QM torsion scans for R1-t and the diagnostic M1-t (tools/qm/torsion_scan.py).
+# Design: docs/design/R1-t-torsions.md §2. Every default comes from proposal E of 2026-12-22 (§2) unless marked
+# "mine"; none is approved yet.
+status = "proposed, pending the author (docs/design/R1-t-torsions.md §5, Q1-Q2; proposal E §2)"
+
+[levels]
+# Exactly r1_minima's (tools/qm/pol_r1_monomer.py, POL-R1 Q1): constrained optimization, then single points.
+geometry = "b3lyp5-d3bj/def2-svp"
+energy = "m06-2x/aug-cc-pvtz"
+
+[grid]
+# 13 points. -phi mirrors phi only on a planar background: the tool records this per scan (design §2, Q2).
+start_deg = 0.0
+stop_deg = 180.0
+step_deg = 15.0
+
+[checks]
+hysteresis_kjmol = 1.0       # proposal E: forward and backward differ by more -> another basin
+lost_deg = 30.0              # conformers.py's "lost" rule, used for the heavy-atom dihedrals of the check chain
+frozen_tolerance_deg = 0.05  # mine (numerical): the frozen dihedral after optking must stay at its grid value
+endpoint_match_deg = 5.0     # mine (numerical): a scan point "is" an r1_minima conformer
+endpoint_band_kjmol = 0.5    # proposal E, step 2: end points reproduce r1_minima's gaps
+mirror_tolerance_deg = 5.0   # mine (numerical): a background dihedral within this of 0 or 180 counts as planar
+
+[[scan]]
+name = "DMC-phi"
+species = "DMC"
+atoms = ["O02", "C00", "O03", "C04"]   # O=C-O-C; the other side is topologically equivalent
+background = "cis-cis"
+fitted = true
+hysteresis = false
+
+[[scan]]
+name = "EMC-phi_me"
+species = "EMC"
+atoms = ["O02", "C00", "O03", "C04"]
+background = "cc-g"
+fitted = true
+hysteresis = false
+
+[[scan]]
+name = "EMC-phi_et"
+species = "EMC"
+atoms = ["O02", "C00", "O01", "C05"]
+background = "cc-g"
+fitted = true
+hysteresis = false
+
+[[scan]]
+name = "EMC-chi"
+species = "EMC"
+atoms = ["C00", "O01", "C05", "C06"]   # both sides cis
+background = "cc-g"
+fitted = true
+hysteresis = true
+
+[[scan]]
+name = "EMC-rotor"
+species = "EMC"
+atoms = ["H07", "C06", "C05", "O01"]   # the ethyl methyl rotor: a check, not fitted
+background = "cc-g"
+fitted = false
+hysteresis = false
+grid = { start_deg = 0.0, stop_deg = 120.0, step_deg = 15.0 }

@@ -33,6 +33,14 @@ Last update: 2026-12-31.
 - **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
   above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
   centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
+- **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
+  - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
+  - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
+    SCF for the Drude particles, plus gas-phase single points and minima. It reproduces D2 exactly.
+  - `studies/2026-12-23_cohesion-step0`: B's rules copied verbatim; one CPU queue job of about 1.5 h. The author said yes
+    on 2026-12-30; queued that evening. Open: the 2 kJ/mol allowance (proposed), and R1's or R0's value for the two
+    recorded misses.
+
 - **2026-12-30 — new order of work: solvents first, then backwards to the QM (author).** No R1 electrolyte run before neat EMC and DMC are
   judged. Plan and first steps: [forcefield-iteration.md](design/forcefield-iteration.md) §8, tasks BW-1 to BW-3. The 1 M Gruber data count as
   seen: [held-out-data.md](research/held-out-data.md), ADR 0027 amended. The queue runs again.

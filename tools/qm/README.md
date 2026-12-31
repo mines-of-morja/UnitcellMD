@@ -772,3 +772,27 @@ Estimates scale the measured VC descriptor step (M06-2X/aug-cc-pVTZ, 1 + 6 SCF +
 
 Total about 45 CPU h. Not queued yet: the off-axis points (L5), the α-P probes (R1-M3, a cross-check), the r_CoM runs
 (GPU, they need the R1 charges: `qm-pol` with `fixed_charge = true`), and the Li⁺ override fit, which needs the curves.
+
+## R1-t: relaxed torsion scans (`torsion_scan.py`)
+
+Design: [R1-t-torsions.md](../../docs/design/R1-t-torsions.md) §2. Scan definitions, levels, grid and check thresholds:
+`torsion_scans.toml`, **proposed, pending the author**. Scans EMC's φ_Me, φ_Et and χ and DMC's φ (its other side is
+equivalent), plus the ethyl methyl rotor as a check. Each point holds the dihedral with optking's `frozen_dihedral` and
+optimizes the rest at r1_minima's geometry level, then takes a single point at its energy level; the Psi4 backend calls
+`pol_r1_monomer.py`'s functions, so the end points must reproduce r1_minima's gaps (`report` checks this).
+
+```sh
+UCMD_PSI4_IMAGE=ucmd-psi4:1.9.1-d3 bash tools/qm/run_psi4.sh tools/qm/torsion_scan.py \
+    run --scan DMC-phi --out tools/qm/results/torsion_scan_DMC-phi.json [--no-energy]
+tools/oracle/.venv/bin/python tools/qm/torsion_scan.py plan --scan EMC-chi        # steps, mirror check (host)
+tools/oracle/.venv/bin/python tools/qm/torsion_scan.py report tools/qm/results/torsion_scan_*.json
+tools/oracle/.venv/bin/python -m pytest tools/qm/test_torsion_scan.py             # 23 host tests, fake backend
+```
+
+- Resumes from its JSON after every optimization and single point; refuses a file whose definition differs.
+- `--no-energy` is proposal E's step 1 (geometry level only); a later run without it adds the single points.
+- `--geom-level`/`--energy-level` override the levels and mark the file `smoke`.
+- **Smoke test (2026-12-30, 4 threads, not evidence):** DMC φ at HF/STO-3G, 3 points, 32 s. The frozen dihedral ends at
+  its grid value (0.000005°, 15.000000°, 30.000000°); relative energies 0, 2.04, 7.34 kJ/mol.
+- **Not run:** DMC step 1 (13 points, geometry level, about 15 min) and the full set (about 6 h wall, about 70 core-h,
+  estimates of design §2.5).

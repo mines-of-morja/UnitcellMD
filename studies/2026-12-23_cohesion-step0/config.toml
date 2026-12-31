@@ -1,0 +1,72 @@
+# Cohesion step 0: the settings of step0.py (README.md). Written before any step-0 number.
+# Paths of run data are relative to the data root (run.sh: UCMD_DATA, by default the repository root); paths of
+# repository files are relative to the repository root.
+
+[rules]
+# Proposal B (2026-12-22), §3 row 0b: "predicted within 1 + 2 kJ/mol of experiment. The 2 kJ/mol is a proposed
+# relaxation allowance that B1 calibrates." Proposed, pending the author (proposal B §5, question 6).
+relaxation_allowance_kJ_mol = 2.0
+# The 1 kJ/mol of both rules is T7's band, read from docs/research/targets/targets.json (bands.T7), not copied here.
+targets = "docs/research/targets/targets.json"
+# D2's check (studies/2026-12-21_m1-emc-cohesion-terms/README.md): the bonded terms must cancel to 1e-6 kJ/mol.
+bonded_cancel_kJ_mol = 1e-6
+
+[numerics]
+# OpenMM CPU platform first, to 10 kJ mol-1 nm-1, then the Reference platform to 1 (tools/ffcheck/README.md);
+# every energy is the Reference platform's.
+scf_platform = "CPU"
+
+# One table per species. `runs`: the liquid runs whose stored frames are used; each run.toml gives the package (its
+# `system`), the trajectory, the cutoff, the Ewald tolerance and whether the LJ tail was on.
+# `box`: "package" for constant-volume runs (the package's cell, checked against the stored box to 1e-5 nm),
+# "frames" for NPT runs (each frame's box).
+# `models`: m1/m0 is the run's own package; the others are built from recipes/<species>_<model>.toml.
+
+[species.EMC]
+T_K = 298.15  # D2 (T0_K); V-1's T_com is 298 K
+target = "EMC (neat)"  # targets.json, T7 enthalpy of vaporization, primary row (derived, no measured value exists)
+models = ["m1", "b1", "b2", "r0", "r1"]
+box = "package"  # V-1 ran NVT at the SC-1 volume
+# D2's frames: 100, 150, ..., 600 ps of each run (cohesion_terms.py TIMES_PS; test_step0.py checks the equality)
+times_ps = { start = 100.0, stop = 600.0, step = 50.0 }
+runs = [
+    { label = "emc_s1a", run_toml = "studies/2026-11-28_v1-viscosity-gk/runs/emc_s1a/run.toml" },
+    { label = "emc_s2a", run_toml = "studies/2026-11-28_v1-viscosity-gk/runs/emc_s2a/run.toml" },
+    { label = "emc_s3a", run_toml = "studies/2026-11-28_v1-viscosity-gk/runs/emc_s3a/run.toml" },
+]
+# M1's gas phase: 3 seeds x 10 ns, 298.15 K (SC-7 step 0, studies/2026-11-27_emc-dhvap-baseline)
+u_gas = { file = "docs/research/emc-literature/dhvap_baseline.json", mean = "u_gas_mean", se = "u_gas_se" }
+# M1's MD value at the right temperature, for the relaxation check: 54.56 +- 0.05 (ADR 0020; D2 README, corrected)
+dhvap_md_kJ_mol = [54.56, 0.05]
+# D2's printed result (README, 2026-12-21), for the reproduction check of M1 (printed to 0.01 kJ/mol)
+d2_per_molecule_kJ_mol = { coulomb = -14.64, lj = -37.89 }
+
+[species.DMC]
+T_K = 298.15
+target = "DMC (neat)"  # Kozlova 2008, measured, 38.02 +- 0.19
+models = ["m1", "b1", "b2", "r0", "r1"]
+box = "frames"  # NPT
+# Proposal B §3 row 0a: 26 frames, the window 0.25-0.5 ns of the DMC dH_vap calibration (every stored frame, 10 ps)
+times_ps = { start = 250.0, stop = 500.0, step = 10.0 }
+runs = [
+    { label = "dmc_pure_T25C", run_toml = "studies/2026-11-17_solvent-densities-tail-on/runs/dmc_pure/T25C/run.toml" },
+]
+# M1's gas phase: 3 seeds x 10 ns, 298.15 K (studies/2026-11-27_dmc-dhvap-calibration)
+u_gas = { file = "docs/research/emc-literature/dhvap_dmc.json", mean = "u_gas_mean", se = "u_gas_se" }
+# The MD value of the same liquid run, same window (dhvap_dmc.json); 1 fs with the on-step NHC, uncorrected
+dhvap_md_kJ_mol = [50.23, 0.03]
+
+[species.EC]
+T_K = 312.15  # the run's 39 C
+target = "EC (neat)"  # DIPPR via Caleman 2012, 60.96 at 39 C
+models = ["m0"]  # proposal B §3 row 0a: "M0's EC", the control; no variants
+box = "frames"  # NPT
+# The window of the EC study (0.5-2 ns), every 25th stored frame (50 ps): 31 frames
+times_ps = { start = 500.0, stop = 2000.0, step = 50.0 }
+runs = [
+    { label = "ec_ligpargen_1000_T39C", run_toml = "studies/2026-11-20_ec-opls-test/runs/ec_ligpargen_1000/T39C/run.toml" },
+]
+# LigParGen gas phase, one molecule, 10 ns, 312.15 K: 73.97 +- 0.03 (studies/2026-11-20_ec-opls-test/README.md)
+u_gas = { value = 73.97, se = 0.03 }
+# The study's MD value (0.5-2 ns), for the relaxation check
+dhvap_md_kJ_mol = [62.00, 0.05]

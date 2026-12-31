@@ -279,3 +279,83 @@ terms.**
 - Open: 1 (PF₆⁻ bonded).
 
 Nine of the eleven claims are not yet checked against their sources. The ab initio route (R1) is measured by this share.
+
+## `fixed_structure.py`: energies at fixed structure (cohesion step 0, 2026-12-30)
+
+Intermolecular energy per molecule on stored liquid frames, and one molecule in the gas phase (single point and
+local minimum), for fixed-charge and Drude packages (spec 0.1 and 0.2). It generalizes D2's method
+(`studies/2026-12-21_m1-emc-cohesion-terms`) to polarizable packages and to variant models on the same frames.
+
+```sh
+tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py terms MODEL.ucsys FRAMES.npz --composition REF.ucsys \
+    [--box package|frames] [--scf-platform CPU] --out terms.json
+tools/oracle/.venv/bin/python tools/ffcheck/fixed_structure.py gas MODEL.ucsys [--positions X.npy] [--minimize] --out gas.json
+```
+
+- **Split.** E_inter,T = E_liquid,T − Σ E_molecule-alone,T per term, each molecule alone in its liquid conformation.
+  For Drude packages, `coulomb` is the permanent part (the q′ package, equal to every Drude particle on its core) and
+  `induction` = E_SCF − E_permanent (all electrostatics plus springs); its intermolecular part is the liquid's minus
+  the molecules' own. LJ includes the tail of the frame's box.
+- **Variants:** `--composition` puts MODEL's molecule types and force field on REF's frames, after checking atom
+  names, elements, masses and bonds.
+- **Whole molecules:** each molecule alone is evaluated at its stored coordinates, so a frame with a bond longer than
+  half the cell's narrowest width (a molecule split by the boundary) is refused.
+- **SCF:** d ← d + F_D/k with Anderson mixing to max |F_D| < 1 kJ mol⁻¹ nm⁻¹ (energy error < 1.2·10⁻⁶ kJ/mol per
+  Drude particle); `--scf-platform CPU` relaxes on OpenMM's CPU platform to 10 kJ mol⁻¹ nm⁻¹ first (its
+  single-precision floor is about 1.6), then the Reference platform finishes. Every energy is the Reference platform's.
+  No convergence is an error.
+- **Gas phase:** `gas_phase()` also takes extra OpenMM forces (restraints for torsion scans), reported apart.
+- **Why here and not in `tools/oracle`:** the oracle translates a package into OpenMM and is checked against NumPy and
+  the engine; this is a force-field check built on that translation, like `li_binding*.py`. The spec 0.2 translation
+  (Drude particles, K_LJ) went into the oracle, so every user shares it.
+
+**Tests** (`test_fixed_structure.py`; numbers of 2026-12-30, OpenMM 8.6.1 Reference):
+
+| check | result | required |
+|---|---|---|
+| two point charges: Coulomb and LJ against the closed form | passes | 1e-12 |
+| a charge and a Drude atom: induction against the exact 1-D minimum of U(d), r = 0.3, 0.5, 1 nm | passes | 1e-9 |
+| the same, far field: tends to −½ α E²/k_e | deviation falls with r, < 1 % at 1 nm | — |
+| two Drude atoms with Thole: induction against a NumPy minimization of the spec's site formula | passes | 1e-7 |
+| EMC dimer with placeholder Drude particles, damping and K_LJ: PME in a 6 nm box against the cluster | passes | 0.1 kJ/mol (D2's) |
+| D2's frames (`D2_FRAMES`, `V1_PACKAGE`): frames 0 and 10 of `emc_s1a` | Coulomb, LJ, tail identical to D2's `terms.json` (relative difference 0) | 1e-9 |
+| SCF state of a periodic Drude fixture (3 EMC, PME, tail) given to `ucmd singlepoint` eb50e42 (`UCMD_DRUDE_ENGINE`) | energy 3.9·10⁻¹³ relative; the engine sees max \|F_D\| = 0.446, the tool's own value | 1e-6; below the SCF tolerance |
+| gas phase: reference EMC single point against its stored terms; the minimum is stationary; Drude self-induction < 0; a restraint stays out of the terms | passes | 1e-12; RMS force < 0.01 |
+| non-converging SCF raises | passes | |
+| a frame with a molecule split across the box (one atom shifted by a box vector) is refused | raises | |
+
+**Cost** (one 500-EMC frame, 7500 atoms, 16 threads): fixed charge 8 s; R1 Drude 35 s with `--scf-platform CPU`
+(7 CPU and 3 Reference iterations; 204 s on the Reference platform alone).
+
+## `torsion_fit.py`: torsions from relaxed QM scans (R1-t, the diagnostic M1-t)
+
+Design: [R1-t-torsions.md](../../docs/design/R1-t-torsions.md) §3–4. Defaults: `torsion_fit.toml`, **proposed, pending
+the author** (form, weights, bands, restraint, tolerance). Input: the scan files of `../qm/torsion_scan.py`.
+
+```sh
+tools/oracle/.venv/bin/python tools/ffcheck/torsion_fit.py fit --target EMC=GAS_EMC.ucsys \
+    --scans tools/qm/results/torsion_scan_EMC-*.json --out RUNDIR/fit_EMC_M1.json
+tools/oracle/.venv/bin/python tools/ffcheck/torsion_fit.py apply --fit RUNDIR/fit_EMC_M1.json \
+    --package GAS_EMC.ucsys --out RUNDIR/EMC_M1t.ucsys          # then conformers.py on it (gate 1)
+tools/oracle/.venv/bin/python -m pytest tools/ffcheck/test_torsion_fit.py   # 17 tests, about 30 s
+```
+
+- **Subtracted:** E_rest, the target model's own energy with the refitted terms removed (every dihedral term on the
+  central bond of a refitted quadruple whose end atoms are heavy). Its 1-4 scales and charges are the package's.
+- **Geometries:** each QM point is relaxed in the MM model under stiff restraints on the refitted dihedrals at their QM
+  values; relaxation and fit alternate until the V_n change by less than 0.01 kJ/mol.
+- **Output** (run data, never committed, never copied into a template): V_n per set with atom-name quadruples, the
+  removed terms, offsets, RMSE and residuals, iterations, the sha256 of every scan file and of the target package, the
+  charge source, the 1-4 scales, the config, OpenMM version and git state. `apply` replaces the terms in any package
+  holding the molecule type and appends a record to `provenance.transforms` (the M1-t study transform).
+- **R1:** Drude packages are refused with a pointer to the Drude gas-phase evaluator (branch
+  `claude/fix-cohesion-step0`); it plugs in as one more `RestModel` class.
+- **Tests** (synthetic data from the true model at the protocol's own geometries; the V_n are test numbers): recovery
+  to 10⁻⁶ kJ/mol at fixed and at relaxed geometries; a constant shift of E_QM leaves the V_n unchanged (10⁻⁹ at fixed
+  geometries, 10⁻⁶ with relaxation, where the minimizer's path makes the last digits differ); data from a package with
+  changed 1-4 Coulomb or LJ scale or charges are recovered only with that package as target; DMC fitted with one set per
+  side comes out symmetric; the removal rule; the applied package's energy is E_rest plus the fitted terms (10⁻⁹);
+  refusals (Drude target, an under-determined set, a rotatable bond without restraint, wrong atoms, smoke scans).
+- **Fixture:** `fixtures/DMC/` is one M1 DMC molecule (built by ucmd-builder from
+  `studies/2026-12-21_m1-conformers-qm/DMC.toml`, without periodicity, positions at r1_minima's cis-cis). EMC uses
+  `../oracle/reference/molecules/EMC`, the same M1 parameters.
