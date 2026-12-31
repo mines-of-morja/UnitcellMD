@@ -66,6 +66,7 @@ suspected: the project's fit reads it **too low**, by 10 % at 45 °C to 60 % at 
 | largest step of a molecule centre | 0.68 nm in 2 ps (45 °C); half a box is 2.1 nm. The expectation "below 0.3 nm" was wrong, the limit of 1 nm holds | – |
 | drift of the box's centre in 30 ns | below 10⁻⁴ nm | – |
 | D, own code against the project's, 6 species × 5 temperatures (`result/diffusion.json`) | ratio 0.9993 to 1.0007 | 0.1 % |
+| σ from the collective charge displacement, own code, 15 runs (`conductivity.py`) | ratio 1.0000 to 1.0002 | 0.1 % |
 | velocities against positions | not repeated: `velcheck-velocities` §5, displacement against ∫v dt has slope 1.0000 | 0.01 % |
 
 ### 4.2 The pressure tensor and the prefactor (criteria 4, 5, 7, 8): no finding
