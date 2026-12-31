@@ -53,7 +53,8 @@ fits Li⁺–O(carbonyl) pair overrides to our QM binding curves in the Drude mo
 (one shared Li⁺–O pair, like A) and **P** (one per solvent, like B). Its proposed rule (POL-R1 §3.4; Q6 bands and Q7
 are open) is: S if it meets every band of §3.5 on all five solvents, the held-out PC and VC included; otherwise P. That
 choice would be made on QM bands, not on the liquid shell. POL-R1's check L7 compares "Li⁺(S)₄ clusters against T6 (ωB97M-V/def2-TZVPD)". **Those energies do not exist:**
-only the geometries do *(2026-12-19: the single points are released and queued, answer 2)*. The M1 control keeps JJ06 uncorrected (Q-A0.1 of
+only the geometries do *(2026-12-19: the single points are released and queued, answer 2; 2026-12-22: they are done,
+"Results", stage 1b)*. The M1 control keeps JJ06 uncorrected (Q-A0.1 of
 [delegated-2026-12-05](../../decisions/delegated-2026-12-05.md); gruber-campaign.md §10, Q10).
 
 **Decided (PyProgMo and Claude Opus 5.5, `claude-opus-5-5`, 2026-12-19).** The author adopted the recommended
@@ -378,3 +379,62 @@ follows from the rule and is reported, not changed.
 **Next:** the five clusters, run since 23:48Z. First ωB97X-D/def2-SVP optimizations, then
 ωB97M-V/def2-TZVPD single points with counterpoise (`run_clusters.sh wb97m-v wb97x-d` in the
 work directory).
+
+### Stage 1b — energies of the five clusters (finished 2026-12-22; written up 2026-12-31 by Claude, for the author to check)
+
+ωB97M-V/def2-TZVPD single points on the ωB97X-D/def2-SVP geometries. They are the reference of POL-R1's report-only check L7.
+
+| n (EC) | E_bind, no CP (kJ/mol) | E_bind, no CP | E_bind, CP | ΔE_n, this plan | E_bind(n) − E_bind(0) | ΔE_n, ωB97X-D/def2-SVP | mean Li–O (Å) |
+|---|---|---|---|---|---|---|---|
+| 0 | −523.0 | −125.00 | −124.27 | 0 | 0 | 0 | 1.947 |
+| 1 | −528.3 | −126.27 | not computed | −1.29 | −1.27 | −1.19 | 1.956 |
+| 2 | −539.4 | −128.93 | not computed | −3.96 | −3.92 | −2.62 | 1.959 |
+| 3 | −542.1 | −129.56 | not computed | −4.59 | −4.56 | −2.20 | 1.953 |
+| 4 | −536.1 | −128.13 | −127.89 | −1.53 | −3.12 | +3.29 | 1.939 |
+
+Energies in kcal/mol where no unit is given. ΔE_n is defined under "Targets" (stage 1); it uses the lowest free-solvent energy.
+
+**Counterpoise.**
+- As Amendment 5 decided, only n = 0 and n = 4 have a counterpoise (CP) correction. n = 1–3 have none.
+- **Size where it is known:** CP weakens the binding by 0.73 kcal/mol (n = 0) and 0.24 kcal/mol (n = 4), i.e. by 0.2–0.6 %.
+- **Amendment 5's check passes:** the CP shift of ΔE_4 is −0.12 kcal/mol per exchanged solvent; the limit is 0.48. So ΔE_n stays
+  without CP, and n = 1–3 need no further run.
+- **What this means for use:** compare a model with the E_bind without CP for all five clusters, and with CP only for n = 0 and 4.
+  Do not mix the two. For n = 1–3 the basis-set error is not measured; between 0.2 and 0.7 kcal/mol is our guess from the ends. That is
+  enough for a report-only check. It is not enough for a fit target below about 1 kcal/mol.
+- The larger uncertainty is the functional. On the single-solvent complexes it binds 2–4 kcal/mol more strongly than MP2 (stage 1a).
+
+**Reading.**
+- **EC is preferred over EMC up to n = 3, but much less than for a single solvent.** One EC for one EMC gains 5.81 kcal/mol in
+  the single-solvent complexes at this level. In the four-fold shell it gains 1.3–2.0 per exchange on average (n = 1–3).
+- **The binding is far from additive.** Four times the single-solvent E_bind would be −179.8 (EMC) and −203.0 (EC); the clusters
+  have −125.0 and −128.1.
+- **n = 4 is doubtful.** Its four EC rings are flat (O–C–C–O torsion 0.6°), and so are the free EC molecules it is compared with. In
+  n = 1–3 the rings are twisted (14–18°, free EC 21°), and the twisted free EC lies 0.41 kcal/mol lower.
+  - That is why ΔE_4 is −1.53 by the plan (lowest free EC) but −3.12 from the E_bind values.
+  - The flat start was kept by the optimizer (20 steps), so n = 4 is probably not a minimum. This is an inference: no frequencies exist.
+    The true ΔE_4 is then more negative than −1.53, by an unknown amount.
+  - The single-solvent complex Li⁺–EC is flat as well, here and at MP2/aug-cc-pVTZ.
+- **Against ωB97X-D.** There are no ωB97X-D/def2-TZVPD energies of the clusters: Amendment 4 left them out. Two comparisons are possible:
+  - *Clusters, rough:* the last energies of the ωB97X-D/def2-SVP optimizations (table, read from the Psi4 logs, which are not in git;
+    small basis, no CP). They show the same course: the gain grows up to n = 2–3 and shrinks at n = 4. The sizes differ by up to 5 kcal/mol, so
+    they support the shape, not the numbers.
+  - *Single-solvent complexes, same basis* (`t6_dimers_*.json`): E_bind of EC −48.80 with ωB97X-D and −50.76 with ωB97M-V, of
+    EMC −43.61 and −44.95; EC − EMC −5.19 and −5.81 (MP2 −6.24).
+
+**Used so far.** Pull request #184 compared its trial Li⁺ pair terms with these energies (E_bind without CP, and
+E_bind(n) − E_bind(0)). Every fitted form overbinds the clusters by 41–124 kcal/mol. That is far beyond every uncertainty named here, so its
+conclusion stands. Its ΔE_4 is the −3.12 of the table, with flat EC as the reference. L7 for R1 itself is open: it needs R1's Li⁺ terms.
+
+**Provenance.**
+- `tools/qm/results/t6_clusters_wb97m-v_sp.json`: the output of `tools/qm/cluster_dft.py`, copied unchanged (SHA-256 `7ec81524…b895`). It
+  holds the geometries, which equal those of 2026-11-25.
+- Queue job `j20261219-145646-a1fd` (12 threads, Psi4 1.9.1, image `ucmd-psi4:1.9.1`), done 2026-12-22, exit 0 after restarts that
+  skip finished clusters; 15.4 h of wall time for the five. The image ID was not recorded.
+- The required start check passed: `--no-cp` reproduces E_bind of Li⁺–EC, −50.755 kcal/mol.
+- ΔE_n and the CP check: `dft_targets` in `T6/t6_fit.py`, called on this file and `t6_dimers_wb97m-v_sp.json`.
+
+**Question for the author:** should n = 4 be optimized again from twisted rings before L7 is read at n = 4? The cost is about 1 h
+for the geometry and 3.5 h for the single point with CP (the times of the present ones).
+*(2026-12-31: queued, [study](../../../studies/2026-12-31_li-ec4-twisted/README.md). The stored n = 4 cluster turned out to have
+S₄ symmetry, which explains why the optimizer kept the flat rings.)*
