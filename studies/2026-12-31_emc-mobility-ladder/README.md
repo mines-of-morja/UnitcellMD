@@ -1,6 +1,6 @@
 # 2026-12-31 — What makes M1's EMC too slow? From M1 to R0 one step at a time
 
-**Status: written before the runs; in the queue (§5).** Asked by the author on 2026-12-31: first find out why the viscosity is so far off, then run
+**Status: readings written before the runs; in the queue (§5).** Asked by the author on 2026-12-31: first find out why the viscosity is so far off, then run
 dynamics for evaluation. Prepared by Claude Opus 5.6 (`claude-opus-5-6`). Every variant is a diagnostic, never a model (ADR 0027).
 
 ## 1. Question
@@ -11,7 +11,7 @@ Yet R0's EMC diffuses at 0.956 · 10⁻⁹ m²/s (3.23 nm box) and M1's at 0.402
 
 **Known before these runs:**
 - OPLS&Pol's SI Table 13, EMC, 10⁻⁹ m²/s: 0.414 (1.14·CM1A charges, as M1), 0.546 (RESP charges), 0.915 (OPLS&Pol).
-- Stored 2 ns NPT runs with friction, D relative to M1 (branch `claude/velcheck-causes`): charges / 1.14 1.81; R1's q′ without Drude particles 2.81;
+- Stored 2 ns NPT runs with friction, D relative to M1 (branch `claude/viscosity-causes`): charges / 1.14 1.81; R1's q′ without Drude particles 2.81;
   ε × 0.85 1.97; ε × 0.70 3.58. They differ in density. So a strong effect of the charges is expected here.
 
 ## 2. Variants (200 EMC, R0's box and start, the same volume for all)
@@ -33,12 +33,31 @@ Yet R0's EMC diffuses at 0.956 · 10⁻⁹ m²/s (3.23 nm box) and M1's at 0.402
 ## 3. Protocol
 
 NVT, 298.15 K, 1 fs, 5 ns with the first 0.5 ns left out, the two-group thermostat of the prototype for every variant, PME 10⁻⁵, 1.2 nm cutoff with LJ
-tail. HIP mixed; `drude_qm1` in double. Start check against the same System in double precision on OpenMM's Reference platform (10⁻⁵ in energy and
-10⁻⁴ in forces for mixed, 10⁻⁶ and 10⁻⁵ for double); there is no engine reference for these packages.
+tail. HIP mixed; `drude_qm1` in double. Start check against the same System in double precision on OpenMM's Reference platform, at the engine's check positions
+(every particle displaced by a Gaussian of 0.01 nm): 10⁻⁶ in energy; in forces 10⁻⁴ for mixed and 10⁻⁵ for double. There is no engine reference for
+these packages. For R0 the Reference platform agrees with the engine to 6 · 10⁻¹⁰ in energy and 4 · 10⁻¹⁴ in forces.
 
-**Measured:** D of the molecule centres (MSD, 20 to 100 ps, five blocks). All runs have the same box, so no size correction enters the ratios.
-The centres are stored every 1 ps, so that the viscosity can be read from the same runs with the transverse-motion method of
-`claude/velcheck-transport`. D is a stand-in for the viscosity, not the viscosity itself.
+**The first start on 2026-12-31 was refused by this check, before any step:** `m1` 1.7 · 10⁻³ in forces, `drude_qm1` 7.0 · 10⁻⁶ in energy and 2.3 · 10⁻⁵ in
+forces. The script had compared at the minimized start, where the largest force is about 100 instead of 30 000 kJ/mol/nm, so a relative limit means
+something else there. The engine displaces the particles for exactly this reason. Now the script does the same; the force limits are unchanged and
+the energy limit for mixed went from 10⁻⁵ to 10⁻⁶. `run.sh check` shows the differences force by force.
+
+**Diffusion:** D of the molecule centres (MSD, 20 to 100 ps, five blocks). All runs have the same box, so no size correction enters the ratios.
+
+**Viscosity** from the same molecule centres (stored every 1 ps) with `transverse.py` of `claude/viscosity-causes`: slope from 10 to 60 ps, as for M1's
+neat EMC there, 0.5 ns skipped, 1/η linear in k² to k = 0. One 5 ns run of 200 molecules gives about 5 %. `centres_npz.py` makes its input.
+This paragraph and §3.1 were added after the refused first start, before any variant had made a step.
+
+### 3.1 R0's viscosity, from the finished prototype run
+
+| neat EMC, 25 °C, same method and lags | η(k → 0), mPa·s | against 0.65 measured |
+|---|---|---|
+| M1 (3 runs, 4.37 nm box, `transverse_oemc.json`) | 2.64 ± 0.22 | 4.1 |
+| M1, V-1's runs (3 runs, 4.37 nm box, `transverse_v1emc.json`) | 2.66 ± 0.25 | 4.1 |
+| **R0** (1 run, 3.23 nm box, `result/transverse_r0.json`) | **1.20 ± 0.06** | **1.8** |
+
+Errors are statistical only. R0's value does not depend on the lags (1.22 at 20–100 ps, 1.21 at 40–200 ps). R0's smallest box vector alone gives 1.11 ± 0.04. So R0 brings the factor from 4.1 down to 1.8
+but does not remove it. Its EMC is also still too cohesive (ΔH_vap about 47.5 against 40.35 kJ/mol).
 
 ## 4. Readings (fixed before the runs)
 
@@ -49,9 +68,10 @@ Share of a step = its change of ln D divided by ln(D_R0 / D_m1); LJ, charges and
 - **Shared:** no step reaches that.
 - **Torsions:** a share of `no_torsion` below 0.25 means that the barriers are not the cause of M1's slowness. Above 0.6 they are a strong lever, and QM torsions
   must be tested in the liquid. In between: a secondary term.
+- **Viscosity:** the same shares, computed with ln(1/η) instead of ln D. The two must name the same main cause; if they do not, the viscosity decides.
 - **Valid only if** the centres of every run lie within 1 K of 298.15 K.
 
-**What it cannot show:** whether R0 is right. Its viscosity is not measured yet, there is no measured D for EMC, and OPLS&Pol's own DMC is still 1.65 times
+**What it cannot show:** why R0 is still 1.8 times too viscous. There is no measured D for EMC, and OPLS&Pol's own DMC is still 1.65 times
 too slow (1.573 against 2.60). DMC and EC need their own runs.
 
 ## 5. Running it

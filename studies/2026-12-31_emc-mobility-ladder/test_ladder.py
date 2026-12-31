@@ -4,7 +4,6 @@ import copy
 
 import numpy as np
 import pytest
-
 from reading import diffusion, shares
 from variants import LJ_SCALE, build
 

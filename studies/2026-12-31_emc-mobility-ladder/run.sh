@@ -2,12 +2,14 @@
 # The variants of README §2, one after the other, as a queue command job from the UnitcellMD root:
 #     bash <this study>/run.sh fixed     m1 q_r0 m1_lj no_torsion, 5 ns each, HIP mixed
 #     bash <this study>/run.sh drude     drude_qm1, 5 ns, HIP double
+#     bash <this study>/run.sh check     where the start check of README §3 differs, force by force (1 min)
 # Finished variants are skipped; exit 3 = time limit, submit the same again. SMOKE=1: 1200 steps of each on the CPU, not a result.
 set -euo pipefail
 case "${1:-}" in
   fixed) names=(m1 q_r0 m1_lj no_torsion) ;;
   drude) names=(drude_qm1) ;;
-  *) echo "usage: run.sh fixed|drude" >&2; exit 2 ;;
+  check) names=() ;;
+  *) echo "usage: run.sh fixed|drude|check" >&2; exit 2 ;;
 esac
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STUDIES="$(dirname "$HERE")"
@@ -30,6 +32,15 @@ if [ "$PLATFORM" = HIP ]; then
 fi
 for dir in "$STUDIES" "$ROOT" "$RUNS"; do args+=(-v "$dir:$dir"); done
 THERMOSTAT="$STUDIES/2026-12-31_drude-com-thermostat"; MOTION="$STUDIES/2026-12-30_r0-emc-thermostat-test"
+if [ "$1" = check ]; then
+  for name in m1:mixed drude_qm1:double; do for at in "" --displaced; do
+    echo "##### $name ${at:-at the minimized start}"
+    docker run "${args[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
+      -e PYTHONPATH="$ENGINE/bridge/src:$HERE:$THERMOSTAT:$MOTION" "$IMAGE" python "$HERE/startcheck.py" "$OUT/packages/${name%:*}.ucsys" \
+      "$LIT/runs/emc_200/T25C/run.toml" Reference "$PLATFORM:${name#*:}" $at
+  done; done | tee "$OUT/startcheck.txt"
+  exit
+fi
 for name in "${names[@]}"; do
   [ ! -f "$OUT/$name/done" ] || continue
   mkdir -p "$OUT/$name"

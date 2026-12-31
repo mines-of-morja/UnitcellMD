@@ -25,7 +25,21 @@ from ucmd_bridge.model import NonbondedSettings, build_system
 from ucmd_bridge.package import load
 
 DT_PS, EVERY, SAMPLE_EVERY, CENTRES_EVERY = 0.001, 10, 200, 1000
+CHECK_DISPLACEMENT_NM = 0.01  # as the engine's own start check
 COLS = ["step", "centres_K", "rotation_K", "internal_K", "all_K", "potential_kjmol", "conserved_kjmol"]
+
+
+def check_positions(top, seed: int) -> np.ndarray:
+    """The start positions, every atom displaced by a Gaussian of 0.01 nm and every Drude particle by the same around its core: the rule
+    of the engine's start check (ucmd-cli, `run_external_backend`). At a minimized start the forces are too small for a relative limit."""
+    rng = np.random.default_rng(seed)
+    x = np.asarray(top.positions_nm, dtype=float)
+    x = x + rng.normal(scale=CHECK_DISPLACEMENT_NM, size=x.shape)
+    if top.drude is None:
+        return x
+    x = start_positions(top, x)
+    x[top.n_atoms :] += rng.normal(scale=CHECK_DISPLACEMENT_NM, size=x[top.n_atoms :].shape)
+    return x
 
 
 def main() -> int:
@@ -85,19 +99,21 @@ def main() -> int:
         states = []
         for c in (ref, ctx):
             c.setPeriodicBoxVectors(*cell)
-            c.setPositions(x)
+            c.setPositions(check_positions(top, seed))
             s = c.getState(getEnergy=True, getForces=True)
             states.append((s.getPotentialEnergy()._value, np.asarray(s.getForces(asNumpy=True)._value)))
         del ref
         de = abs(states[1][0] - states[0][0]) / abs(states[0][0])
         df = float(np.abs(states[1][1] - states[0][1]).max() / np.abs(states[0][1]).max())
-        limits = (1e-6, 1e-5) if polar else (1e-5, 1e-4)
-        print(f"start check: energy {de:.1e}, forces {df:.1e} (limits {limits[0]:.0e}, {limits[1]:.0e})", flush=True)
+        limits = (1e-6, 1e-5 if polar else 1e-4)
+        biggest = float(np.abs(states[0][1]).max())
+        print(f"start check: energy {de:.1e} of {states[0][0]:.0f} kJ/mol, forces {df:.1e} of {biggest:.0f} kJ/mol/nm (limits {limits[0]:.0e}, {limits[1]:.0e})", flush=True)
         if a.platform == "CPU":
             print("CPU platform (single precision): the check is only reported; not a result")
         elif de > limits[0] or df > limits[1]:
             print("start check failed; no run", file=sys.stderr)
             return 1
+        ctx.setPositions(x)
         v = np.random.default_rng(seed).normal(size=(n, 3)) * np.sqrt(BOLTZMANN_KJMOL_K * target / groups.m_atom)[:, None]
         ctx.setVelocities(start_velocities(top, v) if polar else v)
         table.write_text("# " + "\t".join(COLS) + "\n")
