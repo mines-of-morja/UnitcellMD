@@ -37,6 +37,8 @@ force-field parameter. Unpausing the queue workers and updating `ucmd-engine` we
 - **Step 2, if confirmed:** a design note for a thermostat with a separate group for the molecular centres (temperature-grouped
   Nosé–Hoover, as OPLS&Pol used). It needs a spec change, so the text goes to the author. Open for that note: OpenMM 8.5 has no
   such integrator, so it must be built or taken from a plugin.
+- **Update 2026-12-30:** the run gave "confirmed", but step 1 was too weak a test: it cannot exclude a heat source, and arm L's conserved
+  energy drifts by 3.0 kJ/mol/ps. Step 2 waits for the drift runs ([study](../../studies/2026-12-30_r0-emc-thermostat-test/README.md) §7).
 - **Until then:** R0's D for EMC (9.86 ± 0.33 · 10⁻¹⁰ m²/s) is provisional. C0 stages 1 and 2 stay held, also if D1's fix lands
   first. They are held by the failed job `eb2b`, which is therefore not requeued or closed. No R1 liquid run starts.
 
