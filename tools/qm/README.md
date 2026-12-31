@@ -770,8 +770,10 @@ Estimates scale the measured VC descriptor step (M06-2X/aug-cc-pVTZ, 1 + 6 SCF +
 | 1860, c43a, 6ed4 | curves EC, DMC (with the held-out δ at +0.45 Å), EMC | 2.2, 3.3, 7.8 h | `r1_li_scan_<SP>.json` |
 | f2cf, 7650 | curves VC, PF₆⁻ (face, along Li–P), after fe4d | 1.7, 3 h | `r1_li_scan_VC.json`, `r1_li_scan_PF6FACE.json` |
 
-Total about 45 CPU h. Not queued yet: the off-axis points (L5), the α-P probes (R1-M3, a cross-check), the r_CoM runs
-(GPU, they need the R1 charges: `qm-pol` with `fixed_charge = true`), and the Li⁺ override fit, which needs the curves.
+Total about 45 CPU h. The off-axis points (L5) and the B0 checks of EC, DMC and EMC ran on 2026-12-23: the points are
+`r1_li_offaxis_<SP>.json`, the results of both are in `studies/2026-12-22_r1-l5-and-checks/README.md` §4. Not queued yet:
+the α-P probes (R1-M3, a cross-check), the r_CoM runs (GPU, they need the R1 charges: `qm-pol` with
+`fixed_charge = true`), and the Li⁺ override fit, which needs the curves.
 
 ## R1-t: relaxed torsion scans (`torsion_scan.py`)
 

@@ -240,7 +240,7 @@ The reference is AI-1c's `cbs-cv` at the MP2/aug-cc-pVTZ complex minima (`tools/
 | L4 | differences at the minima: EC − DMC (`cbs-cv` −7.12), EC − EMC (−6.29), PC − EC (−1.28), VC − EC (new) | within 0.5 kcal/mol, gate 2's difference criterion |
 | L5 | held out: Li⁺ moved 30° off the O=C axis at r₀, in plane (both sides) and out of plane; 3 points per carbonate at `mp2cbs-cv` + the δ of the radial curve | within 2 b_i |
 | L6 | held out: the other two Li⁺–PF₆⁻ motifs at their `cbs-cv` minima | within 2 b_i |
-| L7 | relaxed E_bind (with R1's bonded terms) against MP2/aTZ (EC −48.15, DMC −41.27, EMC −41.92, PC −49.86); Li⁺(S)₄ clusters against T6 (ωB97M-V/def2-TZVPD) | reported, no band: deformation and many-body effects |
+| L7 | relaxed E_bind (with R1's bonded terms) against MP2/aTZ (EC −48.15, DMC −41.27, EMC −41.92, PC −49.86); Li⁺(S)₄ clusters against T6 (ωB97M-V/def2-TZVPD; since 2026-12-22 in `tools/qm/results/t6_clusters_wb97m-v_sp.json`, caveats in T6 "Stage 1b") | reported, no band: deformation and many-body effects |
 
 If S and P both miss L1–L4, that is reported with the numbers (AI-2 §2.1). An exponential Li⁺ repulsion would be a new
 pair form in the spec and is the author's decision.
