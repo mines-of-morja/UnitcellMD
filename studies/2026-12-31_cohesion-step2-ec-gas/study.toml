@@ -1,0 +1,59 @@
+# The plan of this study (ADR 0011). Read by tools/study/ucmd_study.py; paths are relative to
+# this file. Plan and analysis: ../2026-12-31_cohesion-step2/README.md.
+
+[study]
+created = "2026-12-31"
+question = "Cohesion step 2 (EC control, gas): potential energy of one EC molecule of M0 and of B1, 39 C, three seeds each; with the liquids of 2026-12-31_cohesion-step2-ec this gives dH_vap per variant"
+requested_by = "author 2026-12-31 (AskUserQuestion: 'B1/B2 relaxed liquids (Recommended)', proposal B step 2)"
+
+[systems]
+packages = "packages/*.ucsys"
+
+[scan]
+temperature_C = [39]
+
+[protocol]
+seed = 20261234
+
+[estimate]
+seconds_per_atom_per_run = 60.0
+
+[index]
+group_by = "T"
+row_by = "system"
+grid = "energy"
+
+[views]
+by-temperature = "{T}/{system}"
+
+# Gas phase as SC-7 step 1a (studies/2026-12-07_sc7-step1a-gas): Langevin BAOAB gamma 1/ps, 1 fs, 10 ns (0.5 ns skipped),
+# no cutoff, direct Coulomb; three seeds per variant.
+[run_template]
+spec_version = "0.1.0"
+
+[run_template.run]
+integrator = "langevin-baoab"
+timestep_fs = 1.0
+steps = 10000000
+
+[run_template.velocities]
+generate = "maxwell-boltzmann"
+
+[run_template.thermostat]
+kind = "langevin"
+friction_per_ps = 1.0
+
+[[run_template.providers]]
+kind = "force-field"
+coulomb = "direct"
+
+[run_template.output]
+directory = "out"
+
+[run_template.output.thermo]
+file = "thermo.tsv"
+every = 100
+
+[run_template.output.checkpoint]
+file = "checkpoint.ucchk"
+every = 1000000
