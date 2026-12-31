@@ -276,6 +276,8 @@ of 2026-12-17.
   (`../2026-12-17_pol-precision-terms/README.md` §9).
 - **EMC finished, 20 ns:** D = 9.86 ± 0.33 · 10⁻¹⁰ m²/s against OPLS&Pol's 9.15, inside ±20 %. **Provisional:** the molecule centres are at
   303.29 ± 0.27 K, 5.1 K above the target, and the internal vibrations at 296.69 ± 0.13 K. The missing thermostat for the molecular
-  centres (§3.3 item 3) is the likely cause, not yet tested.
+  centres (§3.3 item 3) is the likely cause.
+  **2026-12-31:** the time step and the forces are excluded; a grouped thermostat is proposed
+  ([drude-thermostat.md](../../docs/design/drude-thermostat.md)). Son et al. 2019 also find that flexible C–H bonds (§3.3 item 1) make this error worse.
 - **Held:** stages 1 and 2 do not start before the thermostat is tested
   ([delegated-2026-12-29.md](../../docs/decisions/delegated-2026-12-29.md) D1, D2).
