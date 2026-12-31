@@ -2,10 +2,10 @@
 
 - **Label:** diagnostic at fixed structure. Nothing is fitted and no parameter is chosen. Proposal B (2026-12-22) step 0;
   proposal A (2026-12-22) tier 0a is the same computation.
-- **State (2026-12-30): plan only.** The rules, scripts and tests below were committed before any step-0 number. Only a
-  smoke test on one frame per system has run. The full step waits for the author's yes (proposal B §5, question 1:
-  "May step 0 run now on CPU? It uses a scratch `r1_params.json` (no Li⁺ overrides, no r_CoM), reads no SAPT and
-  chooses no parameter.").
+- **State (2026-12-31): run, result below.** The rules, scripts and tests were committed before any step-0 number
+  (2026-12-30). The author said yes to proposal B §5, question 1 on 2026-12-30, and queue job `j20261230-212440-b78f`
+  ran the whole step that evening (complete, exit 0). Result: [Result](#result-2026-12-30-job-b78f); the report's
+  output is `result.json`.
 - **Cost:** CPU only, about 1.5 h in one queue job (below). No GPU, no QM, no SAPT, no D3 reading.
 
 ## Question
@@ -161,6 +161,70 @@ has the same number of Drude particles):
 | DMC, 6000 atoms | 26 | 3 × 7.2 s | 2 × 31 s | about 36 min |
 | EC, 10 000 atoms | 31 | 1 × 6.5 s | — | about 4 min |
 | | | | | **about 1.5 h** |
+
+## Result (2026-12-30, job b78f)
+
+Queue job `j20261230-212440-b78f`, branch `claude/fix-cohesion-step0` at 488044b, 1 h 14 min of CPU (16 threads), exit 0.
+Every frame of every model is in, so the report gives verdicts. Its output, `local/result.json`, is copied unchanged to
+`result.json`. Per molecule in kJ/mol; errors as in [Method](#method).
+
+**Checks:**
+- M1's EMC reproduces D2: u_Coul −14.640 ± 0.039 and u_LJ −37.888 ± 0.038, against D2's printed −14.64 and −37.89.
+- Bonded terms cancel in every model (largest residual 4·10⁻¹⁰ kJ/mol).
+- ΔH_vap rebuilt from the frames (−u_inter + RT − relaxation), against the MD value of the same runs: EMC 54.11
+  against 54.56 ± 0.05, DMC 50.42 against 50.23 ± 0.03, EC 62.05 against 62.00 ± 0.05. EMC's 0.45 kJ/mol is not
+  explained here. It is small against the distances to the targets below.
+- The relaxation ⟨E_alone⟩ − ⟨U_gas⟩ is 0.90 for EMC, 1.10 for DMC and 0.50 for EC. (D2's "about 0.4" for EMC was
+  the gap between its fixed-structure value and the MD value, not this quantity.)
+
+**The terms and 0b** (ΔH_vap(fixed) = −u_inter + RT; 0b: "in" if within 1 + 2 kJ/mol of the target):
+
+| species | model | u_Coul | u_LJ | u_ind | ΔH_vap(fixed) | minus target | 0b |
+|---|---|---|---|---|---|---|---|
+| EMC (target 40.35, derived) | m1 | −14.640 ± 0.039 | −37.888 ± 0.038 | 0 | 55.01 | +14.66 | — |
+| | B1 | −11.265 ± 0.030 | −37.888 ± 0.038 | 0 | 51.63 | +11.28 | out |
+| | B2 | −7.596 ± 0.022 | −37.888 ± 0.038 | 0 | 47.96 | +7.61 | out |
+| | R0 | −10.360 ± 0.029 | −36.994 ± 0.038 | +2.376 ± 0.007 | 47.46 | +7.11 | out |
+| | R1 | −7.596 ± 0.022 | −36.962 ± 0.037 | +1.697 ± 0.005 | 45.34 | +4.99 | out |
+| DMC (target 38.02, measured) | m1 | −16.706 ± 0.006 | −32.337 ± 0.016 | 0 | 51.52 | +13.50 | — |
+| | B1 | −12.855 ± 0.005 | −32.337 ± 0.016 | 0 | 47.67 | +9.65 | out |
+| | B2 | −8.408 ± 0.013 | −32.337 ± 0.016 | 0 | 43.22 | +5.20 | out |
+| | R0 | −10.978 ± 0.016 | −31.180 ± 0.015 | +2.536 ± 0.002 | 42.10 | +4.08 | out |
+| | R1 | −8.408 ± 0.013 | −31.455 ± 0.016 | +2.086 ± 0.002 | 40.26 | +2.24 | **in** |
+| EC (target 60.96, quoted) | m0 | −25.970 ± 0.023 | −33.986 ± 0.038 | 0 | 62.55 | +1.59 | no rule |
+
+With M1's relaxation subtracted (shown without a verdict, as fixed above): EMC R1 44.44 (+4.09), DMC R1 39.15 (+1.13).
+
+**0a** (LJ-only bound = −u_LJ + RT − relaxation, M1/M0):
+
+| species | Coulomb share of u_inter | bound | target − 1 | verdict |
+|---|---|---|---|---|
+| EMC | 28 % | 39.47 | 39.35 | none pre-registered (B gives a rule for DMC only); read with DMC's rule it would be "yes", by 0.12 |
+| DMC | 34 % | 33.71 | 37.02 | **no** |
+| EC | 43 % | 36.08 | — (target 60.96) | no rule |
+
+**What it says:**
+- **0a is "no" overall.** B's "yes" needs both linear carbonates, and DMC, the calorimetric and so the decisive case
+  (Caveats), is 4.3 kJ/mol short of its target with the LJ alone. For DMC the charges stay in play. A warm DMC liquid
+  would make the bound come out low (Caveats), but EMC's NHC effect was 1.4 kJ/mol, well short of 3.3.
+- **EMC is different.** Its LJ alone comes within 0.9 kJ/mol of its target. With M1's LJ and structure, no charge set can
+  bring EMC near 40.35 kJ/mol: even R1 stays 5.0 kJ/mol above it, 2.0 beyond the 1 + 2 kJ/mol window. EMC's target is
+  derived from Antoine parameters, not measured by calorimetry (Caveats), so whether EMC's rule follows DMC's is the
+  author's call.
+- **DMC's "in" for R1 is narrow and rests on two things that are not settled.**
+  - It is 2.24 kJ/mol above the target: inside 1 + 2, outside T7's band of 1 alone. So it depends on the proposed
+    2 kJ/mol allowance.
+  - B2, the same charges without Drude particles and without K_LJ, is out at +5.20. R1 gets the remaining 3 kJ/mol from
+    K_LJ (+0.88 in u_LJ) and from a positive induction (+2.09). The sign of that induction is the model as specified
+    (Caveats), but whether QM agrees is still open (proposal B step 5c). With u_ind = 0, R1 would be out at +4.3.
+- **The charges alone do a lot, and not enough.** Taking out the 1.14 (B1) lowers ΔH_vap by 3.4 (EMC) and 3.9 (DMC)
+  kJ/mol. R1's q′ at M1's LJ (B2) lowers it by 7.0 and 8.3. No fixed-charge variant here passes for either carbonate.
+- **One frame was close:** the smoke frame gave DMC R1 39.71; all 26 frames give 40.26.
+
+**By B's outcomes,** R1 "in" for DMC means "go to step 3", and "out" for EMC means "expect a gate-2 miss and report
+before any GPU time in double". Which of the two decides is not in B's rules: R1 meets them for one carbonate and not
+the other. **Open for the author:** the EMC rule; the 2 kJ/mol allowance; R1's or R0's values for the recorded misses
+(a change reruns B2 and R1, about 40 min); and whether step 3 waits for proposal B step 5c (the induction against QM).
 
 ## Smoke test (2026-12-30): one frame per system, not a result
 

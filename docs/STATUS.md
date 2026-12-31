@@ -38,6 +38,12 @@ Last update: 2026-12-31.
     QM potential in their place the plain 12-6 meets L1 and L2, so the r⁻¹² wall is not the first problem.
   - **Open, the author's:** refit q′ with the self-induced dipoles inside the fit (expected to help, probably not enough); what L3 counts from.
 
+- **2026-12-31 — two confirmation calculations planned and queued** (branch `claude/confirm-1231`; readings fixed before the runs, no result yet).
+  - **T_com of M1 at −20 °C:** three more 1 ns checks with new seeds, same build as the failed one. ADR 0020's own rule on their mean decides
+    whether the thermostat target stays. [Study](../studies/2026-12-31_m1-Tm20-tcom-repeat/README.md).
+  - **Li⁺(EC)₄:** the stored flat cluster has S₄ symmetry, so its optimizer could not leave a saddle point. New start with twisted rings, then the same
+    single point. [Study](../studies/2026-12-31_li-ec4-twisted/README.md). Open, the author's: a frequency calculation (about 10 h of CPU).
+
 - **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
   above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
   centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
@@ -91,13 +97,17 @@ Last update: 2026-12-31.
     [Study](../studies/2026-12-27_i2a-emc-gradient/README.md#result).
   - **Open, the author's:** stage B (Lennard-Jones or charges; about 5 h of GPU).
 
-- **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
+- **2026-12-31 — cohesion step 0 (proposal B step 0): run; R1 passes 0b for DMC, not for EMC.** Branch
+  `claude/cohesion-step0-result` (#186; tools in #182); job `j20261230-212440-b78f` (author's yes 2026-12-30).
   - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
   - `tools/ffcheck/fixed_structure.py`: intermolecular Coulomb, LJ and induction per molecule on stored frames, with an
     SCF for the Drude particles, plus gas-phase single points and minima. It reproduces D2 exactly.
-  - `studies/2026-12-23_cohesion-step0`: B's rules copied verbatim; one CPU queue job of about 1.5 h. The author said yes
-    on 2026-12-30; queued that evening. Open: the 2 kJ/mol allowance (proposed), and R1's or R0's value for the two
-    recorded misses.
+  - Result (`studies/2026-12-23_cohesion-step0` README, "Result"): 0a is "no" (DMC's LJ-only bound 33.71 against
+    37.02), so the charges stay in play for DMC. 0b at fixed structure: DMC R1 40.26 against 38.02, "in" (window 1 + 2);
+    EMC R1 45.34 against 40.35, "out"; every fixed-charge variant is out for both. DMC's pass needs the proposed
+    allowance and R1's positive induction (+2.09 kJ/mol); EMC's LJ alone comes within 0.9 kJ/mol of its target.
+  - Open: the EMC rule, the 2 kJ/mol allowance, R1's or R0's value for the recorded misses, and whether step 3 waits
+    for the induction check against QM (B step 5c).
 
 - **2026-12-30 — new order of work: solvents first, then backwards to the QM (author).** No R1 electrolyte run before neat EMC and DMC are
   judged. Plan and first steps: [forcefield-iteration.md](design/forcefield-iteration.md) §8, tasks BW-1 to BW-3. The 1 M Gruber data count as

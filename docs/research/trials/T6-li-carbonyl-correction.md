@@ -436,3 +436,5 @@ conclusion stands. Its ΔE_4 is the −3.12 of the table, with flat EC as the re
 
 **Question for the author:** should n = 4 be optimized again from twisted rings before L7 is read at n = 4? The cost is about 1 h
 for the geometry and 3.5 h for the single point with CP (the times of the present ones).
+*(2026-12-31: queued, [study](../../../studies/2026-12-31_li-ec4-twisted/README.md). The stored n = 4 cluster turned out to have
+S₄ symmetry, which explains why the optimizer kept the flat rings.)*
