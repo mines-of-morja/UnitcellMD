@@ -1,0 +1,85 @@
+{
+ "constraint_violation": {
+  "mean": 1.9330561031475336e-13,
+  "sem": 6.814609621167803e-14
+ },
+ "L_Li_Li": {
+  "mean": 5.306570433180176e+35,
+  "sem": 1.7404778094649203e+35
+ },
+ "L_Li_PF6": {
+  "mean": 3.0244180582222217e+35,
+  "sem": 1.0267472768219015e+35
+ },
+ "D_SM_Li_PF6_m2_per_s": {
+  "mean": 3.972811829639588e-13,
+  "sem": 1.5986977395778333e-13
+ },
+ "inv_D_SM_Li_PF6_s_per_m2": {
+  "mean": 6657649671714.872,
+  "sem": 3835043112735.384
+ },
+ "L_Li_solvent": {
+  "mean": -5.1030957303414954e+35,
+  "sem": 1.723871794961715e+35
+ },
+ "D_SM_Li_solvent_m2_per_s": {
+  "mean": 3.917956922023176e-12,
+  "sem": 1.2996901483695719e-12
+ },
+ "inv_D_SM_Li_solvent_s_per_m2": {
+  "mean": 676427623882.1582,
+  "sem": 397042674002.8908
+ },
+ "L_PF6_PF6": {
+  "mean": 8.72933874523454e+35,
+  "sem": 3.639330983247686e+35
+ },
+ "L_PF6_solvent": {
+  "mean": -1.3812897616837138e+36,
+  "sem": 5.737071413419778e+35
+ },
+ "D_SM_PF6_solvent_m2_per_s": {
+  "mean": 1.7044366983155766e-11,
+  "sem": 1.1286427887552625e-11
+ },
+ "inv_D_SM_PF6_solvent_s_per_m2": {
+  "mean": 323727997.4901428,
+  "sem": 122399482758.31575
+ },
+ "L_solvent_solvent": {
+  "mean": 2.1880538946021272e+36,
+  "sem": 9.05133691800297e+35
+ },
+ "_meta": {
+  "temperature_K": 253.15,
+  "species": [
+   "Li",
+   "PF6",
+   "solvent"
+  ],
+  "merged": {
+   "solvent": [
+    "EC",
+    "DMC",
+    "EMC",
+    "VC"
+   ]
+  },
+  "masses_amu": [
+   6.941,
+   144.96200000000002,
+   93.13142865554462
+  ],
+  "frames": 9950,
+  "frame_interval_ps": 9.999999999763588,
+  "blocks": 5,
+  "fit_window_fraction": [
+   0.1,
+   0.5
+  ],
+  "convention": "c_i f_i = sum_j K_ij (u_i - u_j), K_ij = kT c_i c_j/(c_T D_ij); barycentric frame, mu per molecule (module docstring)"
+ },
+ "trajectory": "studies/2026-12-16_gruber-vc-nvt-Tm20-long/runs/gruber_vc_Tm20_long/T-23.0163C/out/trajectory.h5",
+ "skip_ps": 500.0
+}

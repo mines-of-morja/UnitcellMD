@@ -143,8 +143,12 @@ Implementation (ucmd-engine branch `claude/fix-drude-gas-phase`, `validation/dru
   configurational temperature of a short BAOAB run at T₀; a package without Drude particles runs the same trajectory
   as the bridge's plain BAOAB.
 - **B, CPU queue:** fixed-charge EMC through this path against the CPU engine's −21.84 ± 0.03 kJ/mol (three seeds ×
-  10 ns), then R0 EMC and DMC (OPLS&Pol, the C0 molecules) for C0's missing ΔH_vap. Ready to queue, not submitted:
-  ucmd-engine `validation/drude-gas/run.sh` (about 1.7 h wall, 9.5 core-hours).
+  10 ns), then R0 EMC and DMC (OPLS&Pol, the C0 molecules) for C0's missing ΔH_vap. **Run 2026-12-31** (CPU queue jobs
+  `j20261230-212445-d228` and `-70d0`, author's go 2026-12-30; ucmd-engine `validation/drude-gas/REPORT.md` §5):
+  **passes.** Fixed-charge EMC −21.858 ± 0.045 kJ/mol, 0.32 combined SE from −21.84 ± 0.03. R0 EMC −86.091 ± 0.022
+  and R0 DMC −54.634 ± 0.031 kJ/mol (⟨U_gas⟩, SE ≤ 0.05 as required), with no failed relaxation in 9·10⁷ steps
+  (9.96 and 10.65 SCF iterations on average for DMC and EMC, at most 13). No ΔH_vap is formed here: the liquid half, with the
+  corrections of item 5 or with a liquid run at the gas phase's integrator and time step, is task BW-1.
 - **C, GPU, before an R1 ΔH_vap verdict:** the stiff-mode offset of item 5, measured on a fixed-charge twin liquid:
   OpenMM's `NoseHooverIntegrator` with T_com at T₀ against BAOAB at T₀, same box, ⟨U⟩/N compared with δ.
 
