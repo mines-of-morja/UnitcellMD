@@ -139,6 +139,11 @@ section was asked for after the fit, as information. It chooses nothing.
 
   At the minimum Li⁺ sits inside the solvent's electron density, where point charges overshoot the QM potential (charge penetration). That hides the loss there.
 - "Frozen out" is a stand-in for refitted charges, not the refit: refitted q′ have to reproduce the same potential together with their dipoles.
+- **Added when #199 was in (2026-12-31):** "frozen out" is the same model as option C of the
+  [q′ study](https://github.com/mines-of-morja/UnitcellMD/pull/199) §7: q′ stay, and a molecule's own charges do not act on its own Drude particles
+  (`self_polarization=False`: weight 0 inside the partner, Thole dipole pairs kept). So the rows above show what C does to the Li⁺ curves, as a diagnostic
+  without a reading. #199's candidate charges (option B) were not tried on the Li⁺ curves. Li⁺–F does not change under B or C: PF₆⁻ has no field on its own
+  Drude particles.
 
 ## 6. What is still missing: the solvent's answer to its own deformation
 
