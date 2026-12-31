@@ -15,7 +15,7 @@
 - **The cause, by exclusion and from the literature:** the Drude motion is held at 1 K and draws heat from the fast vibrations. The atoms'
   thermostat sees only the mean temperature and puts the heat back into all motions alike. So the vibrations end too cold and the slow
   motions too warm. [Son et al. 2019](https://doi.org/10.1021/acs.jpclett.9b02983) show this for acetone and an ionic liquid.
-- **Effect:** at about 2 % per K (C0 README §5), 5 to 6 K raise EMC's D by 10 to 12 %. R0's D is 8 % above OPLS&Pol's.
+- **Effect:** at about 2 % per K (C0 README §4), 5 to 6 K raise EMC's D by 10 to 12 %. R0's D is 8 % above OPLS&Pol's.
 - **Fixed-charge runs (M1) are not affected:** they have no cold Drude bath.
 
 ## Two differences from OPLS&Pol matter here
