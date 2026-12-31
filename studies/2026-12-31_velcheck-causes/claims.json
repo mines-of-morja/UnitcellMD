@@ -1,0 +1,123 @@
+{
+ "M1_25C": {
+  "x_EC": 0.36666666666666664,
+  "solvent_per_Li": 11.590909090909092,
+  "bound_share": {
+   "EC": 0.22171717171717173,
+   "DMC": 0.4900128452151573,
+   "EMC": 0.4458628841607566,
+   "VC": 0.0728395061728395
+  },
+  "D_EC_over_D_DMC": 1.3570557352707218,
+  "free_molecules_only": 1.087092032624217
+ },
+ "measured_EC_DMC_1_mol_per_kg": [
+  {
+   "x_EC": 0.129,
+   "bound_share_EC": 0.567299343800698,
+   "bound_share_DMC": 0.26640558918926116,
+   "D_EC_over_D_DMC": 0.7650130548302873,
+   "free_molecules_only": 1.0174511913987319,
+   "salt_free_measured": 0.9029126213592233
+  },
+  {
+   "x_EC": 0.248,
+   "bound_share_EC": 0.5146032157303047,
+   "bound_share_DMC": 0.26109164791553924,
+   "D_EC_over_D_DMC": 0.7621951219512195,
+   "free_molecules_only": 0.9496992168687639,
+   "salt_free_measured": 0.9044943820224719
+  },
+  {
+   "x_EC": 0.355,
+   "bound_share_EC": 0.43491650482996147,
+   "bound_share_DMC": 0.24629093462566887,
+   "D_EC_over_D_DMC": 0.735191637630662,
+   "free_molecules_only": 0.8336989448583069,
+   "salt_free_measured": 0.8961038961038962
+  },
+  {
+   "x_EC": 0.476,
+   "bound_share_EC": 0.39373178990471697,
+   "bound_share_DMC": 0.2350368394698386,
+   "D_EC_over_D_DMC": 0.8254310344827587,
+   "free_molecules_only": 0.9306281767974987,
+   "salt_free_measured": 0.8888888888888888
+  },
+  {
+   "x_EC": 0.569,
+   "bound_share_EC": 0.36702168957023174,
+   "bound_share_DMC": 0.22984435809750992,
+   "D_EC_over_D_DMC": 0.8077803203661327,
+   "free_molecules_only": 0.8873511512297771,
+   "salt_free_measured": 0.894736842105263
+  },
+  {
+   "x_EC": 0.672,
+   "bound_share_EC": 0.3466245936125454,
+   "bound_share_DMC": 0.21767285945951828,
+   "D_EC_over_D_DMC": 0.8633720930232559,
+   "free_molecules_only": 0.948257114310413,
+   "salt_free_measured": 0.895049504950495
+  }
+ ],
+ "share_of_the_reversal": {
+  "M1_with_measured_bound_shares": 0.9119658236116459,
+  "log_share_from_the_Li_shell": 0.6484635053075313,
+  "log_share_from_the_free_molecules": 0.43297635309958826
+ },
+ "measured_over_M1_with_Yeh_Hummer": {
+  "EC": 2.1023066089644944,
+  "DMC": 3.7369572704326606,
+  "Li": 2.5276610372846857,
+  "PF6": 2.4798192000588273
+ },
+ "cohesion_slope": {
+  "all": {
+   "slope": 0.060789030798780654,
+   "err": 0.010393016600772848,
+   "per_model": {
+    "OPLS-AA/CM1A": 0.066,
+    "GAFF2": 0.072,
+    "GROMOS 54A7": 0.05,
+    "AFM": -0.056
+   }
+  },
+  "without OPLS-AA/CM1A": {
+   "slope": 0.056930343232614165,
+   "err": 0.013798866185964095,
+   "per_model": {
+    "GAFF2": 0.072,
+    "GROMOS 54A7": 0.05,
+    "AFM": -0.056
+   }
+  },
+  "without GAFF2": {
+   "slope": 0.05682492580937347,
+   "err": 0.01205823791896871,
+   "per_model": {
+    "OPLS-AA/CM1A": 0.066,
+    "GROMOS 54A7": 0.05,
+    "AFM": -0.056
+   }
+  },
+  "without GROMOS 54A7": {
+   "slope": 0.06532157780533965,
+   "err": 0.012365383361131549,
+   "per_model": {
+    "OPLS-AA/CM1A": 0.066,
+    "GAFF2": 0.072,
+    "AFM": -0.056
+   }
+  },
+  "without AFM": {
+   "slope": 0.06275346914486903,
+   "err": 0.010480269512955854,
+   "per_model": {
+    "OPLS-AA/CM1A": 0.066,
+    "GAFF2": 0.072,
+    "GROMOS 54A7": 0.05
+   }
+  }
+ }
+}

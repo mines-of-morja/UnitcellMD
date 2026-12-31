@@ -21,6 +21,7 @@ verdicts. **Not blind:** I knew the table of deviations and part of the literatu
 | 4. cancellations | `compensation.md` |
 | 5. what other groups find | `literature.md` |
 | 6. tests that would decide | `decisive-tests.md` |
+| 7. the carrying claims checked again, and M1's DMC beside models that work | `second-look.md`, `claims.py`, `li_shell.py`, `dmc_models.py` |
 
 `tests.py` needs scipy (ucmd-builder's environment has it) and runs in seconds.
 
@@ -35,13 +36,14 @@ verdicts. **Not blind:** I knew the table of deviations and part of the literatu
    - The density asks for + 1.4 K, not − 33 K.
    - The neat liquids disagree with each other: by density EC asks for + 2 K, DMC − 19 K, EMC − 23 K. A wrong temperature is the same for all.
    - **The order is wrong:** in M1 EC moves 1.36(2) times as fast as DMC; measured 0.74 to 0.76. No global error of clock, mass, velocity, pressure or
-     prefactor can turn an order round.
+     prefactor can turn an order round. More than half of it comes from the Li⁺ shell, which holds too little EC and too much DMC (`second-look.md`).
 3. **A wrong clock, mass or prefactor** gives a constant factor. The factor grows on cooling from 2.3 to 4.6; the conductivity shows the growth without the
    viscosity integral.
 4. **Others see it too.** With the same parameters LAMMPS gives D(EMC) = 0.414 against our 0.395·10⁻⁹ m²/s, and GROMACS gives neat DMC × 2.5 too viscous with 51.6 kJ/mol
    of ΔH_vap (ours 50.2, measured 38.0). Other solvent parameters do better, two of them with fixed charges.
-5. **What is left:** DMC and EMC attract each other too strongly, and most of that energy sits in their Lennard-Jones terms (the only "supported" cause). The
-   1.14 charge factor adds a quarter to a third of the energy. Which *term* is wrong is not decided.
+5. **What is left:** DMC and EMC attract each other too strongly (the only "supported" cause). Beside a fixed-charge model that gets DMC right (TraPPE-UA), M1's DMC
+   has 7 kJ/mol too much Coulomb and 5 kJ/mol too much Lennard-Jones energy on the same structure; most of the first comes from charge on the methyl hydrogens.
+   How much each does to the viscosity is not known.
 6. **The cancellations are mostly between terms of the model**, not between program errors. 13 are listed; four are numerical (temperature, step, box), all known, at
    most 13 % in D. The large ones probably have one origin: LJ terms that carry what point charges miss. That is inference.
 

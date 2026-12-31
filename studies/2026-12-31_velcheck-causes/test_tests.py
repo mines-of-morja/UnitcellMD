@@ -36,3 +36,20 @@ def test_stored_result_is_current(tmp_path, monkeypatch, capsys):
     assert new["order_EC_over_DMC"] == stored["order_EC_over_DMC"]
     for key in ("constant_factor", "constant_shift_K", "constant_lambda"):
         assert new[key] == pytest.approx(stored[key], rel=1e-6)
+
+
+def test_two_state_estimate_inverts_itself():
+    import claims
+
+    assert claims.free(0.7 * 2.0 + 0.3 * 0.5, 0.3, 0.5) == pytest.approx(2.0)
+
+
+def test_dmc_models_reproduce_cohesion_step_0():
+    m = json.loads((step3.HERE / "dmc_models.json").read_text())["models"]
+    assert m["M1"]["u_kJ_mol"]["lj"][0] == pytest.approx(-32.34, abs=0.3)
+    assert m["M1"]["u_kJ_mol"]["coulomb"][0] == pytest.approx(-16.71, abs=0.3)
+    for row in m.values():
+        q = {k: v[2] for k, v in row["atoms"].items()}
+        assert q["C"] + q["Oc"] + 2 * q["Oe"] + 2 * q["Me"] + 6 * q["H"] == pytest.approx(
+            0, abs=2e-3
+        )

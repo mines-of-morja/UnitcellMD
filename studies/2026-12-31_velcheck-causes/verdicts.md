@@ -1,7 +1,9 @@
 # Step 3: every cause tested against the table (2026-12-31)
 
 Written by Claude, for the author to check. Numbers without a source are in `tests.json` (made by `tests.py`). Rules of the verdicts: `hypotheses.md`,
-fixed before these tests. Row n = row of `pattern.md`. The three tests marked "added" were not planned.
+fixed before these tests.
+**Corrected the same evening by `second-look.md`:** test 4 is mostly an effect of the Li⁺ shell, and H19 must be read as "too attractive in charges *and* LJ terms".
+ Row n = row of `pattern.md`. The three tests marked "added" were not planned.
 
 ## What the tests say
 
@@ -64,7 +66,7 @@ The report of 2026-12-29 had already noted the relation; new is the slope with i
 | H16 | torsions, conformers | **excluded** as the cause | DMC has none that matters and is + 12.2 kJ/mol. The 15 kJ/mol conformer misses stay a separate error |
 | H17 | 1.14 charge factor | **unlikely** alone | 3.4 of 14.2 (24 %, EMC), 3.9 of 12.2 kJ/mol (32 %, DMC): a contribution |
 | H18 | missing polarization as such | **excluded** for the neat liquids | two fixed-charge models get neat DMC nearly right. Open for the Li⁺ shell (rows 13, 23, 24) |
-| H19 | **DMC and EMC too attractive, the energy sitting in their LJ terms** | **supported** | test 4 (order), constant λ, EC nearly right; EMC's LJ terms alone give up to 39.5 of 40.35 kJ/mol. Which term is *wrong* is open, see below |
+| H19 | **DMC and EMC too attractive** | **supported** | constant λ, EC nearly right, slope of test 5; order (test 4) only in part. Compared with a model that is right, about 7 kJ/mol of the excess are Coulomb and 5 LJ (`second-look.md`) |
 | H20 | one λ for everything | **excluded** | ΔH_vap + 35, + 32, + 5.6 %; contact pairs 1.15, 1.19, 0.80 |
 | H21 | classical nuclei | **unlikely** | about 10 % of an error of 142 % |
 
