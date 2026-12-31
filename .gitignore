@@ -74,3 +74,6 @@ studies.zip
 
 # Cohesion step 0 (studies/2026-12-23_cohesion-step0/README.md): scratch parameters, packages, frames, results
 /studies/2026-12-23_cohesion-step0/local/
+
+# R1's Li+ pair fit (studies/2026-12-31_r1-li-fit/README.md): packages, parameter file and raw tool outputs
+/studies/2026-12-31_r1-li-fit/local/
