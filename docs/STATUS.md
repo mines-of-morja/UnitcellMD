@@ -38,7 +38,8 @@ Last update: 2026-12-31.
     ([speeds](../studies/2026-12-31_velcheck-velocities/README.md), [vibrations](../studies/2026-12-31_velcheck-vibrations/README.md), [inputs](../studies/2026-12-31_velcheck-inputs/README.md)).
   - **The cause so far:** the force field of DMC and EMC. With R1's charges on M1's other terms, neat EMC diffuses 2.81 and neat DMC 2.85 times faster. Only diffusion was measured, not yet
     viscosity, and without polarization ([causes](../studies/2026-12-31_velcheck-causes/answer.md)).
-  - **Prepared, not started:** M1's neat DMC against published values ([plan](../studies/2026-12-31_m1-neat-dmc/README.md)).
+  - **Ready, not queued; both wait for the author's yes:** M1's neat DMC against published values, about 3 GPU h ([plan](../studies/2026-12-31_m1-neat-dmc/README.md)), and DMC with one
+    term changed at a time, about 11 GPU h, diagnostics and never a model ([plan](../studies/2026-12-31_m1-dmc-sensitivity/README.md)).
 
 - **2026-12-31 — two confirmation calculations planned and queued** (branch `claude/confirm-1231`; readings fixed before the runs, no result yet).
   - **T_com of M1 at −20 °C:** three more 1 ns checks with new seeds, same build as the failed one. ADR 0020's own rule on their mean decides
