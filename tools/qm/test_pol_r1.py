@@ -247,6 +247,78 @@ def r1_entry(sp: str) -> dict:
     return p.species_entry(sp, RESULTS, free, "mk", "snapshots", {})
 
 
+def micro_e(entry: dict) -> int:
+    """Σ q' of an entry in 10⁻⁶ e, exact: the file stores q' to 10⁻⁶ e per atom."""
+    return sum(round(a["q_e"] * 1e6) for a in entry["atoms"])
+
+
+@pytest.mark.parametrize("sp", c.TARGET_SPECIES)
+def test_stored_charges_sum_to_the_formal_charge_exactly(sp):
+    """Rounding atom by atom left DMC and EC at −1·10⁻⁶ e, VC at +1·10⁻⁶ and PF₆⁻ 3·10⁻⁶ e short,
+    and the builder refuses a box whose net charge is not zero. Equivalent atoms stay equal."""
+    e = r1_entry(sp)
+    assert micro_e(e) == 1_000_000 * e["charge"]
+    assert all(a["q_e"] == round(a["q_e"], 6) for a in e["atoms"])
+    m = json.loads((RESULTS / f"r1_minima_{sp}.json").read_text())
+    by_class: dict[int, set[float]] = {}
+    for k, a in zip(c.topological_classes(m["elements"], m["bonds"]), e["atoms"], strict=True):
+        by_class.setdefault(k, set()).add(a["q_e"])
+    assert all(len(v) == 1 for v in by_class.values())
+
+
+@pytest.mark.parametrize("sp", ["EC", "DMC", "EMC", "VC", "PF6"])
+def test_the_rounding_correction_is_the_smallest_possible(sp):
+    """No other charge set on the 10⁻⁶ e grid with the exact sum and equal equivalent atoms lies
+    closer to the fit (Σ over atoms of the squared change). Checked over all sets within ±4 units per class."""
+    import pol_r1_params as p
+
+    m = json.loads((RESULTS / f"r1_minima_{sp}.json").read_text())
+    fit = p.resp_for(m, p.charge_conformers(sp, m), "mk", sp not in p.UNRESTRAINED)
+    q, cl = np.array(fit["charges"]) * 1e6, fit["classes"]
+    stored = np.array([round(a["q_e"] * 1e6) for a in r1_entry(sp)["atoms"]])
+    mult = np.bincount(cl)
+    x = np.array([q[cl.index(k)] for k in range(len(mult))])
+    # split the classes in two halves and join them on the sum: every combination, few operations
+    half = len(mult) // 2
+
+    def table(ks):
+        best: dict[int, float] = {0: 0.0}
+        for k in ks:
+            new: dict[int, float] = {}
+            for s, cost in best.items():
+                for d in range(-4, 5):
+                    v = round(x[k]) + d
+                    t, w = s + int(mult[k]) * v, cost + mult[k] * (v - x[k]) ** 2
+                    new[t] = min(w, new.get(t, math.inf))
+            best = new
+        return best
+
+    a, b = table(range(half)), table(range(half, len(mult)))
+    total = 1_000_000 * m["charge"]
+    smallest = min(cost + b[total - s] for s, cost in a.items() if total - s in b)
+    assert ((stored - q) ** 2).sum() == pytest.approx(smallest, abs=1e-6)
+    assert np.abs(stored - q).max() < 3.0  # 10⁻⁶ e; PF₆⁻'s P takes the most
+
+
+def test_round_charges_keeps_a_sum_that_is_already_right():
+    assert c.round_charges([0.25, -0.5, 0.25], [0, 1, 0], 0) == [0.25, -0.5, 0.25]
+
+
+def test_round_charges_moves_the_atom_that_costs_least():
+    # nearest: 1, 1, −1 (·10⁻⁶ e), sum +1; the second atom is the cheapest to lower (0.55 → 0)
+    assert c.round_charges([0.60e-6, 0.55e-6, -1.15e-6], [0, 1, 2], 0) == [1e-6, 0.0, -1e-6]
+
+
+def test_round_charges_refuses_what_symmetry_forbids():
+    """Two equivalent atoms cannot carry an odd number of 10⁻⁶ e: an error, never a wrong sum."""
+    with pytest.raises(ValueError, match="cannot"):
+        c.round_charges([0.5, 0.5], [0, 0], 1.000001)
+    with pytest.raises(ValueError, match="differ"):
+        c.round_charges([0.5, 0.4, -0.9], [0, 0, 1], 0)
+    with pytest.raises(ValueError, match="sum"):
+        c.round_charges([0.5, 0.4], [0, 1], 0)  # not a rounding error: the fit itself is off
+
+
 def test_unrestrained_two_stage_resp_recovers_point_charges():
     """With restrained=False no charge is pulled towards zero: exact data give back the charges."""
     q_true = np.array([0.9, -0.6, -0.4, 0.2, 0.2, -0.4, 0.025, 0.025, 0.025, 0.025])
@@ -263,7 +335,7 @@ def test_pf6_charges_are_the_plain_esp_fit():
     e = r1_entry("PF6")
     q = {a["element"]: a["q_e"] for a in e["atoms"]}
     assert q["P"] == pytest.approx(1.139, abs=1e-3) and q["F"] == pytest.approx(-0.357, abs=1e-3)
-    assert sum(a["q_e"] for a in e["atoms"]) == pytest.approx(-1.0, abs=1e-5)
+    assert micro_e(e) == -1_000_000
     assert e["resp"]["restrained"] is False
     m = json.loads((RESULTS / "r1_minima_PF6.json").read_text())
     import pol_r1_params as p
@@ -283,7 +355,7 @@ def test_emc_charges_are_the_joint_fit_of_the_two_low_minima():
     joint = np.array([a["q_e"] for a in e["atoms"]])
     co = max(range(len(joint)), key=lambda i: joint[i])  # the carbonyl C
     assert min(s[co] for s in single) < joint[co] < max(s[co] for s in single)
-    assert joint.sum() == pytest.approx(0.0, abs=1e-5)
+    assert micro_e(e) == 0
     assert len(r1_entry("EC")["resp"]["conformers"]) == 1
 
 
