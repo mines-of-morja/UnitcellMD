@@ -30,6 +30,9 @@ Last update: 2026-12-31.
 
 ## Current
 
+- **2026-12-31 — R0's EMC is too warm because of the thermostat scheme, not the time step.** At 0.5 fs the molecule centres are still 5.9 ± 0.6 K
+  above the target (5.1 K at 1 fs) ([study](../studies/2026-12-30_r0-emc-thermostat-test/README.md) §10). A thermostat with a group for the molecular
+  centres is proposed: [drude-thermostat.md](design/drude-thermostat.md), three questions for the author. Until then no further R0 or R1 liquid run.
 - **2026-12-31 — the start check subtracts the 32-bit charge offset (D1); the refused DMC start now passes on the GPU.** ucmd-engine branch
   `claude/start-check-float32`; note in [ADR 0012](decisions/0012-precision-tiers.md). Limits unchanged. It explains 20 of 20
   recorded GPU starts; DMC's rest is 1.3·10⁻⁸. Open: the build of the `-pol`
