@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-30.
+Last update: 2026-12-31.
 
 - **Gate 0 is approved.** Spec v0.1.0 is tagged `spec-v0.1.0`, and `phase-0` is merged into
   `main` ([gates/gate-0.md §7](gates/gate-0.md)).
@@ -29,6 +29,15 @@ Last update: 2026-12-30.
   - Branches: `b1` of ucmd-builder, `b1a` of this repo (oracle v1).
 
 ## Current
+
+- **2026-12-31 — INV-1 and INV-2 have run; `ucmd-inverse` has read them by the rules fixed before.** Branch `claude/inv-results` in both
+  repositories. No parameter is chosen from this (ADR 0027).
+  - **t₊ of M1** (solvent frame, 1 M EC:EMC 3:7, 20 °C): **0.295 ± 0.023**. Which ion M1 gets more wrong (R1): **not resolved**. The
+    limit is the measured t₊, 0.16 ± 0.1. [Study](../studies/2026-12-24_m1-tplus-v2/README.md#result).
+  - **Neat EMC, 14 parameters:** the fluctuation method agrees with SC-7's runs (R8). Seven parameters are ruled out as the *only*
+    cause of EMC's cohesion error, seven are not resolved, none is named (R9).
+    [Study](../studies/2026-12-27_i2a-emc-gradient/README.md#result).
+  - **Open, the author's:** stage B (Lennard-Jones or charges; about 5 h of GPU).
 
 - **2026-12-30 — cohesion step 0 (proposal B step 0), tools and plan; not run.** Branch `claude/fix-cohesion-step0`.
   - `tools/oracle` reads spec 0.2 packages (Drude particles, K_LJ); it matches `ucmd singlepoint` eb50e42 to 5·10⁻¹⁴.
