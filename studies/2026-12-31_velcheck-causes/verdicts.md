@@ -31,12 +31,14 @@ vaporization for −284, −244 and −68 K. A temperature or velocity error is 
 
 **4. The order of the solvents is wrong, not only the scale.** D(EC)/D(DMC) at 25 °C and 1 M: M1 1.36(2), or 1.31 with the finite-size correction.
 Measured with 1 mol/kg salt: 0.74 to 0.76 at x_EC 0.25 to 0.36 (Uchida 2021), without salt 0.90. The measured liquid has no EMC and no VC.
+A second measurement gives the same for EMC: D(EC)/D(EMC) = 0.83 in LiPF₆:EC:EMC 1:4:4 (Su 2019), M1 1.51.
 A wrong clock, mass, prefactor, pressure or temperature multiplies both molecules and cannot turn the order round.
 D·η says who is out of line (10⁻¹⁰ m²/s · mPa s): EC 13.8(1.2) in M1 and 13.8 measured; **DMC 10.5(9) in M1 and 18.7 measured**.
 
 **5. Too much cohesion gives about the right viscosity error** (added). Four models of neat DMC run by one other group follow ln(η/η_exp) =
 0.061(10) per kJ/mol of excess ΔH_vap (0.057(14) without OPLS-AA). M1's EMC, 14.2 kJ/mol too cohesive, is then predicted × 2.4 (2.0 to 2.7);
 found × 2.8(2). Four points and one slope: a consistency check, not a proof.
+The report of 2026-12-29 had already noted the relation; new is the slope with its error.
 
 ## Verdicts
 
@@ -62,7 +64,7 @@ found × 2.8(2). Four points and one slope: a consistency check, not a proof.
 | H16 | torsions, conformers | **excluded** as the cause | DMC has none that matters and is + 12.2 kJ/mol. The 15 kJ/mol conformer misses stay a separate error |
 | H17 | 1.14 charge factor | **unlikely** alone | 3.4 of 14.2 (24 %, EMC), 3.9 of 12.2 kJ/mol (32 %, DMC): a contribution |
 | H18 | missing polarization as such | **excluded** for the neat liquids | two fixed-charge models get neat DMC nearly right. Open for the Li⁺ shell (rows 13, 23, 24) |
-| H19 | **LJ terms of DMC and EMC too attractive** | **supported** | test 4 (order), constant λ, EC nearly right; EMC's LJ terms alone give up to 39.5 of 40.35 kJ/mol |
+| H19 | **DMC and EMC too attractive, the energy sitting in their LJ terms** | **supported** | test 4 (order), constant λ, EC nearly right; EMC's LJ terms alone give up to 39.5 of 40.35 kJ/mol. Which term is *wrong* is open, see below |
 | H20 | one λ for everything | **excluded** | ΔH_vap + 35, + 32, + 5.6 %; contact pairs 1.15, 1.19, 0.80 |
 | H21 | classical nuclei | **unlikely** | about 10 % of an error of 142 % |
 
@@ -70,6 +72,9 @@ found × 2.8(2). Four points and one slope: a consistency check, not a proof.
 other quantities. No program error is left that could produce the main error; **program errors of some percent are not excluded by this**.
 
 ## What does not fit well, also for H19
+- "LJ too attractive" names where the energy sits, not the faulty term. Study D3 says so itself: at contact the LJ terms must carry charge
+  penetration, which point charges cannot. The pair studies found DMC and EC within their bands; only EMC overbinds.
+- M0's EC has the same LJ types as DMC and EMC, and its ΔH_vap is only 1.7 % too high. The types are not wrong in every molecule.
 - λ from the dynamics is 1.12 to 1.14, the pairs give 1.15 to 1.19, but ΔH_vap asks for 1.32 to 1.35. One scale of the energies does not describe all three.
   ΔH_vap may also be carried by many weak contacts beyond the first shell (inference, not tested).
 - D·η of DMC and EMC is too low by almost a factor of 2 against measured DMC in the electrolyte, but only by 1.4 in the other group's neat DMC (10.3(2.3)
