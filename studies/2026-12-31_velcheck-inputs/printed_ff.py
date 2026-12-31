@@ -7,15 +7,19 @@ Sources (files given on the command line of the callers, not committed: third-pa
 - PF6-: CL&P il.ff (kJ/mol, Angstrom, k/2). Li+: Jensen & Jorgensen 2006 (sigma 2.87 A, epsilon 0.0005 kcal/mol).
 OPLS conventions (Jorgensen 1996): geometric sigma and epsilon, 1-2 and 1-3 excluded, 1-4 times 0.5 (LJ and Coulomb).
 """
+
 import math
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 
 KCAL = 4.184
 # CODATA 2018, written out here on purpose (not imported from any component)
-K_E = 1.602176634e-19**2 * 6.02214076e23 / (4 * math.pi * 8.8541878128e-12) * 1e6  # kJ/mol nm / e^2
+K_E = (
+    1.602176634e-19**2 * 6.02214076e23 / (4 * math.pi * 8.8541878128e-12) * 1e6
+)  # kJ/mol nm / e^2
 
 
 @dataclass
@@ -29,12 +33,14 @@ class Mol:
     angles: list = field(default_factory=list)  # i j k th0 k
     fourier: list = field(default_factory=list)  # i j k l V1..V4 kJ/mol
     rb: list = field(default_factory=list)  # i j k l c0..c5
-    impropers: list = field(default_factory=list)  # i j k l K n : K(1 - cos(n phi)), n = 2
+    impropers: list = field(
+        default_factory=list
+    )  # i j k l K n : K(1 - cos(n phi)), n = 2
 
 
 def ligpargen_lammps(path, name):
     sec, cur = {}, None
-    for line in open(path):
+    for line in Path(path).read_text().splitlines():
         s = line.strip()
         if not s:
             continue
@@ -47,17 +53,29 @@ def ligpargen_lammps(path, name):
     row = {k: {int(r[0]): r[1:] for r in v} for k, v in sec.items()}
     typ = [int(r[2]) for r in sec["Atoms"]]
     pc = row["Pair Coeffs"]
-    m = Mol(name, np.array([r[3] for r in sec["Atoms"]]), np.array([pc[t][1] / 10 for t in typ]),
-            np.array([pc[t][0] * KCAL for t in typ]), np.array([row["Masses"][t][0] for t in typ]))
+    m = Mol(
+        name,
+        np.array([r[3] for r in sec["Atoms"]]),
+        np.array([pc[t][1] / 10 for t in typ]),
+        np.array([pc[t][0] * KCAL for t in typ]),
+        np.array([row["Masses"][t][0] for t in typ]),
+    )
     assert n == len(m.q)
     for _, t, i, j in sec["Bonds"]:
         k, r0 = row["Bond Coeffs"][int(t)]
         m.bonds.append((int(i) - 1, int(j) - 1, r0 / 10, 2 * k * KCAL * 100))
     for _, t, i, j, k in sec["Angles"]:
         kk, th = row["Angle Coeffs"][int(t)]
-        m.angles.append((int(i) - 1, int(j) - 1, int(k) - 1, math.radians(th), 2 * kk * KCAL))
+        m.angles.append(
+            (int(i) - 1, int(j) - 1, int(k) - 1, math.radians(th), 2 * kk * KCAL)
+        )
     for _, t, *a in sec["Dihedrals"]:
-        m.fourier.append((*[int(x) - 1 for x in a], *[v * KCAL for v in row["Dihedral Coeffs"][int(t)]]))
+        m.fourier.append(
+            (
+                *[int(x) - 1 for x in a],
+                *[v * KCAL for v in row["Dihedral Coeffs"][int(t)]],
+            )
+        )
     for _, t, *a in sec.get("Impropers", []):
         kk, d, nn = row["Improper Coeffs"][int(t)]
         assert d == -1 and nn == 2
@@ -67,7 +85,7 @@ def ligpargen_lammps(path, name):
 
 def _sections(path):
     out, cur = [], None
-    for line in open(path):
+    for line in Path(path).read_text().splitlines():
         s = line.split(";")[0].strip()
         if not s or s[0] == "#":
             continue
@@ -97,12 +115,17 @@ def caleman_ec(top, itp):
                 if all(k == c or k == "X" for k, c in zip(key, cand)):
                     wild = key.count("X")
                     if best is None or wild < best[0]:
-                        best = (wild, r[len(names) + 1:])
+                        best = (wild, r[len(names) + 1 :])
         assert best, (sec, names)
         return [float(x) for x in best[1]]
 
-    m = Mol("EC", np.array([float(r[6]) for r in atoms]), np.array([at[r[1]][1] for r in atoms]),
-            np.array([at[r[1]][2] for r in atoms]), np.array([float(r[7]) for r in atoms]))
+    m = Mol(
+        "EC",
+        np.array([float(r[6]) for r in atoms]),
+        np.array([at[r[1]][1] for r in atoms]),
+        np.array([at[r[1]][2] for r in atoms]),
+        np.array([float(r[7]) for r in atoms]),
+    )
     for s, r in t:
         idx = [int(x) - 1 for x in r if re.match(r"^\d+$", x)]
         if s == "bonds":
@@ -115,28 +138,49 @@ def caleman_ec(top, itp):
         elif s == "dihedrals":
             a = idx[:4]
             m.rb.append((*a, *look("dihedraltypes", [bt[x] for x in a])[:6]))
-    m.pairs_printed = sorted(tuple(sorted((int(r[0]) - 1, int(r[1]) - 1))) for s, r in t if s == "pairs")
+    m.pairs_printed = sorted(
+        tuple(sorted((int(r[0]) - 1, int(r[1]) - 1))) for s, r in t if s == "pairs"
+    )
     return m
 
 
 def clp_pf6(path):
-    rows = [line.split() for line in open(path) if line.strip() and line[0] != "#"]
+    rows = [
+        line.split()
+        for line in Path(path).read_text().splitlines()
+        if line.strip() and line[0] != "#"
+    ]
     p = next(r for r in rows if r[:2] == ["P", "P"] and len(r) == 7)
     f = next(r for r in rows if r[:2] == ["FP", "F"] and len(r) == 7)
     b = next(r for r in rows if r[:3] == ["P", "F", "harm"])
     a = next(r for r in rows if r[:4] == ["F", "P", "F", "harm"])
     a7 = [p] + [f] * 6
-    m = Mol("PF6", np.array([float(r[3]) for r in a7]), np.array([float(r[5]) / 10 for r in a7]),
-            np.array([float(r[6]) for r in a7]), np.array([float(r[2]) for r in a7]))
+    m = Mol(
+        "PF6",
+        np.array([float(r[3]) for r in a7]),
+        np.array([float(r[5]) / 10 for r in a7]),
+        np.array([float(r[6]) for r in a7]),
+        np.array([float(r[2]) for r in a7]),
+    )
     m.bonds = [(0, i, float(b[3]) / 10, float(b[4]) * 100) for i in range(1, 7)]
     trans = {(1, 2), (3, 4), (5, 6)}  # fftool drops angles far from 90 degrees
-    m.angles = [(i, 0, j, math.radians(float(a[4])), float(a[5]))
-                for i in range(1, 7) for j in range(i + 1, 7) if (i, j) not in trans]
+    m.angles = [
+        (i, 0, j, math.radians(float(a[4])), float(a[5]))
+        for i in range(1, 7)
+        for j in range(i + 1, 7)
+        if (i, j) not in trans
+    ]
     return m
 
 
 def jj_li():
-    return Mol("Li", np.array([1.0]), np.array([0.287]), np.array([0.0005 * KCAL]), np.array([6.941]))
+    return Mol(
+        "Li",
+        np.array([1.0]),
+        np.array([0.287]),
+        np.array([0.0005 * KCAL]),
+        np.array([6.941]),
+    )
 
 
 def path_pairs(m):
@@ -147,7 +191,9 @@ def path_pairs(m):
         a[i, j] = a[j, i] = 1
     r2, r3 = (a @ a) > 0, (a @ a @ a) > 0
     ex = [(i, j) for i in range(n) for j in range(i + 1, n) if r2[i, j]]
-    p14 = [(i, j) for i in range(n) for j in range(i + 1, n) if r3[i, j] and not r2[i, j]]
+    p14 = [
+        (i, j) for i in range(n) for j in range(i + 1, n) if r3[i, j] and not r2[i, j]
+    ]
     return ex, p14
 
 
@@ -164,7 +210,7 @@ def lj(s1, e1, s2, e2, r):
 
 
 def bonded(m, x):
-    e = dict(bond=0.0, angle=0.0, dihedral=0.0, improper=0.0)
+    e = {"bond": 0.0, "angle": 0.0, "dihedral": 0.0, "improper": 0.0}
     for i, j, r0, k in m.bonds:
         e["bond"] += 0.5 * k * (np.linalg.norm(x[i] - x[j]) - r0) ** 2
     for i, j, k, th, kk in m.angles:
@@ -173,8 +219,12 @@ def bonded(m, x):
         e["angle"] += 0.5 * kk * (math.acos(max(-1, min(1, c))) - th) ** 2
     for i, j, k, l_, v1, v2, v3, v4 in m.fourier:
         p = dihedral(x[[i, j, k, l_]])
-        e["dihedral"] += 0.5 * (v1 * (1 + math.cos(p)) + v2 * (1 - math.cos(2 * p)) + v3 * (1 + math.cos(3 * p))
-                                + v4 * (1 - math.cos(4 * p)))
+        e["dihedral"] += 0.5 * (
+            v1 * (1 + math.cos(p))
+            + v2 * (1 - math.cos(2 * p))
+            + v3 * (1 + math.cos(3 * p))
+            + v4 * (1 - math.cos(4 * p))
+        )
     for i, j, k, l_, *c in m.rb:
         cp = math.cos(dihedral(x[[i, j, k, l_]]) - math.pi)
         e["dihedral"] += sum(cn * cp**n for n, cn in enumerate(c))
@@ -196,7 +246,9 @@ def single(m, x, qscale=1.0):
             r = np.linalg.norm(x[i] - x[j])
             f = 0.5 if (i, j) in half else 1.0
             e["coulomb"] += f * K_E * q[i] * q[j] / r
-            e["lj14" if (i, j) in half else "lj"] += f * lj(m.sig[i], m.eps[i], m.sig[j], m.eps[j], r)
+            e["lj14" if (i, j) in half else "lj"] += f * lj(
+                m.sig[i], m.eps[i], m.sig[j], m.eps[j], r
+            )
     return e
 
 
@@ -209,7 +261,10 @@ def pair(m1, x1, s1, m2, x2, s2):
 
 def load(src):
     """src: folder with lpg/{DMC,EMC,VC}/LIG.lammps.lmp, ec/96-49-1.top, ec/oplsaaff.itp, clp/il.ff"""
-    out = {n: ligpargen_lammps(f"{src}/lpg/{n}/LIG.lammps.lmp", n) for n in ("DMC", "EMC", "VC")}
+    out = {
+        n: ligpargen_lammps(f"{src}/lpg/{n}/LIG.lammps.lmp", n)
+        for n in ("DMC", "EMC", "VC")
+    }
     out["EC"] = caleman_ec(f"{src}/ec/96-49-1.top", f"{src}/ec/oplsaaff.itp")
     out["PF6"] = clp_pf6(f"{src}/clp/il.ff")
     out["Li"] = jj_li()

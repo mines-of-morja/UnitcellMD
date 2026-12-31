@@ -1,0 +1,318 @@
+{
+ "builds": {
+  "a404a1dc9022": 2,
+  "d4aefdc54f25": 89,
+  "2ea7e826ccf5": 103,
+  "b3ad7b460c8c": 2,
+  "36b2837d56fd": 47,
+  "c055da698800": 9,
+  "eb50e42986ac": 4,
+  "c2cc427e6a10": 1,
+  "5c38cb210cee": 9,
+  "c9098de83592": 35
+ },
+ "no_source": [
+  "c9098de83592"
+ ],
+ "keys_not_named_in_the_bridge": {
+  "2ea7e826ccf5 barostat.compressibility_per_bar = 4.5e-05": {
+   "n": 67,
+   "runs": [
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/base_s1",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/base_s2",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/base_s3",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x0.85",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x0.90",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x0.95",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x1.05",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x0.90",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x0.95",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x1.05",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x1.10",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.65",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.70",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.80",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.85",
+    "2026-11-25_timestep-1M-0p5fs/views/by-temperature/T20C/base_s1",
+    "2026-11-25_timestep-1M-0p5fs/views/by-temperature/T20C/base_s2",
+    "2026-11-25_timestep-1M-0p5fs/views/by-temperature/T20C/base_s3",
+    "2026-11-25_timestep-emc-0p5fs/views/by-temperature/T25C/emc_500_s1",
+    "2026-11-25_timestep-emc-0p5fs/views/by-temperature/T25C/emc_500_s2",
+    "2026-11-25_timestep-emc-0p5fs/views/by-temperature/T25C/emc_500_s3",
+    "2026-11-25_timestep-emc-1fs/views/by-temperature/T25C/emc_500_s1",
+    "2026-11-25_timestep-emc-1fs/views/by-temperature/T25C/emc_500_s2",
+    "2026-11-25_timestep-emc-1fs/views/by-temperature/T25C/emc_500_s3",
+    "2026-11-25_timestep-water-0p25fs/views/by-temperature/T25.01C/spcfw_512_s1",
+    "2026-11-25_timestep-water-0p5fs/views/by-temperature/T25.01C/spcfw_512_s1",
+    "2026-11-25_timestep-water-0p5fs/views/by-temperature/T25.01C/spcfw_512_s2",
+    "2026-11-25_timestep-water-0p5fs/views/by-temperature/T25.01C/spcfw_512_s3",
+    "2026-11-25_water-npt-gpu/views/by-temperature/T25.01C/spcfw_512_s1",
+    "2026-11-25_water-npt-gpu/views/by-temperature/T25.01C/spcfw_512_s2",
+    "2026-11-25_water-npt-gpu/views/by-temperature/T25.01C/spcfw_512_s3",
+    "2026-11-27_a17-nacl-jc-spce/views/by-temperature/T25C/nacl_m3_w4000",
+    "2026-11-27_density-concentration-M1/views/by-temperature/T20C/m1_0.1M",
+    "2026-11-27_density-concentration-M1/views/by-temperature/T20C/m1_2.0M",
+    "2026-11-27_density-concentration-M1/views/by-temperature/T20C/m1_3.0M",
+    "2026-11-27_density-slope-3M/views/by-temperature/T20C/m1_3.0M_epsEMC_x0.85",
+    "2026-11-27_density-slope-3M/views/by-temperature/T20C/m1_3.0M_zeta_0.65",
+    "2026-11-27_density-slope-3M/views/by-temperature/T20C/m1_3.0M_zeta_0.85",
+    "2026-11-27_density-temperature-M1/views/by-temperature/T10C/base_s1",
+    "2026-11-27_density-temperature-M1/views/by-temperature/T50C/base_s1"
+   ]
+  },
+  "2ea7e826ccf5 velocities.generate = maxwell-boltzmann": {
+   "n": 103,
+   "runs": [
+    ".2026-12-08_m1-box-replicate.ntfs-copy-20261211/views/by-temperature/T20C/m1_1x_s1",
+    "2026-11-23_water-pressure-vs-density/logs/unfixed-bridge/runs/spcfw_512_rho1000/T25.01C",
+    "2026-11-23_water-pressure-vs-density/logs/unfixed-bridge/runs/spcfw_512_rho10072/T25.01C",
+    "2026-11-23_water-pressure-vs-density/logs/unfixed-bridge/runs/spcfw_512_rho1012/T25.01C",
+    "2026-11-23_water-pressure-vs-density/views/by-temperature/T25.01C/spcfw_512_rho1000",
+    "2026-11-23_water-pressure-vs-density/views/by-temperature/T25.01C/spcfw_512_rho10072",
+    "2026-11-23_water-pressure-vs-density/views/by-temperature/T25.01C/spcfw_512_rho1012",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/base_s1",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/base_s2",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/base_s3",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x0.85",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x0.90",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x0.95",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/epsEMC_x1.05",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x0.90",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x0.95",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x1.05",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/sigmaLi_x1.10",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.65",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.70",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.80",
+    "2026-11-24_parameter-sensitivity-1M/views/by-temperature/T20C/zeta_0.85",
+    "2026-11-25_timestep-1M-0p5fs/views/by-temperature/T20C/base_s1",
+    "2026-11-25_timestep-1M-0p5fs/views/by-temperature/T20C/base_s2",
+    "2026-11-25_timestep-1M-0p5fs/views/by-temperature/T20C/base_s3",
+    "2026-11-25_timestep-emc-0p5fs/views/by-temperature/T25C/emc_500_s1",
+    "2026-11-25_timestep-emc-0p5fs/views/by-temperature/T25C/emc_500_s2",
+    "2026-11-25_timestep-emc-0p5fs/views/by-temperature/T25C/emc_500_s3",
+    "2026-11-25_timestep-emc-1fs/views/by-temperature/T25C/emc_500_s1",
+    "2026-11-25_timestep-emc-1fs/views/by-temperature/T25C/emc_500_s2",
+    "2026-11-25_timestep-emc-1fs/views/by-temperature/T25C/emc_500_s3",
+    "2026-11-25_timestep-water-0p25fs/views/by-temperature/T25.01C/spcfw_512_s1",
+    "2026-11-25_timestep-water-0p5fs/views/by-temperature/T25.01C/spcfw_512_s1",
+    "2026-11-25_timestep-water-0p5fs/views/by-temperature/T25.01C/spcfw_512_s2",
+    "2026-11-25_timestep-water-0p5fs/views/by-temperature/T25.01C/spcfw_512_s3",
+    "2026-11-25_water-npt-gpu/views/by-temperature/T25.01C/spcfw_512_s1",
+    "2026-11-25_water-npt-gpu/views/by-temperature/T25.01C/spcfw_512_s2",
+    "2026-11-25_water-npt-gpu/views/by-temperature/T25.01C/spcfw_512_s3",
+    "2026-11-27_a17-nacl-jc-spce/views/by-temperature/T25C/nacl_m3_w4000",
+    "2026-11-27_density-concentration-M1/views/by-temperature/T20C/m1_0.1M"
+   ]
+  },
+  "36b2837d56fd barostat.compressibility_per_bar = 4.5e-05": {
+   "n": 24,
+   "runs": [
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s1",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s2",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s3",
+    "2026-11-29_engine-reproduction/runs/emc/new",
+    "2026-11-29_engine-reproduction/runs/m1_1M/new",
+    "2026-11-29_engine-reproduction/runs/water/new",
+    "2026-11-29_engine-rerun/runs/2026-11-17_electrolyte-npt-gpu/ec-emc_3-7w_1.0M/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/dmc_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/dmc_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/ec_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/ec_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/emc_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/emc_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/mp_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/mp_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/pc_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/pc_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-20_water-spcfw-wu/spcfw_512/T25.01C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m0_s1/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m0_s2/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m0_s3/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m1_s1/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m1_s2/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m1_s3/T20C"
+   ]
+  },
+  "36b2837d56fd barostat.compressibility_per_bar = 5e-05": {
+   "n": 2,
+   "runs": [
+    "2026-11-29_engine-rerun/runs/2026-11-20_ec-opls-test/ec_ligpargen_1000/T39C",
+    "2026-11-29_engine-rerun/runs/2026-11-20_ec-opls-test/ec_oplsaa_1000/T39C"
+   ]
+  },
+  "36b2837d56fd velocities.generate = maxwell-boltzmann": {
+   "n": 47,
+   "runs": [
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g0p1",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s1",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s2",
+    "2026-11-28_v3-thermo-consistency/arms/baoab-g1-npt-s3",
+    "2026-11-28_v3-thermo-consistency/arms/nhc-shift",
+    "2026-11-28_v3-thermo-consistency/arms/nhc-tau0p025",
+    "2026-11-28_v3-thermo-consistency/arms/nhc-tau0p1",
+    "2026-11-28_v3-thermo-consistency/arms/nhc-tau0p1-0p5fs",
+    "2026-11-28_v3-thermo-consistency/arms/nhc-tau1",
+    "2026-11-28_v3-thermo-consistency/arms/nve-0p5fs",
+    "2026-11-28_v3-thermo-consistency/arms/nve-1fs",
+    "2026-11-28_v3-thermo-consistency/arms/xh-nhc-1fs",
+    "2026-11-28_v3-thermo-consistency/arms/xh-nhc-2fs",
+    "2026-11-29_engine-reproduction/runs/emc/new",
+    "2026-11-29_engine-reproduction/runs/m1_1M/new",
+    "2026-11-29_engine-reproduction/runs/water/new",
+    "2026-11-29_engine-rerun/runs/2026-11-17_electrolyte-npt-gpu/ec-emc_3-7w_1.0M/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/dmc_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/dmc_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/ec_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/ec_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/emc_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/emc_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/mp_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/mp_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/pc_pure/T25C",
+    "2026-11-29_engine-rerun/runs/2026-11-17_solvent-densities-tail-on/pc_pure/T40C",
+    "2026-11-29_engine-rerun/runs/2026-11-19_transport-pilot/ec-emc_3-7w_1.0M/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-20_ec-opls-test/ec_ligpargen_1000/T39C",
+    "2026-11-29_engine-rerun/runs/2026-11-20_ec-opls-test/ec_oplsaa_1000/T39C",
+    "2026-11-29_engine-rerun/runs/2026-11-20_water-spcfw-wu/spcfw_512/T25.01C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m0_s1/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m0_s2/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m0_s3/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m1_s1/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m1_s2/T20C",
+    "2026-11-29_engine-rerun/runs/2026-11-21_trial-t2-ec-model-1M/t2_m1_s3/T20C",
+    "2026-12-03_gruber-ecdmcemc-vc-25C/chain/dt/s1",
+    "2026-12-03_gruber-ecdmcemc-vc-25C/chain/dt/s2"
+   ]
+  },
+  "5c38cb210cee velocities.generate = maxwell-boltzmann": {
+   "n": 9,
+   "runs": [
+    "2026-11-28_v1-viscosity-gk/runs/emc_s1a",
+    "2026-11-28_v1-viscosity-gk/runs/emc_s2a",
+    "2026-11-28_v1-viscosity-gk/runs/emc_s3a",
+    "2026-11-28_v1-viscosity-gk/runs/m1_s1a",
+    "2026-11-28_v1-viscosity-gk/runs/m1_s1b",
+    "2026-11-28_v1-viscosity-gk/runs/m1_s2a",
+    "2026-11-28_v1-viscosity-gk/runs/m1_s2b",
+    "2026-11-28_v1-viscosity-gk/runs/m1_s3a",
+    "2026-11-28_v1-viscosity-gk/runs/m1_s3b"
+   ]
+  },
+  "a404a1dc9022 barostat.compressibility_per_bar = 4.5e-05": {
+   "n": 1,
+   "runs": [
+    "2026-12-27_a17-nacl-jc-spce-baoab/runs/step0"
+   ]
+  },
+  "a404a1dc9022 velocities.generate = maxwell-boltzmann": {
+   "n": 2,
+   "runs": [
+    "2026-12-27_a17-nacl-jc-spce-baoab/runs/step0",
+    "2026-12-31_start-check-float32/dmc_200"
+   ]
+  },
+  "b3ad7b460c8c velocities.generate = maxwell-boltzmann": {
+   "n": 2,
+   "runs": [
+    "2026-12-12_pol-chain-smoke/views/by-temperature/T20C/r0_m1start",
+    "2026-12-12_pol-chain-smoke/views/by-temperature/T20C/r0_packed"
+   ]
+  },
+  "c055da698800 velocities.generate = maxwell-boltzmann": {
+   "n": 9,
+   "runs": [
+    "2026-12-30_drude-gas/dmc-r0/s1",
+    "2026-12-30_drude-gas/dmc-r0/s2",
+    "2026-12-30_drude-gas/dmc-r0/s3",
+    "2026-12-30_drude-gas/emc-fixed/s1",
+    "2026-12-30_drude-gas/emc-fixed/s2",
+    "2026-12-30_drude-gas/emc-fixed/s3",
+    "2026-12-30_drude-gas/emc-r0/s1",
+    "2026-12-30_drude-gas/emc-r0/s2",
+    "2026-12-30_drude-gas/emc-r0/s3"
+   ]
+  },
+  "c2cc427e6a10 velocities.generate = maxwell-boltzmann": {
+   "n": 1,
+   "runs": [
+    "2026-12-03_soricel-speedtest/views/by-temperature/T25C/gruber_vc_s1"
+   ]
+  },
+  "d4aefdc54f25 barostat.compressibility_per_bar = 4.5e-05": {
+   "n": 15,
+   "runs": [
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T10_s1",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T10_s2",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T10_s3",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T25_s1",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T25_s2",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T25_s3",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T45_s1",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T45_s2",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/T45_s3",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm20_s1",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm20_s2",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm20_s3",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm5_s1",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm5_s2",
+    "2026-12-21_gruber-m1-control-A1/runs/npt/Tm5_s3"
+   ]
+  },
+  "d4aefdc54f25 velocities.generate = maxwell-boltzmann": {
+   "n": 89,
+   "runs": [
+    "2026-12-08_gruber-vc-spectra/runs/b1",
+    "2026-12-08_gruber-vc-spectra/runs/smoke-b1",
+    "2026-12-08_gruber-vc-viscosity-gk/runs/s1",
+    "2026-12-08_gruber-vc-viscosity-gk/runs/s2",
+    "2026-12-08_gruber-vc-viscosity-gk/runs/s3",
+    "2026-12-08_gruber-vc-viscosity-gk/runs/smoke-s1",
+    "2026-12-13_gruber-vc-nvt-Tscan-M1/chain/tcom_T0",
+    "2026-12-13_gruber-vc-nvt-Tscan-M1/chain/tcom_T45",
+    "2026-12-13_gruber-vc-nvt-Tscan-M1/chain/tcom_Tm20",
+    "2026-12-16_gruber-vc-nvt-Tm20-long/chain/tcom",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T0_s1",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T0_s2",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T0_s3",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T25_s1",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T25_s2",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T25_s3",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T45_s1",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T45_s2",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/T45_s3",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/smoke-T0_s1",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/smoke-T25_s1",
+    "2026-12-16_gruber-vc-viscosity-gk-T/runs/smoke-T45_s3",
+    "2026-12-21_gruber-m1-control-A1/runs/dthalf/T10",
+    "2026-12-21_gruber-m1-control-A1/runs/dthalf/T25",
+    "2026-12-21_gruber-m1-control-A1/runs/dthalf/T45",
+    "2026-12-21_gruber-m1-control-A1/runs/dthalf/Tm20",
+    "2026-12-21_gruber-m1-control-A1/runs/dthalf/Tm5",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T10_s1a",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T10_s1b",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T10_s2a",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T10_s2b",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T10_s3a",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T10_s3b",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T25_s1a",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T25_s1b",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T25_s2a",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T25_s2b",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T25_s3a",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T25_s3b",
+    "2026-12-21_gruber-m1-control-A1/runs/gk/T45_s1a"
+   ]
+  },
+  "eb50e42986ac velocities.generate = maxwell-boltzmann": {
+   "n": 4,
+   "runs": [
+    "2026-12-12_pol-c0-neat-r0-lit/views/by-temperature/T25C/dmc_200",
+    "2026-12-12_pol-c0-neat-r0-lit/views/by-temperature/T25C/emc_200",
+    "2026-12-30_r0-emc-thermostat-test/emc_200_half_step",
+    "2026-12-30_r0-emc-thermostat-test/emc_200_half_step-smoke"
+   ]
+  }
+ }
+}

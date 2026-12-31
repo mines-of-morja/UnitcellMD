@@ -26,3 +26,56 @@ boxes with default settings were not affected" by the 22 bugs true, and what did
 | E11 | the claim about the bugs | true if no reported number changes | a reported number that changes by more than its own error |
 
 A viscosity error of a factor 2.4 needs a large input error, not one in the fifth digit. These limits are far tighter than needed.
+
+### Part 3, fixed 2026-12-31 before any stress was split: which force carries the viscosity?
+
+η = V/(k_B T) ∫⟨P_ab(0) P_ab(t)⟩dt. If P is a sum of parts, η is the sum of η_part = V/(k_B T) ∫⟨P_part(0) P_total(t)⟩dt, exactly.
+**Stress used: the molecular one** (forces act on the molecule's centre of mass; symmetrized, traceless): it has no intramolecular part and gives the same η
+as the atomic one. Data: stored 1 ps frames of A1's `gk` runs that pass the temperature check. Parts: Lennard-Jones and Coulomb between molecules, for each
+pair of the groups EC(+VC), linear (DMC, EMC), ions (Li+, PF6-); kinetic. Lag 0 to 1 ps is not resolved by 1 ps frames; **shares are of the slow part, lag ≥ 1 ps**
+up to the project's own cut (61.3 ps at 25 °C).
+
+| # | expected | a finding is, or what it would mean |
+|---|---|---|
+| E12 | my atomic tensor from the same forces equals the logged one on frames that have both | off by > 1 % of the tensor's rms |
+| E13 | the parts add up to the total | > 1e-9 relative |
+| E14 | slow part of η from 1 ps frames equals ∫ from 1 ps to the cut of the logged 3 fs tensor | off by > 2 SE of the difference |
+| E15 | my guess: LJ larger than Coulomb; pairs with a linear carbonate 60 to 80 %, near their share of the volume pairs (0.70 of the volume, so 0.49 linear-linear, 0.42 linear-other, 0.09 rest) | - |
+
+**What would speak AGAINST "the LJ attraction of DMC and EMC makes the liquid viscous":** (a) LJ of the pairs with at least one linear molecule carries less than half of
+the slow η; (b) Coulomb plus everything that involves an ion carries more than half; (c) from 45 to −20 °C that LJ share falls and the ions' grows, by more than 2 SE
+(then the growing error on cooling comes from the ions); (d) linear-linear carries less than its 0.49 of the volume pairs, by more than 2 SE.
+**For it:** none of the four. **A share is not a cause:** the structure is made by all forces together. The causal test is a run with one term changed.
+
+## 3. Method
+
+| script → result | what |
+|---|---|
+| `printed_ff.py`, `check_terms.py` → `terms.json` | force field from the printed files (LigParGen's LAMMPS output, CL&P il.ff, Caleman's topology), own energies, against the package read by `tools/oracle` |
+| `check_box.py` → `box.json` | whole boxes with own Ewald, LJ, tail against the engine's first logged energy, 8 runs |
+| `extract_frames.py`, `check_tensor.py` → `tensor.json` | own pressure tensor and kinetic energy on stored frames against the log |
+| `check_composition.py` → `composition.json` | counts, molarity, constants, Gruber's SI1 table |
+| `check_step.py` → `step.json` | the temperature deficit that the 1 fs step must give |
+| `scan_runs.py`, `scan_keys.py`, `scan_outputs.py` → `scan.json`, `keys.json`, `outputs.json` | all recorded runs: conditions of the fixed bugs; settings the engine build did not know; asked against realized |
+
+The third-party source files are not committed; `printed_ff.py` names them. LigParGen was asked again on 2026-12-31.
+
+## 4. Result, part 1: the simulated model is the printed model
+
+| # | result | largest difference |
+|---|---|---|
+| E1, E2 | pass: charges, σ, ε, masses of all six species; ions × 0.75, solvents unscaled | 2e-16 relative; net charge 1e-16 e |
+| E3, E4 | pass: geometric mixing; 1-4 once at 0.5 (pairs DMC 10, EMC 19, VC 7, EC 14, PF6 0) | none missing, none double |
+| E5, E6 | pass: torsions DMC 10, EMC 19, VC 12, EC 19, each once; 5 single molecules of each kind, all 21 species pairs | 7e-6 (DMC torsion, printed rounding); pairs 3e-14 |
+| E7 | pass: 65 of 65 `run.toml`: 1.4 nm, PME 1e-5, tail on, no switch; whole box, 8 runs | 6.5e-7 relative in the energy |
+| - | pressure tensor, 4 frames of 3 `gk` runs, all six components; molecular pressure, 4 `nvt` frames | 2 bar and 3.3 bar on values up to 1700 bar |
+| E8 | pass: 187 EC, 173 DMC, 141 EMC, 9 VC, 44 LiPF6; 0.998 mol/L at the measured density, 0.997 at the simulated one (25 °C) | VC 0.07 wt % low (rounding to 9) |
+| E9 | pass: k_B, Coulomb constant, bar, in builder, bridge, analysis | none; engine's own constants read, not run |
+| E10 | pass: η, ρ, σ of our comparison are SI1's, all five temperatures on its grid | none. SI1 does not say at which temperature "1 M" was made up; 5 % in c is about 6 % in η |
+
+**The logged temperature is low on purpose, and by the right amount.** The NPT runs log 4.3 to 5.6 K below their target and the NVT and viscosity runs aim at 294.63 K
+instead of 298.15 K. This may be what looks like "velocities too low". It is the 1 fs step: stiff bonds show too little kinetic energy at full steps. From the printed bond and
+angle constants I get a deficit of 1.68 % (lower bound); found 1.68 to 1.76 %. For the viscosity runs theory asks for two thirds of it, 1.12 to 1.17 %; used is 1.18 %.
+The slow motion is then at 298.15 K, which the velocities study measures (T_com).
+
+Not verified at the original print: Li+ (2.87 Å, 0.0005 kcal/mol, Jensen and Jorgensen 2006); the value comes from the library's citation note.

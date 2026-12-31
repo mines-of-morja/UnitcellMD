@@ -4,15 +4,17 @@
 FRAMES.npz comes from extract_frames.py (ucmd-analysis venv has h5py, the oracle venv has scipy).
 Own analytic pair virials, own Ewald stress; bonded terms by own finite strain of printed_ff.bonded.
 """
+
 import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
-import printed_ff as P
 from scipy.spatial import cKDTree
 from scipy.special import erfc
+
+import printed_ff as P
 
 BAR = 1e25 / 6.02214076e23
 RC, ALPHA, KMAX = 1.4, 3.3, 21
@@ -30,7 +32,16 @@ def build(doc):
         n = len(names)
         o = np.arange(n)
         if m.name == "EC":
-            o = np.array([next(i for i, a in enumerate(names) if int("".join(h for h in a if h.isdigit())) == k + 1) for k in range(n)])
+            o = np.array(
+                [
+                    next(
+                        i
+                        for i, a in enumerate(names)
+                        if int("".join(h for h in a if h.isdigit())) == k + 1
+                    )
+                    for k in range(n)
+                ]
+            )
         ex, q14 = P.path_pairs(m)
         for _ in range(c["count"]):
             a = np.empty((4, n))
@@ -41,7 +52,12 @@ def build(doc):
             p14 += [tuple(sorted((o0 + o[i], o0 + o[j]))) for i, j in q14]
             mols.append((o0, o, m))
             o0 += n
-    return (*map(np.concatenate, (q, sig, eps, mass)), np.array(skip), np.array(p14), mols)
+    return (
+        *map(np.concatenate, (q, sig, eps, mass)),
+        np.array(skip),
+        np.array(p14),
+        mols,
+    )
 
 
 def nonbonded(X, L, top, tensor=True):
@@ -49,12 +65,12 @@ def nonbonded(X, L, top, tensor=True):
     q, sig, eps, _, sk, f4, _ = top
     N, V = len(q), L**3
     W = np.zeros((3, 3))
-    mic = lambda d: d - L * np.round(d / L)  # noqa: E731
+    mic = lambda d: d - L * np.round(d / L)
     pr = cKDTree(np.mod(X, L), boxsize=L).query_pairs(RC, output_type="ndarray")
     pr.sort(axis=1)
     bad = np.concatenate([sk, f4])
     pr = pr[~np.isin(pr[:, 0] * N + pr[:, 1], bad[:, 0] * N + bad[:, 1])]
-    e = dict(lj=0.0, coulomb=0.0, lj14=0.0)
+    e = {"lj": 0.0, "coulomb": 0.0, "lj14": 0.0}
     for pairs, flj, kind in ((pr, 1.0, "full"), (f4, 0.5, "14"), (sk, 0.0, "excl")):
         i, j = pairs.T
         d = mic(X[i] - X[j])
@@ -76,7 +92,7 @@ def nonbonded(X, L, top, tensor=True):
     e["coulomb"] -= P.K_E * ALPHA / math.sqrt(math.pi) * float((q**2).sum())
     nn = np.arange(-KMAX, KMAX + 1)
     ph = [np.exp(2j * np.pi / L * np.outer(nn, X[:, a])) for a in range(3)]
-    for h in range(0, KMAX + 1):
+    for h in range(KMAX + 1):
         qx = q * ph[0][KMAX + h]
         for ky in range(-KMAX, KMAX + 1):
             n2 = h * h + ky * ky + nn**2
@@ -84,16 +100,44 @@ def nonbonded(X, L, top, tensor=True):
             if not sel.any():
                 continue
             S2 = np.abs(ph[2][sel] @ (qx * ph[1][KMAX + ky])) ** 2
-            k = 2 * np.pi / L * np.c_[np.full(sel.sum(), h), np.full(sel.sum(), ky), nn[sel]]
+            k = (
+                2
+                * np.pi
+                / L
+                * np.c_[np.full(sel.sum(), h), np.full(sel.sum(), ky), nn[sel]]
+            )
             k2 = (k**2).sum(1)
-            t = (1 if h == 0 else 2) * P.K_E * 2 * np.pi / V * np.exp(-k2 / 4 / ALPHA**2) / k2 * S2
+            t = (
+                (1 if h == 0 else 2)
+                * P.K_E
+                * 2
+                * np.pi
+                / V
+                * np.exp(-k2 / 4 / ALPHA**2)
+                / k2
+                * S2
+            )
             e["coulomb"] += float(t.sum())
-            W += np.eye(3) * t.sum() - (k * (t * 2 * (1 / k2 + 1 / (4 * ALPHA**2)))[:, None]).T @ k
+            W += (
+                np.eye(3) * t.sum()
+                - (k * (t * 2 * (1 / k2 + 1 / (4 * ALPHA**2)))[:, None]).T @ k
+            )
     u, cnt = np.unique(np.c_[sig, eps], axis=0, return_counts=True)
     s6 = (u[:, None, 0] * u[None, :, 0]) ** 3
     e4 = 4 * np.sqrt(u[:, None, 1] * u[None, :, 1]) * cnt[:, None] * cnt[None]
-    e["tail"] = float(2 * np.pi / V * (e4 * (s6**2 / (9 * RC**9) - s6 / (3 * RC**3))).sum())
-    W += np.eye(3) / 3 * float(2 * np.pi / V * (e4 * (12 * s6**2 / (9 * RC**9) - 6 * s6 / (3 * RC**3))).sum())
+    e["tail"] = float(
+        2 * np.pi / V * (e4 * (s6**2 / (9 * RC**9) - s6 / (3 * RC**3))).sum()
+    )
+    W += (
+        np.eye(3)
+        / 3
+        * float(
+            2
+            * np.pi
+            / V
+            * (e4 * (12 * s6**2 / (9 * RC**9) - 6 * s6 / (3 * RC**3))).sum()
+        )
+    )
     return e, W
 
 
@@ -102,7 +146,7 @@ def bonded_all(X, L, mols, strain=None):
     for o0, o, m in mols:
         if not m.bonds:
             continue
-        x = X[o0:o0 + len(o)]
+        x = X[o0 : o0 + len(o)]
         x = x - L * np.round((x - x[0]) / L)
         if strain is not None:
             x = x @ strain
@@ -113,14 +157,21 @@ def bonded_all(X, L, mols, strain=None):
 res = {}
 for key in sorted({k.rsplit("|", 1)[0] for k in npz.files}):
     run, step = key.split("|")
-    x, v, L = npz[key + "|x"].astype(float), npz[key + "|v"].astype(float), float(npz[key + "|L"])
+    x, v, L = (
+        npz[key + "|x"].astype(float),
+        npz[key + "|v"].astype(float),
+        float(npz[key + "|L"]),
+    )
     log = json.loads(str(npz[key + "|log"]))
     top = build(json.loads((a1 / f"packages/{run}.ucsys/system.json").read_text()))
     mass, mols, V = top[3], top[6], L**3
     e, W = nonbonded(x, L, top)
     epot = sum(e.values()) + bonded_all(x, L, mols)
     K = (v * mass[:, None]).T @ v
-    out = dict(E=[epot, log["potential_kjmol"]], K=[0.5 * float(np.trace(K)), log["kinetic_kjmol"]])
+    out = {
+        "E": [epot, log["potential_kjmol"]],
+        "K": [0.5 * float(np.trace(K)), log["kinetic_kjmol"]],
+    }
     if "pressure_xy_bar" in log:
         h = 1e-4
         for a, b in VO:
@@ -135,7 +186,10 @@ for key in sorted({k.rsplit("|", 1)[0] for k in npz.files}):
                 W[b, a] += w
         p = (K + W) / V * BAR
         ax = "xyz"
-        out["P_bar"] = {ax[a] + ax[b]: [float(p[a, b]), log[f"pressure_{ax[a]}{ax[b]}_bar"]] for a, b in VO}
+        out["P_bar"] = {
+            ax[a] + ax[b]: [float(p[a, b]), log[f"pressure_{ax[a]}{ax[b]}_bar"]]
+            for a, b in VO
+        }
     else:  # molecular pressure: own energy differences with rigid molecules, OpenMM's recipe
         kcom, es, dv = 0.0, [], 1e-3
         cen = []
@@ -150,7 +204,10 @@ for key in sorted({k.rsplit("|", 1)[0] for k in npz.files}):
             for s, y, c in cen:
                 z[s] = y + (g - 1) * c
             es.append(sum(nonbonded(z, L * g, top)[0].values()))
-        out["P_mol_bar"] = [(kcom / 3 / V - (es[0] - es[1]) / (2 * dv * V)) * BAR, log["pressure_bar"]]
+        out["P_mol_bar"] = [
+            (kcom / 3 / V - (es[0] - es[1]) / (2 * dv * V)) * BAR,
+            log["pressure_bar"],
+        ]
         out["P_mol_kin_bar"] = kcom / 3 / V * BAR
     res[key] = out
 print(json.dumps(res, indent=1))
