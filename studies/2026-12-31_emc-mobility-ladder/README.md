@@ -1,6 +1,6 @@
 # 2026-12-31 — What makes M1's EMC too slow? From M1 to R0 one step at a time
 
-**Status: readings written before the runs; in the queue (§5).** Asked by the author on 2026-12-31: first find out why the viscosity is so far off, then run
+**Status: readings written before the runs; two of five runs complete, result provisional (§6).** Asked by the author on 2026-12-31: first find out why the viscosity is so far off, then run
 dynamics for evaluation. Prepared by Claude Opus 5.6 (`claude-opus-5-6`). Every variant is a diagnostic, never a model (ADR 0027).
 
 ## 1. Question
@@ -86,6 +86,22 @@ too slow (1.573 against 2.60). DMC and EC need their own runs.
 Then `reading.py ~/ucmd-runs/2026-12-31_emc-mobility-ladder ~/ucmd-runs/2026-12-31_drude-com-thermostat/emc_200`. Tests: `pytest` in this folder (4).
 Smoke test of every variant on the CPU: done (`SMOKE=1`).
 
-## 6. Result
+## 6. Result so far (2027-01-02, provisional)
 
-Not run yet.
+The queue was paused on 2027-01-01. `m1` and `q_r0` are complete, `m1_lj` has 2 of 5 ns, `no_torsion` and `drude_qm1` have not started. Centres within 0.4 K of 298.15 K in all.
+
+| | D, 10⁻⁹ m²/s | η(k → 0), mPa·s | η(k_min) |
+|---|---|---|---|
+| `m1` | 0.423 ± 0.006 | 2.14 ± 0.12 | 2.07 ± 0.10 |
+| `m1_lj` (1.6 ns) | 0.422 ± 0.011 | 2.37 ± 0.15 | 2.33 ± 0.11 |
+| `q_r0` | 0.677 ± 0.009 | 1.50 ± 0.09 | 1.47 ± 0.07 |
+| R0 | 0.956 ± 0.010 | 1.20 ± 0.06 | 1.10 ± 0.04 |
+
+| share | LJ | charges | polarization |
+|---|---|---|---|
+| ln D | 0.00 ± 0.04 | 0.58 ± 0.03 | 0.42 ± 0.02 |
+| ln 1/η, k → 0 | −0.18 ± 0.15 | 0.79 ± 0.15 | 0.39 ± 0.14 |
+| ln 1/η, k_min | −0.19 ± 0.11 | 0.73 ± 0.11 | 0.46 ± 0.10 |
+
+**No reading by §4 yet:** the second order of the steps (`drude_qm1`) is missing. What can be said: the LJ factor does nothing measurable, and charges and Drude particles together make the whole
+step from M1 to R0. Why, and what follows, is in `studies/2027-01-02_static-root-cause`.
